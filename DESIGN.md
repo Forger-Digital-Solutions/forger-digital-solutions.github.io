@@ -90,32 +90,34 @@ All fonts are **100% self-hosted via `@fontsource`** (OFL/MIT licensed, zero thi
 | **Technical Metadata / Code** | `'JetBrains Mono Variable'` | `--font-mono` | 400, 500, 600 | `+0.04em` to `+0.12em` uppercase labels; **use sparingly** (IDs, SHA-256, versions, table tags — never body prose) |
 
 ### Type Scale
-- **Hero Display (`h1.hero-title`):** `clamp(2.65rem, 5.4vw, 4.75rem)` · weight `600` · tracking `-0.04em` · `text-wrap: balance`
+- **Hero Display (`h1.hero-title`):** `clamp(2.9rem, 6.2vw, 5.45rem)` · weight `600` · tracking `-0.045em` · line-height `0.97` · `text-wrap: balance`
 - **Page Title (`h1.page-title`):** `clamp(2.25rem, 4.6vw, 3.75rem)` · weight `600` · tracking `-0.038em`
-- **Section Heading (`h2`):** `clamp(1.65rem, 3vw, 2.35rem)` · weight `600` · tracking `-0.03em`
+- **Section Heading (`h2.editorial-h2` / `h2`):** `clamp(2.15rem, 4.2vw, 3.4rem)` (homepage editorial chapters) / `clamp(1.65rem, 3vw, 2.35rem)` (secondary pages) · weight `600` · tracking `-0.035em`
 - **Subheading (`h3`):** `clamp(1.12rem, 1.8vw, 1.32rem)` · weight `600` · tracking `-0.02em`
 - **Body Lead:** `clamp(1.02rem, 1.4vw, 1.18rem)` · line-height `1.68` · max-width `42rem`
 - **Body Standard:** `0.96rem–1.0rem` · line-height `1.7` · max-width `44rem` (`65–75ch`)
 - **Micro Label / Eyebrow:** `0.72rem` mono/uppercase · letter-spacing `0.12em`
 
+### Editorial Voice Boundary (Homepage vs. Technical Pages)
+- **Homepage & Primary Entry Surfaces:** Communicate *what FDS builds, why it matters, and what makes each creation distinct* in clear, human, authoritative AI-studio prose while keeping factual development statuses accurate. Do **not** lead homepage sections with internal engineering-handoff jargon (*clearance gates*, *fail-closed governance*, *immutable lineage*, *holdout certification*, *architectural boundaries*, *verification status*).
+- **Research, Model Cards, Evaluations & Trust Center (`/research/project-forge/`, `/model-cards/`, `/evaluations/`, `/trust/`):** House full governance methodology, provenance ledgers, rights-clearance standards, holdout protocols, and epistemic boundaries in structured engineering detail.
+
 ---
 
-## 5. Layout, Rhythm & Structural Primitives
+## 5. Layout, Rhythm, Brand Marks & Interactive Showcases
 
 - **Max Content Measure:** `--content-width: 76rem` (`1216px`), `--content-wide: 88rem` (`1408px`).
-- **Reading Column:** Long-form editorial prose capped at `46rem`; evidence tables, model matrices, and architecture diagrams expand to the full available container width (`100%`).
-- **Vertical Section Rhythm:**
-  - Standard section: `--section-space: clamp(4rem, 7vw, 6.25rem)`
-  - Compact / closing band: `--section-space-tight: clamp(2.5rem, 4.5vw, 3.75rem)`
-  - Alternating tonal surfaces (`#08090C` ↔ `#101217`) separated by `1px solid var(--color-border)` hairlines — never drop shadows stacked over drop shadows.
-- **Border Radius Discipline:**
-  - Crisp, restrained industrial geometry: `--radius-xs: 4px`, `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`. Never use bubbly `24px+` SaaS cards.
-- **Varied Editorial Compositions (No Monotonous Grids):**
-  - Use **split editorial heroes** (copy + specimen photography/diagram).
-  - Use **architectural ledgers** (hairline horizontal rows with index numbers, titles, metadata, and actions) for model lists, newsroom updates, and release tables.
-  - Use **asymmetric 58/42 showcases** for flagship applications (Jaspilite, BattleVerse).
-  - Use **full-bleed widescreen cinematic frames** for original entertainment (State Lines).
-  - Use **full-width specification & evaluation tables** with clean mobile stacked fallbacks (`data-label`).
+- **Full-Bleed Expansive Surfaces:** The homepage hero (`.hero-stage`) and State Lines cinema showcase (`.cinema-band` / `.sl-hero`) intentionally break out to `100vw` (`margin-left: calc(50% - 50vw)`) for edge-to-edge presence without creating horizontal scrollbars (`overflow: hidden` on section, `overflow-x: clip` on root).
+- **Unified Geometric Brand Mark Family (`src/components/FlagshipMark.astro`):** Every flagship owns a distinct geometric computational SVG mark inspired by optical mineral geometry (never literal gemstone photographs):
+  - `alexandrite` (emerald-to-violet faceted prism convergence), `hackmanite` (ultraviolet isometric cube + wireframe axes), `cinnabar` (vermilion storyboard frame + vector stroke), `jaspilite` (banded obsidian-and-crimson layered workspace bars), `battleverse` (cobalt orbital probability node), `project-forge` (amber scientific crosshair lattice), `state-lines` (aged-gold suspension bridge truss), and `fds` (corporate monogram diamond).
+- **Integrated Brand Assistant (`src/components/KaylaCopilot.astro`):** Styled in FDS obsidian glass (`#131720` launcher pill, solid `#0d1016` dialog surface, crisp `#f4f5f7` primary send control, WCAG AAA text contrast) rather than generic bright-blue floating buttons.
+- **Public Telemetry Restraint (`src/components/VisitorCounter.astro`):** No visible visitor counter badge clutters the public homepage; legitimate 24h deduped analytics run quietly via an accessible `sr-only` beacon.
+- **Varied Editorial Compositions (No Monotonous Card Walls):**
+  - **Expansive full-bleed hero** (`HeroCanvas.astro` subtle converging manifold + borderless 4-pillar division rail).
+  - **Frameless Alexandrite editorial spread** (text + luminous converging neural visual without boxed card chrome).
+  - **Interactive capability showcases:** `HackmaniteCompare.astro` (wireframe-to-PBR split slider + discipline selector), `CinnabarStage.astro` (3-stage manga/keyframe/Oracle spotlight), `EcosystemGraph.astro` (interactive 7-node constellation with marks & subtle dash flow), `JaspiliteWorkbench.astro` (`Auto | Meld | Solo` orchestration simulator), `BattleVerseSim.astro` (interactive probability distribution curve + analytical lenses), and `ProjectForgeGraph.astro` (interactive 8-stage progression rail).
+  - **Full-bleed widescreen prestige cinema band** for State Lines (`Instrument Serif` monumental display).
+  - **Architectural ledgers & full-width evidence tables** with clean mobile stacked fallbacks (`data-label`).
 
 ---
 
@@ -123,14 +125,14 @@ All fonts are **100% self-hosted via `@fontsource`** (OFL/MIT licensed, zero thi
 
 Every future agent MUST recognize and reject these recurring generated-design clichés:
 
-1. **The Biscuit Eyebrow Pill:** Never put a rounded pill badge with a pulsing green/blue dot above the main `<h1>` headline. Use a crisp typographic eyebrow with hairline separator.
+1. **The Biscuit Eyebrow Pill:** Never put a rounded pill badge with a pulsing green/blue dot above the main `<h1>` headline. Use a crisp typographic eyebrow with hairline separator or geometric mark.
 2. **Gradient-Filled Headline Keywords:** Never apply `background-clip: text` rainbow or blue-purple gradients to `<h1>` or `<h2>` headlines. Headlines are crisp `#F4F5F7` (or `#C5A059` / serif accent only in cinematic contexts).
-3. **Wallpaper Grid & Particle Meshes:** Never overlay repeating CSS gridlines, starry constellations, or floating canvas particle webs across the background of pages.
+3. **Wallpaper Grid & Heavy Particle Meshes:** Never overlay repeating CSS gridlines, starry constellations, or CPU-heavy particle webs across pages. Subtle computational motion (`HeroCanvas.astro`) is strictly limited to the homepage hero, pointer-subtle on desktop, disabled on mobile/reduced-motion, and paused when hidden.
 4. **The 3-Card Bento Repetition Trap:** Never compose an entire page out of `centered headline -> 3 identical rounded cards -> centered headline -> 3 identical rounded cards`. Vary layout grammar intentionally per section.
 5. **Over-Nested Cards:** Never place rounded cards inside rounded cards inside rounded cards (max nesting depth = 1 framed container; use hairline borders inside).
 6. **Neon Colored Border Outlines:** Never ring cards with glowing saturated cyan/purple/pink borders or `box-shadow: 0 0 24px` halos.
 7. **Fabricated Metrics & Decorative Dashboards:** Never invent fake counters (`99.99% uptime`, `10M+ tokens`, fake benchmark bars, fake interactive "Try Model" playgrounds, or fake UI screenshots).
-8. **AI Cliché Imagery:** Never use glowing brains, humanoid chrome robots, glowing stock circuit boards, or unlicensed anime/game screenshots.
+8. **Literal Mineralogy / AI Cliché Imagery:** Never use literal rock/crystal/microscope photos, glowing brains, humanoid chrome robots, stock circuit boards, or unlicensed anime/game screenshots.
 9. **Scroll Hijacking & Hidden Content:** Never block native scrolling, never force scroll-jacking, and never leave sections invisible (`opacity: 0`) if `IntersectionObserver` does not fire or under `prefers-reduced-motion: reduce`.
 
 ---
@@ -138,9 +140,9 @@ Every future agent MUST recognize and reject these recurring generated-design cl
 ## 7. Motion & Interaction Standards
 
 - **Duration:** Micro-interactions `160ms–220ms cubic-bezier(0.2, 0.8, 0.2, 1)`. Section entrances (when enabled) `500ms`.
-- **Compositor-Only:** Animate only `opacity` and `transform`. Never animate `box-shadow`, `width`, `height`, or `backdrop-filter`.
+- **Compositor-Only:** Animate only `opacity` and `transform` (or lightweight `< 5 KB` visibility-paused 2D Canvas on desktop fine-pointer hero). Never animate `box-shadow` or `backdrop-filter`.
 - **Viewport Pausing & Reduced Motion:** Every non-essential animation MUST honor `@media (prefers-reduced-motion: reduce)` and pause when hidden (`document.hidden` / off-viewport).
-- **Accessible Controls:** Every dropdown, mega-menu, mode tab (`Auto | Meld | Solo`), and interactive diagram node MUST operate via keyboard (`Tab`, `Enter`, `Space`, `Escape`, arrow keys) with visible `2px solid var(--color-brand-cobalt-bright)` focus rings (`outline-offset: 3px`).
+- **Accessible Controls:** Every dropdown, mega-menu, mode tab (`Auto | Meld | Solo`), comparison scrubber (`input[type="range"]`), and interactive diagram node MUST operate via keyboard (`Tab`, `Enter`, `Space`, `Escape`, arrow keys) with visible `2px solid var(--color-brand-cobalt-bright)` focus rings (`outline-offset: 3px`).
 
 ---
 

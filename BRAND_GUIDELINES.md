@@ -43,6 +43,14 @@ Never blur categories across public copy, metadata, diagrams, or assistant respo
 - **Primary Emblem:** `/images/brand/fds-logo.png` — circular cobalt-blue and metallic-silver emblem with bold italic `FDS` and `FORGER — DIGITAL SOLUTIONS` lockup. Preserve exact proportions; never distort, recolor into neon gradients, or stretch.
 - **Browser / Favicon System:** Canonical forged diamond + orbital vector mark (`/favicon.svg?v=fds-r2`, `/favicon.ico?v=fds-r2`, PNG sizes `16–512`, `apple-touch-icon.png`). Preserve versioned links and manifest icons.
 - **Wordmark Lockup in Navigation:** Display `/images/brand/fds-logo.png` paired with clean typographic lockup `Forger Digital Solutions` (`FDS` short form on narrow viewports if required). Never place cluttered taglines inside the header navbar.
+- **Unified Computational Brand Mark Family (`src/components/FlagshipMark.astro`):** Original geometric vector marks inspired by mineral optical geometry (never literal rocks) deployed consistently across navigation mega-menus, flagship heroes, ecosystem diagrams, model cards, and release announcements:
+  - `alexandrite`: Tri-axis converging pleochroic lattice (emerald ↔ violet)
+  - `hackmanite`: Isometric 3D wireframe-to-solid engine cube (ultraviolet ↔ magenta ↔ cobalt)
+  - `cinnabar`: Layered storytelling keyframe apertures + kinetic arc (vermilion ↔ copper)
+  - `jaspilite`: Banded obsidian & crimson tri-bar orchestration mark representing `Auto | Meld | Solo`
+  - `battleverse`: Dual intersecting kinematic vector arcs inside a probability ring (electric cobalt ↔ indigo)
+  - `project-forge`: Concentric orbital research ring around a molten-amber core
+  - `state-lines`: Architectural steel cantilever bridge horizon mark (aged gold)
 
 ---
 

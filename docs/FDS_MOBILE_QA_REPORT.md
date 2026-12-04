@@ -31,9 +31,14 @@ During Round 1 screenshot review (`after-home-390x844-menu-open.png`), opening t
 
 ## 3. Touch Targets, Typography & Interactive Controls on Small Screens
 
-- **Fluid display typography:** `<h1>` scales down gracefully from `64.8px` (`1920px`) to `37.6px` (`360px`–`768px`) with legible `16px` base prose and zero cramped wrapping.
+- **Fluid display typography:** `<h1>` scales dramatically yet legibly from `87.2px` (`1440px`–`2560px`) down to `46.4px` (`360px`–`390px`) with `16px` base prose and zero horizontal overflow (`0px` across all 20 routes).
+- **Mobile battery & motion restraint:** `HeroCanvas.astro` automatically skips the desktop animation loop under `(max-width: 760px)` and `(hover: none)` so mobile browsers render crisp static artwork with zero frame-rate overhead.
 - **Interactive components on mobile:**
-  - `EcosystemGraph`: stacks cleanly into single-column node list + live inspector below.
-  - `JaspiliteWorkbench`: `Auto | Meld | Solo` tablist stays accessible with full-width stacked spec rows.
-  - `Docs`: sticky TOC collapses cleanly above searchable documentation cards; search input fills width comfortably.
-  - `Downloads`: SHA-256 strings wrap safely via `word-break: break-all` alongside accessible `Copy` buttons.
+  - `HackmaniteCompare`: touch-friendly range scrubber and wrapped discipline buttons sit cleanly above the live detail readout.
+  - `CinnabarStage`: 3 storytelling stage tabs stack gracefully without clipping the rooftop concept frame.
+  - `EcosystemGraph`: stacks cleanly into single-column node list with geometric marks + live inspector below.
+  - `JaspiliteWorkbench`: `Auto | Meld | Solo` tablist stays accessible with full-width stacked trace rows; `/products/jaspilite/` collapses cleanly to single column under `1020px`.
+  - `BattleVerseSim`: combat visual + SVG probability envelope stack cleanly above the 3 analytical lens tabs.
+  - `ProjectForgeGraph`: 8-stage interactive rail wraps into a clean 4×2 touch grid under `760px` with full-width spotlight readout below.
+  - `Docs` & `Downloads`: sticky TOC collapses cleanly above searchable documentation cards; SHA-256 strings wrap safely via `word-break: break-all` alongside accessible `Copy` buttons.
+- **Mobile close icon (`Header.astro`):** Anchored hamburger pseudo-elements explicitly at `left: 0` so the expanded drawer renders a symmetrical centered `×` close indicator.

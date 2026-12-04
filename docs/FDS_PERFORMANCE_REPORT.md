@@ -11,26 +11,23 @@ All runtime timings below were measured locally in headless Google Chrome (`1440
 
 ---
 
-## 2. Synthetic Homepage Load Measurements (Local Production `dist/`)
+## 2. Synthetic Homepage Load Measurements (Local Production `dist/` — Round 3 Final)
 
 | Metric | Measured Value (Synthetic Local) | Notes |
 |---|---:|---|
-| `DOMContentLoaded` | `233 ms` | Static HTML + bundled CSS |
-| `loadEventEnd` | `256 ms` | Includes critical fonts & hero image |
-| First Contentful Paint (FCP) | `388 ms` | Self-hosted Fontsource fonts; zero external font round-trips |
-| Largest Contentful Paint (LCP) | `388 ms` | `hero-manifold.webp` pre-prioritized via `loading="eager"` + `fetchpriority="high"` |
-| Total Network Requests (Initial Load) | `15` | Zero third-party ad/analytics scripts |
-| Total Homepage Transfer (uncompressed local HTTP) | `1,599 KB` | Over GitHub Pages Brotli/gzip compression, text & font payloads drop substantially |
+| `DOMContentLoaded` | `428 ms` | Static HTML + bundled CSS |
+| `loadEventEnd` | `431 ms` | Includes critical fonts & hero image |
+| First Contentful Paint (FCP) | `428 ms` | Self-hosted Fontsource fonts; zero external font round-trips |
+| Largest Contentful Paint (LCP) | `428 ms` | `hero-manifold.webp` pre-prioritized via `loading="eager"` + `fetchpriority="high"` |
+| Total Network Requests (Initial Load) | `17` | Zero third-party ad/analytics scripts |
+| Total Homepage Transfer (uncompressed local HTTP) | `1,411 KB` | Lighter than Phase 1 (`1,599 KB`) despite adding interactive capability demos; shrinks substantially under GitHub Pages Brotli/gzip |
 
 ---
 
 ## 3. Production Asset & Bundle Breakdown (`dist/`)
 
 - **Total built static site (`dist/` across 60 pages + legacy media + ZIP archive):** `12 MB`
-- **Global & Homepage CSS (uncompressed):**
-  - `BaseLayout.*.css`: `42 KB`
-  - `index.*.css`: `22 KB`
-- **Client JavaScript:** Zero heavy SPA framework runtime (no React/Vue/Next hydration payload on content pages). Interactive islands (`Header`, `EcosystemGraph`, `JaspiliteWorkbench`, `Docs` search, `News` filter) use lightweight vanilla TypeScript; `KaylaCopilot` script bundle is `66 KB` uncompressed.
+- **Client JavaScript:** Zero heavy SPA framework runtime (no React/Vue/Next hydration payload on content pages). Interactive islands (`Header`, `HeroCanvas`, `HackmaniteCompare`, `CinnabarStage`, `EcosystemGraph`, `JaspiliteWorkbench`, `BattleVerseSim`, `ProjectForgeGraph`, `Docs` search, `News` filter) use tiny vanilla TypeScript modules (`HeroCanvas` < 5 KB, automatically pauses on `document.hidden` and disables on mobile/coarse pointers and `prefers-reduced-motion: reduce`).
 - **Self-Hosted Webfonts:** `Inter Variable`, `Space Grotesk Variable`, `JetBrains Mono Variable`, and `Instrument Serif` served directly from `_astro/` — eliminating external DNS lookups, TLS handshakes, and layout jitter from third-party CDNs.
 
 ---

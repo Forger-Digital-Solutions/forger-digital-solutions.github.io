@@ -19,13 +19,13 @@ During baseline inspection on `main` (`9550949`), two high-severity dependency a
 
 **Fix Applied:**
 - Executed `npm audit fix` to patch root `undici` and `zod` within compatible semver ranges.
-- Added `"undici": ">=7.30.1"` override in `worker/pnpm-workspace.yaml` and refreshed `worker/pnpm-lock.yaml`; verified `npm run worker:build` dry-run passes cleanly.
+- Added `"undici": ">=7.30.1"` and `"ws": ">=8.23.0"` (`GHSA-37g9-w4hg-h9qr` DoS advisory via `wrangler`/`miniflare`) overrides in `worker/pnpm-workspace.yaml` and refreshed `worker/pnpm-lock.yaml`; verified `pnpm --dir worker audit --audit-level high` reports 0 vulnerabilities and `npm run worker:build` dry-run passes cleanly.
 
 ---
 
 ## 2. Static Site & Client Security Controls
 
-- **Zero Inline Eval / Zero Unsafe Dynamic HTML Injection:** Interactive components (`Header.astro`, `EcosystemGraph.astro`, `JaspiliteWorkbench.astro`, `docs/index.astro`, `news/index.astro`) use safe DOM text updates (`textContent`, attribute toggles, `hidden` state) rather than unsanitized `innerHTML` with user input.
+- **Zero Inline Eval / Zero Unsafe Dynamic HTML Injection:** Interactive components (`Header.astro`, `HeroCanvas.astro`, `HackmaniteCompare.astro`, `CinnabarStage.astro`, `BattleVerseSim.astro`, `EcosystemGraph.astro`, `JaspiliteWorkbench.astro`, `ProjectForgeGraph.astro`, `docs/index.astro`, `news/index.astro`) use safe DOM text/attribute/SVG updates (`textContent`, `setAttribute`, `hidden` state) rather than unsanitized `innerHTML` with user input.
 - **External Link Hygiene (`rel="noopener noreferrer"`):** External links opening in new tabs (`target="_blank"`) consistently specify `rel="noopener noreferrer"` to prevent reverse tabnabbing.
 - **Self-Hosted Webfonts (Zero External Font Trackers):** All typography (`Inter Variable`, `Space Grotesk Variable`, `JetBrains Mono Variable`, `Instrument Serif`) is bundled locally via `@fontsource/*` packages, eliminating Google Fonts network requests and third-party IP disclosure.
 - **Binary Download Verification:** Every public package on `/downloads/`, `/releases/`, `/forged`, and `/forgerems/` publishes exact 64-character SHA-256 digests and explicitly discloses unsigned prerelease SmartScreen behavior.
