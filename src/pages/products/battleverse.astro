@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
-import SpecimenMedia from '../../components/SpecimenMedia.astro';
+import BattleVerseSim from '../../components/BattleVerseSim.astro';
 import { getRegistryEntry, flagshipAppsData } from '../../data/registry';
 
 const entry = getRegistryEntry('battleverse');
@@ -30,6 +31,7 @@ const simFields = [
   <header class="bv-hero" data-accent="battleverse">
     <div class="bv-hero__copy">
       <div class="meta-bar">
+        <FlagshipMark id="battleverse" size={28} />
         <span class="page-eyebrow">FDS Applications · Fictional Intelligence</span>
         <StatusPill status={entry.development_status} />
       </div>
@@ -43,13 +45,7 @@ const simFields = [
       </div>
     </div>
     <div class="bv-hero__visual">
-      <SpecimenMedia
-        src={bvData.image!}
-        mobileSrc={bvData.imageSm}
-        alt={bvData.imageAlt!}
-        label={bvData.imageLabel!}
-        eager
-      />
+      <BattleVerseSim />
     </div>
   </header>
 

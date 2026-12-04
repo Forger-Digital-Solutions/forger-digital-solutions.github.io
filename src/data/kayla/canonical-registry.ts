@@ -84,7 +84,28 @@ export const CANONICAL_INTERNAL_ROUTES = [
   '/community-impact',
   '/faq',
   '/privacy',
-  '/terms'
+  '/terms',
+  '/models/',
+  '/models/alexandrite/',
+  '/models/hackmanite/',
+  '/models/cinnabar/',
+  '/model-cards/',
+  '/evaluations/',
+  '/products/',
+  '/products/jaspilite/',
+  '/products/battleverse/',
+  '/research/',
+  '/research/project-forge/',
+  '/developers/',
+  '/docs/',
+  '/downloads/',
+  '/releases/',
+  '/studio/',
+  '/studio/state-lines/',
+  '/company/',
+  '/news/',
+  '/trust/',
+  '/contact/'
 ] as const;
 
 /** Canonical external links verified against siteConfig and product records. */

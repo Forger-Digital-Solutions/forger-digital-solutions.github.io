@@ -1,0 +1,248 @@
+---
+/**
+ * Cinnabar interactive creative-production stage showcase.
+ * Guides visitors across storytelling, manga paneling, keyframe direction,
+ * and Cinnabar Oracle canonical analysis over the original rooftop study.
+ */
+interface Stage {
+  id: string;
+  step: string;
+  label: string;
+  title: string;
+  summary: string;
+  focusLeft: number;
+  focusWidth: number;
+}
+
+const stages: Stage[] = [
+  {
+    id: 'manga',
+    step: '01',
+    label: 'Manga & Storyboards',
+    title: 'Linework rhythm, panel flow, and visual pacing',
+    summary: 'Built to reason about panel composition, page turns, silhouette readability, and narrative momentum for original manga and animated storyboards.',
+    focusLeft: 2,
+    focusWidth: 46,
+  },
+  {
+    id: 'keyframe',
+    step: '02',
+    label: 'Keyframe & Cinema',
+    title: 'From rough layout to atmospheric keyframe direction',
+    summary: 'Supports color-script planning, lighting mood, camera staging, and shot continuity across long-form animation pipelines (paired with dedicated external rendering tools).',
+    focusLeft: 48,
+    focusWidth: 50,
+  },
+  {
+    id: 'oracle',
+    step: '03',
+    label: 'Cinnabar Oracle',
+    title: 'Canonical memory and deep narrative intelligence',
+    summary: 'Documented Oracle text lineages (v1–v4.1) track character lore, series continuity, and evidence-grounded fictional analysis across expansive story worlds.',
+    focusLeft: 24,
+    focusWidth: 52,
+  },
+];
+---
+
+<div class="cin-stage" data-cin-stage>
+  <div class="cin-stage__frame">
+    <picture class="cin-stage__media">
+      <source media="(max-width: 760px)" srcset="/images/forge/cinnabar-animation-sm.webp" type="image/webp" />
+      <img
+        src="/images/forge/cinnabar-animation.webp"
+        alt="Original hand-drawn manga storyboard panels transitioning seamlessly into a finished nocturnal rooftop anime keyframe"
+        width="1600"
+        height="893"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+    <div class="cin-stage__bracket" data-cin-bracket style="left: 48%; width: 50%;" aria-hidden="true">
+      <span class="cin-stage__tag" data-cin-tag>02 · Keyframe &amp; Cinema</span>
+    </div>
+  </div>
+
+  <div class="cin-stage__bar" role="tablist" aria-label="Cinnabar storytelling stages">
+    {stages.map((st, idx) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={idx === 1 ? 'true' : 'false'}
+        class:list={['cin-tab', idx === 1 && 'is-active']}
+        data-cin-tab={st.id}
+        data-step={st.step}
+        data-label={st.label}
+        data-title={st.title}
+        data-summary={st.summary}
+        data-left={st.focusLeft}
+        data-width={st.focusWidth}
+      >
+        <span class="cin-tab__step">{st.step}</span>
+        <span class="cin-tab__label">{st.label}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="cin-stage__copy" aria-live="polite">
+    <h4 data-cin-title>{stages[1].title}</h4>
+    <p data-cin-summary>{stages[1].summary}</p>
+    <p class="cin-stage__caption">
+      Original concept artwork · Cinnabar Oracle models are text specialists, not native video generators
+    </p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cin-stage]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cin-tab]'));
+    const bracket = root.querySelector<HTMLElement>('[data-cin-bracket]');
+    const tag = root.querySelector<HTMLElement>('[data-cin-tag]');
+    const titleEl = root.querySelector<HTMLElement>('[data-cin-title]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-cin-summary]');
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (bracket) {
+          bracket.style.left = `${btn.dataset.left || 48}%`;
+          bracket.style.width = `${btn.dataset.width || 50}%`;
+        }
+        if (tag) tag.textContent = `${btn.dataset.step || ''} · ${btn.dataset.label || ''}`;
+        if (titleEl) titleEl.textContent = btn.dataset.title || '';
+        if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
+      });
+    });
+  });
+</script>
+
+<style>
+  .cin-stage {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .cin-stage__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid rgba(242, 106, 94, 0.28);
+    border-radius: var(--radius-lg);
+    background: var(--color-recessed);
+  }
+
+  .cin-stage__media,
+  .cin-stage__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cin-stage__bracket {
+    position: absolute;
+    top: 6%;
+    bottom: 6%;
+    border: 1.5px solid rgba(242, 106, 94, 0.72);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 9999px rgba(8, 9, 12, 0.34);
+    transition: left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .cin-stage__tag {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.75rem;
+    padding: 0.24rem 0.55rem;
+    border: 1px solid rgba(242, 106, 94, 0.45);
+    border-radius: var(--radius-xs);
+    background: rgba(8, 9, 12, 0.84);
+    color: #ffd5d0;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .cin-stage__bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .cin-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.68rem 0.85rem;
+    border: 1px solid var(--color-border-structural);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .cin-tab:hover {
+    color: var(--color-text);
+    border-color: rgba(242, 106, 94, 0.5);
+  }
+
+  .cin-tab.is-active {
+    background: rgba(242, 106, 94, 0.12);
+    border-color: var(--accent-cinnabar);
+    color: var(--color-text);
+  }
+
+  .cin-tab__step {
+    color: var(--accent-cinnabar);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .cin-tab__label {
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .cin-stage__copy h4 {
+    margin: 0 0 0.35rem;
+    font-size: 1.02rem;
+    letter-spacing: -0.015em;
+  }
+
+  .cin-stage__copy p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.89rem;
+    line-height: 1.62;
+  }
+
+  .cin-stage__caption {
+    margin-top: 0.6rem !important;
+    color: var(--color-text-subtle) !important;
+    font-family: var(--font-mono);
+    font-size: 0.68rem !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    .cin-stage__bar {
+      grid-template-columns: 1fr;
+    }
+    .cin-stage__bracket {
+      display: none;
+    }
+  }
+</style>

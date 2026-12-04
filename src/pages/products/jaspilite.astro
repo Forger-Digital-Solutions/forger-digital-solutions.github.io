@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import JaspiliteWorkbench from '../../components/JaspiliteWorkbench.astro';
 import { getRegistryEntry, flagshipAppsData } from '../../data/registry';
@@ -29,31 +30,24 @@ const capabilities = [
   <header class="jasp-hero" data-accent="jaspilite">
     <div class="jasp-hero__copy">
       <div class="meta-bar">
+        <FlagshipMark id="jaspilite" size={28} />
         <span class="page-eyebrow">FDS Applications · Autonomous Software Engineering</span>
         <StatusPill status={entry.development_status} />
       </div>
       <h1 class="page-title">Jaspilite</h1>
       <p class="jasp-tagline">Your intelligence. One development workspace.</p>
       <p class="page-description">
-        An autonomous AI development and multi-agent orchestration platform engineered for real repository work — planning, coding, debugging, testing, and model routing inside one black-and-crimson governed developer workspace.
+        An autonomous AI development and multi-agent orchestration platform engineered for real repository work — planning, coding, debugging, testing, and model routing inside one obsidian-and-crimson governed developer workspace.
       </p>
       <div class="fds-callout">
         <strong>Availability &amp; Build Honesty:</strong> Jaspilite is in active platform development. Private unsigned desktop builds remain unpublished until installer verification and signing policies are cleared by the owner. No fabricated UI screenshots are used on this page.
       </div>
     </div>
-  </header>
 
-  <section class="page-section page-section--tight" aria-labelledby="modes-heading">
-    <div class="fds-section-head">
-      <div class="fds-section-head__copy">
-        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Operating Modes</p>
-        <h2 id="modes-heading">Three explicit modes: Auto, Meld, and Solo.</h2>
-        <p>Select a mode below to inspect how Jaspilite structures model routing, concurrency, and human governance.</p>
-      </div>
+    <div class="jasp-hero__demo" id="modes-heading">
+      <JaspiliteWorkbench />
     </div>
-
-    <JaspiliteWorkbench />
-  </section>
+  </header>
 
   <section class="page-section page-section--surface" aria-labelledby="jasp-cap-heading">
     <div class="fds-section-head">
@@ -116,7 +110,13 @@ const capabilities = [
 </BaseLayout>
 
 <style>
-  .jasp-hero { max-width: 56rem; padding: clamp(2.5rem, 5vw, 4rem) 0 2rem; }
+  .jasp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+    gap: 2.5rem;
+    align-items: center;
+    padding: clamp(2.25rem, 4.5vw, 3.75rem) 0 3rem;
+  }
   .meta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.75rem; }
   .meta-bar .page-eyebrow { margin: 0; }
   .jasp-tagline { margin: 0.45rem 0 0; color: #f87171; font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; }
@@ -146,5 +146,6 @@ const capabilities = [
   .migration-box h3 { margin: 0 0 0.4rem; font-size: 1rem; }
   .migration-box p { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.62; }
 
+  @media (max-width: 1020px) { .jasp-hero { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .cap-grid { grid-template-columns: 1fr; } }
 </style>

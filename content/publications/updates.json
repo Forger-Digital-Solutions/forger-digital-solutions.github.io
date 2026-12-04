@@ -26,7 +26,7 @@
       "date": "2026-08-29",
       "category": "Product Updates",
       "title": "CodeForge v0.2.0: Free-First Engineering & ForgeZero Boundaries",
-      "summary": "How CodeForge enforces fail-closed zero-cost routing and controlled tool execution across repositories. Installer downloads are currently paused while the release updates.",
+      "summary": "How CodeForge enforces strict zero-cost model routing and controlled tool execution across repositories. Installer downloads are currently paused while the release updates.",
       "readingTime": "5 min read",
       "related": ["CodeForge"],
       "href": "/notes/codeforge-v0-2-free-first-engineering"

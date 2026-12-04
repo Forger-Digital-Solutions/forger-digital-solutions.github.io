@@ -1,0 +1,228 @@
+---
+/**
+ * Lightweight, accessible interactive computational convergence field for the
+ * full-bleed FDS hero. Renders smooth harmonic trajectories inspired by
+ * multi-specialist convergence on obsidian, responding subtly to fine pointers
+ * while pausing cleanly when hidden and disabling under prefers-reduced-motion.
+ */
+---
+
+<div class="hero-field" aria-hidden="true">
+  <picture class="hero-field__static">
+    <source media="(max-width: 760px)" srcset="/images/forge/hero-manifold-sm.webp" type="image/webp" />
+    <img
+      src="/images/forge/hero-manifold.webp"
+      alt=""
+      width="1600"
+      height="893"
+      loading="eager"
+      fetchpriority="high"
+      decoding="sync"
+    />
+  </picture>
+  <canvas class="hero-field__canvas" data-hero-canvas></canvas>
+  <div class="hero-field__scrim"></div>
+</div>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+  if (canvas) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(pointer: fine)');
+    const ctx = canvas.getContext('2d');
+
+    if (ctx && !prefersReduced.matches) {
+      let width = 0;
+      let height = 0;
+      let rafId = 0;
+      let running = false;
+      let time = 0;
+      let targetX = 0.72;
+      let targetY = 0.48;
+      let focusX = 0.72;
+      let focusY = 0.48;
+
+      const streams = [
+        { color: '16, 185, 129', amp: 0.14, freq: 1.6, phase: 0.0, yBase: 0.22, alpha: 0.34 },
+        { color: '16, 185, 129', amp: 0.1, freq: 2.1, phase: 1.2, yBase: 0.34, alpha: 0.22 },
+        { color: '168, 85, 247', amp: 0.16, freq: 1.4, phase: 2.4, yBase: 0.56, alpha: 0.32 },
+        { color: '139, 92, 246', amp: 0.11, freq: 2.0, phase: 3.1, yBase: 0.68, alpha: 0.22 },
+        { color: '242, 106, 94', amp: 0.13, freq: 1.5, phase: 4.3, yBase: 0.78, alpha: 0.24 },
+        { color: '212, 218, 228', amp: 0.08, freq: 1.8, phase: 5.2, yBase: 0.46, alpha: 0.26 },
+        { color: '111, 160, 255', amp: 0.12, freq: 1.3, phase: 0.7, yBase: 0.62, alpha: 0.22 },
+      ];
+
+      const resize = () => {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(1, Math.floor(rect.width));
+        height = Math.max(1, Math.floor(rect.height));
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      const drawFrame = () => {
+        ctx.clearRect(0, 0, width, height);
+
+        // Smooth pointer easing
+        focusX += (targetX - focusX) * 0.045;
+        focusY += (targetY - focusY) * 0.045;
+
+        const focalPxX = width * focusX;
+        const focalPxY = height * focusY;
+
+        // Subtle focal convergence glow
+        const glow = ctx.createRadialGradient(focalPxX, focalPxY, 4, focalPxX, focalPxY, Math.min(width, height) * 0.34);
+        glow.addColorStop(0, 'rgba(212, 218, 228, 0.13)');
+        glow.addColorStop(0.35, 'rgba(16, 185, 129, 0.07)');
+        glow.addColorStop(0.7, 'rgba(139, 92, 246, 0.04)');
+        glow.addColorStop(1, 'rgba(8, 9, 12, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        // Draw multi-layered converging trajectories
+        const steps = 64;
+        for (let s = 0; s < streams.length; s++) {
+          const st = streams[s];
+          for (let sub = -1; sub <= 1; sub++) {
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const x = width * (0.28 + t * 0.76);
+              const baseY = height * (st.yBase + sub * 0.025);
+              const wave = Math.sin(t * Math.PI * st.freq + time * 0.55 + st.phase + sub * 0.35) * height * st.amp * (1 - Math.abs(t - 0.58) * 1.1);
+              // Pinch gently toward the convergence focal point near x = focusX
+              const dist = Math.abs(x - focalPxX) / Math.max(width * 0.38, 1);
+              const pull = Math.exp(-dist * dist * 2.2);
+              const y = (baseY + wave) * (1 - pull * 0.76) + focalPxY * (pull * 0.76);
+
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = `rgba(${st.color}, ${sub === 0 ? st.alpha : st.alpha * 0.45})`;
+            ctx.lineWidth = sub === 0 ? 1.15 : 0.75;
+            ctx.stroke();
+          }
+        }
+
+        // Crisp lattice nodes along convergence meridian
+        for (let n = 0; n < 5; n++) {
+          const angle = time * 0.25 + (n * Math.PI * 2) / 5;
+          const nx = focalPxX + Math.cos(angle) * (42 + n * 16);
+          const ny = focalPxY + Math.sin(angle) * (24 + n * 10);
+          ctx.beginPath();
+          ctx.arc(nx, ny, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(244, 245, 247, 0.55)';
+          ctx.fill();
+        }
+      };
+
+      const tick = () => {
+        if (!running) return;
+        time += 0.012;
+        drawFrame();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        if (running || document.hidden || prefersReduced.matches) return;
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const stop = () => {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+      };
+
+      resize();
+      drawFrame();
+
+      // Animate on fine-pointer desktop only; render crisp static frame on coarse/mobile devices
+      if (finePointer.matches) {
+        start();
+        const heroEl = canvas.closest('.hero-stage');
+        heroEl?.addEventListener('pointermove', (ev) => {
+          const e = ev as PointerEvent;
+          if (e.pointerType !== 'mouse') return;
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const nx = (e.clientX - rect.left) / rect.width;
+          const ny = (e.clientY - rect.top) / rect.height;
+          targetX = 0.64 + (nx - 0.5) * 0.16;
+          targetY = 0.46 + (ny - 0.5) * 0.14;
+        }, { passive: true });
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        drawFrame();
+      }, { passive: true });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else if (finePointer.matches) start();
+      });
+
+      prefersReduced.addEventListener('change', (ev) => {
+        if (ev.matches) {
+          stop();
+          ctx.clearRect(0, 0, width, height);
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .hero-field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero-field__static,
+  .hero-field__static img,
+  .hero-field__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .hero-field__static img {
+    object-fit: cover;
+    object-position: 78% center;
+    opacity: 0.72;
+  }
+
+  .hero-field__canvas {
+    opacity: 0.92;
+  }
+
+  .hero-field__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(95deg, #08090c 0%, rgba(8, 9, 12, 0.92) 34%, rgba(8, 9, 12, 0.42) 66%, rgba(8, 9, 12, 0.18) 100%),
+      linear-gradient(180deg, rgba(8, 9, 12, 0.35) 0%, rgba(8, 9, 12, 0) 24%, rgba(8, 9, 12, 0.55) 82%, #08090c 100%);
+  }
+
+  @media (max-width: 760px) {
+    .hero-field__canvas {
+      display: none;
+    }
+    .hero-field__static img {
+      opacity: 0.48;
+      object-position: center;
+    }
+    .hero-field__scrim {
+      background: linear-gradient(180deg, rgba(8, 9, 12, 0.72) 0%, rgba(8, 9, 12, 0.88) 58%, #08090c 100%);
+    }
+  }
+</style>

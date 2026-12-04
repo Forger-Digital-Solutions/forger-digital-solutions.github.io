@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
-import SpecimenMedia from '../../components/SpecimenMedia.astro';
 import { getRegistryEntry } from '../../data/registry';
 
 const entry = getRegistryEntry('state-lines');
@@ -30,35 +30,46 @@ const pillars = [
   description="State Lines is Forger Digital Solutions' original AAA-ambition open-world organized-crime game inspired by New York, New Jersey, and Pennsylvania. Currently in preproduction."
   accent="state-lines"
 >
-  <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="/">Home</a><span aria-hidden="true">/</span>
-    <a href="/studio/">Studio</a><span aria-hidden="true">/</span>
-    <span aria-current="page">State Lines</span>
-  </nav>
-
-  <header class="page-head sl-head">
-    <div class="sl-meta">
-      <p class="page-eyebrow">FDS Original Productions // Flagship Title</p>
-      <StatusPill status={entry.development_status} label="Preproduction · Private Development" tone="private" />
+  <section class="sl-cinema" aria-labelledby="sl-title">
+    <div class="sl-cinema__bg">
+      <picture>
+        <source media="(max-width: 760px)" srcset="/images/forge/state-lines-concept-sm.webp" type="image/webp" />
+        <img
+          src="/images/forge/state-lines-concept.webp"
+          alt="Cinematic charcoal and aged-gold atmospheric concept artwork showing a rain-slicked industrial bridge, freight corridor, and distant skyline"
+          width="1600"
+          height="893"
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+        />
+      </picture>
+      <div class="sl-cinema__scrim"></div>
     </div>
-    <h1 class="sl-title">State Lines</h1>
-    <p class="sl-subtitle">Across every river, bridge, and jurisdiction, someone owns the road.</p>
-    <p class="page-description">
-      An original AAA-ambition open-world organized-crime drama inspired by the interconnected corridors of New York, New Jersey, and Pennsylvania. Currently in early preproduction and world-architecture development inside Forger Digital Solutions.
-    </p>
-  </header>
 
-  <section class="page-section page-section--tight" aria-labelledby="sl-concept-title">
-    <h2 id="sl-concept-title" class="sr-only">Atmospheric Concept Direction</h2>
-    <SpecimenMedia
-      src="/images/forge/state-lines-concept.webp"
-      mobileSrc="/images/forge/state-lines-concept-sm.webp"
-      alt="Cinematic charcoal and aged-gold atmospheric concept artwork showing a rain-slicked industrial bridge, freight corridor, and distant skyline"
-      label="Concept Art — Work in Progress (Not Gameplay)"
-      caption="Atmospheric tone study created for public presentation of State Lines. Does not depict final in-engine graphics or gameplay."
-      eager={true}
-      aspect="21/9"
-    />
+    <div class="sl-cinema__inner">
+      <nav class="breadcrumbs sl-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/studio/">Studio</a><span aria-hidden="true">/</span>
+        <span aria-current="page">State Lines</span>
+      </nav>
+
+      <header class="sl-head">
+        <div class="sl-meta">
+          <FlagshipMark id="state-lines" size={28} />
+          <p class="page-eyebrow">FDS Original Productions · Flagship Title</p>
+          <StatusPill status={entry.development_status} label="Preproduction · Private Development" tone="private" />
+        </div>
+        <h1 id="sl-title" class="sl-title">State Lines</h1>
+        <p class="sl-subtitle">Across every river, bridge, and jurisdiction, someone owns the road.</p>
+        <p class="page-description sl-desc">
+          An original AAA-ambition open-world organized-crime drama inspired by the interconnected corridors of New York, New Jersey, and Pennsylvania. Currently in early preproduction and world-architecture development inside Forger Digital Solutions.
+        </p>
+        <p class="sl-concept-credit">
+          <strong>Concept Art — Work in Progress (Not Gameplay).</strong> Atmospheric tone study created for public presentation; does not depict final in-engine graphics.
+        </p>
+      </header>
+    </div>
   </section>
 
   <section class="page-section page-section--surface" aria-labelledby="sl-pillars-title">
@@ -114,26 +125,73 @@ const pillars = [
 </BaseLayout>
 
 <style>
-  .sl-head { max-width: 56rem; }
-  .sl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.75rem; }
+  .sl-cinema {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: clamp(34rem, 72vh, 46rem);
+    display: flex;
+    align-items: stretch;
+    background: #0a0908;
+    overflow: hidden;
+  }
+  .sl-cinema__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .sl-cinema__bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+  }
+  .sl-cinema__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(10, 9, 8, 0.45) 0%, rgba(10, 9, 8, 0.52) 40%, rgba(10, 9, 8, 0.94) 100%),
+      linear-gradient(95deg, rgba(10, 9, 8, 0.88) 0%, rgba(10, 9, 8, 0.48) 54%, rgba(10, 9, 8, 0.14) 100%);
+  }
+  .sl-cinema__inner {
+    position: relative;
+    z-index: 2;
+    width: min(calc(100% - 2.5rem), var(--content-width));
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: clamp(3rem, 6vw, 4.75rem);
+  }
+  .sl-head { max-width: 52rem; padding-top: clamp(3rem, 7vw, 5.5rem); }
+  .sl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.9rem; }
   .sl-meta .page-eyebrow { margin: 0; }
   .sl-title {
     margin: 0;
     font-family: var(--font-serif);
     font-weight: 400;
-    font-size: clamp(3.1rem, 7.2vw, 5.75rem);
-    line-height: 0.96;
+    font-size: clamp(3.6rem, 8vw, 6.8rem);
+    line-height: 0.94;
     letter-spacing: -0.02em;
-    color: var(--color-text);
+    color: #f6efe2;
   }
   .sl-subtitle {
-    margin: 0.85rem 0 0;
+    margin: 0.9rem 0 0;
     color: var(--accent-state-lines);
     font-family: var(--font-serif);
     font-style: italic;
-    font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
     line-height: 1.3;
   }
+  .sl-desc { color: #d8d0c3; }
+  .sl-concept-credit {
+    margin: 1.65rem 0 0;
+    color: #ada291;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.55;
+  }
+  .sl-concept-credit strong { color: #e2cb9d; }
 
   .sl-pillars {
     display: grid;

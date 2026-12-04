@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import SpecimenMedia from '../../components/SpecimenMedia.astro';
 import ModelCardPanel from '../../components/ModelCardPanel.astro';
@@ -31,6 +32,7 @@ const readinessTiers = [
   <header class="model-hero" data-accent="alexandrite">
     <div class="model-hero__copy">
       <div class="hero-badges">
+        <FlagshipMark id="alexandrite" size={28} />
         <span class="page-eyebrow">FDS Intelligence · Flagship Research Program</span>
         <StatusPill status={entry.development_status} />
       </div>
@@ -151,6 +153,10 @@ const readinessTiers = [
 
   .model-hero .fds-callout {
     margin-top: 1.5rem;
+  }
+
+  .model-hero :global(img) {
+    filter: brightness(1.24) contrast(1.08);
   }
 
   .conv-grid {

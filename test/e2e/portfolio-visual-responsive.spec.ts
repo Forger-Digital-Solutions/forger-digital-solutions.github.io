@@ -40,6 +40,32 @@ test.describe('Operation Digital Forge visual & interactive system', () => {
     await expect(bench.locator('#jasp-panel-meld')).toBeHidden();
   });
 
+  test('interactive Frontier capability showcases respond cleanly to user controls', async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem('fds_support_dismissed_at', String(Date.now())); } catch {}
+    });
+    await page.goto('/');
+
+    // Hackmanite wireframe-to-PBR discipline selector & scrubber
+    await page.locator('[data-hack-tab="topology"]').click();
+    await expect(page.locator('[data-hack-focus]')).toContainText('Clean geometry');
+    await page.locator('[data-hack-range]').fill('70');
+    await page.locator('[data-hack-range]').dispatchEvent('input');
+    await expect(page.locator('[data-hack-veil]')).toHaveCSS('width', /.+/);
+
+    // Cinnabar interactive storytelling stage explorer
+    await page.locator('[data-cin-tab="oracle"]').click();
+    await expect(page.locator('[data-cin-title]')).toContainText('Canonical memory');
+
+    // BattleVerse analytical lens explorer
+    await page.locator('[data-bv-tab="physics"]').click();
+    await expect(page.locator('[data-bv-headline]')).toContainText('Energy, velocity, and durability');
+
+    // Project Forge interactive 8-stage progression rail
+    await page.locator('[data-pf-stage="6"]').click();
+    await expect(page.locator('[data-pf-title]')).toContainText('Task Evaluation');
+  });
+
   test('documentation hub filters guides in real time without page reload', async ({ page }) => {
     await page.goto('/docs/');
     const input = page.locator('#docs-filter-input');

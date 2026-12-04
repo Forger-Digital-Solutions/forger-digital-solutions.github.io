@@ -1,5 +1,6 @@
 ---
 import { getRegistryEntry, statusDisplayLabels, availabilityDisplayLabels } from '../data/registry';
+import FlagshipMark from './FlagshipMark.astro';
 
 interface EcoNodeDetail {
   id: string;
@@ -44,59 +45,59 @@ const buildNode = (
 const nodes: EcoNodeDetail[] = [
   buildNode(
     'project-forge',
-    'FDS Research · Infrastructure Foundation',
+    'FDS Research · Permanent Laboratory',
     '#e59f2a',
     'Research that becomes capability.',
-    'Supplies source verification, engineering experiments, retrieval indices, dataset-eligibility gates, and independent evaluation to Hackmanite, Cinnabar, and future Alexandrite work.',
-    'Project Forge is shared research infrastructure — not a public inference model. Research archives are never conflated with cleared training datasets.'
+    'Powers Hackmanite, Cinnabar, and future Alexandrite work with verified domain knowledge, experiments, datasets, and independent testing.',
+    'Shared research infrastructure across FDS—not a public chat model.'
   ),
   buildNode(
     'hackmanite',
-    'FDS Intelligence · Specialist Model Family',
+    'FDS Intelligence · Gaming AI',
     '#a855f7',
     'Intelligence built for games.',
-    'Built atop Project Forge game-engineering research. Planned specialist lineup (Prime on Qwen/Qwen3.8-27B; Reasoning on openai/gpt-oss-120b) is a future teacher stream for Alexandrite.',
-    'Adapted open-weight foundations, not from-scratch foundation models. Base model availability does not imply completed FDS fine-tuning.'
+    'Draws on Project Forge game-engineering research. Planned Prime (Qwen/Qwen3.8-27B) and Reasoning (openai/gpt-oss-120b) models feed long-term Alexandrite convergence.',
+    'Specialized open-weight fine-tuning program—planned training, not yet publicly released.'
   ),
   buildNode(
     'cinnabar',
-    'FDS Intelligence · Specialist Model Family',
-    '#e04338',
+    'FDS Intelligence · Storytelling AI',
+    '#f26a5e',
     'Intelligence for the art of storytelling.',
-    'Built atop Project Forge anime, manga, animation, and narrative research. Oracle text lineages (v1–v4.1 documented) support Forge BattleVerse analysis and future Alexandrite distillation.',
-    'Cinnabar Oracle models are text-based analytical specialists — NOT native video/animation generators and NOT the name of the BattleVerse application.'
+    'Grounded in anime, manga, and animation craft. Documented Oracle text lineages (v1–v4.1) connect with Forge BattleVerse and inform long-term Alexandrite research.',
+    'Cinnabar Oracle models are text specialists, not native video generators.'
   ),
   buildNode(
     'alexandrite',
-    'FDS Intelligence · Collective Intelligence Vision',
+    'FDS Intelligence · Flagship Vision',
     '#10b981',
     'Intelligence, converged.',
-    'Long-term research program targeting multi-teacher distillation from independently verified Hackmanite and Cinnabar specialists — never naive unverified weight merging.',
-    'Research vision only. No collective model has completed training, no public endpoint exists, and independent applications do NOT depend on Alexandrite.'
+    'Long-term research vision bringing verified mastery from Hackmanite, Cinnabar, and Project Forge together into unified collective intelligence.',
+    'Active research vision—not yet trained or publicly deployed.'
   ),
   buildNode(
     'jaspilite',
-    'FDS Applications · Autonomous Development',
-    '#dc2626',
+    'FDS Applications · Development Platform',
+    '#f87171',
     'Your intelligence. One development workspace.',
-    'Independent desktop & orchestration platform operating in Auto, Meld, and Solo modes across local models and user-provided subscriptions. Supersedes legacy Forge Control branding.',
-    'Standalone engineering application — not a foundation model and does not require Alexandrite. Private builds remain unpublished until certified.'
+    'Standalone autonomous engineering workspace running Auto, Meld, and Solo modes across local runtimes and your connected AI providers.',
+    'Independent software platform—works without Alexandrite. Supersedes earlier Forge Control naming.'
   ),
   buildNode(
     'battleverse',
-    'FDS Applications · Fictional Intelligence',
+    'FDS Applications · Fictional Simulation',
     '#3b82f6',
     'Beyond opinion. Built on evidence.',
-    'Independent simulation and evidence-auditing platform architected to integrate with Cinnabar Oracle text models while running physics and statistical uncertainty models separately.',
-    'Standalone application — not the Cinnabar model family. Simulation outputs model stated assumptions, not objective canonical facts.'
+    'Standalone fictional research and combat simulation platform designed to pair Cinnabar Oracle analysis with physics and probability models.',
+    'Independent application—produces probabilistic analytical models, not objective canonical facts.'
   ),
   buildNode(
     'state-lines',
-    'FDS Original Productions · Entertainment Studio',
+    'FDS Original Productions · Open-World Game',
     '#c5a059',
-    'Original AAA-ambition open-world narrative.',
-    'Original NY/NJ/PA organized-crime open-world game production informed over time by FDS game-engineering and creative tooling alongside Dead Trails West.',
-    'Original game in preproduction / private development — not an AI model, no announced release date, and concept art is never gameplay.'
+    'Original AAA-ambition open-world drama.',
+    'Original NY/NJ/PA organized-crime game world shaped over time by FDS game engineering and creative production craft.',
+    'Original game in early preproduction—concept art is work in progress, not gameplay.'
   ),
 ];
 
@@ -106,12 +107,11 @@ const initialNode = nodes[3]; // Alexandrite selected by default
 <section class="eco-arch" aria-labelledby="eco-arch-title">
   <div class="eco-arch__head">
     <div>
-      <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>FDS Ecosystem Architecture</p>
-      <h2 id="eco-arch-title">Interconnected research. Clear system boundaries.</h2>
+      <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>The FDS Ecosystem</p>
+      <h2 id="eco-arch-title">One connected vision. Seven distinct creations.</h2>
     </div>
     <p class="eco-arch__intro">
-      Select any node to inspect its role, verified development status, and exact architectural boundary.
-      Connected streams represent research, retrieval, and planned distillation pathways — never unverified weight merging or hidden dependencies.
+      Select any technology to see how our research lab, specialized model families, developer software, and original game studio reinforce each other—without blurring what each system is today.
     </p>
   </div>
 
@@ -120,20 +120,20 @@ const initialNode = nodes[3]; // Alexandrite selected by default
       <svg class="eco-svg" viewBox="0 0 760 450" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="grad-forge-hack" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e59f2a" stop-opacity="0.7" />
-            <stop offset="100%" stop-color="#a855f7" stop-opacity="0.7" />
+            <stop offset="0%" stop-color="#e59f2a" stop-opacity="0.78" />
+            <stop offset="100%" stop-color="#a855f7" stop-opacity="0.78" />
           </linearGradient>
           <linearGradient id="grad-forge-cin" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e59f2a" stop-opacity="0.7" />
-            <stop offset="100%" stop-color="#e04338" stop-opacity="0.7" />
+            <stop offset="0%" stop-color="#e59f2a" stop-opacity="0.78" />
+            <stop offset="100%" stop-color="#f26a5e" stop-opacity="0.78" />
           </linearGradient>
           <linearGradient id="grad-hack-alex" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.65" />
-            <stop offset="100%" stop-color="#10b981" stop-opacity="0.75" />
+            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.82" />
           </linearGradient>
           <linearGradient id="grad-cin-alex" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#e04338" stop-opacity="0.65" />
-            <stop offset="100%" stop-color="#10b981" stop-opacity="0.75" />
+            <stop offset="0%" stop-color="#f26a5e" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.82" />
           </linearGradient>
         </defs>
 
@@ -142,27 +142,27 @@ const initialNode = nodes[3]; // Alexandrite selected by default
         <line x1="24" y1="246" x2="478" y2="246" stroke="#20242e" stroke-dasharray="3 5" />
         <line x1="500" y1="24" x2="500" y2="426" stroke="#20242e" />
 
-        <!-- Research & Planned Distillation Paths (Left intelligence spine) -->
-        <path d="M 250 78 C 250 116, 138 112, 138 148" fill="none" stroke="url(#grad-forge-hack)" stroke-width="1.6" />
-        <path d="M 250 78 C 250 116, 362 112, 362 148" fill="none" stroke="url(#grad-forge-cin)" stroke-width="1.6" />
-        <path d="M 138 220 C 138 265, 224 275, 240 302" fill="none" stroke="url(#grad-hack-alex)" stroke-width="1.6" stroke-dasharray="5 4" />
-        <path d="M 362 220 C 362 265, 276 275, 260 302" fill="none" stroke="url(#grad-cin-alex)" stroke-width="1.6" stroke-dasharray="5 4" />
+        <!-- Research & Planned Convergence Paths -->
+        <path class="eco-flow" d="M 250 78 C 250 116, 138 112, 138 148" fill="none" stroke="url(#grad-forge-hack)" stroke-width="1.75" />
+        <path class="eco-flow" d="M 250 78 C 250 116, 362 112, 362 148" fill="none" stroke="url(#grad-forge-cin)" stroke-width="1.75" />
+        <path class="eco-flow eco-flow--planned" d="M 138 220 C 138 265, 224 275, 240 302" fill="none" stroke="url(#grad-hack-alex)" stroke-width="1.6" stroke-dasharray="5 5" />
+        <path class="eco-flow eco-flow--planned" d="M 362 220 C 362 265, 276 275, 260 302" fill="none" stroke="url(#grad-cin-alex)" stroke-width="1.6" stroke-dasharray="5 5" />
 
-        <!-- Optional integration link: Cinnabar Oracle -> Forge BattleVerse (dotted = API/model integration, not identity) -->
-        <path d="M 454 184 C 488 184, 496 232, 528 232" fill="none" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3 4" />
+        <!-- Optional integration link: Cinnabar Oracle -> Forge BattleVerse -->
+        <path class="eco-flow eco-flow--planned" d="M 454 184 C 488 184, 496 232, 528 232" fill="none" stroke="#3b82f6" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="4 5" />
 
-        <!-- Subtle directional dots -->
+        <!-- Subtle directional nodes -->
         <circle cx="250" cy="78" r="3" fill="#e59f2a" />
         <circle cx="138" cy="148" r="3" fill="#a855f7" />
-        <circle cx="362" cy="148" r="3" fill="#e04338" />
+        <circle cx="362" cy="148" r="3" fill="#f26a5e" />
         <circle cx="250" cy="304" r="3.5" fill="#10b981" />
       </svg>
 
-      <!-- Accessible Keyboard-Navigable Node Grid positioned cleanly over structural zones -->
+      <!-- Accessible Keyboard-Navigable Node Grid -->
       <div class="eco-zones">
         <div class="eco-spine">
           <div class="eco-tier">
-            <span class="eco-tier__label">01 · Research Infrastructure</span>
+            <span class="eco-tier__label">01 · Research Foundation</span>
             <button
               type="button"
               class="eco-node"
@@ -170,13 +170,13 @@ const initialNode = nodes[3]; // Alexandrite selected by default
               style="--node-color: #e59f2a"
               aria-pressed="false"
             >
-              <span class="eco-node__name">Project Forge</span>
-              <span class="eco-node__role">Research · Verification · Training · Evals</span>
+              <span class="eco-node__head"><FlagshipMark id="project-forge" size={18} /><span class="eco-node__name">Project Forge</span></span>
+              <span class="eco-node__role">Research · Datasets · Training · Evals</span>
             </button>
           </div>
 
           <div class="eco-tier">
-            <span class="eco-tier__label">02 · Specialist AI Model Families</span>
+            <span class="eco-tier__label">02 · Specialist AI Models</span>
             <div class="eco-tier__pair">
               <button
                 type="button"
@@ -185,24 +185,24 @@ const initialNode = nodes[3]; // Alexandrite selected by default
                 style="--node-color: #a855f7"
                 aria-pressed="false"
               >
-                <span class="eco-node__name">Hackmanite</span>
+                <span class="eco-node__head"><FlagshipMark id="hackmanite" size={18} /><span class="eco-node__name">Hackmanite</span></span>
                 <span class="eco-node__role">Gaming &amp; Engine AI</span>
               </button>
               <button
                 type="button"
                 class="eco-node"
                 data-eco-id="cinnabar"
-                style="--node-color: #e04338"
+                style="--node-color: #f26a5e"
                 aria-pressed="false"
               >
-                <span class="eco-node__name">Cinnabar</span>
+                <span class="eco-node__head"><FlagshipMark id="cinnabar" size={18} /><span class="eco-node__name">Cinnabar</span></span>
                 <span class="eco-node__role">Anime · Manga · Oracle AI</span>
               </button>
             </div>
           </div>
 
           <div class="eco-tier">
-            <span class="eco-tier__label">03 · Collective Convergence Vision (Planned Distillation)</span>
+            <span class="eco-tier__label">03 · Collective Intelligence Vision</span>
             <button
               type="button"
               class="eco-node is-selected"
@@ -210,7 +210,7 @@ const initialNode = nodes[3]; // Alexandrite selected by default
               style="--node-color: #10b981"
               aria-pressed="true"
             >
-              <span class="eco-node__name">Alexandrite</span>
+              <span class="eco-node__head"><FlagshipMark id="alexandrite" size={18} /><span class="eco-node__name">Alexandrite</span></span>
               <span class="eco-node__role">Collective Intelligence Program</span>
             </button>
           </div>
@@ -218,16 +218,16 @@ const initialNode = nodes[3]; // Alexandrite selected by default
 
         <div class="eco-peers">
           <div class="eco-tier">
-            <span class="eco-tier__label">04 · Independent Applications</span>
+            <span class="eco-tier__label">04 · Standalone Platforms</span>
             <div class="eco-tier__stack">
               <button
                 type="button"
                 class="eco-node"
                 data-eco-id="jaspilite"
-                style="--node-color: #dc2626"
+                style="--node-color: #f87171"
                 aria-pressed="false"
               >
-                <span class="eco-node__name">Jaspilite</span>
+                <span class="eco-node__head"><FlagshipMark id="jaspilite" size={18} /><span class="eco-node__name">Jaspilite</span></span>
                 <span class="eco-node__role">Autonomous Dev · Auto · Meld · Solo</span>
               </button>
               <button
@@ -237,14 +237,14 @@ const initialNode = nodes[3]; // Alexandrite selected by default
                 style="--node-color: #3b82f6"
                 aria-pressed="false"
               >
-                <span class="eco-node__name">Forge BattleVerse</span>
+                <span class="eco-node__head"><FlagshipMark id="battleverse" size={18} /><span class="eco-node__name">Forge BattleVerse</span></span>
                 <span class="eco-node__role">Fictional Intelligence &amp; Simulation</span>
               </button>
             </div>
           </div>
 
           <div class="eco-tier">
-            <span class="eco-tier__label">05 · Original Productions</span>
+            <span class="eco-tier__label">05 · Original Worlds</span>
             <button
               type="button"
               class="eco-node"
@@ -252,7 +252,7 @@ const initialNode = nodes[3]; // Alexandrite selected by default
               style="--node-color: #c5a059"
               aria-pressed="false"
             >
-              <span class="eco-node__name">State Lines</span>
+              <span class="eco-node__head"><FlagshipMark id="state-lines" size={18} /><span class="eco-node__name">State Lines</span></span>
               <span class="eco-node__role">Open-World Game · Preproduction</span>
             </button>
           </div>
@@ -260,8 +260,8 @@ const initialNode = nodes[3]; // Alexandrite selected by default
       </div>
 
       <p class="eco-legend">
-        <span><strong>Solid paths:</strong> Research &amp; evaluation pipeline</span>
-        <span><strong>Dashed paths:</strong> Planned multi-teacher distillation &amp; optional integration (no weight merging implied)</span>
+        <span><strong>Solid lines:</strong> Active research &amp; engineering feeds</span>
+        <span><strong>Dashed lines:</strong> Long-term convergence &amp; planned integrations</span>
       </p>
     </div>
 
@@ -431,6 +431,12 @@ const initialNode = nodes[3]; // Alexandrite selected by default
     background: color-mix(in srgb, var(--node-color, #6fa0ff) 11%, #101217);
   }
 
+  .eco-node__head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
   .eco-node__name {
     font-family: var(--font-display);
     font-size: 0.96rem;
@@ -443,6 +449,26 @@ const initialNode = nodes[3]; // Alexandrite selected by default
     color: var(--color-text-muted);
     font-size: 0.76rem;
     line-height: 1.38;
+  }
+
+  .eco-flow--planned {
+    animation: ecoDash 18s linear infinite;
+  }
+
+  @keyframes ecoDash {
+    to {
+      stroke-dashoffset: -180;
+    }
+  }
+
+  :global([data-bg-paused]) .eco-flow--planned {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eco-flow--planned {
+      animation: none;
+    }
   }
 
   .eco-legend {

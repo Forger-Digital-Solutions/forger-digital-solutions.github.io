@@ -431,12 +431,76 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
     id: 'kayla-copilot',
     type: 'general',
     title: 'Kayla',
-    text: 'Kayla is the general AI assistant on the Forger Digital Solutions website. She can help with general questions and public information about FDS, its projects, releases, navigation, and support. Kayla AI Publisher is a separate FDS creative and publishing product. Kayla has no live external data.',
+    text: 'Kayla is the general AI assistant on the Forger Digital Solutions website. She can help with general questions and public information about FDS, its flagship ecosystem, projects, releases, navigation, and support. Kayla AI Publisher is a separate FDS creative and publishing product. Kayla does not run on Alexandrite or other unreleased FDS models and has no live external data.',
     route: '/',
     entityId: 'kayla-copilot',
     tags: ['kayla', 'copilot', 'kayla copilot', 'assistant', 'guide'],
     weight: 1.0
   });
+
+  const flagshipSummaries = [
+    {
+      id: 'flagship-alexandrite',
+      title: 'Alexandrite (Collective Intelligence Vision)',
+      text: 'Alexandrite is Forger Digital Solutions’ long-term collective intelligence research vision—exploring how independently verified specialist models like Hackmanite and Cinnabar can converge. Alexandrite is not yet trained or publicly deployed.',
+      route: '/models/alexandrite/',
+      tags: ['alexandrite', 'collective intelligence', 'flagship model', 'research vision'],
+    },
+    {
+      id: 'flagship-hackmanite',
+      title: 'Hackmanite (Gaming & Game-Development AI)',
+      text: 'Hackmanite is FDS’s specialized gaming and game-development AI model family targeting Hackmanite Prime (Qwen/Qwen3.8-27B base) and Hackmanite Reasoning (openai/gpt-oss-120b base). Specialist training is planned and no public FDS weights are released yet.',
+      route: '/models/hackmanite/',
+      tags: ['hackmanite', 'hackmanite prime', 'hackmanite reasoning', 'gaming ai', 'game development'],
+    },
+    {
+      id: 'flagship-cinnabar',
+      title: 'Cinnabar (Anime, Manga & Storytelling AI)',
+      text: 'Cinnabar is FDS’s research model family for anime, manga, animation craft, and fictional intelligence, including documented Cinnabar Oracle text lineages (v1–v4.1). Cinnabar Oracle models are text specialists—not native video generators.',
+      route: '/models/cinnabar/',
+      tags: ['cinnabar', 'cinnabar oracle', 'anime ai', 'manga ai', 'storytelling'],
+    },
+    {
+      id: 'flagship-jaspilite',
+      title: 'Jaspilite (Autonomous AI Development Platform)',
+      text: 'Jaspilite is FDS’s autonomous AI development and multi-agent orchestration platform with Auto, Meld, and Solo operating modes. It supersedes earlier Forge Control naming and is currently in private development.',
+      route: '/products/jaspilite/',
+      tags: ['jaspilite', 'auto', 'meld', 'solo', 'autonomous development', 'orchestration'],
+    },
+    {
+      id: 'flagship-battleverse',
+      title: 'Forge BattleVerse (Fictional Intelligence & Simulation)',
+      text: 'Forge BattleVerse is a standalone fictional intelligence, canonical evidence, and probabilistic combat simulation application in private development. It is distinct from the Cinnabar model family and produces analytical models rather than canonical facts.',
+      route: '/products/battleverse/',
+      tags: ['battleverse', 'forge battleverse', 'simulation', 'fictional combat'],
+    },
+    {
+      id: 'flagship-project-forge',
+      title: 'Project Forge (Research Infrastructure)',
+      text: 'Project Forge is FDS’s permanent 15-division research foundation turning verified study, datasets, and experiments into specialist AI capabilities across an 8-stage lifecycle. It is research infrastructure rather than a public chat model.',
+      route: '/research/project-forge/',
+      tags: ['project forge', 'research', 'laboratory', 'datasets', 'training'],
+    },
+    {
+      id: 'flagship-state-lines',
+      title: 'State Lines (Original Open-World Game)',
+      text: 'State Lines is an original AAA-ambition open-world organized-crime game inspired by New York, New Jersey, and Pennsylvania. Currently in preproduction/private development with no announced release date or platforms; concept art is work in progress, not gameplay.',
+      route: '/studio/state-lines/',
+      tags: ['state lines', 'open world game', 'original productions', 'studio'],
+    },
+  ];
+
+  for (const item of flagshipSummaries) {
+    addDoc({
+      id: item.id,
+      type: 'general',
+      title: item.title,
+      text: item.text,
+      route: item.route,
+      tags: item.tags,
+      weight: 0.95
+    });
+  }
 
   return index;
 }
