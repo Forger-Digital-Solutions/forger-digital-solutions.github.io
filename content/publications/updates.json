@@ -1,6 +1,16 @@
 {
-  "last_updated": "2026-11-27",
+  "last_updated": "2026-12-03",
   "updates": [
+    {
+      "id": "public-product-consolidation",
+      "date": "2026-12-03",
+      "category": "Announcements",
+      "title": "Consolidated FDS Product Lineup: ForgerEMS, Jaspilite, BattleVerse, ForgeUrWorld & Original Worlds",
+      "summary": "Forger Digital Solutions streamlines its public product ecosystem around FDS Studio Intelligence Hub, ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, State Lines, Devils Country, and Kayla—retiring obsolete legacy product listings from public shelves.",
+      "readingTime": "3 min read",
+      "related": ["ForgerEMS", "Jaspilite", "Forge BattleVerse", "ForgeUrWorld", "Devils Country"],
+      "href": "/products/"
+    },
     {
       "id": "studio-intelligence-hub-pilot",
       "date": "2026-11-27",
@@ -26,7 +36,7 @@
       "date": "2026-11-26",
       "category": "Announcements",
       "title": "Operation Digital Forge: Establishing FDS's AI Research & Ecosystem Architecture",
-      "summary": "Forger Digital Solutions reorganizes its public architecture around seven interconnected technologies—Alexandrite, Hackmanite, Cinnabar, Jaspilite, Forge BattleVerse, Project Forge, and State Lines—backed by permanent design governance and strict publication truthfulness.",
+      "summary": "Forger Digital Solutions reorganizes its public architecture around interconnected flagship technologies—Alexandrite, Hackmanite, Cinnabar, Jaspilite, Forge BattleVerse, Project Forge, and State Lines—backed by permanent design governance and strict publication truthfulness.",
       "readingTime": "4 min read",
       "related": ["Alexandrite", "Project Forge", "Jaspilite"],
       "href": "/company/"
@@ -40,16 +50,6 @@
       "readingTime": "3 min read",
       "related": ["ForgerEMS"],
       "href": "/forgerems/"
-    },
-    {
-      "id": "codeforge-v0-2-notes",
-      "date": "2026-08-29",
-      "category": "Product Updates",
-      "title": "CodeForge v0.2.0: Free-First Engineering & ForgeZero Boundaries",
-      "summary": "How CodeForge enforces fail-closed zero-cost routing and controlled tool execution across repositories. Installer downloads are currently paused while the release updates.",
-      "readingTime": "5 min read",
-      "related": ["CodeForge"],
-      "href": "/notes/codeforge-v0-2-free-first-engineering"
     },
     {
       "id": "evidence-over-assumptions",

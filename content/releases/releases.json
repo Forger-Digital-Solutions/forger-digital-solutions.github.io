@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-26",
+  "last_updated": "2026-12-03",
   "releases": [
     {
       "id": "forgerems-v1.2.4-preview.1",
@@ -32,32 +32,6 @@
           "sizeBytes": 61780805,
           "sha256": "F7C3541860015A533D437CE80B8D0D8B70DD78F0DE9CF47091353C1175B8A9BB",
           "downloadUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/download/v1.2.4-preview.1/ForgerEMS-Setup-v1.2.4.exe"
-        }
-      ]
-    },
-    {
-      "id": "codeforge-v0.2.0",
-      "product": "CodeForge",
-      "version": "v0.2.0",
-      "date": "2026-08-29",
-      "channel": "Downloads Temporarily Paused",
-      "os": "Windows 10 / 11",
-      "architecture": "x64",
-      "signingStatus": "Unsigned (installer distribution temporarily paused)",
-      "availability": "Installer paused; verified source ZIP archive published on /forged",
-      "sourceCommit": "6b0770b",
-      "releaseUrl": null,
-      "pageUrl": "/projects/codeforge",
-      "notes": "Free-first autonomous software-engineering platform. Windows installer downloads are temporarily paused while the release is updated; a SHA-256-verified source snapshot archive remains available on /forged.",
-      "limitations": "No current executable installer is offered while the release updates.",
-      "artifacts": [
-        {
-          "name": "Source Snapshot Archive",
-          "filename": "CodeForge-source-6b0770b.zip",
-          "installerType": "Source Snapshot ZIP (not an installer)",
-          "sizeBytes": 304287,
-          "sha256": "a6e16d0056deebeeb8d8b99f7228f5fed43c380722e97012e45b26d5c6fe3208",
-          "downloadUrl": "/downloads/codeforge/CodeForge-source-6b0770b.zip"
         }
       ]
     }

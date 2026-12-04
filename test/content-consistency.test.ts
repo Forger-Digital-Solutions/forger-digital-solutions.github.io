@@ -92,7 +92,7 @@ describe('content consistency guards (Phase 28)', () => {
     }
   });
 
-  it('does not describe Dead Trails West simulation work as verified', () => {
+  it('does not describe Dead Trails West simulation work as verified and keeps it off public pages', () => {
     const entry = manifestByProjectSlug['dead-trails-west']!;
     const manifestCopy = [
       entry.oneLineDescription,
@@ -101,14 +101,12 @@ describe('content consistency guards (Phase 28)', () => {
       ...entry.limitations,
       ...entry.nonClaims,
     ].join(' ');
-    const technologyCopy = projectTechnologies.find((item) => item.system === 'Dead Trails West')!.purpose;
 
-    for (const copy of [manifestCopy, technologyCopy, faqPage, page('lab.astro')]) {
-      expect(copy).not.toMatch(/partially verified|partial verification/i);
-    }
+    expect(manifestCopy).not.toMatch(/partially verified|partial verification/i);
     expect(manifestCopy).toContain('not been independently verified');
-    expect(technologyCopy).toContain('not been independently verified');
-    expect(faqPage).toContain('has not been independently verified here');
+    expect(projectTechnologies.some((item) => item.system === 'Dead Trails West')).toBe(false);
+    expect(faqPage).not.toContain('Dead Trails West');
+    expect(page('lab.astro')).not.toContain('Dead Trails West');
   });
 
   it('keeps CodeForge commercial plan names from drifting', () => {

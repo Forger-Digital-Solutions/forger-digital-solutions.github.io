@@ -1,42 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { projects } from '../data/projects';
-import { products } from '../data/products';
-import { manifestByProjectSlug, canonicalStatusLabels, type CanonicalStatus } from '../data/manifest';
+import FlagshipMark, { type FlagshipMarkId } from '../components/FlagshipMark.astro';
+import StatusPill from '../components/StatusPill.astro';
 import ProjectSpotlight from '../components/ProjectSpotlight.astro';
-import ProjectIndexItem from '../components/ProjectIndexItem.astro';
+import { projects } from '../data/projects';
+import { getRegistryEntry, statusDisplayLabels } from '../data/registry';
 
-// Sort by sortOrder to maintain deliberate ecosystem narrative
-const ordered = [...projects].sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+const forgerEms = projects.find((p) => p.slug === 'forgerems')!;
 
-// Portfolio tiers come from the canonical product manifest, never page-local labels.
-const statusOf = (slug: string): CanonicalStatus =>
-  manifestByProjectSlug[slug]?.canonicalStatus ?? 'concept';
+const coreProducts: { id: string; mark: FlagshipMarkId; role: string }[] = [
+  { id: 'forgerems', mark: 'forgerems', role: 'Windows Technician Workbench · Public Preview' },
+  { id: 'jaspilite', mark: 'jaspilite', role: 'Autonomous Coding & Multi-Agent Platform' },
+  { id: 'battleverse', mark: 'battleverse', role: 'Fictional Intelligence, Arena & Creator Studio' },
+  { id: 'forgeurworld', mark: 'forgeurworld', role: 'Roblox Studio Worldbuilding Plugin' },
+  { id: 'hackmanite', mark: 'hackmanite', role: 'Universal Gaming & Game-Engine AI Family' },
+];
 
-const codeForge = ordered.find((p) => p.slug === 'codeforge')!;
-const forgerEms = ordered.find((p) => p.slug === 'forgerems')!;
-const forgeControl = ordered.find((p) => p.slug === 'forge-control')!;
-const deadTrailsWest = ordered.find((p) => p.slug === 'dead-trails-west')!;
-const codeForgeProduct = products.find((p) => p.projectSlug === 'codeforge');
-
-const spotlightSlugs = ['codeforge', 'forgerems', 'forge-control', 'dead-trails-west'];
-const byStatus = (status: CanonicalStatus) =>
-  ordered.filter((p) => statusOf(p.slug) === status && !spotlightSlugs.includes(p.slug));
-const activeDev = byStatus('active-development');
-const privateDev = byStatus('private-development');
+const platformTechnologies: { id: string; mark: FlagshipMarkId; role: string }[] = [
+  { id: 'studio-intelligence-hub', mark: 'studio-hub', role: 'Managed Four-Week Game Studio Pilot' },
+  { id: 'alexandrite', mark: 'alexandrite', role: 'Collective Intelligence Flagship Research Vision' },
+  { id: 'cinnabar', mark: 'cinnabar', role: 'Anime, Manga, Animation & Oracle Model Family' },
+  { id: 'project-forge', mark: 'project-forge', role: '15-Division Research, Retrieval & Eval Foundation' },
+  { id: 'state-lines', mark: 'state-lines', role: 'Flagship Open-World Narrative Production' },
+  { id: 'devils-country', mark: 'devils-country', role: 'Original FDS Production (Private Development)' },
+];
 ---
 <BaseLayout
-  title="Products & Projects"
-  description="FDS products and projects across AI systems, developer tools, technician software, creative technology, and practical applications."
+  title="Products & Ecosystem Directory"
+  description="Consolidated FDS directory: ForgerEMS, Jaspilite, BattleVerse, ForgeUrWorld, Hackmanite, Alexandrite, Cinnabar, Project Forge, State Lines & Devils Country."
 >
   <div class="projects-hero">
     <div class="projects-hero__backdrop" aria-hidden="true">
       <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
-        <!-- Subtle orbital curves -->
         <ellipse cx="400" cy="200" rx="320" ry="120" fill="none" stroke="rgba(79,143,255,.08)" stroke-width="1" opacity=".6" />
         <ellipse cx="400" cy="200" rx="240" ry="80" fill="none" stroke="rgba(47,107,255,.06)" stroke-width="1" opacity=".5" />
         <ellipse cx="400" cy="200" rx="160" ry="50" fill="none" stroke="rgba(79,143,255,.04)" stroke-width="1" opacity=".4" />
-        <!-- Decorative constellation points -->
         <circle cx="120" cy="80" r="1.5" fill="rgba(79,143,255,.35)" />
         <circle cx="680" cy="60" r="1" fill="rgba(180,135,255,.3)" />
         <circle cx="750" cy="180" r="1.2" fill="rgba(118,183,125,.25)" />
@@ -44,102 +42,103 @@ const privateDev = byStatus('private-development');
         <circle cx="600" cy="350" r="1.5" fill="rgba(217,129,63,.32)" />
       </svg>
     </div>
-    <p class="projects-hero__kicker">FDS // PRODUCT PORTFOLIO</p>
-    <h1 class="projects-hero__title">Products &amp; Projects</h1>
+    <p class="projects-hero__kicker">FDS // CONSOLIDATED ECOSYSTEM DIRECTORY</p>
+    <h1 class="projects-hero__title">Products &amp; Technologies</h1>
     <p class="projects-hero__description">
-      The products and projects FDS builds — software engineering, technician tools, creative technology,
-      and practical applications — grouped by availability. Released products are downloadable through{' '}
-      <a href="/forged">Releases</a>; research is described exactly as far as the evidence goes.
+      Every active Forger Digital Solutions product, specialized AI model family, research foundation, and original production—grouped clearly by public availability. Downloadable builds live on{' '}
+      <a href="/downloads/">Downloads</a> and <a href="/forged">Forged Releases</a>.
     </p>
   </div>
 
   <section class="ecosystem-overview" aria-labelledby="ecosystem-heading">
-    <h2 id="ecosystem-heading" class="sr-only">FDS Product Layers</h2>
+    <h2 id="ecosystem-heading" class="sr-only">FDS Ecosystem Layers</h2>
     <div class="ecosystem-overview__content">
       <p class="ecosystem-intro">
-        Released products, active development, and private projects are separated so planned work is never confused with available software.
+        Public previews, commercial pilots, active development products, research programs, and private productions are strictly separated so planned work is never confused with shipping software.
       </p>
       <div class="ecosystem-grid">
-        <a href="#codeforge" class="ecosystem-item" data-ecosystem="engineering">
-          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>Engineering</h3><p>Autonomous repository work</p></div>
+        <a href="/solutions/studio-intelligence-hub/" class="ecosystem-item" data-ecosystem="intelligence">
+          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>Studio Hub</h3><p>Managed game-studio pilots</p></div>
         </a>
-        <a href="/projects/codeforge#forge-aaa" class="ecosystem-item" data-ecosystem="engineering">
-          <span class="ecosystem-dot" aria-hidden="true"></span>
-          <div class="ecosystem-text"><h3>Forge AAA</h3><p>CodeForge architecture workstream</p></div>
+        <a href="/products/jaspilite/" class="ecosystem-item" data-ecosystem="engineering">
+          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>Jaspilite</h3><p>Autonomous coding workspace</p></div>
         </a>
-        <a href="#forge-control" class="ecosystem-item" data-ecosystem="engineering">
-          <span class="ecosystem-dot" aria-hidden="true"></span>
-          <div class="ecosystem-text"><h3>Forge Control</h3><p>Active development</p></div>
+        <a href="/products/battleverse/" class="ecosystem-item" data-ecosystem="intelligence">
+          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>BattleVerse</h3><p>Simulation &amp; Creator Studio</p></div>
         </a>
-        <a href="#dead-trails-west" class="ecosystem-item" data-ecosystem="gaming">
-          <span class="ecosystem-dot" aria-hidden="true"></span>
-          <div class="ecosystem-text"><h3>Dead Trails West</h3><p>Private game development</p></div>
+        <a href="/products/forgeurworld/" class="ecosystem-item" data-ecosystem="gaming">
+          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>ForgeUrWorld</h3><p>Roblox Studio plugin</p></div>
         </a>
-        <a href="#kayla-ai-publisher" class="ecosystem-item" data-ecosystem="publishing">
-          <span class="ecosystem-dot" aria-hidden="true"></span>
-          <div class="ecosystem-text">
-            <h3>Publishing</h3>
-            <p>Creative media workflows</p>
-          </div>
+        <a href="/forgerems/" class="ecosystem-item" data-ecosystem="engineering">
+          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>ForgerEMS</h3><p>Windows preview available</p></div>
         </a>
-        <a href="#we-the-people" class="ecosystem-item" data-ecosystem="civic">
-          <span class="ecosystem-dot" aria-hidden="true"></span>
-          <div class="ecosystem-text">
-            <h3>Civic</h3>
-            <p>Offline knowledge library</p>
-          </div>
+        <a href="/models/" class="ecosystem-item" data-ecosystem="gaming">
+          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>AI Models</h3><p>Alexandrite, Hackmanite &amp; Cinnabar</p></div>
         </a>
-        <a href="#farmstand-finder" class="ecosystem-item" data-ecosystem="local-discovery">
-          <span class="ecosystem-dot" aria-hidden="true"></span>
-          <div class="ecosystem-text">
-            <h3>Local Discovery</h3>
-            <p>Local food discovery</p>
-          </div>
+        <a href="/studio/" class="ecosystem-item" data-ecosystem="publishing">
+          <span class="ecosystem-dot" aria-hidden="true"></span><div class="ecosystem-text"><h3>Original Worlds</h3><p>State Lines &amp; Devils Country</p></div>
         </a>
       </div>
     </div>
   </section>
 
   <section class="projects-section" aria-labelledby="projects-list">
-    <h2 id="projects-list" class="sr-only">Project Directory</h2>
+    <h2 id="projects-list" class="sr-only">Consolidated Product Directory</h2>
 
     <div class="directory-tier">
-      <p class="directory-tier__label">{canonicalStatusLabels['public-release']}</p>
+      <p class="directory-tier__label">Public Preview · Available Now</p>
       <ProjectSpotlight
-        project={codeForge}
-        tier="Flagship product and FDS engineering foundation"
-        secondaryCta={codeForgeProduct ? { label: 'Get CodeForge', href: '/forged' } : undefined}
+        project={forgerEms}
+        tier="Core FDS Windows technician workbench · v1.2.4-preview.1"
+        secondaryCta={{ label: 'Download & Verify SHA-256', href: '/forgerems/' }}
       />
     </div>
 
     <div class="directory-tier">
-      <p class="directory-tier__label">{canonicalStatusLabels['public-preview']}</p>
-      <ProjectSpotlight project={forgerEms} tier="Public preview for Windows technicians" />
-    </div>
-
-    <div class="directory-tier" id="forge-control">
-      <p class="directory-tier__label">{canonicalStatusLabels['active-development']}</p>
-      <ProjectSpotlight project={forgeControl} tier="Active development · no public release" />
-    </div>
-
-    <div class="directory-tier" id="dead-trails-west">
-      <p class="directory-tier__label">{canonicalStatusLabels['private-development']}</p>
-      <ProjectSpotlight project={deadTrailsWest} tier="Private game development · no public build" />
+      <p class="directory-tier__label">Core Products</p>
+      <div class="consolidated-grid">
+        {coreProducts.map((item) => {
+          const entry = getRegistryEntry(item.id);
+          return (
+            <article class="fds-panel consolidated-card">
+              <div class="consolidated-card__top">
+                <span class="consolidated-card__id">
+                  <FlagshipMark id={item.mark} size={20} />
+                  <strong>{entry.name}</strong>
+                </span>
+                <StatusPill status={entry.development_status} label={statusDisplayLabels[entry.development_status]} />
+              </div>
+              <p class="consolidated-card__role">{item.role}</p>
+              <p class="consolidated-card__summary">{entry.public_summary}</p>
+              <a href={entry.route} class="text-link">Inspect {entry.name} <span aria-hidden="true">→</span></a>
+            </article>
+          );
+        })}
+      </div>
     </div>
 
     <div class="directory-tier">
-      <p class="directory-tier__label">{canonicalStatusLabels['active-development']}</p>
-      <ul class="directory-list">
-        {activeDev.map((project) => <ProjectIndexItem project={project} />)}
-      </ul>
-    </div>
-
-    <div class="directory-tier">
-      <p class="directory-tier__label">{canonicalStatusLabels['private-development']}</p>
-      <p class="directory-tier__note">Earlier-stage work, not yet public. Status labels below reflect where each project actually is.</p>
-      <ul class="directory-list">
-        {privateDev.map((project) => <ProjectIndexItem project={project} />)}
-      </ul>
+      <p class="directory-tier__label">AI Models, Research, Commercial Hub &amp; Original Productions</p>
+      <p class="directory-tier__note">Website overhaul technologies, research infrastructure, and original studio productions—each labeled with its verified lifecycle status.</p>
+      <div class="consolidated-grid">
+        {platformTechnologies.map((item) => {
+          const entry = getRegistryEntry(item.id);
+          return (
+            <article class="fds-panel consolidated-card">
+              <div class="consolidated-card__top">
+                <span class="consolidated-card__id">
+                  <FlagshipMark id={item.mark} size={20} />
+                  <strong>{entry.name}</strong>
+                </span>
+                <StatusPill status={entry.development_status} label={statusDisplayLabels[entry.development_status]} />
+              </div>
+              <p class="consolidated-card__role">{item.role}</p>
+              <p class="consolidated-card__summary">{entry.public_summary}</p>
+              <a href={entry.route} class="text-link">Inspect {entry.name} <span aria-hidden="true">→</span></a>
+            </article>
+          );
+        })}
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -320,8 +319,54 @@ const privateDev = byStatus('private-development');
     overflow: hidden;
   }
 
+  .consolidated-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+  .consolidated-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.4rem 1.5rem;
+  }
+  .consolidated-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .consolidated-card__id {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.08rem;
+    color: var(--color-text);
+  }
+  .consolidated-card__role {
+    margin: 0;
+    color: var(--color-text-subtle);
+    font: 600 0.72rem/1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .consolidated-card__summary {
+    margin: 0 0 auto;
+    padding-bottom: 0.45rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
   .projects-section {
     padding-bottom: 4rem;
+  }
+
+  @media (max-width: 760px) {
+    .consolidated-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 700px) {

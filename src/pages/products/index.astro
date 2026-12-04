@@ -1,41 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import JaspiliteWorkbench from '../../components/JaspiliteWorkbench.astro';
 import SpecimenMedia from '../../components/SpecimenMedia.astro';
-import { getRegistryEntry } from '../../data/registry';
-import { projects } from '../../data/projects';
+import { getRegistryEntry, statusDisplayLabels } from '../../data/registry';
 
 const jaspilite = getRegistryEntry('jaspilite');
 const battleverse = getRegistryEntry('battleverse');
-
-const extended = projects.filter((p) => !['dead-trails-west'].includes(p.slug));
+const forgeurworld = getRegistryEntry('forgeurworld');
+const forgerems = getRegistryEntry('forgerems');
+const hackmanite = getRegistryEntry('hackmanite');
 ---
 
 <BaseLayout
   title="Products & Platforms"
-  description="Explore FDS software platforms: Jaspilite coding workspace, Forge BattleVerse fictional intelligence, ForgerEMS preview, and CodeForge."
+  description="Explore FDS core software products: Jaspilite coding workspace, Forge BattleVerse, ForgeUrWorld Roblox Plugin, and ForgerEMS Windows preview."
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Products</span>
   </nav>
 
   <header class="page-head">
-    <p class="page-eyebrow">FDS Applications // Product Catalog</p>
-    <h1 class="page-title">Independent software platforms.</h1>
+    <p class="page-eyebrow">FDS Applications // Core Product Lineup</p>
+    <h1 class="page-title">Core software platforms &amp; tools.</h1>
     <p class="page-description">
       FDS applications are standalone software products — distinct from our AI model families and research infrastructure. Public downloads are offered strictly for verified releases and previews.
     </p>
   </header>
 
-  <section class="page-section page-section--tight" aria-label="Flagship Applications">
+  <section class="page-section page-section--tight" aria-label="Core Applications">
     <article class="product-row" data-accent="jaspilite">
       <div class="product-row__copy">
         <div class="meta-row">
-          <span class="kicker">Flagship Development Platform</span>
+          <span class="kicker">Autonomous Development Platform</span>
           <StatusPill status={jaspilite.development_status} />
         </div>
-        <h2><a href="/products/jaspilite/">Jaspilite</a></h2>
+        <h2 class="product-title-mark"><FlagshipMark id="jaspilite" size={26} /><a href="/products/jaspilite/">Jaspilite</a></h2>
         <p class="tagline">Your intelligence. One development workspace.</p>
         <p class="desc">{jaspilite.public_summary}</p>
         <p class="boundary">
@@ -43,7 +44,7 @@ const extended = projects.filter((p) => !['dead-trails-west'].includes(p.slug));
         </p>
         <div class="actions">
           <a href="/products/jaspilite/" class="btn btn-primary">Explore Jaspilite <span aria-hidden="true">→</span></a>
-          <a href="/projects/forge-control" class="text-link">Forge Control migration note</a>
+          <a href="/solutions/software-engineering/" class="text-link">Engineering Team Solutions</a>
         </div>
       </div>
       <div class="product-row__visual">
@@ -65,7 +66,7 @@ const extended = projects.filter((p) => !['dead-trails-west'].includes(p.slug));
           <span class="kicker">Fictional Intelligence &amp; Simulation</span>
           <StatusPill status={battleverse.development_status} />
         </div>
-        <h2><a href="/products/battleverse/">Forge BattleVerse</a></h2>
+        <h2 class="product-title-mark"><FlagshipMark id="battleverse" size={26} /><a href="/products/battleverse/">Forge BattleVerse</a></h2>
         <p class="tagline">Beyond opinion. Built on evidence.</p>
         <p class="desc">{battleverse.public_summary}</p>
         <div class="actions">
@@ -76,14 +77,51 @@ const extended = projects.filter((p) => !['dead-trails-west'].includes(p.slug));
         </div>
       </div>
     </article>
+
+    <div class="core-tools-grid">
+      <article class="fds-panel core-tool-card" data-accent="hackmanite">
+        <div class="meta-row">
+          <span class="kicker">Roblox Studio Tooling</span>
+          <StatusPill status={forgeurworld.development_status} />
+        </div>
+        <h2 class="product-title-mark"><FlagshipMark id="forgeurworld" size={24} /><a href="/products/forgeurworld/">ForgeUrWorld Roblox Plugin</a></h2>
+        <p class="tagline">Worldbuilding &amp; studio tooling built for Roblox creators.</p>
+        <p class="desc">{forgeurworld.public_summary}</p>
+        <p class="boundary">
+          <strong>Status:</strong> Active development—no public Creator Store listing or downloadable plugin package is published on this website yet.
+        </p>
+        <div class="actions">
+          <a href="/products/forgeurworld/" class="btn btn-primary">Explore ForgeUrWorld <span aria-hidden="true">→</span></a>
+          <a href="/solutions/studio-intelligence-hub/" class="text-link">Roblox Studio Hub</a>
+        </div>
+      </article>
+
+      <article class="fds-panel core-tool-card" data-accent="fds-cobalt">
+        <div class="meta-row">
+          <span class="kicker">Windows Technician Workbench</span>
+          <StatusPill status={forgerems.development_status} label="Public Preview · v1.2.4-preview.1" tone="preview" />
+        </div>
+        <h2 class="product-title-mark"><FlagshipMark id="forgerems" size={24} /><a href="/forgerems/">ForgerEMS</a></h2>
+        <p class="tagline">Diagnostics, USB toolkits, and drive validation in one local-first app.</p>
+        <p class="desc">{forgerems.public_summary}</p>
+        <p class="boundary">
+          <strong>Verified Download:</strong> Public Windows x64 portable ZIP &amp; installer available now on GitHub Releases with published SHA-256 verification checksums.
+        </p>
+        <div class="actions">
+          <a href="/forgerems/" class="btn btn-primary">Download ForgerEMS <span aria-hidden="true">→</span></a>
+          <a href="/downloads/" class="btn btn-outline">SHA-256 &amp; Releases</a>
+          <a href="/projects/forgerems" class="text-link">Technical Profile</a>
+        </div>
+      </article>
+    </div>
   </section>
 
   <section class="page-section page-section--surface" aria-labelledby="verified-software-heading">
     <div class="fds-section-head">
       <div class="fds-section-head__copy">
-        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Verified Public &amp; Extended Portfolio</p>
-        <h2 id="verified-software-heading">Current downloads and preserved FDS software.</h2>
-        <p>Legacy and specialized FDS applications remain accessible with transparent availability and SHA-256 verification.</p>
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Core Ecosystem Summary</p>
+        <h2 id="verified-software-heading">Active FDS core products &amp; gaming intelligence.</h2>
+        <p>Every public product carries explicit availability labeling—no placeholder installers and no retired legacy clutter.</p>
       </div>
       <div class="head-actions">
         <a href="/downloads/" class="btn btn-outline">Downloads &amp; Releases <span aria-hidden="true">→</span></a>
@@ -95,21 +133,21 @@ const extended = projects.filter((p) => !['dead-trails-west'].includes(p.slug));
       <table class="fds-table">
         <thead>
           <tr>
-            <th scope="col">Application</th>
-            <th scope="col">Category</th>
-            <th scope="col">Public Status</th>
+            <th scope="col">Product</th>
+            <th scope="col">Division</th>
+            <th scope="col">Current Stage</th>
             <th scope="col">Summary</th>
             <th scope="col">Route</th>
           </tr>
         </thead>
         <tbody>
-          {extended.map((item) => (
+          {[forgerems, jaspilite, battleverse, forgeurworld, hackmanite].map((item) => (
             <tr>
               <th scope="row">{item.name}</th>
-              <td>{item.category}</td>
-              <td>{item.stageLabel ?? item.status}</td>
-              <td>{item.summary}</td>
-              <td><a href={item.slug === 'forgerems' ? '/forgerems/' : `/projects/${item.slug}`} class="text-link">Inspect →</a></td>
+              <td>{item.division}</td>
+              <td>{statusDisplayLabels[item.development_status]}</td>
+              <td>{item.public_summary}</td>
+              <td><a href={item.route} class="text-link">Inspect →</a></td>
             </tr>
           ))}
         </tbody>
@@ -130,16 +168,34 @@ const extended = projects.filter((p) => !['dead-trails-west'].includes(p.slug));
   .product-row--reverse { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
   .meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.8rem; }
   .kicker { color: var(--page-accent); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
-  .product-row h2 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.25rem); letter-spacing: -0.03em; }
-  .product-row h2 a { color: var(--color-text); }
+  .product-title-mark { display: inline-flex; align-items: center; gap: 0.6rem; margin: 0; font-size: clamp(1.5rem, 2.8vw, 2.15rem); letter-spacing: -0.03em; }
+  .product-title-mark a { color: var(--color-text); }
   .tagline { margin: 0.3rem 0 0; color: var(--color-brand-silver); font-weight: 500; }
   .desc { margin: 0.8rem 0 0; color: var(--color-text-muted); font-size: 0.94rem; line-height: 1.66; }
   .boundary { margin: 0.9rem 0 0; padding-left: 0.85rem; border-left: 2px solid var(--color-border-strong); color: var(--color-text-subtle); font-size: 0.84rem; line-height: 1.55; }
   .boundary strong { color: var(--color-text-muted); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.3rem; margin-top: 1.4rem; }
   .head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+
+  .core-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .core-tool-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem;
+    border-top: 2px solid var(--page-accent);
+  }
+  .core-tool-card .actions { margin-top: auto; padding-top: 1.4rem; }
+
   @media (max-width: 960px) {
-    .product-row, .product-row--reverse { grid-template-columns: 1fr; }
+    .product-row,
+    .product-row--reverse,
+    .core-tools-grid { grid-template-columns: 1fr; }
     .product-row--reverse .product-row__visual { order: 2; }
   }
 </style>

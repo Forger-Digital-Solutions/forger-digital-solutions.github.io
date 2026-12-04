@@ -451,8 +451,10 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
     'battleverse',
     'battleverse-arena',
     'battleverse-creator-studio',
+    'forgeurworld',
     'project-forge',
     'state-lines',
+    'devils-country',
   ]);
   for (const entry of publicStatusRaw.entries) {
     if (!flagshipRegistryIds.has(entry.id)) continue;

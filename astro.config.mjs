@@ -7,7 +7,15 @@ export default defineConfig({
   base: '/',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/codeforge/upgrade'),
+      filter: (page) =>
+        !page.includes('/codeforge/upgrade') &&
+        !page.includes('/codeforge/sign-in') &&
+        !page.includes('/projects/codeforge') &&
+        !page.includes('/projects/forge-control') &&
+        !page.includes('/projects/dead-trails-west') &&
+        !page.includes('/projects/kayla-ai-publisher') &&
+        !page.includes('/projects/we-the-people') &&
+        !page.includes('/projects/farmstand-finder'),
     }),
   ],
 });

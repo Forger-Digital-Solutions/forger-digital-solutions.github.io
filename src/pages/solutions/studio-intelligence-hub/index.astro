@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../../components/FlagshipMark.astro';
 import StatusPill from '../../../components/StatusPill.astro';
 import SpecimenMedia from '../../../components/SpecimenMedia.astro';
 import HubArchitectureFlow from '../../../components/HubArchitectureFlow.astro';
@@ -63,6 +64,7 @@ const faqSchema = {
   <header class="hub-hero">
     <div class="hub-hero__copy">
       <div class="hub-meta-bar">
+        <FlagshipMark id="studio-hub" size={26} />
         <span class="page-eyebrow">{hub.eyebrow}</span>
         <StatusPill status="commercial-direction" label={hub.statusLabel} />
       </div>

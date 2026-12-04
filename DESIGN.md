@@ -1,7 +1,7 @@
 # DESIGN.md — Forger Digital Solutions Permanent Website Design Governance
 
 > **Authority:** Permanent design-system specification for `forgerdigitalsolutions.com`. Every human contributor and coding agent modifying this repository MUST read and obey this file before authoring or revising any page, component, or stylesheet.
-> **Last verified:** 2026-11-26 (Operation Digital Forge II)
+> **Last verified:** 2026-12-03 (Phase IV: Frontier Design Refinement Integration & Public Product Consolidation)
 
 ---
 
@@ -12,7 +12,7 @@ Inspired by Vercel's `design.md` discipline, this file prevents visual drift acr
 This specification operates as a three-part system:
 1. **`DESIGN.md` (this file):** Observable design judgment, composition rules, named anti-patterns, and reader-task framing.
 2. **Global Token & Primitive Stylesheet (`src/styles/global.css`):** The single bounded vocabulary of CSS custom properties, typography scales, surface elevation tiers, button primitives, ledgers, and mineral accent tokens. Agents must compose from these primitives rather than inventing ad-hoc palettes, border radii, or spacing scales.
-3. **Deterministic Verification (`npm run validate`, `npm test`, `npm run test:e2e`):** Automated checks covering contrast, horizontal overflow, route integrity, content schema compliance, private-path leakage, and WCAG 2.2 AA accessibility.
+3. **Deterministic Verification (`npm run validate`, `npm test`, `npm run test:e2e`):** Automated checks covering contrast, horizontal overflow, route integrity, content schema compliance, private-path leakage, product consolidation governance, and WCAG 2.2 AA accessibility.
 
 ---
 
@@ -23,7 +23,8 @@ Forger Digital Solutions is an independent AI research laboratory, commercial AI
 Our visual language combines:
 - **Architectural restraint** (Linear, Vercel, Anthropic): razor-crisp hairline rules, disciplined dark luminance steps, generous negative space, and full-width data tables where evidence belongs.
 - **Scientific credibility** (Google DeepMind, OpenAI, Ai2, Hugging Face): structured model cards, explicit provenance metadata, transparent lifecycle stages, and readable evaluation tables.
-- **Physical mineral materiality** (FDS's own signature): matte obsidian/graphite surfaces paired with selective optical mineral accents (`Alexandrite`, `Hackmanite`, `Cinnabar`, `Jaspilite`, `Forge BattleVerse`, `Project Forge`, `State Lines`) that appear strictly inside their dedicated technology context — never as a rainbow of glowing homepage cards.
+- **Physical mineral materiality** (FDS's own signature): matte obsidian/graphite surfaces paired with selective optical mineral accents (`Alexandrite`, `Hackmanite`, `Cinnabar`, `Jaspilite`, `Forge BattleVerse`, `ForgeUrWorld`, `ForgerEMS`, `Project Forge`, `State Lines`, `Devils Country`) that appear strictly inside their dedicated technology context — never as a rainbow of glowing homepage cards.
+- **Frontier Interactive Showcases (Phase IV):** Purpose-built interactive architectural studies (`HeroCanvas.astro`, `FlagshipMark.astro` with 12 bespoke geometric SVG marks, `HackmaniteCompare.astro`, `CinnabarStage.astro`, `BattleVerseSim.astro`, `ProjectForgeGraph.astro`, `JaspiliteWorkbench.astro`, and the 10-node `EcosystemGraph.astro`), paired with Obsidian Glass Kayla Copilot surfaces (`#131720` / `#0D1016` with `#6FA0FF` high-contrast focus outlines).
 
 ---
 
@@ -46,35 +47,40 @@ Our visual language combines:
 | `--color-border-strong` | `#3A4252` | Active/focused interactive borders | — |
 | `--color-brand-silver` | `#D4DAE4` | FDS metallic brand accent | 14.3:1 |
 | `--color-brand-cobalt` | `#3B7BF8` | Heritage FDS cobalt (links, primary focus, logo continuity) | 5.2:1 |
-| `--color-brand-cobalt-bright` | `#6FA0FF` | High-contrast text links on dark surfaces | 7.6:1 |
+| `--color-brand-cobalt-bright` | `#6FA0FF` | High-contrast text links & Kayla focus rings on dark surfaces | 7.6:1 |
 
 > **Observable Rule — Text Contrast:** Never place text below `#838C9E` (`--color-text-subtle`) on `#08090C` or `#101217`, and never place text below `#9CA5B5` on `#171A20`. Every interactive label must meet WCAG 2.2 AA (`>= 4.5:1` for normal text, `>= 3.0:1` for large text / UI components).
 
-### 3.2 Selective Flagship Mineral Accents
+### 3.2 Selective Flagship & Core Product Mineral Accents
 
-Accents are **strictly scoped** via `data-accent="..."` or CSS custom property `--accent` inside a flagship's own hero, status badge, hairline rule, diagram node, or specimen frame. **Never apply more than one mineral accent to a single card or cover the homepage in saturated colored backgrounds.**
+Accents are **strictly scoped** via `data-accent="..."` or CSS custom property `--accent` inside a flagship's own hero, status badge, hairline rule, diagram node, `FlagshipMark` SVG emblem, or specimen frame. **Never apply more than one mineral accent to a single card or cover the homepage in saturated colored backgrounds.**
 
-| Flagship | Primary Accent | Secondary / Shift Tone | Soft Tint Surface |
-| :--- | :--- | :--- | :--- |
-| **Alexandrite** | `#10B981` (Emerald) | `#8B5CF6` (Violet) / `#9F1239` (Deep Pleochroic Plum) | `rgba(16, 185, 129, 0.08)` |
-| **Hackmanite** | `#BE7EFF` (Ultraviolet — WCAG AA text-safe) | `#EC4899` (Tenebrescent Magenta) / `#60A5FA` (Cobalt) | `rgba(168, 85, 247, 0.08)` |
-| **Cinnabar** | `#F26A5E` (Vermilion — WCAG AA text-safe) | `#E0824F` (Copper) / `#F97316` (Ember) | `rgba(224, 67, 56, 0.08)` |
-| **Jaspilite** | `#F87171` (Banded Crimson — WCAG AA text-safe) | `#CBD5E1` (Brushed Silver) / `#090A0D` (Hematite Black) | `rgba(220, 38, 38, 0.08)` |
-| **Forge BattleVerse** | `#3B82F6` (Electric Cobalt) | `#818CF8` (Spectral Indigo) | `rgba(59, 130, 246, 0.08)` |
-| **Project Forge** | `#E59F2A` (Molten Amber) | `#F2C94C` (Burnished Gold) / `#525A69` (Graphite) | `rgba(229, 159, 42, 0.08)` |
-| **State Lines** | `#C5A059` (Aged Gold) | `#9E8248` (Tarnished Brass) / `#141311` (Charcoal) | `rgba(197, 160, 89, 0.08)` |
+| Technology / Product | `FlagshipMark` ID | Primary Accent | Secondary / Shift Tone | Soft Tint Surface |
+| :--- | :--- | :--- | :--- | :--- |
+| **Studio Intelligence Hub** | `studio-hub` | `#6FA0FF` (Cobalt Bright) | `#D4DAE4` (Brand Silver) | `rgba(111, 160, 255, 0.08)` |
+| **Alexandrite** | `alexandrite` | `#10B981` (Emerald) | `#8B5CF6` (Violet) / `#9F1239` (Deep Pleochroic Plum) | `rgba(16, 185, 129, 0.08)` |
+| **Hackmanite** | `hackmanite` | `#BE7EFF` (Ultraviolet — WCAG AA text-safe) | `#EC4899` (Tenebrescent Magenta) / `#60A5FA` (Cobalt) | `rgba(168, 85, 247, 0.08)` |
+| **Cinnabar** | `cinnabar` | `#F26A5E` (Vermilion — WCAG AA text-safe) | `#E0824F` (Copper) / `#F97316` (Ember) | `rgba(224, 67, 56, 0.08)` |
+| **Jaspilite** | `jaspilite` | `#F87171` (Banded Crimson — WCAG AA text-safe) | `#CBD5E1` (Brushed Silver) / `#090A0D` (Hematite Black) | `rgba(220, 38, 38, 0.08)` |
+| **Forge BattleVerse** | `battleverse` | `#3B82F6` (Electric Cobalt) | `#818CF8` (Spectral Indigo) | `rgba(59, 130, 246, 0.08)` |
+| **ForgeUrWorld Roblox Plugin** | `forgeurworld` | `#38BDF8` (Sky Cyan) | `#818CF8` (Indigo) | `rgba(56, 189, 248, 0.08)` |
+| **ForgerEMS** | `forgerems` | `#60A5FA` (Utility Cobalt) | `#34D399` (Verified Emerald) | `rgba(96, 165, 250, 0.08)` |
+| **Project Forge** | `project-forge` | `#E59F2A` (Molten Amber) | `#F2C94C` (Burnished Gold) / `#525A69` (Graphite) | `rgba(229, 159, 42, 0.08)` |
+| **State Lines** | `state-lines` | `#C5A059` (Aged Gold) | `#9E8248` (Tarnished Brass) / `#141311` (Charcoal) | `rgba(197, 160, 89, 0.08)` |
+| **Devils Country** | `devils-country` | `#D97706` (Scorched Amber) | `#B91C1C` (Deep Crimson) | `rgba(217, 119, 6, 0.08)` |
+| **Forger Digital Solutions** | `fds` | `#3B7BF8` (Heritage Cobalt) | `#D4DAE4` (Brand Silver) | `rgba(59, 123, 248, 0.08)` |
 
 ### 3.3 Semantic Status Colors (Consistent Site-Wide)
 
 | Status Key | Display Label | Indicator Color | Meaning |
 | :--- | :--- | :--- | :--- |
 | `public-release` / `commercially-available` | Public Release / Commercially Available | `#34D399` | Verified public software or commercially available release (note if paused) |
-| `public-preview` | Public Preview | `#60A5FA` | Downloadable prerelease software (e.g., ForgerEMS) |
-| `active-development` / `private-alpha` / `private-beta` | Active Development / Private Alpha / Private Beta | `#F59E0B` | Actively engineered software or early controlled testing without general public release |
+| `public-preview` | Public Preview | `#60A5FA` | Downloadable prerelease software (e.g., ForgerEMS Windows preview) |
+| `active-development` / `private-alpha` / `private-beta` | Active Development / Private Alpha / Private Beta | `#F59E0B` | Actively engineered software (e.g., Jaspilite, ForgeUrWorld Roblox Plugin) without general public release |
 | `active-research` / `research-program` / `experimental-checkpoint` / `internal-evaluation` | Active Research / Experimental Checkpoint / Internal Evaluation | `#A78BFA` | Ongoing research, model checkpoints, or internal verification; no public endpoint |
 | `research-vision` | Research Vision | `#2DD4BF` | Long-term architectural convergence program (Alexandrite) |
 | `commercial-direction` / `early-interest-open` | Commercial Direction / Early Interest Open | `#6FA0FF` | Proposed commercial product direction open for structured inquiries |
-| `private-development` | Private Development | `#94A3B8` | Private studio production (no public build) |
+| `private-development` | Private Development | `#94A3B8` | Private studio production (State Lines, Devils Country — no public build) |
 | `training-planned` / `planned` | Training Planned / Planned | `#9CA3AF` | Defined model/feature target; FDS fine-tuning not verified complete |
 
 ---

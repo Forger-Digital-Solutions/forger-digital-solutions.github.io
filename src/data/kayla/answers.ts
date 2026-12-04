@@ -1414,7 +1414,7 @@ function offTopicRedirectAnswer(query: string): CanonicalAnswer | undefined {
   const q = normalize(query);
   // Never intercept queries that mention an FDS entity, product, or Hub topic.
   if (matchEntities(query).length > 0) return undefined;
-  if (/\b(fds|forger|studio\s+intelligence\s+hub|pilot|project\s+forge|hackmanite|cinnabar|alexandrite|jaspilite|battle\s?verse|state\s+lines|codeforge|forgerems|forge\s+control|dead\s+trails|kayla\s+ai\s+publisher|farmstand|we\s+the\s+people|roblox|unreal|cursor|mcp|soc\s*2|trust\s+center)\b/.test(q)) {
+  if (/\b(fds|forger|studio\s+intelligence\s+hub|pilot|project\s+forge|hackmanite|cinnabar|alexandrite|jaspilite|battle\s?verse|forgeurworld|forge\s+ur\s+world|state\s+lines|devils\s+country|codeforge|forgerems|forge\s+control|dead\s+trails|kayla\s+ai\s+publisher|farmstand|we\s+the\s+people|roblox|unreal|cursor|mcp|soc\s*2|trust\s+center)\b/.test(q)) {
     return undefined;
   }
 
@@ -1738,6 +1738,36 @@ function flagshipPortfolioAnswer(query: string): CanonicalAnswer | undefined {
       sources: ['registry-state-lines'],
       intent: /\b(playable|play|available|download|release|when|platform|buy)\b/.test(q) ? 'availability' : 'identity',
       entityId: 'state-lines',
+      settled: true
+    };
+  }
+
+  // 7b. ForgeUrWorld Roblox Plugin
+  if (/\b(forgeurworld|forge\s+ur\s+world)\b/.test(q)) {
+    return {
+      text: 'ForgeUrWorld Roblox Plugin is a core Forger Digital Solutions Roblox Studio plugin currently in active development for structured worldbuilding and scene-assembly workflows. No public Roblox Creator Store listing, downloadable plugin package, release version, or pricing is published on this website yet, and FDS is independent and does not claim official endorsement or partnership with Roblox Corporation.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore ForgeUrWorld', href: '/products/forgeurworld/' },
+        { type: 'OPEN_PAGE', label: 'Explore Core Products', href: '/products/' }
+      ],
+      sources: ['registry-forgeurworld'],
+      intent: /\b(download|install|available|get|buy|release|price|cost|store)\b/.test(q) ? 'availability' : 'identity',
+      entityId: 'forgeurworld',
+      settled: true
+    };
+  }
+
+  // 7c. Devils Country
+  if (/\bdevils\s+country\b/.test(q)) {
+    return {
+      text: 'No — Devils Country is not playable today. It is an original entertainment production in private development under Forger Digital Solutions Original Productions alongside flagship State Lines. No release date, target platforms, pricing, playable build, or unannounced story details have been published.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Devils Country', href: '/studio/devils-country/' },
+        { type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' }
+      ],
+      sources: ['registry-devils-country'],
+      intent: /\b(playable|play|available|download|release|when|platform|buy)\b/.test(q) ? 'availability' : 'identity',
+      entityId: 'devils-country',
       settled: true
     };
   }

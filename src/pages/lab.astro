@@ -21,16 +21,14 @@ const executionSteps = ['Idea', 'Build', 'Test', 'Measure', 'Learn', 'Evolve'];
 // the canonical release records and the automated validation pipeline of this
 // very site. No private benchmarks or unsupported numbers.
 const releaseHistory = releases
-  .slice()
+  .filter((release) => release.appId === 'forgerems')
   .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
   .map((release) => ({
-    name: release.appId === 'codeforge' ? 'CodeForge' : 'ForgerEMS',
+    name: 'ForgerEMS',
     version: release.version,
     date: release.date,
-    state: release.status === 'stable' ? 'Stable release' : release.status === 'paused' ? 'Downloads paused' : 'Public preview',
-    href: release.appId === 'codeforge'
-      ? '/projects/codeforge'
-      : 'https://github.com/Forger-Digital-Solutions/ForgerEMS/releases',
+    state: 'Public preview',
+    href: 'https://github.com/Forger-Digital-Solutions/ForgerEMS/releases',
   }));
 
 const evidence = [
@@ -40,23 +38,23 @@ const evidence = [
   },
   {
     title: 'Accessibility & UI gates',
-    body: 'Browser tests with axe-core accessibility scanning, UI contract tests for the homepage and ecosystem, and a signature accessibility check run alongside the unit suite.',
+    body: 'Browser tests with axe-core accessibility scanning, UI contract tests for the homepage and ecosystem, and WCAG 2.2 AA contrast verification run alongside the unit suite.',
   },
   {
-    title: 'Packaged-app validation',
-    body: 'Earlier CodeForge release artifacts were built and consumer-verified on GitHub-hosted Windows runners. Current installer and portable downloads are paused while the release is updated.',
+    title: 'Verified binary release discipline',
+    body: 'ForgerEMS v1.2.4-preview.1 ships on GitHub Releases with exact byte sizes, source commit hashes, unsigned SmartScreen disclosures, and published SHA-256 checksums for local verification.',
   },
   {
-    title: 'Fail-closed reliability engineering',
-    body: 'CodeForge\'s ForgeZero boundary refuses paid, local, unknown-cost, and unverified model routes instead of silently falling back; command risk classification and secret scanning run before model context leaves the machine.',
+    title: 'Read-only studio intelligence boundaries',
+    body: 'FDS Studio Intelligence Hub pilots are architected as read-only by design—never modifying customer repositories—with isolated per-project indexes and customer-owned AI provider API keys.',
   },
   {
-    title: 'Game development verification',
-    body: 'Owner-reported Dead Trails West simulation work has not been independently verified here; live visual verification in Unreal Engine 4.27 is also unverified. No public playable build is claimed.',
+    title: 'Non-conflation research governance',
+    body: 'Project Forge enforces strict separation across Research, Training, Evaluation, Certification, and Public Availability so experimental milestones are never overstated as shipping capabilities.',
   },
   {
-    title: 'Efficiency research',
-    body: 'ForgeGreen — in active development — reduces measurable computational work upstream of verification and completion authorities without weakening any of them.',
+    title: 'Grounded assistant verification',
+    body: 'Kayla Copilot runs automated canonical drift detection and hundreds of golden-query regression tests to ensure answers stay anchored to published FDS records.',
   },
 ];
 ---

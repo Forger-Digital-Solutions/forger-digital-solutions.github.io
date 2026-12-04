@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "last_updated": "2026-11-27",
+  "last_updated": "2026-12-03",
   "entries": [
     {
       "id": "studio-intelligence-hub",
@@ -257,7 +257,7 @@
       "verified_capabilities": [
         "Owner-defined three-mode orchestration architecture: Auto, Meld, and Solo",
         "5-tier provider verification ladder separating discovered, authenticated, available, execution-verified, and production-certified routes",
-        "Replaces legacy Forge Control branding as FDS's primary autonomous development platform"
+        "Standalone autonomous engineering platform for local open-weight models, customer-provided API keys, and verified provider integrations"
       ],
       "planned_capabilities": [
         "Project-aware multi-agent planning, decomposition, coding, debugging, and verification sessions",
@@ -470,9 +470,9 @@
     {
       "id": "forgerems",
       "name": "ForgerEMS",
-      "category": "legacy-product",
-      "division": "Extended Portfolio",
-      "flagship": false,
+      "category": "application",
+      "division": "FDS Applications",
+      "flagship": true,
       "version": "v1.2.4-preview.1",
       "development_status": "public-preview",
       "availability": "public-preview",
@@ -480,7 +480,7 @@
       "parameter_count": null,
       "modalities": ["Windows Desktop Application"],
       "license_info": "Proprietary public preview (GitHub Releases)",
-      "commercial_direction": "Verified free public preview software demonstrating FDS's practical desktop engineering and release-verification discipline.",
+      "commercial_direction": "Core FDS desktop technician workbench demonstrating practical Windows diagnostics, USB toolkit engineering, and SHA-256 release verification discipline.",
       "verified_capabilities": [
         "Publicly downloadable Windows portable ZIP and installer on GitHub Releases (v1.2.4-preview.1)",
         "USB toolkit creation, drive validation, USB/port intelligence, system info, driver guidance, and local-first diagnostics",
@@ -500,77 +500,80 @@
       "public_evidence": "Verified GitHub Release v1.2.4-preview.1 (2026-10-08, commit fc54150844b36c2e6d6a4fd18d6ea9dd065fd4fb) with SHA-256 checksums.",
       "route": "/forgerems/",
       "accent": "fds-cobalt",
-      "last_verified": "2026-10-08",
+      "last_verified": "2026-12-03",
       "approved_for_publication": true
     },
     {
-      "id": "codeforge",
-      "name": "CodeForge",
-      "category": "legacy-product",
-      "division": "Extended Portfolio",
-      "flagship": false,
-      "version": "v0.2.0 (downloads paused)",
-      "development_status": "public-release",
-      "availability": "downloads-paused",
-      "base_architecture": "TypeScript / Electron / Node.js free-first coding agent",
+      "id": "forgeurworld",
+      "name": "ForgeUrWorld Roblox Plugin",
+      "category": "application",
+      "division": "FDS Applications",
+      "flagship": true,
+      "version": "Active Plugin Development",
+      "development_status": "active-development",
+      "availability": "not-publicly-available",
+      "base_architecture": "Roblox Studio plugin (Luau / Studio creator tooling)",
       "parameter_count": null,
-      "modalities": ["Windows Desktop", "CLI", "VS Code"],
-      "license_info": "FDS software (verified source ZIP archive published with SHA-256)",
-      "commercial_direction": "Preserved FDS engineering milestone; autonomous multi-agent commercial direction now centered on Jaspilite.",
+      "modalities": ["Roblox Studio Plugin", "Worldbuilding Workflows", "Scene Assembly"],
+      "license_info": "Proprietary FDS software (distribution and licensing terms published upon release)",
+      "commercial_direction": "Core FDS creator tool for Roblox Studio worldbuilding and development workflows alongside FDS Studio Intelligence Hub and Hackmanite.",
       "verified_capabilities": [
-        "Free-first repository inspection, planning, controlled editing, testing, and ForgeZero fail-closed zero-cost routing",
-        "Verified source archive CodeForge-source-6b0770b.zip hosted on /forged with SHA-256 digest"
+        "Approved FDS core product track dedicated to Roblox Studio worldbuilding and creator-workflow tooling",
+        "Independent Roblox Studio plugin application—separate from FDS Studio Intelligence Hub pilots and Hackmanite AI model research"
       ],
       "planned_capabilities": [
-        "Updated release packaging and Forge AAA game-workflow architecture concepts"
+        "Structured Roblox Studio worldbuilding, layout organization, and scene-assembly utilities",
+        "Repeatable developer workflow acceleration inside Roblox Studio while preserving creator ownership of place files and assets"
       ],
       "known_limitations": [
-        "Previously listed Windows v0.2.0 installer downloads are temporarily paused while the release is updated",
-        "Free provider quotas are finite; no unlimited inference is promised"
+        "In active development; no public Roblox Creator Store listing, downloadable RBXM/RBXMX package, version number, or pricing is published on this website yet",
+        "Exact packaged feature lists and compatibility requirements will be published only after verification"
       ],
       "non_claims": [
-        "No active checkout or paid commercial tiers exist on this site",
-        "Forge AAA does not generate complete AAA games"
+        "Not currently shipping as a publicly downloadable Roblox Creator Store plugin on this website",
+        "Does not claim official endorsement or partnership with Roblox Corporation",
+        "Not an AI foundation model and not required to run an FDS Studio Intelligence Hub pilot"
       ],
-      "public_summary": "Free-first autonomous software-engineering platform for Windows, CLI, and VS Code with ForgeZero fail-closed zero-cost routing; installer downloads currently paused.",
-      "public_evidence": "Verified v0.2.0 workspace screenshot and SHA-256-verified source archive CodeForge-source-6b0770b.zip in repository.",
-      "route": "/projects/codeforge",
-      "accent": "fds-cobalt",
-      "last_verified": "2026-10-19",
+      "public_summary": "Core Forger Digital Solutions Roblox Studio plugin in active development to streamline structured worldbuilding, scene assembly, and repeatable creator workflows.",
+      "public_evidence": "Owner-approved core FDS product ecosystem consolidation documented December 3, 2026; public package distribution awaits verification and release.",
+      "route": "/products/forgeurworld/",
+      "accent": "hackmanite",
+      "last_verified": "2026-12-03",
       "approved_for_publication": true
     },
     {
-      "id": "dead-trails-west",
-      "name": "Dead Trails West",
+      "id": "devils-country",
+      "name": "Devils Country",
       "category": "original-production",
       "division": "FDS Original Productions",
       "flagship": false,
       "version": "Private Development",
       "development_status": "private-development",
       "availability": "private-development",
-      "base_architecture": "Unreal Engine 4.27 & Blender asset pipeline",
+      "base_architecture": "Original FDS interactive entertainment property",
       "parameter_count": null,
-      "modalities": ["Historical Open-World Game"],
+      "modalities": ["Original Interactive World", "Narrative Production"],
       "license_info": "Original FDS intellectual property",
-      "commercial_direction": "Secondary original entertainment production preserved alongside flagship State Lines.",
+      "commercial_direction": "Original entertainment production under FDS Original Productions alongside flagship State Lines.",
       "verified_capabilities": [
-        "Documented 1882–1900 historical Western setting centered on Sundance, New Jersey and characters George and Edward Bauer"
+        "Approved FDS Original Productions title actively stewarded alongside flagship State Lines"
       ],
       "planned_capabilities": [
-        "Settlement life, wildlife, survival, seasons, ranching, property, law, and consequence systems"
+        "Original worldbuilding, interactive systems, and long-form narrative production developed under FDS studio honesty standards"
       ],
       "known_limitations": [
-        "Private development; no public playable build or release date exists",
-        "Owner-reported persistent-world simulation checks have not been independently reproduced in this repository"
+        "Currently in private development; no playable build, release date, target platforms, or pricing have been announced",
+        "Story details, character dossiers, and in-engine visuals remain intentionally unpublished during private development"
       ],
       "non_claims": [
-        "No playable build, gameplay footage, or full-game certification is claimed"
+        "Not a finished or playable game today and not an AI model",
+        "No unannounced plot details, gameplay screenshots, target release windows, or platform commitments are claimed"
       ],
-      "public_summary": "Original historical Western open-world game project targeting Unreal Engine 4.27, spanning 1882–1900 in Sundance, New Jersey.",
-      "public_evidence": "Publicly verified scope in repository manifest (last reconciled 2026-10-21); live Unreal behavior remains private.",
-      "route": "/projects/dead-trails-west",
-      "accent": "neutral",
-      "last_verified": "2026-10-21",
+      "public_summary": "Original entertainment production in private development under FDS Original Productions alongside flagship State Lines.",
+      "public_evidence": "Owner-approved FDS Original Productions slate documented December 3, 2026; narrative and production materials remain private.",
+      "route": "/studio/devils-country/",
+      "accent": "state-lines",
+      "last_verified": "2026-12-03",
       "approved_for_publication": true
     }
   ]

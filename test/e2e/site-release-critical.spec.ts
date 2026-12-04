@@ -66,7 +66,7 @@ test.describe('Site release-critical surfaces', () => {
     const graph = page.locator('.eco-arch');
     await expect(graph).toBeVisible();
     const nodes = graph.locator('.eco-node');
-    await expect(nodes).toHaveCount(7);
+    await expect(nodes).toHaveCount(10);
 
     const hackNode = graph.locator('.eco-node[data-eco-id="hackmanite"]');
     await hackNode.focus();
@@ -76,19 +76,33 @@ test.describe('Site release-critical surfaces', () => {
     await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('Hackmanite');
     await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/models/hackmanite/');
 
+    const fuwNode = graph.locator('.eco-node[data-eco-id="forgeurworld"]');
+    await fuwNode.click();
+    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('ForgeUrWorld Roblox Plugin');
+    await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/products/forgeurworld/');
+
     const stateLinesNode = graph.locator('.eco-node[data-eco-id="state-lines"]');
     await stateLinesNode.click();
     await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('State Lines');
     await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/studio/state-lines/');
+
+    const dcNode = graph.locator('.eco-node[data-eco-id="devils-country"]');
+    await dcNode.click();
+    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('Devils Country');
+    await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/studio/devils-country/');
   });
 
-  test('D. Forged archive flow: exact full SHA, Copy SHA, Download ZIP', async ({ page, request }) => {
+  test('D. Forged SHA-256 verification flow: exact ForgerEMS SHA, Copy SHA, historical artifact preserved on disk', async ({ page, request }) => {
     await page.goto('/forged');
+
+    // Discontinued legacy products must not appear on /forged
+    await expect(page.locator('main')).not.toContainText('CodeForge');
+    await expect(page.locator('main')).not.toContainText('Dead Trails West');
 
     const shaCode = page.locator('.archive-card__sha').first();
     const sha = await shaCode.textContent();
-    expect(sha).toMatch(/^[0-9a-f]{64}$/);
-    expect(sha).toBe('a6e16d0056deebeeb8d8b99f7228f5fed43c380722e97012e45b26d5c6fe3208');
+    expect(sha).toMatch(/^[0-9A-Fa-f]{64}$/);
+    expect(sha).toBe('61A000203FD3E866C10221856322AD318A38562B5CE9E122626205997373B137');
 
     // Copy SHA must put the exact full SHA on the clipboard — no truncation.
     const copyButton = page.locator('.archive-copy').first();
@@ -97,13 +111,13 @@ test.describe('Site release-critical surfaces', () => {
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboard).toBe(sha);
 
-    // The published ZIP must resolve with archive bytes.
+    // Historical release artifact remains preserved on disk (safeguard) even though unlisted.
     const zip = await request.get('/downloads/codeforge/CodeForge-source-6b0770b.zip');
     expect(zip.status()).toBe(200);
     expect(zip.headers()['content-type']).toMatch(/zip/);
   });
 
-  test('E. every flagship ecosystem page and preserved legacy project route renders', async ({ page }) => {
+  test('E. every consolidated flagship/core page and archived legacy route renders without 404', async ({ page }) => {
     test.setTimeout(90_000);
     const flagshipRoutes = [
       { path: '/models/alexandrite/', text: 'Alexandrite' },
@@ -113,12 +127,15 @@ test.describe('Site release-critical surfaces', () => {
       { path: '/products/battleverse/', text: 'BattleVerse' },
       { path: '/products/battleverse/arena/', text: 'BattleVerse Arena' },
       { path: '/products/battleverse/creator-studio/', text: 'Creator Studio' },
+      { path: '/products/forgeurworld/', text: 'ForgeUrWorld Roblox Plugin' },
+      { path: '/forgerems/', text: 'ForgerEMS' },
       { path: '/solutions/', text: 'Personalized AI workforces' },
       { path: '/solutions/studio-intelligence-hub/', text: 'Studio Intelligence Hub' },
       { path: '/solutions/gaming-studios/', text: 'Gaming Studios' },
       { path: '/solutions/enterprise-private-ai/', text: 'Enterprise' },
       { path: '/research/project-forge/', text: 'Project Forge' },
       { path: '/studio/state-lines/', text: 'State Lines' },
+      { path: '/studio/devils-country/', text: 'Devils Country' },
       { path: '/evaluations/', text: 'Evaluations' },
       { path: '/trust/', text: 'Trust' },
       { path: '/docs/', text: 'Documentation' },
@@ -135,6 +152,9 @@ test.describe('Site release-critical surfaces', () => {
       await page.goto(`/projects/${project.slug}`);
       await expect(page.locator('main h1').first(), `${project.name} page heading`).toBeVisible();
       await expect(page.locator('main')).toContainText(project.name);
+      if (project.slug !== 'forgerems') {
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+      }
     }
   });
 

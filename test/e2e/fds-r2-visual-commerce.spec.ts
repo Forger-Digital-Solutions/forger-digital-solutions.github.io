@@ -68,39 +68,30 @@ test.describe('FDS Website R2 — Visual Identity, Distribution & Commerce E2E',
     await expect(forgedLink).toBeVisible();
   });
 
-  test('D. Forged Shelf Public Releases & Action Separation', async ({ page }) => {
+  test('D. Forged Shelf Public Releases & Retired Product Consolidation', async ({ page }) => {
     await page.goto('/forged');
 
     // Check distribution badges
     const badgeBar = page.locator('.distribution-badges');
     await expect(badgeBar).toBeVisible();
     await expect(badgeBar).toContainText('Verified Public Builds');
-    await expect(badgeBar).toContainText('Free-First Architecture');
+    await expect(badgeBar).toContainText('Local-First Engineering');
 
-    // CodeForge's stale installer is paused; preserve its non-download project actions.
+    // Discontinued CodeForge card must no longer appear on /forged
     const cfCard = page.locator('.product-card').filter({ hasText: 'CodeForge' });
-    await expect(cfCard).toBeVisible();
-    const cfDownload = cfCard.locator('a.btn-primary').filter({ hasText: 'Download CodeForge' });
-    await expect(cfDownload).toHaveCount(0);
-    await expect(cfCard).toContainText('temporarily paused');
-    await expect(cfCard.locator('a[href*="CodeForge/releases"]')).toHaveCount(0);
-    await page.goto('/projects/codeforge');
-    await expect(page.locator('.release-strip')).toContainText('DOWNLOADS PAUSED');
-    await expect(page.locator('.release-strip a[href*="CodeForge/releases"]')).toHaveCount(0);
-    await expect(page.locator('.release-strip a.btn-primary')).toHaveCount(0);
+    await expect(cfCard).toHaveCount(0);
 
-    const cfUpgrade = cfCard.locator('a.btn-outline').filter({ hasText: 'Upgrade & Licensing' });
-    await page.goto('/forged');
-    const refreshedCfCard = page.locator('.product-card').filter({ hasText: 'CodeForge' });
-    const refreshedCfUpgrade = refreshedCfCard.locator('a.btn-outline').filter({ hasText: 'Upgrade & Licensing' });
-    await expect(refreshedCfUpgrade).toBeVisible();
-    await expect(refreshedCfUpgrade).toHaveAttribute('href', '/codeforge/upgrade');
-
-    // ForgerEMS card
+    // ForgerEMS card remains featured with download action & SHA-256 verification cards
     const emsCard = page.locator('.product-card').filter({ hasText: 'ForgerEMS' });
     await expect(emsCard).toBeVisible();
     const emsDownload = emsCard.locator('a.btn-primary').filter({ hasText: 'Download ForgerEMS' });
     await expect(emsDownload).toBeVisible();
+
+    // Direct bookmark to /projects/codeforge resolves cleanly to noindex archival migration notice
+    await page.goto('/projects/codeforge');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page.locator('.retired-notice')).toBeVisible();
+    await expect(page.locator('.retired-notice a[href="/products/jaspilite/"]')).toBeVisible();
   });
 
   test('E. Unlisted /codeforge/upgrade Portal & Fail-Closed Guardrails', async ({ page }) => {

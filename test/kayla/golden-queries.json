@@ -6804,6 +6804,54 @@
       ],
       "expectActions": true,
       "expectSources": true
+    },
+    {
+      "id": "t1-forgeurworld-01",
+      "tier": 1,
+      "category": "products",
+      "question": "What is the ForgeUrWorld Roblox Plugin and can I download it?",
+      "expectRouteMode": "deterministic",
+      "require": [
+        [
+          "ForgeUrWorld"
+        ],
+        [
+          "active development"
+        ],
+        [
+          "Roblox Studio"
+        ]
+      ],
+      "forbid": [
+        "download it now",
+        "Creator Store link"
+      ],
+      "expectActions": true,
+      "expectSources": true
+    },
+    {
+      "id": "t1-devils-country-01",
+      "tier": 1,
+      "category": "studio",
+      "question": "Is Devils Country playable right now?",
+      "expectRouteMode": "deterministic",
+      "require": [
+        [
+          "Devils Country"
+        ],
+        [
+          "private development"
+        ],
+        [
+          "State Lines"
+        ]
+      ],
+      "forbid": [
+        "is playable today",
+        "release date is"
+      ],
+      "expectActions": true,
+      "expectSources": true
     }
   ]
 }

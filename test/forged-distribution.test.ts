@@ -40,17 +40,17 @@ describe('FDS Software Distribution Architecture', () => {
     expect(forgerems?.downloadUrl).toBe('https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1');
   });
 
-  it('forged shelf displays verified distribution badges and layout', () => {
+  it('forged shelf displays verified distribution badges, ForgerEMS SHA-256 verification, and no retired CodeForge promotion', () => {
     expect(forgedPage).toContain('class="distribution-badges"');
     expect(forgedPage).toContain('Verified Public Builds');
-    expect(forgedPage).toContain('Free-First Architecture');
+    expect(forgedPage).toContain('Local-First Engineering');
     expect(forgedPage).toContain('Standalone Windows Binaries');
     expect(forgedPage).toContain('<ProductCard');
     expect(forgedPage).toContain('Application downloads');
     expect(forgedPage).toContain('Project archives');
     expect(forgedPage).toContain('SHA-256 Checksums Published');
-    expect(forgedPage).toContain('no CodeForge installer is offered here');
-    expect(forgedPage).not.toContain('CodeForge/releases/latest');
+    expect(forgedPage).toContain('forgerems-v1.2.4-preview.1');
+    expect(forgedPage).not.toContain('CodeForge');
   });
 
   it('separates download action from commercial upgrade action in ProductCard', () => {

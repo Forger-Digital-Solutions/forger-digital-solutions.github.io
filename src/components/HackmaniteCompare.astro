@@ -1,0 +1,327 @@
+---
+/**
+ * Hackmanite interactive game-engineering pipeline visualizer.
+ * Pairs the wireframe-to-PBR environment concept with a live inspection
+ * scrubber and selectable engine discipline views.
+ */
+interface Discipline {
+  id: string;
+  label: string;
+  focus: string;
+  detail: string;
+  splitPercent: number;
+}
+
+const disciplines: Discipline[] = [
+  {
+    id: 'topology',
+    label: 'Mesh & Topology',
+    focus: 'Clean geometry, LOD chains & rig-ready assets',
+    detail: 'Inspects polygon budgets, UV packing, skeletal deformation zones, and real-time collision hulls before assets hit frame budgets.',
+    splitPercent: 28,
+  },
+  {
+    id: 'engines',
+    label: 'Engine Systems',
+    focus: 'Unreal, Unity, Godot & custom C++/C# loops',
+    detail: 'Reasons across gameplay architecture, tick budgets, memory layouts, networking replication, and cross-subsystem debugging.',
+    splitPercent: 52,
+  },
+  {
+    id: 'shaders',
+    label: 'Lighting & PBR',
+    focus: 'Materials, shaders, atmosphere & frame pacing',
+    detail: 'Bridges technical art and rendering pipelines—from PBR roughness calibration to volumetric lighting and GPU profiling.',
+    splitPercent: 76,
+  },
+];
+---
+
+<div class="hack-demo" data-hack-demo>
+  <div class="hack-demo__viewport">
+    {/* Base realistic PBR side */}
+    <picture class="hack-demo__layer">
+      <source media="(max-width: 760px)" srcset="/images/forge/hackmanite-gamedev-sm.webp" type="image/webp" />
+      <img
+        src="/images/forge/hackmanite-gamedev.webp"
+        alt="Hackmanite game-development pipeline study shifting from ultraviolet 3D wireframe topology and rigging tools into a realistic lit mountain fortress environment"
+        width="1600"
+        height="893"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+
+    {/* Interactive UV wireframe inspection veil controlled by scrubber */}
+    <div class="hack-demo__uv-overlay" data-hack-veil style="width: 52%;">
+      <div class="hack-demo__grid-lines" aria-hidden="true"></div>
+      <span class="hack-demo__badge hack-demo__badge--left">UV Topology · Wireframe &amp; Rig</span>
+    </div>
+
+    <span class="hack-demo__badge hack-demo__badge--right">PBR World · Real-Time Lighting</span>
+
+    <div class="hack-demo__divider" data-hack-divider style="left: 52%;" aria-hidden="true">
+      <span class="hack-demo__knob">⇄</span>
+    </div>
+
+    <label for="hack-pipeline-range" class="sr-only">Adjust wireframe-to-render inspection split</label>
+    <input
+      id="hack-pipeline-range"
+      class="hack-demo__range"
+      type="range"
+      min="12"
+      max="88"
+      value="52"
+      data-hack-range
+      aria-label="Wireframe to lit environment inspection slider"
+    />
+  </div>
+
+  <div class="hack-demo__controls">
+    <div class="hack-demo__pills" role="tablist" aria-label="Hackmanite engineering disciplines">
+      {disciplines.map((d, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 1 ? 'true' : 'false'}
+          class:list={['hack-pill', idx === 1 && 'is-active']}
+          data-hack-tab={d.id}
+          data-split={d.splitPercent}
+          data-focus={d.focus}
+          data-detail={d.detail}
+        >
+          {d.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="hack-demo__readout" aria-live="polite">
+      <strong data-hack-focus>{disciplines[1].focus}</strong>
+      <p data-hack-detail>{disciplines[1].detail}</p>
+    </div>
+  </div>
+
+  <p class="hack-demo__caption">
+    Interactive pipeline study · Illustrative artwork, not live model output
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hack-demo]').forEach((root) => {
+    const range = root.querySelector<HTMLInputElement>('[data-hack-range]');
+    const veil = root.querySelector<HTMLElement>('[data-hack-veil]');
+    const divider = root.querySelector<HTMLElement>('[data-hack-divider]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hack-tab]'));
+    const focusEl = root.querySelector<HTMLElement>('[data-hack-focus]');
+    const detailEl = root.querySelector<HTMLElement>('[data-hack-detail]');
+
+    const setSplit = (pct: number) => {
+      const clamped = Math.max(12, Math.min(88, pct));
+      if (veil) veil.style.width = `${clamped}%`;
+      if (divider) divider.style.left = `${clamped}%`;
+      if (range) range.value = String(clamped);
+    };
+
+    range?.addEventListener('input', () => {
+      setSplit(Number(range.value));
+    });
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        setSplit(Number(btn.dataset.split || 52));
+        if (focusEl) focusEl.textContent = btn.dataset.focus || '';
+        if (detailEl) detailEl.textContent = btn.dataset.detail || '';
+      });
+    });
+  });
+</script>
+
+<style>
+  .hack-demo {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .hack-demo__viewport {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid rgba(168, 85, 247, 0.28);
+    border-radius: var(--radius-lg);
+    background: var(--color-recessed);
+    user-select: none;
+  }
+
+  .hack-demo__layer,
+  .hack-demo__layer img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hack-demo__uv-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(168, 85, 247, 0.14), rgba(96, 165, 250, 0.08));
+    backdrop-filter: saturate(1.25) contrast(1.06);
+    pointer-events: none;
+  }
+
+  .hack-demo__grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(168, 85, 247, 0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(168, 85, 247, 0.14) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .hack-demo__badge {
+    position: absolute;
+    top: 0.9rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-xs);
+    background: rgba(8, 9, 12, 0.8);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .hack-demo__badge--left {
+    left: 0.9rem;
+    border-color: rgba(168, 85, 247, 0.45);
+    color: #e9d5ff;
+  }
+
+  .hack-demo__badge--right {
+    right: 0.9rem;
+    border-color: rgba(96, 165, 250, 0.38);
+    color: #dbeafe;
+  }
+
+  .hack-demo__divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, #a855f7, #ec4899, #60a5fa);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .hack-demo__knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: #101217;
+    color: #f4f5f7;
+    font-size: 0.82rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  }
+
+  .hack-demo__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 4;
+  }
+
+  .hack-demo__controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem 1.75rem;
+    align-items: start;
+  }
+
+  .hack-demo__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .hack-pill {
+    padding: 0.48rem 0.85rem;
+    border: 1px solid var(--color-border-structural);
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .hack-pill:hover {
+    color: var(--color-text);
+    border-color: rgba(168, 85, 247, 0.5);
+  }
+
+  .hack-pill.is-active {
+    background: rgba(168, 85, 247, 0.14);
+    border-color: var(--accent-hackmanite);
+    color: #f3e8ff;
+  }
+
+  .hack-demo__readout strong {
+    display: block;
+    color: var(--color-text);
+    font-size: 0.94rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .hack-demo__readout p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.58;
+  }
+
+  .hack-demo__caption {
+    margin: 0;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 780px) {
+    .hack-demo__controls {
+      grid-template-columns: 1fr;
+    }
+    .hack-demo__badge {
+      display: none;
+    }
+  }
+</style>
