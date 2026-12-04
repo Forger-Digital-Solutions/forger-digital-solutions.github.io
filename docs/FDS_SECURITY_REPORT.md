@@ -41,7 +41,7 @@
 - **External Link Hygiene:** All external links (`target="_blank"`) enforce `rel="noopener noreferrer"`.
 - **Artifact Integrity & Preservation:**
   - Retained public release **ForgerEMS `v1.2.4-preview.1`** publishes verified GitHub Releases URLs, exact SHA-256 checksums (`61A000203FD3E866C10221856322AD318A38562B5CE9E122626205997373B137` and `F7C3541860015A533D437CE80B8D0D8B70DD78F0DE9CF47091353C1175B8A9BB`), and honest Windows SmartScreen unsigned-preview disclosures.
-  - Historical release archive `public/downloads/codeforge/CodeForge-source-6b0770b.zip` remains untouched on disk per owner safeguard while unlisted from public release shelves.
+  - Historical release archive was moved out of `public/downloads/codeforge/` to non-deployed `archives/historical/codeforge/CodeForge-source-6b0770b.zip` so no CodeForge download is hosted or served from `forgerdigitalsolutions.com` (`404` at `/downloads/codeforge/CodeForge-source-6b0770b.zip`).
 
 ---
 

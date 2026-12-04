@@ -14,7 +14,7 @@
 | Built static HTML pages | 69 | **71** (`+2`) | Added `/products/forgeurworld/` and `/studio/devils-country/`; preserved 6 archived legacy notice routes |
 | Full `astro build` time | 3.57s – 3.79s | **3.66 s** | Pure static HTML + Vite bundling, 0 TypeScript/Astro errors |
 | Internal link integrity check | — | **8,419 links checked · 0 broken** | Verified across all 71 built HTML pages |
-| Total `dist/` directory footprint | 14 MB | **15 MB** | Includes preserved `public/downloads/codeforge/CodeForge-source-6b0770b.zip` (`2.2 MB`, unlisted on public shelves) and self-hosted `@fontsource` fonts |
+| Total `dist/` directory footprint | 14 MB | **13 MB** | Includes self-hosted `@fontsource` fonts; CodeForge ZIP removed from `public/downloads/` and never copied to `dist/` |
 | Third-party font / tracker / analytics requests | 0 | **0** | 100% self-hosted fonts & zero behavioral trackers |
 | Cloudflare Worker bundle (`npm run worker:build`) | 425.22 KiB (111.36 KiB gzip) | **451.36 KiB (`117.71 KiB` gzip)** | Verified via `wrangler deploy --dry-run`, comfortably within Workers free-tier limits |
 

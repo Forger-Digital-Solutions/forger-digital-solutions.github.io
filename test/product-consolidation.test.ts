@@ -80,11 +80,12 @@ describe('Public Product Consolidation Governance', () => {
     }
   });
 
-  it('keeps ForgerEMS v1.2.4-preview.1 as the verified public release with intact SHA-256 digests and preserves historical artifacts on disk', () => {
+  it('keeps ForgerEMS v1.2.4-preview.1 as the verified public release with intact SHA-256 digests and removes CodeForge from public/downloads/', () => {
     expect(publicReleasesData.map((r) => r.id)).toEqual(['forgerems-v1.2.4-preview.1']);
     expect(newsUpdatesData.some((u) => u.id === 'codeforge-v0-2-notes')).toBe(false);
-    // Safeguard: historical release artifact remains untouched on disk
-    expect(existsSync(join(repoRoot, 'public/downloads/codeforge/CodeForge-source-6b0770b.zip'))).toBe(true);
+    // CodeForge ZIP is removed from public web distribution and preserved outside public/
+    expect(existsSync(join(repoRoot, 'public/downloads/codeforge/CodeForge-source-6b0770b.zip'))).toBe(false);
+    expect(existsSync(join(repoRoot, 'archives/historical/codeforge/CodeForge-source-6b0770b.zip'))).toBe(true);
   });
 
   it('provides non-fabricated disclosures on new ForgeUrWorld and Devils Country pages', () => {

@@ -73,7 +73,8 @@ describe('Operation Digital Forge — Governance & Truthfulness Guards', () => {
     ]);
 
     expect(publicReleasesData.find((r) => r.id === 'codeforge-v0.2.0')).toBeUndefined();
-    expect(existsSync(join(repoRoot, 'public/downloads/codeforge/CodeForge-source-6b0770b.zip'))).toBe(true);
+    expect(existsSync(join(repoRoot, 'public/downloads/codeforge/CodeForge-source-6b0770b.zip'))).toBe(false);
+    expect(existsSync(join(repoRoot, 'archives/historical/codeforge/CodeForge-source-6b0770b.zip'))).toBe(true);
 
     const fuw = getRegistryEntry('forgeurworld');
     expect(fuw.approved_for_publication).toBe(true);

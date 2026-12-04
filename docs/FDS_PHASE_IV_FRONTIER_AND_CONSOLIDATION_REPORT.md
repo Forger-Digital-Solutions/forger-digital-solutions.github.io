@@ -75,7 +75,7 @@ Removed from ALL active navigation menus, homepage bands, `/forged`, `/downloads
 
 - **Zero Deleted Repositories, Source Code, or Historical Release Artifacts:**
   - Separate GitHub repositories (`CodeForge`, `DeadTrailsWest`, etc.) untouched.
-  - Historical release ZIP `public/downloads/codeforge/CodeForge-source-6b0770b.zip` (`2.2 MB`) remains intact on disk (unlisted from public release shelves, verified by automated tests).
+  - Historical release ZIP was moved out of `public/downloads/codeforge/` into non-deployed `archives/historical/codeforge/CodeForge-source-6b0770b.zip` (`2.2 MB`), so it is **no longer served or downloadable from the website** (`404` at `/downloads/codeforge/CodeForge-source-6b0770b.zip`) while preserving the untouched historical bytes in git.
   - Historical engineering note `src/content/notes/codeforge-v0-2-free-first-engineering.md` retained on disk and marked `draft: true`, `state: "superseded"` so it is excluded from public `/notes/` and `/news/`.
 - **Zero Broken Legacy URLs:**
   - All 6 discontinued `/projects/<slug>` URLs (`codeforge`, `forge-control`, `dead-trails-west`, `kayla-ai-publisher`, `we-the-people-library`, `farmstand-finder`) return HTTP `200 OK` with `<meta name="robots" content="noindex, nofollow" />`, excluded from `sitemap-index.xml`, presenting clean Archived Legacy Migration Notices directing legacy bookmarks to modern FDS equivalents.
@@ -94,7 +94,7 @@ Per safety instructions, ambiguous historical routes and archive files were **no
 3. **`src/content/notes/codeforge-v0-2-free-first-engineering.md`:** Preserved on disk with `draft: true` and `state: "superseded"` (matching historical GEMS draft notes). Confirm whether to keep archived on disk or remove in a future cleanup PR.
 4. **Unlisted Fail-Closed Auth/Upgrade Routes (`/codeforge/sign-in`, `/codeforge/upgrade`):** Both carry `noindex, nofollow`, are excluded from sitemaps, have zero inbound links from active pages, and remain tested by `test/codeforge-commerce.test.ts`. Confirm whether to keep unlisted for security regression coverage or convert to static redirects to `/products/jaspilite/`.
 5. **Historical GEMS Draft Notes (`gems-foundation-strategy.md`, `gems-training-and-evaluation.md`):** Already `draft: true` and excluded from public listings; untouched.
-6. **Historical ZIP Artifact (`public/downloads/codeforge/CodeForge-source-6b0770b.zip`):** Retained untouched on disk per safeguard while removed from all public download/release shelves.
+6. **Non-Public Historical ZIP Archive (`archives/historical/codeforge/CodeForge-source-6b0770b.zip`):** Moved outside `public/` so it is NOT built into `dist/` and NOT downloadable from `forgerdigitalsolutions.com` while preserving the original artifact bytes in git.
 
 ---
 

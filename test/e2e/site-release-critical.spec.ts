@@ -92,7 +92,7 @@ test.describe('Site release-critical surfaces', () => {
     await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/studio/devils-country/');
   });
 
-  test('D. Forged SHA-256 verification flow: exact ForgerEMS SHA, Copy SHA, historical artifact preserved on disk', async ({ page, request }) => {
+  test('D. Forged & Downloads SHA-256 verification flow: ForgerEMS present, CodeForge download completely removed', async ({ page, request }) => {
     await page.goto('/forged');
 
     // Discontinued legacy products must not appear on /forged
@@ -111,10 +111,15 @@ test.describe('Site release-critical surfaces', () => {
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboard).toBe(sha);
 
-    // Historical release artifact remains preserved on disk (safeguard) even though unlisted.
+    // /downloads/ must show ForgerEMS and zero CodeForge download cards or links
+    await page.goto('/downloads/');
+    await expect(page.locator('main')).toContainText('ForgerEMS');
+    await expect(page.locator('main')).not.toContainText('CodeForge');
+    await expect(page.locator('main')).not.toContainText('CodeForge-source-6b0770b.zip');
+
+    // Direct CodeForge download URL must NOT be publicly served anymore (moved out of public/)
     const zip = await request.get('/downloads/codeforge/CodeForge-source-6b0770b.zip');
-    expect(zip.status()).toBe(200);
-    expect(zip.headers()['content-type']).toMatch(/zip/);
+    expect(zip.status()).toBe(404);
   });
 
   test('E. every consolidated flagship/core page and archived legacy route renders without 404', async ({ page }) => {
