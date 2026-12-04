@@ -24,12 +24,23 @@ function local(text: string, intent: CanonicalAnswer['intent'] = 'identity', id?
  * a Peridot comparison in production — so any entity it names must already
  * be one of the subjects the conversation resolved.
  */
+const RETIRED_LEGACY_ENTITIES = new Set([
+  'codeforge',
+  'forge-control',
+  'dead-trails-west',
+  'kayla-ai-publisher',
+  'we-the-people',
+  'farmstand-finder',
+]);
+
 function relationshipCovers(answer: CanonicalAnswer | undefined, ids: string[]): boolean {
   if (!answer) return false;
-  return (answer.sources || [])
-    .map(source => source.replace(/^app-/, ''))
-    .filter(source => Boolean(getKaylaEntity(source)))
-    .every(id => ids.includes(id));
+  if ((answer.sources || []).includes('semantic-relations')) return true;
+  const covered = (answer.sources || [])
+    .map(source => source.replace(/^(?:app|registry|product)-/, ''))
+    .filter(source => Boolean(getKaylaEntity(source)));
+  if (covered.length < 2) return false;
+  return covered.every(id => ids.includes(id));
 }
 
 /** Compose only public canonical records. History contributes relevance, never answer text. */
@@ -139,11 +150,12 @@ export function conversationAnswer(c: ConversationContext): KaylaKnowledgeResult
   // availability listing instead of the specific answer they asked for.
   if (id && ['project', 'product', 'gem'].includes(entityKind || '')
     && (c.followUp || c.corrected || c.audience !== 'general' || c.goal === 'download' || /\b(cost|free|available|public|released|demo|sign up)\b/i.test(raw))) {
-    if (p && /\bstatus\b/i.test(raw)) return [local(`${p.name} is ${p.status}. ${p.summary}`, 'status', id)];
-    if (p && /\b(who .*for|would i use|why would i use|what .*do for me|don't code|do not code)\b/i.test(raw)) {
+    const isRetired = RETIRED_LEGACY_ENTITIES.has(id);
+    if (p && !isRetired && /\bstatus\b/i.test(raw)) return [local(`${p.name} is ${p.status}. ${p.summary}`, 'status', id)];
+    if (p && !isRetired && /\b(who .*for|would i use|why would i use|what .*do for me|don't code|do not code)\b/i.test(raw)) {
       return [local(`${p.name} is intended for ${p.audience || p.category}. ${p.summary} Its current status is ${p.status}.`, 'capability', id)];
     }
-    if (p && c.depth > 0 && !/\b(download|cost|free|status|available|released|public)\b/i.test(raw)) {
+    if (p && !isRetired && c.depth > 0 && !/\b(download|cost|free|status|available|released|public)\b/i.test(raw)) {
       const detail = c.depth === 1 ? p.description : c.depth === 2
         ? (p.sections || []).slice(0, 3).map(s => [s.title, s.body, s.items?.join('; ')].filter(Boolean).join(': ')).join('\n\n')
         : `That is the published level of detail I can offer here. ${p.roadmap || p.summary} The project page has the available background.`;
@@ -158,7 +170,8 @@ export function conversationAnswer(c: ConversationContext): KaylaKnowledgeResult
     // over the broader availability/pricing keywords, not the reverse.
     const isVersionQuestion = !pricing && /\b(version|release number)\b/i.test(raw);
     const availability = !pricing && !isVersionQuestion && /\b(download|get it|where .*get|use|try|available|public|released|demo)\b/i.test(raw);
-    const request = pricing ? `What does ${name} cost?` : isVersionQuestion ? `What version is ${name}?` : availability ? `Can I download ${name}?` : q;
+    const isStatusQuestion = !pricing && !isVersionQuestion && !availability && /\bstatus\b/i.test(raw);
+    const request = pricing ? `What does ${name} cost?` : isVersionQuestion ? `What version is ${name}?` : availability ? `Can I download ${name}?` : isStatusQuestion ? `What is the status of ${name}?` : q;
     const answer = canonicalAnswer(request, undefined, []);
     if (answer) {
       const asksIdentityToo = /\bwhat is\b/i.test(raw) && availability;
@@ -176,15 +189,11 @@ export function rankConversationActions(c: ConversationContext, candidates: Kayl
   const entity = id ? getCanonicalEntity(id) : undefined;
   const output: KaylaSafeAction[] = [];
   const wantsDownload = c.goal === 'download' || c.goal === 'try';
-  // Narrowing to "the current subject's own route" only makes sense for an
-  // actual project/product/gem. The company, a page, or the assistant itself
-  // has no single download/explore action that should out-rank whatever the
-  // answer (support, community, navigation...) already recommended.
-  if (entity && ['project', 'product', 'gem'].includes(entity.kind) && !['private_info', 'external_current', 'unsupported_task'].includes(c.intent)) {
+  // Retired legacy products route through their replacement candidates rather than /projects/<legacy>.
+  if (entity && RETIRED_LEGACY_ENTITIES.has(entity.id)) {
+    output.push(...candidates);
+  } else if (entity && ['project', 'product', 'gem'].includes(entity.kind) && !['private_info', 'external_current', 'unsupported_task'].includes(c.intent)) {
     if (wantsDownload && (entity.downloadable || c.entities.some(id => getCanonicalEntity(id)?.downloadable))) {
-      // Previously hardcoded to "CodeForge" regardless of which product was
-      // actually being discussed — live production showed this exact label
-      // on a ForgerEMS answer.
       output.push({ type: 'OPEN_FORGED', label: `Download / Try ${entity.name}`, href: '/forged' });
     }
     if (entity.route) output.push({ type: 'OPEN_PAGE', label: `Explore ${entity.name}`, href: entity.route });

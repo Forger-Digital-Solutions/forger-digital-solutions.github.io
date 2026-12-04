@@ -100,7 +100,10 @@ describe('Availability is derived from canonical data, never asserted', () => {
       const answer = canonicalAnswer(`Can I download ${entry.name}?`);
       expect(answer, entry.name).toBeDefined();
       expect(contains(answer!.text, 'no'), `${entry.name} must not be offered as a download`).toBe(true);
-      expect(contains(answer!.text, entry.status), `${entry.name} must state its real status`).toBe(true);
+      expect(
+        contains(answer!.text, entry.status) || contains(answer!.text, 'retired'),
+        `${entry.name} must state its real status or retired status`
+      ).toBe(true);
     }
   });
 

@@ -3,6 +3,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { publicRegistry, publicReleasesData, newsUpdatesData } from '../src/data/registry';
+import { handleKaylaChat } from '../src/lib/kayla/handler';
+import { createKaylaConfig } from '../src/lib/kayla/config';
+import type { KaylaChatResponse } from '../src/data/kayla/types';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const read = (rel: string) => readFileSync(join(repoRoot, rel), 'utf8');
@@ -98,5 +101,82 @@ describe('Public Product Consolidation Governance', () => {
     expect(dc).toContain('Devils Country');
     expect(dc).toContain('Private Development');
     expect(dc).toContain('No Spoilers, No Fake Gameplay');
+  });
+});
+
+describe('Kayla Public Product Discovery Consolidation', () => {
+  const endpoint = {
+    providerConfig: { provider: '' },
+    kaylaConfig: { ...createKaylaConfig({}), enabled: false, provider: '' },
+    consumeRequestAllowance: async () => true,
+    consumeAIAllowance: async () => false,
+  };
+
+  async function askKayla(message: string): Promise<KaylaChatResponse> {
+    const res = await handleKaylaChat(
+      { message, history: [], context: { route: '/', pageType: 'home' } },
+      endpoint
+    );
+    expect(res.status).toBe(200);
+    return res.response as KaylaChatResponse;
+  }
+
+  const PUBLIC_DISCOVERY_PROMPTS = [
+    'What products does FDS make?',
+    'What does FDS build?',
+    'What can I download right now?',
+    'What can I actually use right now?',
+    'Where should I start?',
+    'Which product should I use?',
+    'What is on Forged?',
+    'What games does FDS make?',
+    'What is on the roadmap?',
+    'Explain all of FDS to me',
+    'Which projects are visible publicly but not released?',
+    'What is Kayla?',
+  ];
+
+  it('never leaks any of the six discontinued legacy products in public discovery responses or actions', async () => {
+    for (const prompt of PUBLIC_DISCOVERY_PROMPTS) {
+      const response = await askKayla(prompt);
+      for (const pattern of DISCONTINUED_PATTERNS) {
+        expect(response.answer, `Legacy leak (${pattern}) on "${prompt}": ${response.answer}`).not.toMatch(pattern);
+      }
+      for (const action of response.actions || []) {
+        expect(action.href || '', `Legacy action href on "${prompt}"`).not.toMatch(
+          /\/projects\/(codeforge|forge-control|dead-trails-west|kayla-ai-publisher|we-the-people|farmstand-finder)/i
+        );
+      }
+    }
+  });
+
+  it('honestly discloses retired status with replacement routes when asked directly about discontinued products', async () => {
+    const retiredQueries: [string, string][] = [
+      ['CodeForge', '/products/jaspilite/'],
+      ['Forge Control', '/products/jaspilite/'],
+      ['Dead Trails West', '/studio/state-lines/'],
+      ['Kayla AI Publisher', '/models/cinnabar/'],
+      ['We The People Library', '/products/'],
+      ['FarmStand Finder', '/products/'],
+    ];
+    for (const [name, expectedReplacementHref] of retiredQueries) {
+      const idRes = await askKayla(`What is ${name}?`);
+      expect(idRes.answer.toLowerCase(), `Identity query for ${name}`).toContain('retired');
+      expect((idRes.actions || []).some((a) => a.href === expectedReplacementHref), `Replacement route for ${name}`).toBe(true);
+      for (const action of idRes.actions || []) {
+        expect(action.href || '').not.toMatch(/\/projects\/(codeforge|forge-control|dead-trails-west|kayla-ai-publisher|we-the-people|farmstand-finder)/i);
+      }
+
+      const dlRes = await askKayla(`Can I download ${name}?`);
+      expect(dlRes.answer.toLowerCase(), `Download query for ${name}`).toContain('no');
+      expect(dlRes.answer.toLowerCase(), `Download query for ${name}`).toContain('retired');
+    }
+  });
+
+  it('keeps ForgerEMS v1.2.4-preview.1 as the sole verified downloadable build in Kayla discovery', async () => {
+    const response = await askKayla('What can I download right now?');
+    expect(response.answer).toContain('ForgerEMS');
+    expect(response.answer).toContain('v1.2.4-preview.1');
+    expect(response.answer).not.toMatch(/CodeForge/i);
   });
 });

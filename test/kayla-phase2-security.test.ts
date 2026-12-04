@@ -16,13 +16,13 @@ describe('Kayla Phase 2 - Conversation Context', () => {
   it('handles "what is this" with context', async () => {
     const { retrieveKnowledge } = await import('../src/data/kayla/retrieval');
     const context = {
-      route: '/projects/kyrablox',
+      route: '/studio/state-lines/',
       pageType: 'project' as const,
-      entity: 'kyrablox'
+      entity: 'state-lines'
     };
-    const results = retrieveKnowledge('dead-trails-west', context);
+    const results = retrieveKnowledge('state-lines', context);
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].doc.entityId).toBe('dead-trails-west');
+    expect(results[0].doc.entityId).toBe('state-lines');
   });
 
   it('handles "download this" with context', async () => {

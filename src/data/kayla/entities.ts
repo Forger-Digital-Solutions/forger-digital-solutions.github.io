@@ -136,9 +136,23 @@ function projectEntity(project: typeof projects[number]): KaylaEntity {
   };
 }
 
+const FLAGSHIP_ENTITIES: KaylaEntity[] = [
+  { id: 'studio-intelligence-hub', kind: 'product', name: 'FDS Studio Intelligence Hub', aliases: ['studio-intelligence-hub', 'studio intelligence hub', 'fds studio intelligence hub'], route: '/solutions/studio-intelligence-hub/' },
+  { id: 'jaspilite', kind: 'product', name: 'Jaspilite', aliases: ['jaspilite', 'jaspilite ide'], route: '/products/jaspilite/' },
+  { id: 'battleverse', kind: 'product', name: 'Forge BattleVerse', aliases: ['battleverse', 'forge battleverse', 'battleverse arena', 'battleverse creator studio'], route: '/products/battleverse/' },
+  { id: 'forgeurworld', kind: 'product', name: 'ForgeUrWorld Roblox Plugin', aliases: ['forgeurworld', 'forge ur world', 'forgeurworld roblox plugin'], route: '/products/forgeurworld/' },
+  { id: 'hackmanite', kind: 'product', name: 'Hackmanite', aliases: ['hackmanite', 'hackmanite prime', 'hackmanite reasoning'], route: '/models/hackmanite/' },
+  { id: 'alexandrite', kind: 'product', name: 'Alexandrite', aliases: ['alexandrite'], route: '/models/alexandrite/' },
+  { id: 'cinnabar', kind: 'product', name: 'Cinnabar', aliases: ['cinnabar', 'cinnabar oracle'], route: '/models/cinnabar/' },
+  { id: 'project-forge', kind: 'project', name: 'Project Forge', aliases: ['project-forge', 'project forge'], route: '/research/project-forge/' },
+  { id: 'state-lines', kind: 'project', name: 'State Lines', aliases: ['state-lines', 'state lines'], route: '/studio/state-lines/' },
+  { id: 'devils-country', kind: 'project', name: 'Devils Country', aliases: ['devils-country', 'devils country'], route: '/studio/devils-country/' },
+];
+
 export const entities: KaylaEntity[] = [
   COMPANY_ENTITY,
   ASSISTANT_ENTITY,
+  ...FLAGSHIP_ENTITIES,
   ...projects.map(projectEntity),
   ...products
     .filter((product) => !projects.some((project) => project.slug === (product.projectSlug || product.slug)))

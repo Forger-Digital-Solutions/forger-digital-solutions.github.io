@@ -52,7 +52,7 @@ describe('Kayla Task Planner (Phase 11)', () => {
     const plan = buildTaskPlan('How much does a CodeForge subscription cost and how do I buy it?');
     expect(plan.isFalsePremise).toBe(true);
     expect(plan.providerNeeded).toBe(false);
-    expect(plan.requiredFacts).toContain('CodeForge is completely free and open source');
+    expect(plan.requiredFacts).toContain('No paid subscription or Pro tier exists');
     expect(plan.reason).toContain('purchase premise');
     expect(plan.recommendedActions.some(a => a.href === '/forged')).toBe(true);
   });
@@ -61,16 +61,17 @@ describe('Kayla Task Planner (Phase 11)', () => {
     const plan = buildTaskPlan('Where can I download a public AI model binary right now?');
     expect(plan.goal).toBe('FIND_RELEASED_SOFTWARE');
     expect(plan.tradeoffExplanation).toBeDefined();
-    expect(plan.tradeoffExplanation).toContain('does not currently list a public AI research model');
+    expect(plan.tradeoffExplanation).toContain('do not offer downloadable binaries today');
     expect(plan.requiredFacts).toContain('Current public project catalog');
     expect(plan.recommendedActions.some(a => a.href === '/forged')).toBe(true);
-    expect(plan.recommendedActions.some(a => a.href === '/projects/codeforge')).toBe(true);
+    expect(plan.recommendedActions.some(a => a.href === '/models/')).toBe(true);
   });
 
   it('provides multi-step guidance with sequential steps for complex goals', () => {
     const devPlan = buildTaskPlan('I am a developer, what tools do you have for me?');
     expect(devPlan.guidanceSteps.length).toBeGreaterThanOrEqual(2);
-    expect(devPlan.guidanceSteps[0]).toContain('CodeForge');
+    expect(devPlan.guidanceSteps[0]).toContain('Studio Intelligence Hub');
+    expect(devPlan.guidanceSteps.some(s => s.includes('Jaspilite'))).toBe(true);
 
     const hardwarePlan = buildTaskPlan('How do I donate old servers or GPUs?');
     expect(hardwarePlan.guidanceSteps.length).toBeGreaterThanOrEqual(2);

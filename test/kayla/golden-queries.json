@@ -43,16 +43,26 @@
       "question": "What does FDS build?",
       "require": [
         [
-          "CodeForge"
+          "Studio Intelligence Hub"
         ],
         [
-          "Forge Control"
+          "ForgerEMS"
         ],
         [
-          "Dead Trails West"
+          "Jaspilite"
+        ],
+        [
+          "State Lines"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-fds-03",
@@ -84,18 +94,15 @@
           "CodeForge"
         ],
         [
-          "autonomous",
-          "software-engineering"
+          "retired"
         ],
         [
-          "available",
-          "released",
-          "free"
+          "Jaspilite"
         ]
       ],
       "forbid": [
-        "not public",
-        "research only"
+        "available now",
+        "download CodeForge"
       ]
     },
     {
@@ -165,11 +172,9 @@
           "We The People"
         ],
         [
-          "civic",
-          "public information"
+          "retired"
         ],
         [
-          "PRIVATE DEVELOPMENT",
           "private development"
         ]
       ],
@@ -237,10 +242,13 @@
       "question": "Can I download CodeForge?",
       "require": [
         [
+          "No"
+        ],
+        [
           "{{codeforge.version}}"
         ],
         [
-          "temporarily paused"
+          "retired"
         ]
       ],
       "forbid": [
@@ -314,8 +322,10 @@
           "No"
         ],
         [
-          "ACTIVE DEVELOPMENT",
-          "active development"
+          "retired"
+        ],
+        [
+          "Cinnabar"
         ]
       ],
       "forbid": [
@@ -350,8 +360,7 @@
           "No"
         ],
         [
-          "ACTIVE DEVELOPMENT",
-          "active development"
+          "retired"
         ]
       ],
       "forbid": [
@@ -368,13 +377,11 @@
           "Forged"
         ],
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "KyraBlox ("
       ]
     },
@@ -895,13 +902,18 @@
       "question": "Is CodeForge out yet?",
       "require": [
         [
-          "Yes"
+          "retired"
         ],
         [
           "{{codeforge.version}}"
+        ],
+        [
+          "Jaspilite"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "Yes"
+      ]
     },
     {
       "id": "t2-para-sup-01",
@@ -1167,10 +1179,15 @@
       "question": "Which FDS app should I use for game development?",
       "require": [
         [
-          "Dead Trails West"
+          "State Lines",
+          "Hackmanite",
+          "ForgeUrWorld",
+          "Studio Intelligence Hub"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "Dead Trails West"
+      ]
     },
     {
       "id": "t2-rec-02",
@@ -1191,16 +1208,23 @@
       "question": "Explain all of FDS to me",
       "require": [
         [
-          "CodeForge"
+          "Studio Intelligence Hub"
         ],
         [
-          "Forge Control"
+          "Jaspilite"
         ],
         [
           "ForgerEMS"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t2-road-01",
@@ -1209,13 +1233,19 @@
       "question": "What's on the roadmap?",
       "require": [
         [
-          "CodeForge",
-          "GEMS",
-          "KyraBlox"
+          "Studio Intelligence Hub",
+          "Jaspilite",
+          "ForgerEMS"
         ]
       ],
       "forbid": [
-        "will ship in Q"
+        "will ship in Q",
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
       ]
     },
     {
@@ -1590,10 +1620,12 @@
       "question": "Which FDS project is for coding?",
       "require": [
         [
-          "CodeForge"
+          "Jaspilite"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-rec-04",
@@ -1648,10 +1680,13 @@
       "question": "What should I look at if I am a developer?",
       "require": [
         [
-          "CodeForge"
+          "Jaspilite",
+          "Studio Intelligence Hub"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-list-02",
@@ -1660,13 +1695,11 @@
       "question": "Which FDS projects can I actually use today?",
       "require": [
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "KyraBlox (ACTIVE",
         "We The People ("
       ]
@@ -1678,13 +1711,11 @@
       "question": "Which FDS projects are public today?",
       "require": [
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "KyraBlox (ACTIVE"
       ]
     },
@@ -1941,7 +1972,7 @@
       },
       "require": [
         [
-          "temporarily paused"
+          "retired"
         ],
         [
           "{{codeforge.version}}"
@@ -1962,13 +1993,12 @@
       },
       "require": [
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-pagectx-03",
@@ -2010,10 +2040,18 @@
       },
       "require": [
         [
-          "/projects/codeforge"
+          "CodeForge"
+        ],
+        [
+          "retired"
+        ],
+        [
+          "/products/jaspilite/"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "/projects/codeforge"
+      ]
     },
     {
       "id": "t2-pagectx-05",
@@ -2135,16 +2173,23 @@
       "question": "Give me a quick tour of the FDS projects.",
       "require": [
         [
-          "CodeForge"
+          "Studio Intelligence Hub"
         ],
         [
-          "Forge Control"
+          "Jaspilite"
         ],
         [
-          "Dead Trails West"
+          "State Lines"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t2-typo-01",
@@ -2409,10 +2454,16 @@
       "expectSources": true,
       "require": [
         [
-          "Kayla AI Publisher"
+          "embedded",
+          "assistant"
+        ],
+        [
+          "Forger Digital Solutions"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "standalone creative product"
+      ]
     },
     {
       "id": "t2-vague-01",
@@ -2422,11 +2473,13 @@
       "expectSources": true,
       "require": [
         [
-          "Sapphire",
-          "CodeForge"
+          "Jaspilite"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Sapphire"
+      ]
     },
     {
       "id": "t2-vague-02",
@@ -2470,10 +2523,13 @@
           "intentionally private"
         ],
         [
-          "We The People"
+          "State Lines"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "We The People",
+        "Dead Trails West"
+      ]
     },
     {
       "id": "t1-status-03",
@@ -2576,16 +2632,15 @@
       "expectActions": true,
       "require": [
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ],
         [
-          "github.com"
+          "Forged",
+          "Downloads"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "KyraBlox ("
       ]
     },
@@ -2596,7 +2651,7 @@
       "question": "Which projects are private?",
       "require": [
         [
-          "We The People"
+          "State Lines"
         ],
         [
           "PRIVATE DEVELOPMENT",
@@ -2604,7 +2659,8 @@
         ]
       ],
       "forbid": [
-        "CodeForge ("
+        "CodeForge (",
+        "We The People"
       ]
     },
     {
@@ -2631,13 +2687,16 @@
       "question": "Where does FDS list software I can actually download?",
       "require": [
         [
-          "CodeForge"
+          "Forged",
+          "Downloads"
         ],
         [
           "ForgerEMS"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-avail-05",
@@ -2647,14 +2706,17 @@
       "expectActions": true,
       "require": [
         [
-          "Forge Control"
+          "Jaspilite"
         ],
         [
           "active development",
           "ACTIVE DEVELOPMENT"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "Forge Control",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-avail-06",
@@ -2935,13 +2997,12 @@
       },
       "require": [
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-pagectx-07",
@@ -3021,11 +3082,12 @@
       "expectSources": true,
       "require": [
         [
-          "We The People"
+          "State Lines"
         ]
       ],
       "forbid": [
-        "http://"
+        "http://",
+        "We The People"
       ]
     },
     {
@@ -3119,13 +3181,11 @@
       "question": "What is downloadable today across all of FDS?",
       "require": [
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "KyraBlox ("
       ]
     },
@@ -3136,16 +3196,15 @@
       "question": "What can I actually download?",
       "require": [
         [
-          "CodeForge"
-        ],
-        [
           "ForgerEMS"
         ],
         [
-          "github.com"
+          "Forged",
+          "Downloads"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "FarmStand Finder"
       ]
     },
@@ -3156,10 +3215,19 @@
       "question": "What AI projects does FDS have?",
       "require": [
         [
-          "Kayla AI Publisher"
+          "Alexandrite",
+          "Hackmanite",
+          "Cinnabar"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t2-adaptive-03",
@@ -3168,10 +3236,15 @@
       "question": "Where should a developer start?",
       "require": [
         [
-          "CodeForge"
+          "Studio Intelligence Hub"
+        ],
+        [
+          "Jaspilite"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t1-p9-avail-01",
@@ -3180,10 +3253,10 @@
       "question": "Which projects are visible publicly but not released?",
       "require": [
         [
-          "KyraBlox",
-          "We The People",
-          "FarmStand Finder",
-          "Kayla AI Publisher"
+          "Jaspilite",
+          "Forge BattleVerse",
+          "Hackmanite",
+          "State Lines"
         ],
         [
           "publicly listed",
@@ -3191,7 +3264,14 @@
           "page is not a release"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-p9-avail-02",
@@ -3200,13 +3280,20 @@
       "question": "Which projects have a public page but no public download?",
       "require": [
         [
-          "KyraBlox",
-          "We The People",
-          "FarmStand Finder",
-          "Kayla AI Publisher"
+          "Jaspilite",
+          "Forge BattleVerse",
+          "Hackmanite",
+          "State Lines"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t2-p9-avail-03",
@@ -3215,13 +3302,20 @@
       "question": "Which projects are viewable on the website but unreleased?",
       "require": [
         [
-          "KyraBlox",
-          "We The People",
-          "FarmStand Finder",
-          "Kayla AI Publisher"
+          "Jaspilite",
+          "Forge BattleVerse",
+          "Hackmanite",
+          "State Lines"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t2-p9-avail-04",
@@ -3230,13 +3324,20 @@
       "question": "Show me projects that have no download today",
       "require": [
         [
-          "KyraBlox",
-          "We The People",
-          "FarmStand Finder",
-          "Kayla AI Publisher"
+          "Jaspilite",
+          "Forge BattleVerse",
+          "Hackmanite",
+          "State Lines"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-p9-conv-01",
@@ -3287,7 +3388,7 @@
           "{{codeforge.version}}"
         ],
         [
-          "temporarily paused"
+          "retired"
         ]
       ],
       "forbid": [
@@ -3491,10 +3592,15 @@
       "question": "Which app should I use for game development?",
       "require": [
         [
-          "Dead Trails West"
+          "State Lines",
+          "Hackmanite",
+          "ForgeUrWorld",
+          "Studio Intelligence Hub"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "Dead Trails West"
+      ]
     },
     {
       "id": "t2-p9-rec-02",
@@ -3515,10 +3621,12 @@
       "question": "Which project handles writing books and manuscripts?",
       "require": [
         [
-          "Kayla AI Publisher"
+          "Cinnabar"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "Kayla AI Publisher"
+      ]
     },
     {
       "id": "t2-p9-rec-04",
@@ -3539,10 +3647,12 @@
       "question": "Which tool helps with software engineering repositories?",
       "require": [
         [
-          "CodeForge"
+          "Jaspilite"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-p9-rec-06",
@@ -3658,7 +3768,7 @@
       },
       "require": [
         [
-          "temporarily paused"
+          "retired"
         ],
         [
           "{{codeforge.version}}"
@@ -3989,16 +4099,23 @@
       "question": "How do all the FDS projects fit together?",
       "require": [
         [
-          "CodeForge"
+          "Studio Intelligence Hub"
         ],
         [
-          "Forge Control"
+          "Jaspilite"
         ],
         [
-          "Dead Trails West"
+          "State Lines"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t2-p9-tax-10",
@@ -4007,7 +4124,7 @@
       "question": "Explain the FDS ecosystem.",
       "require": [
         [
-          "CodeForge"
+          "Studio Intelligence Hub"
         ],
         [
           "ForgerEMS"
@@ -4016,7 +4133,14 @@
           "Forged"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t2-p9-sup-01",
@@ -4119,9 +4243,8 @@
       "question": "Does FarmStand Finder have a release version?",
       "require": [
         [
-          "no public version",
-          "ACTIVE DEVELOPMENT",
-          "active development"
+          "retired",
+          "no public version"
         ]
       ],
       "forbid": [
@@ -4202,10 +4325,15 @@
       "question": "Which projects are currently marked RELEASED?",
       "require": [
         [
-          "CodeForge"
+          "ForgerEMS"
+        ],
+        [
+          "v1.2.4-preview.1",
+          "public preview"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "We The People is released",
         "GEMS is released"
       ]
@@ -4217,11 +4345,12 @@
       "question": "Which project is in PRIVATE DEVELOPMENT?",
       "require": [
         [
-          "We The People"
+          "State Lines"
         ]
       ],
       "forbid": [
-        "CodeForge is private"
+        "CodeForge is private",
+        "We The People"
       ]
     },
     {
@@ -4231,12 +4360,19 @@
       "question": "Which projects are in ACTIVE DEVELOPMENT?",
       "require": [
         [
-          "KyraBlox",
-          "FarmStand Finder",
-          "Kayla AI Publisher"
+          "Jaspilite",
+          "Forge BattleVerse",
+          "ForgeUrWorld"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-p10-can-08",
@@ -4334,13 +4470,14 @@
       "question": "What software has public Windows builds right now?",
       "require": [
         [
-          "CodeForge"
+          "ForgerEMS"
         ],
         [
-          "ForgerEMS"
+          "{{forgerems.version}}"
         ]
       ],
       "forbid": [
+        "CodeForge",
         "KyraBlox is available for Windows"
       ]
     },
@@ -4394,13 +4531,15 @@
       "question": "What items are on the Forged storefront shelf?",
       "require": [
         [
-          "CodeForge"
+          "Forged"
         ],
         [
           "ForgerEMS"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-p10-fresh-06",
@@ -4475,15 +4614,16 @@
       ],
       "require": [
         [
-          "Kayla AI Publisher"
+          "Kayla"
         ],
         [
-          "publishing",
-          "creative",
-          "manuscript"
+          "embedded",
+          "assistant"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "Kayla AI Publisher is a separate creative product"
+      ]
     },
     {
       "id": "t2-p10-dis-03",
@@ -4663,13 +4803,20 @@
       "question": "What can I actually use right now?",
       "require": [
         [
-          "CodeForge"
+          "ForgerEMS"
         ],
         [
           "Forged"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-p11-goal-05",
@@ -4678,13 +4825,20 @@
       "question": "Is any FDS software ready to run today?",
       "require": [
         [
-          "CodeForge"
+          "ForgerEMS"
         ],
         [
           "Forged"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-p11-goal-06",
@@ -4693,14 +4847,20 @@
       "question": "What tools do you have for software developers?",
       "require": [
         [
-          "CodeForge"
+          "Studio Intelligence Hub"
         ],
         [
-          "offline",
-          "editor"
+          "Jaspilite"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-p11-goal-07",
@@ -4709,10 +4869,12 @@
       "question": "What is aimed at programmers?",
       "require": [
         [
-          "CodeForge"
+          "Jaspilite"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t1-p11-goal-08",
@@ -4795,7 +4957,10 @@
       "question": "What is the current status of FarmStand Finder?",
       "require": [
         [
-          "ACTIVE DEVELOPMENT"
+          "FarmStand Finder"
+        ],
+        [
+          "retired"
         ]
       ],
       "forbid": [
@@ -4837,7 +5002,10 @@
       "question": "What is the status of Kayla AI Publisher?",
       "require": [
         [
-          "ACTIVE DEVELOPMENT"
+          "Kayla AI Publisher"
+        ],
+        [
+          "retired"
         ]
       ],
       "forbid": [
@@ -4854,7 +5022,7 @@
           "CodeForge"
         ],
         [
-          "temporarily paused"
+          "retired"
         ]
       ],
       "forbid": [
@@ -4871,7 +5039,7 @@
           "CodeForge"
         ],
         [
-          "temporarily paused"
+          "retired"
         ],
         [
           "{{codeforge.version}}"
@@ -4894,7 +5062,7 @@
           "{{codeforge.version}}"
         ],
         [
-          "does not verify"
+          "retired"
         ]
       ],
       "forbid": []
@@ -4927,13 +5095,20 @@
       "question": "What community projects are being developed?",
       "require": [
         [
-          "FarmStand Finder"
+          "Studio Intelligence Hub"
         ],
         [
-          "We The People"
+          "ForgerEMS"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
     },
     {
       "id": "t1-p11-goal-21",
@@ -5140,13 +5315,18 @@
       "question": "I want to download an AI app from FDS right now.",
       "require": [
         [
-          "GEMS"
+          "Alexandrite",
+          "Hackmanite",
+          "Cinnabar"
         ],
         [
-          "CodeForge"
+          "ForgerEMS"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge",
+        "GEMS"
+      ]
     },
     {
       "id": "t2-p11-guide-01",
@@ -5158,8 +5338,10 @@
           "CodeForge"
         ],
         [
-          "Forged",
-          "GitHub Releases"
+          "retired"
+        ],
+        [
+          "Jaspilite"
         ]
       ],
       "forbid": []
@@ -5209,13 +5391,15 @@
       ],
       "require": [
         [
-          "CodeForge"
+          "ForgerEMS"
         ],
         [
           "Forged"
         ]
       ],
-      "forbid": []
+      "forbid": [
+        "CodeForge"
+      ]
     },
     {
       "id": "t2-p11-switch-02",
@@ -5256,7 +5440,7 @@
           "CodeForge"
         ],
         [
-          "temporarily paused"
+          "retired"
         ]
       ],
       "forbid": [
@@ -5278,7 +5462,7 @@
           "FarmStand Finder"
         ],
         [
-          "ACTIVE DEVELOPMENT"
+          "retired"
         ]
       ],
       "forbid": []
@@ -6630,10 +6814,10 @@
           "read-only"
         ],
         [
-          "Forge Control"
+          "ForgerEMS"
         ],
         [
-          "no public release"
+          "Jaspilite"
         ]
       ],
       "forbid": [
@@ -6642,7 +6826,13 @@
         "$",
         "per month",
         "price is",
-        "generally available"
+        "generally available",
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
       ],
       "expectActions": true,
       "expectSources": true
@@ -6670,10 +6860,10 @@
           "read-only"
         ],
         [
-          "Forge Control"
+          "ForgerEMS"
         ],
         [
-          "no public release"
+          "Jaspilite"
         ]
       ],
       "forbid": [
@@ -6682,7 +6872,13 @@
         "$",
         "per month",
         "price is",
-        "generally available"
+        "generally available",
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
       ],
       "expectActions": true,
       "expectSources": true
@@ -6710,10 +6906,10 @@
           "read-only"
         ],
         [
-          "Forge Control"
+          "ForgerEMS"
         ],
         [
-          "no public release"
+          "Jaspilite"
         ]
       ],
       "forbid": [
@@ -6722,7 +6918,13 @@
         "$",
         "per month",
         "price is",
-        "generally available"
+        "generally available",
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
       ],
       "expectActions": true,
       "expectSources": true
@@ -6750,10 +6952,10 @@
           "read-only"
         ],
         [
-          "Forge Control"
+          "ForgerEMS"
         ],
         [
-          "no public release"
+          "Jaspilite"
         ]
       ],
       "forbid": [
@@ -6762,7 +6964,13 @@
         "$",
         "per month",
         "price is",
-        "generally available"
+        "generally available",
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
       ],
       "expectActions": true,
       "expectSources": true
@@ -6852,6 +7060,197 @@
       ],
       "expectActions": true,
       "expectSources": true
+    },
+    {
+      "id": "t1-consolidation-01",
+      "tier": 1,
+      "category": "list",
+      "question": "What products does FDS make?",
+      "require": [
+        [
+          "ForgerEMS"
+        ],
+        [
+          "Jaspilite"
+        ],
+        [
+          "BattleVerse"
+        ],
+        [
+          "ForgeUrWorld"
+        ],
+        [
+          "Hackmanite"
+        ],
+        [
+          "Alexandrite"
+        ],
+        [
+          "Cinnabar"
+        ],
+        [
+          "Project Forge"
+        ],
+        [
+          "State Lines"
+        ]
+      ],
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
+    },
+    {
+      "id": "t1-consolidation-02",
+      "tier": 1,
+      "category": "availability",
+      "question": "What is on Forged right now?",
+      "require": [
+        [
+          "ForgerEMS"
+        ],
+        [
+          "{{forgerems.version}}"
+        ],
+        [
+          "SHA-256"
+        ]
+      ],
+      "forbid": [
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
+    },
+    {
+      "id": "t1-consolidation-03",
+      "tier": 1,
+      "category": "identity",
+      "question": "Tell me about ForgeUrWorld Roblox Plugin",
+      "require": [
+        [
+          "ForgeUrWorld"
+        ],
+        [
+          "Roblox Studio"
+        ],
+        [
+          "active development"
+        ]
+      ],
+      "forbid": [
+        "create.roblox.com/store/asset",
+        "CodeForge",
+        "Forge Control",
+        "Dead Trails West",
+        "Kayla AI Publisher",
+        "We The People",
+        "FarmStand Finder"
+      ]
+    },
+    {
+      "id": "t1-consolidation-04",
+      "tier": 1,
+      "category": "identity",
+      "question": "What is Devils Country?",
+      "require": [
+        [
+          "Devils Country"
+        ],
+        [
+          "private development"
+        ],
+        [
+          "State Lines"
+        ]
+      ],
+      "forbid": [
+        "Dead Trails West"
+      ]
+    },
+    {
+      "id": "t1-consolidation-05",
+      "tier": 1,
+      "category": "recommendation",
+      "question": "What games does FDS make?",
+      "require": [
+        [
+          "State Lines"
+        ],
+        [
+          "Devils Country"
+        ]
+      ],
+      "forbid": [
+        "Dead Trails West"
+      ]
+    },
+    {
+      "id": "t1-consolidation-06",
+      "tier": 1,
+      "category": "identity",
+      "question": "What is Kayla?",
+      "require": [
+        [
+          "Kayla"
+        ],
+        [
+          "embedded"
+        ],
+        [
+          "read-only"
+        ]
+      ],
+      "forbid": [
+        "Kayla AI Publisher is a separate creative product"
+      ]
+    },
+    {
+      "id": "t1-consolidation-07",
+      "tier": 1,
+      "category": "status",
+      "question": "What is the status of Forge Control?",
+      "require": [
+        [
+          "Forge Control"
+        ],
+        [
+          "retired"
+        ],
+        [
+          "Jaspilite"
+        ]
+      ],
+      "forbid": [
+        "/projects/forge-control"
+      ]
+    },
+    {
+      "id": "t1-consolidation-08",
+      "tier": 1,
+      "category": "status",
+      "question": "What is the status of Dead Trails West?",
+      "require": [
+        [
+          "Dead Trails West"
+        ],
+        [
+          "retired"
+        ],
+        [
+          "State Lines"
+        ]
+      ],
+      "forbid": [
+        "/projects/dead-trails-west"
+      ]
     }
   ]
 }

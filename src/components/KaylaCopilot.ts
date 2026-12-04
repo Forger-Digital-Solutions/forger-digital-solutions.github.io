@@ -327,39 +327,56 @@ export function getStartersForContext(): string[] {
 
   if (ctx.entity) {
     const appStarters: Record<string, string[]> = {
-      'codeforge': [
-        'How do I install CodeForge?',
-        'Where do I download CodeForge?',
-        'What is Forge AAA?',
-        'What version is CodeForge?'
-      ],
       'forgerems': [
         'What does ForgerEMS do?',
         'Download ForgerEMS',
-        'How do I install it?',
-        'What version is this?'
+        'How do I verify the SHA-256?',
+        'What version is ForgerEMS?'
       ],
-      'forge-control': [
+      'jaspilite': [
         'What is Jaspilite?',
-        'What is Forge Control?',
+        'What are Auto, Meld, and Solo?',
+        'Is Jaspilite downloadable yet?'
+      ],
+      'battleverse': [
+        'What is Forge BattleVerse?',
+        'How does BattleVerse relate to Cinnabar?',
         'Explore the projects'
       ],
-      'dead-trails-west': [
-        'What is Dead Trails West?',
-        'Is there a public game build?',
+      'forgeurworld': [
+        'What is ForgeUrWorld Roblox Plugin?',
+        'Is ForgeUrWorld available yet?',
+        'What is the Studio Intelligence Hub?'
+      ],
+      'hackmanite': [
+        'What is Hackmanite?',
+        'Is Hackmanite available yet?',
+        'What is the Studio Intelligence Hub?'
+      ],
+      'alexandrite': [
+        'What is Alexandrite?',
+        'What is Project Forge?',
         'Explore the projects'
       ],
-      'kayla-ai-publisher': [
-        'What is Kayla AI Publisher?',
-        'What can it do?'
+      'cinnabar': [
+        'What is Cinnabar?',
+        'Can Cinnabar generate anime videos?',
+        'Explore the projects'
       ],
-      'we-the-people': [
-        'What is We The People?',
-        'Is it available?'
+      'project-forge': [
+        'What is Project Forge?',
+        'What models is FDS researching?',
+        'What is the Studio Intelligence Hub?'
       ],
-      'farmstand-finder': [
-        'What is FarmStand Finder?',
-        'How does it work?'
+      'state-lines': [
+        'What is State Lines?',
+        'Is State Lines playable today?',
+        'Explore the projects'
+      ],
+      'devils-country': [
+        'What is Devils Country?',
+        'What is State Lines?',
+        'Explore the projects'
       ]
     };
     return appStarters[ctx.entity] || pageStarters;
@@ -391,14 +408,14 @@ function computeFollowUpSuggestions(q: string, actions?: KaylaSafeAction[]): str
   if (q.includes('cursor') || q.includes('mcp')) {
     return ['Is my code safe?', 'How does a pilot work?', 'Book a pilot call'];
   }
-  if (q.includes('codeforge')) {
-    return ['See the release', 'How does it compare?', 'Explore other projects'];
-  }
   if (q.includes('support') || q.includes('donate') || q.includes('contribute') || q.includes('hardware')) {
     return ['What hardware can I donate?', 'What is the Studio Intelligence Hub?', 'Where should I start?'];
   }
   if (q.includes('start') || q.includes('new here') || q.includes('what is fds') || q.includes('mission')) {
     return ['What is the Studio Intelligence Hub?', 'What can I use now?', 'Explore the projects'];
+  }
+  if (q.includes('forgerems') || q.includes('jaspilite') || q.includes('battleverse') || q.includes('forgeurworld') || q.includes('hackmanite') || q.includes('alexandrite') || q.includes('cinnabar')) {
+    return ['Is it publicly downloadable?', 'How does it compare?', 'Explore the projects'];
   }
   if (q.includes('download') || q.includes('release') || q.includes('use now') || q.includes('available')) {
     return ['What is the Studio Intelligence Hub?', 'Explore the projects', 'Where should I start?'];

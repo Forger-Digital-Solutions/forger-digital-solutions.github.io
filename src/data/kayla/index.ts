@@ -17,7 +17,7 @@ function normalize(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function knownAnswer(query: string, context?: KaylaPageContext): { text: string; title?: string; actions?: KaylaSafeAction[]; sources: string[] } | undefined {
+function knownAnswer(query: string, _context?: KaylaPageContext): { text: string; title?: string; actions?: KaylaSafeAction[]; sources: string[] } | undefined {
   const q = normalize(query);
 
   if (q === 'what is fds' || q.includes('what is forger digital solutions') || q === 'forger digital solutions') {
@@ -44,18 +44,20 @@ function knownAnswer(query: string, context?: KaylaPageContext): { text: string;
 
   if ((q.includes('kayla copilot') && q.includes('publisher')) || q.includes('difference between kayla')) {
     return {
-      text: 'Kayla is the general AI assistant on the FDS website. She can help with general questions and public information about FDS. Kayla AI Publisher is a separate creative product being developed around manuscripts, chapters, revision, visual storytelling, and publishing preparation.',
-      actions: [{ type: 'OPEN_APP', label: 'View Kayla AI Publisher', href: '/projects/kayla-ai-publisher' }],
-      sources: ['app-kayla-ai-publisher', 'fds-company']
+      text: 'Kayla is the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone public product from the FDS lineup; for current creative-production AI research, explore Cinnabar (/models/cinnabar/).',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' }],
+      sources: ['fds-company', 'registry-cinnabar']
     };
   }
 
   if (q.includes('what is codeforge') || q === 'codeforge') {
-    const app = apps.find(a => a.id === 'codeforge');
     return {
-      text: `${app?.name || 'CodeForge'} is a free-first autonomous software-engineering platform for Windows, CLI, and editor work. It inspects repositories, plans changes, uses controlled tools, runs verification, and refuses silent paid or local-model fallback through ForgeZero. Downloads are temporarily paused while its release is updated.`,
-      actions: [{ type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' }],
-      sources: ['app-codeforge', 'release-codeforge']
+      text: 'CodeForge has been retired from Forger Digital Solutions’ current public product lineup and is no longer offered for download on this website. For current autonomous software engineering work, explore Jaspilite (/products/jaspilite/). For verified downloadable FDS software today, see ForgerEMS v1.2.4-preview.1 on Downloads & Releases (/downloads/).',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+        { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' }
+      ],
+      sources: ['fds-ecosystem', 'registry-jaspilite']
     };
   }
 
@@ -93,11 +95,13 @@ function knownAnswer(query: string, context?: KaylaPageContext): { text: string;
   }
 
   if (q.includes('show me all apps') || q.includes('list all apps') || q.includes('what apps') || q.includes('all apps')) {
-    const appList = apps.map(a => `• ${a.name} (${a.status})`).join('\n');
     return {
-      text: `FDS currently works on these initiatives:\n\n${appList}\n\nForged lists the software available now, including CodeForge and the ForgerEMS public preview.`,
-      actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }],
-      sources: apps.map(a => `app-${a.id}`)
+      text: `FDS’s current public ecosystem covers:\n\n${fds.productEcosystem.map(item => `• ${item}`).join('\n')}\n\nForged and Downloads currently feature ForgerEMS v1.2.4-preview.1 as the verified public build for Windows.`,
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+        { type: 'SHOW_APPS', label: 'View All Projects' }
+      ],
+      sources: ['fds-ecosystem', 'forged-page']
     };
   }
 
@@ -126,11 +130,10 @@ function knownAnswer(query: string, context?: KaylaPageContext): { text: string;
   }
 
   if (q.includes('what is on the roadmap') || q.includes('roadmap') || q.includes('what is ahead')) {
-    const roadmapText = roadmap.map(r => `• ${r.name} (${r.status}): ${r.summary}`).join('\n');
     return {
-      text: `Here is the current direction for FDS projects:\n\n${roadmapText}`,
-      actions: [{ type: 'SHOW_ROADMAP', label: 'View Roadmap' }],
-      sources: roadmap.map(r => `roadmap-${r.id}`)
+      text: `Here is the current direction across the consolidated FDS ecosystem:\n\n${fds.productEcosystem.map(item => `• ${item}`).join('\n')}`,
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' }],
+      sources: ['fds-ecosystem']
     };
   }
 
@@ -170,17 +173,13 @@ function knownAnswer(query: string, context?: KaylaPageContext): { text: string;
 
   if (q.includes('how do the apps fit together') || q.includes('ecosystem')) {
     return {
-      text: `FDS builds a coherent ecosystem of practical software:\n\n` +
-        `• CodeForge engineers repositories and also contributes shared engineering foundations across FDS.\n` +
-        `• Forge AAA is an architecture workstream within CodeForge.\n` +
-        `• Forge Control is an active development project; no public release or feature set is claimed here.\n` +
-        `• Dead Trails West is a private game project with no public playable build.\n` +
-        `• Kayla AI Publisher keeps a complete creative project connected from manuscript toward publication.\n` +
-        `• FarmStand Finder helps people find nearby farms, stands, markets, growers, and seasonal food.\n` +
-        `• We The People makes public information and services easier to understand and navigate.\n` +
-        `• ForgerEMS gives technicians diagnostics, USB, drive, driver, and maintenance tools.\n\n` +
-        `Forged is the public shelf for software that can be downloaded, tested, or used now.`,
-      actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }],
+      text: `FDS builds a consolidated AI research, software engineering, and original studio ecosystem:\n\n` +
+        fds.productEcosystem.map(item => `• ${item}`).join('\n') +
+        `\n\nForged and Downloads host verified software you can download and run today — currently ForgerEMS v1.2.4-preview.1 for Windows.`,
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+        { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }
+      ],
       sources: ['fds-ecosystem', 'fds-forged']
     };
   }
@@ -194,18 +193,14 @@ function knownAnswer(query: string, context?: KaylaPageContext): { text: string;
   }
 
   if (q.includes('what version is this') || q.includes('current version') || q.includes('latest version') || q.includes('what version')) {
-    const appId = q.includes('forgerems') ? 'forgerems' : q.includes('codeforge') ? 'codeforge' : context?.entity;
-    const release = appId ? releases.find(r => r.appId === appId) : releases[0];
+    const release = releases.find(r => r.appId === 'forgerems');
     if (release) {
       const download = release.downloads?.[0];
-      const isPaused = release.status === 'paused';
       return {
-        text: isPaused
-          ? `The last version listed on this website was ${release.version}. CodeForge downloads are temporarily paused while its release is updated.`
-          : `The current version is ${release.version} (${release.status}).`,
+        text: `ForgerEMS is currently at ${release.version} (${release.status}).`,
         actions: download
-          ? [{ type: 'OPEN_DOWNLOAD', label: 'Download', href: download }]
-          : [{ type: 'OPEN_APP', label: 'Check CodeForge availability', href: '/projects/codeforge' }],
+          ? [{ type: 'OPEN_DOWNLOAD', label: 'Download ForgerEMS', href: download }]
+          : [{ type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }],
         sources: [`release-${release.appId}`]
       };
     }
@@ -217,38 +212,47 @@ function knownAnswer(query: string, context?: KaylaPageContext): { text: string;
 function recommendApp(query: string): { text: string; title?: string; actions?: KaylaSafeAction[]; sources: string[] } {
   const q = normalize(query);
 
-  if (q.includes('game') || q.includes('unreal') || q.includes('unity')) {
-    const app = apps.find(a => a.id === 'dead-trails-west');
+  if (q.includes('game') || q.includes('unreal') || q.includes('unity') || q.includes('roblox')) {
     return {
-      text: `${app?.name || 'Dead Trails West'} is a private Unreal Engine 4.27 game project, not a public game-development tool. Its development status is documented on the project page.`,
-      actions: [{ type: 'OPEN_APP', label: 'View Dead Trails West', href: '/projects/dead-trails-west' }],
-      sources: ['app-dead-trails-west']
+      text: 'For game studios, FDS leads with the FDS Studio Intelligence Hub (managed four-week engineering intelligence pilot for Roblox Studio and Unreal Engine teams), alongside Hackmanite (specialized game-development AI model family), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), and Original Productions State Lines and Devils Country.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
+        { type: 'OPEN_PAGE', label: 'Explore Hackmanite', href: '/models/hackmanite/' }
+      ],
+      sources: ['fds-solutions', 'registry-hackmanite']
     };
   }
 
-  if (q.includes('publish') || q.includes('writing') || q.includes('editing') || q.includes('multilingual') || q.includes('content')) {
-    const app = apps.find(a => a.id === 'kayla-ai-publisher');
+  if (q.includes('anime') || q.includes('manga') || q.includes('writing') || q.includes('editing') || q.includes('story') || q.includes('creative')) {
     return {
-      text: `For manuscripts and publishing, ${app?.name || 'Kayla AI Publisher'} is the continuous creative workspace for chapters, characters, revision, visual storytelling, and publication preparation.`,
-      actions: [{ type: 'OPEN_APP', label: 'View Kayla AI Publisher', href: '/projects/kayla-ai-publisher' }],
-      sources: ['app-kayla-ai-publisher']
+      text: 'For anime, manga, and visual storytelling AI research, explore Cinnabar (/models/cinnabar/), or Forge BattleVerse Creator Studio (/products/battleverse/) for structured character-combat simulation and creative production.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
+        { type: 'OPEN_PAGE', label: 'Explore BattleVerse', href: '/products/battleverse/' }
+      ],
+      sources: ['registry-cinnabar', 'registry-battleverse']
     };
   }
 
   if (q.includes('research') || q.includes('training') || q.includes('evaluation') || q.includes('ai model') || q.includes('adaptive compute')) {
     return {
-      text: 'FDS does not currently list a public AI research program. The current public portfolio and project availability are on the Projects page.',
-      actions: [{ type: 'OPEN_PAGE', label: 'View Current Projects', href: '/projects' }],
-      sources: ['portfolio-status']
+      text: 'Explore Project Forge (/research/project-forge/) for FDS research methodology, evaluation governance, and structured knowledge graphs, alongside our model families Alexandrite, Hackmanite, and Cinnabar on Models (/models/).',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Project Forge', href: '/research/project-forge/' },
+        { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' }
+      ],
+      sources: ['registry-project-forge', 'registry-alexandrite']
     };
   }
 
-  if (q.includes('local food') || q.includes('farm stand') || q.includes('grower') || q.includes('market') || q.includes('discovery')) {
-    const app = apps.find(a => a.id === 'farmstand-finder');
+  if (q.includes('local food') || q.includes('farm stand') || q.includes('grower') || q.includes('market') || q.includes('civic')) {
     return {
-      text: `For local food discovery, ${app?.name || 'FarmStand Finder'} helps connect people with nearby farm stands, growers, and markets.`,
-      actions: [{ type: 'OPEN_APP', label: 'View FarmStand Finder', href: '/projects/farmstand-finder' }],
-      sources: ['app-farmstand-finder']
+      text: 'FarmStand Finder and We The People Library have been retired from Forger Digital Solutions’ current public product lineup. You can review our current ecosystem on Products (/products/) or visit Community Impact (/community-impact).',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+        { type: 'OPEN_PAGE', label: 'Community Impact', href: '/community-impact' }
+      ],
+      sources: ['fds-ecosystem', 'community-impact']
     };
   }
 
@@ -262,60 +266,55 @@ function recommendApp(query: string): { text: string; title?: string; actions?: 
   }
 
   return {
-    text: 'It depends on the job. CodeForge is the released engineering platform, but its downloads are temporarily paused; Forge Control and Dead Trails West are in development. Kayla AI Publisher supports creative work, FarmStand Finder local food discovery, We The People civic information, and ForgerEMS technician workflows. The Projects page lists current status and availability.',
-    actions: [{ type: 'OPEN_PAGE', label: 'View Projects', href: '/projects' }],
-    sources: apps.map(a => `app-${a.id}`)
+    text: 'It depends on the job. For software you can download today, ForgerEMS (v1.2.4-preview.1) handles Windows technician diagnostics and maintenance. For other active FDS tracks, explore FDS Studio Intelligence Hub, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, and State Lines on Products (/products/) and Projects (/projects).',
+    actions: [
+      { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+      { type: 'OPEN_PAGE', label: 'View Projects', href: '/projects' }
+    ],
+    sources: ['fds-ecosystem']
   };
 }
 
 function compareApps(query: string): { text: string; title?: string; actions?: KaylaSafeAction[]; sources: string[] } {
   const q = normalize(query);
 
-  if (q.includes('farmstand') && q.includes('we the people')) {
-    return {
-      text: `FarmStand Finder and We The People are both community-focused but serve different purposes:\n\n` +
-        `• FarmStand Finder is a local discovery app for finding farm stands, growers, and markets.\n` +
-        `• We The People focuses on understandable public information, services, and civic navigation.\n` +
-        `FarmStand Finder is in active development; We The People remains in private development.`,
-      sources: ['app-farmstand-finder', 'app-we-the-people']
-    };
-  }
-
   if (q.includes('forgerems') && q.includes('forged')) {
     return {
       text: `ForgerEMS is a specific product available through Forged:\n\n` +
         `• ForgerEMS is a Windows technician workbench for diagnostics, USB systems, drive validation, driver guidance, and maintenance.\n` +
-        `• Forged is the public shelf for FDS software that can be downloaded, tested, or used now.\n` +
-        `ForgerEMS is one product listed there; CodeForge is another.`,
+        `• Forged is the public shelf for verified FDS software that can be downloaded and run today — currently featuring ForgerEMS v1.2.4-preview.1.`,
       sources: ['forgerems-product', 'forged-page']
     };
   }
 
   return {
-    text: 'FDS projects serve different jobs. CodeForge engineers repositories, Forge Control and Dead Trails West are in development, Kayla AI Publisher supports creative works, FarmStand Finder handles nearby food discovery, ForgerEMS is a technician workbench, and We The People focuses on civic information.',
-    sources: apps.slice(0, 3).map(a => `app-${a.id}`)
+    text: 'FDS’s current public ecosystem covers distinct layers: FDS Studio Intelligence Hub (managed pilots for game studios), ForgerEMS (downloadable Windows technician workbench), Jaspilite (autonomous software engineering), Forge BattleVerse (combat simulation & creative studio), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), Alexandrite / Hackmanite / Cinnabar (AI model families), Project Forge (research infrastructure), and State Lines / Devils Country (original studio productions).',
+    sources: ['fds-ecosystem']
   };
 }
 
 function synthesizeEcosystem(): { text: string; title?: string; actions?: KaylaSafeAction[]; sources: string[] } {
   return {
-    text: `Forger Digital Solutions (FDS) is an independent AI and software company.\n\n` +
-      `Current products:\n` +
-      `• CodeForge — released free-first autonomous software engineering for Windows; downloads are temporarily paused.\n` +
-      `• Forge AAA — a CodeForge architecture workstream, not a separate product.\n` +
-      `• Forge Control — active development; no public release or feature set is claimed here.\n` +
-      `• Dead Trails West — private Unreal Engine 4.27 game development, with no public build.\n` +
-      `• Kayla AI Publisher — one connected workspace for long-form creative projects.\n` +
-      `• FarmStand Finder — Community-focused local food discovery.\n` +
-      `• We The People — Private civic technology platform.\n` +
-      `• ForgerEMS — public-preview Windows technician workbench available through Forged.\n\n` +
-      `Forged is the public shelf for software people can use now. Lab owns the investigation and validation method. Notes records recent changes and findings.\n\n` +
-      `Community plans include affordable-community concepts, technology reuse, hardware donations, and community gardens — all currently in the concept/exploration phase.\n\n` +
-      `The ecosystem is designed so research findings become reusable architecture after surviving real-world use, and projects become published software through Forged when ready.`,
-    actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }],
+    text: `Forger Digital Solutions (FDS) is an independent AI research lab, specialized model developer, autonomous software engineering company, and original entertainment studio.\n\n` +
+      `Current public ecosystem:\n` +
+      fds.productEcosystem.map(item => `• ${item}`).join('\n') +
+      `\n\nForged and Downloads host verified FDS software ready to run today — currently ForgerEMS v1.2.4-preview.1 for Windows with published SHA-256 checksums.`,
+    actions: [
+      { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+      { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }
+    ],
     sources: ['fds-company', 'fds-vision', 'fds-forged', 'fds-ecosystem']
   };
 }
+
+const RETIRED_PUBLIC_ENTITY_IDS = new Set([
+  'codeforge',
+  'forge-control',
+  'dead-trails-west',
+  'kayla-ai-publisher',
+  'we-the-people',
+  'farmstand-finder',
+]);
 
 export class LocalKaylaProvider {
   /**
@@ -357,7 +356,7 @@ export class LocalKaylaProvider {
     }
 
     const entityId = resolveEntity(query);
-    if (entityId) {
+    if (entityId && !RETIRED_PUBLIC_ENTITY_IDS.has(entityId)) {
       const app = apps.find(a => a.id === entityId);
       if (app) {
         const action: KaylaSafeAction = app.url

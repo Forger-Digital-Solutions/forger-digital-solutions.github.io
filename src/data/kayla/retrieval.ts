@@ -227,7 +227,17 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
     weight: 0.8
   });
 
+  const retiredPublicIds = new Set([
+    'codeforge',
+    'forge-control',
+    'dead-trails-west',
+    'kayla-ai-publisher',
+    'we-the-people',
+    'farmstand-finder',
+  ]);
+
   for (const app of apps) {
+    if (retiredPublicIds.has(app.id)) continue;
     const tags = [
       app.id,
       app.name.toLowerCase(),
@@ -302,6 +312,7 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
   }
 
   for (const dl of downloads) {
+    if (retiredPublicIds.has(dl.appId) || retiredPublicIds.has(dl.id)) continue;
     addDoc({
       id: `dl-${dl.id}`,
       type: 'download',
@@ -315,6 +326,7 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
   }
 
   for (const item of roadmap) {
+    if (retiredPublicIds.has(item.id)) continue;
     addDoc({
       id: `roadmap-${item.id}`,
       type: 'roadmap',
@@ -328,6 +340,7 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
   }
 
   for (const release of releases) {
+    if (retiredPublicIds.has(release.appId)) continue;
     addDoc({
       id: `release-${release.appId}`,
       type: 'release',
@@ -341,6 +354,7 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
   }
 
   for (const repo of githubRepos) {
+    if (retiredPublicIds.has(repo.project.toLowerCase())) continue;
     addDoc({
       id: `github-${repo.repositoryName}`,
       type: 'github',
@@ -432,7 +446,7 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
     id: 'kayla-copilot',
     type: 'general',
     title: 'Kayla',
-    text: 'Kayla is the AI assistant on the Forger Digital Solutions website, focused on the FDS Studio Intelligence Hub pilot, code security and Trust Center disclosures, MCP-compatible tools like Cursor, FDS model families, standalone products, verified releases, navigation, and support. Kayla AI Publisher is a separate FDS creative product. Kayla has no live external data.',
+    text: 'Kayla is the embedded read-only AI assistant on the Forger Digital Solutions website, focused on the FDS Studio Intelligence Hub pilot, code security and Trust Center disclosures, MCP-compatible tools like Cursor, FDS model families (Alexandrite, Hackmanite, Cinnabar), core products (ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin), verified releases, navigation, and support. Kayla is NOT the retired standalone Kayla AI Publisher product and has no live external data.',
     route: '/',
     entityId: 'kayla-copilot',
     tags: ['kayla', 'copilot', 'kayla copilot', 'assistant', 'guide'],

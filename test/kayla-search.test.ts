@@ -34,7 +34,8 @@ describe('Kayla Search', () => {
   it('roadmap lookup returns roadmap info', async () => {
     const results = await provider.search('what is on the roadmap');
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].snippet).toContain('CodeForge');
+    expect(results[0].snippet).toContain('Jaspilite');
+    expect(results[0].snippet).not.toContain('CodeForge');
   });
 
   it('unknown query returns no results message', async () => {

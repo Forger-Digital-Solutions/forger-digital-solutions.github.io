@@ -46,12 +46,12 @@ describe('Multi-turn: follow-ups inherit their subject', () => {
     expect(answer).not.toContain('/projects/gems-training-grounds');
   });
 
-  it('carries a released product through a pronoun', async () => {
+  it('carries a retired product through a pronoun', async () => {
     const [, download, cost] = await converse([
       'Tell me about CodeForge.', 'Can I download it?', 'What does it cost?'
     ]);
     expect(has(download, 'no')).toBe(true);
-    expect(has(download, 'temporarily paused')).toBe(true);
+    expect(has(download, 'retired')).toBe(true);
     expect(has(download, codeforgeVersion)).toBe(true);
     expect(has(cost, 'free')).toBe(true);
     expect(cost).not.toMatch(/\$\s?\d/);
@@ -89,10 +89,10 @@ describe('Page context supplies the subject and nothing more', () => {
     expect(has(answer, 'Forge Control')).toBe(true);
   });
 
-  it('resolves "this" for availability on a released product page', async () => {
+  it('resolves "this" for availability on a retired product page', async () => {
     const [answer] = await converse(['Can I download this?'], onPage('codeforge'));
     expect(has(answer, 'no')).toBe(true);
-    expect(has(answer, 'temporarily paused')).toBe(true);
+    expect(has(answer, 'retired')).toBe(true);
     expect(has(answer, codeforgeVersion)).toBe(true);
   });
 
