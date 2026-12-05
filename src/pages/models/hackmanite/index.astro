@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../../components/FlagshipMark.astro';
 import StatusPill from '../../../components/StatusPill.astro';
-import SpecimenMedia from '../../../components/SpecimenMedia.astro';
+import HackmaniteCompare from '../../../components/HackmaniteCompare.astro';
 import ModelCardPanel from '../../../components/ModelCardPanel.astro';
 import SpecialistWorkforceExplorer from '../../../components/SpecialistWorkforceExplorer.astro';
 import { getRegistryEntry, modelFamiliesData, solutionsData } from '../../../data/registry';
@@ -27,6 +28,7 @@ const { offerings, targetCustomers, workforceRoles, studioPersonalization } = so
   <header class="model-hero" data-accent="hackmanite">
     <div class="model-hero__copy">
       <div class="hero-badges">
+        <FlagshipMark id="hackmanite" size={28} />
         <span class="page-eyebrow">FDS Intelligence · Universal Gaming AI</span>
         <StatusPill status={familyEntry.development_status} />
       </div>
@@ -43,13 +45,7 @@ const { offerings, targetCustomers, workforceRoles, studioPersonalization } = so
       </div>
     </div>
     <div class="model-hero__visual">
-      <SpecimenMedia
-        src={hackData.image}
-        mobileSrc={hackData.imageSm}
-        alt={hackData.imageAlt}
-        label={hackData.imageLabel}
-        eager
-      />
+      <HackmaniteCompare />
     </div>
   </header>
 

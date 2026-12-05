@@ -115,8 +115,21 @@ const archiveNotPublished = (status: ArchiveStatus, policy: string): ArchiveReco
   policy,
 });
 
-const generated = (id: string): ArchiveRecord => {
-  const record = generatedArchives.archives.find((a) => a.id === id);
+interface GeneratedArchiveEntry {
+  id: string;
+  label?: string;
+  filename: string;
+  url: string;
+  sha256: string;
+  sizeBytes: number;
+  sourceCommit: string;
+  sourceRef: string;
+  generatedAt: string;
+}
+
+export const generatedArchiveFor = (id: string): ArchiveRecord => {
+  const entries = (generatedArchives.archives ?? []) as GeneratedArchiveEntry[];
+  const record = entries.find((a) => a.id === id);
   if (!record) return archiveNotPublished('not-published', 'No generated archive exists for this project yet.');
   return {
     available: true,
@@ -177,7 +190,10 @@ export const productManifest: ProductManifestEntry[] = [
     projectUrl: '/projects/codeforge',
     githubUrl: 'https://github.com/Forger-Digital-Solutions/CodeForge',
     docsUrl: 'https://github.com/Forger-Digital-Solutions/CodeForge#readme',
-    archive: generated('codeforge'),
+    archive: archiveNotPublished(
+      'not-published',
+      'CodeForge has been removed from public downloads; the historical snapshot is preserved outside public web distribution.'
+    ),
     lastVerified: '2026-10-19',
   },
   {

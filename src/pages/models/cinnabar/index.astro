@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../../components/FlagshipMark.astro';
 import StatusPill from '../../../components/StatusPill.astro';
-import SpecimenMedia from '../../../components/SpecimenMedia.astro';
+import CinnabarStage from '../../../components/CinnabarStage.astro';
 import ModelCardPanel from '../../../components/ModelCardPanel.astro';
 import SpecialistWorkforceExplorer from '../../../components/SpecialistWorkforceExplorer.astro';
 import { getRegistryEntry, modelFamiliesData, solutionsData } from '../../../data/registry';
@@ -25,6 +26,7 @@ const { domains, workforceRoles } = solutionsData.cinnabarCommercial;
   <header class="model-hero" data-accent="cinnabar">
     <div class="model-hero__copy">
       <div class="hero-badges">
+        <FlagshipMark id="cinnabar" size={28} />
         <span class="page-eyebrow">FDS Intelligence · Creative &amp; Fictional AI</span>
         <StatusPill status={entry.development_status} />
       </div>
@@ -43,13 +45,7 @@ const { domains, workforceRoles } = solutionsData.cinnabarCommercial;
       </div>
     </div>
     <div class="model-hero__visual">
-      <SpecimenMedia
-        src={cinData.image}
-        mobileSrc={cinData.imageSm}
-        alt={cinData.imageAlt}
-        label={cinData.imageLabel}
-        eager
-      />
+      <CinnabarStage />
     </div>
   </header>
 

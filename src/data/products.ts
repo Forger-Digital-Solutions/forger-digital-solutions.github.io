@@ -76,15 +76,18 @@ const buildProduct = (
   };
 };
 
+// NOTE: the CodeForge record below is retained ONLY as a retired-legacy canonical
+// record (Kayla's verifier uses it to answer retired-product questions truthfully).
+// It is not featured, offers no download or upgrade path, and is never rendered
+// on public product shelves (forged.astro filters by ACTIVE_SHELF_SLUGS).
 export const products: Product[] = [
   buildProduct('codeforge', {
     description:
       'CodeForge inspects repositories, plans engineering work, edits code through controlled tools, runs checks, and reviews the result. Dynamic routing selects only verified zero-cost cloud models, and ForgeZero fails closed instead of silently falling back to paid or local-model inference.',
     platform: ['Windows', 'CLI', 'VS Code'],
-    upgradeUrl: '/codeforge/upgrade',
     releaseNotesUrl: 'https://github.com/Forger-Digital-Solutions/CodeForge',
     visual: visualAssets.codeforgeWorkspace,
-    featured: true,
+    featured: false,
   }),
   buildProduct('forgerems', {
     description:

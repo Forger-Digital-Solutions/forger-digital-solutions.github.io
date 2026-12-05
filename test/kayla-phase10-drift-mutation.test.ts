@@ -152,12 +152,12 @@ describe('Phase 10 — Intentional Knowledge Drift Mutations', () => {
 
   it('detects a missing retrieval document for a public project', () => {
     const allDocs = getAllDocuments();
-    // Filter out all documents referencing Dead Trails West
-    const mutatedDocs = allDocs.filter(d => d.entityId !== 'dead-trails-west' && d.id !== 'app-dead-trails-west');
+    // Filter out all documents referencing active consolidated project State Lines
+    const mutatedDocs = allDocs.filter(d => d.entityId !== 'state-lines' && d.id !== 'app-state-lines' && d.id !== 'registry-state-lines');
 
     const report = runDriftCheck({ retrievalDocs: mutatedDocs });
     expect(report.passed).toBe(false);
-    const issue = report.errors.find(e => e.code === 'MISSING_RETRIEVAL_DOCUMENT' && e.entity === 'dead-trails-west');
+    const issue = report.errors.find(e => e.code === 'MISSING_RETRIEVAL_DOCUMENT' && e.entity === 'state-lines');
     expect(issue).toBeDefined();
   });
 

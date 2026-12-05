@@ -6,7 +6,7 @@ export function getPageType(pathname: string): KaylaPageContext['pageType'] {
   if (pathname.startsWith('/projects/')) return 'project';
   if (pathname === '/projects') return 'projects';
   if (pathname === '/forged') return 'forged';
-  if (pathname === '/lab') return 'lab';
+  if (pathname === '/lab' || pathname.startsWith('/research/laboratory')) return 'lab';
   if (pathname.startsWith('/notes')) return 'notes';
   if (pathname === '/technology') return 'technology';
   if (pathname === '/about') return 'about';

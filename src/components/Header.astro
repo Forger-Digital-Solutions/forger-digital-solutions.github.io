@@ -1,6 +1,7 @@
 ---
 import { siteConfig } from '../config/site';
 import { getPilotBookingDestination } from '../lib/booking';
+import FlagshipMark, { type FlagshipMarkId } from './FlagshipMark.astro';
 
 const { githubUrl } = siteConfig;
 const pathname = Astro.url.pathname;
@@ -11,6 +12,7 @@ interface NavLinkItem {
   href: string;
   meta: string;
   accent?: string;
+  mark?: FlagshipMarkId;
 }
 
 interface NavGroup {
@@ -28,7 +30,7 @@ const navGroups: NavGroup[] = [
     href: '/solutions/',
     lead: 'FDS Studio Intelligence Hub managed pilots, studio engineering intelligence & private AI pathways.',
     items: [
-      { label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/', meta: 'Managed 4-week pilot for Roblox & Unreal studios', accent: 'fds-cobalt' },
+      { label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/', meta: 'Managed 4-week pilot for Roblox & Unreal studios', accent: 'fds-cobalt', mark: 'studio-hub' },
       { label: 'Solutions Overview', href: '/solutions/', meta: 'Commercial offerings & data segregation layers', accent: 'fds-cobalt' },
       { label: 'Game Developers', href: '/solutions/game-developers/', meta: 'Solo & indie engine, shader & code workflows', accent: 'hackmanite' },
       { label: 'Gaming Studios', href: '/solutions/gaming-studios/', meta: 'Private game-engineering intelligence pathways', accent: 'hackmanite' },
@@ -44,9 +46,9 @@ const navGroups: NavGroup[] = [
     href: '/models/',
     lead: 'Specialized AI model families & collective intelligence research.',
     items: [
-      { label: 'Hackmanite', href: '/models/hackmanite/', meta: 'Universal gaming AI specialization (Training Planned)', accent: 'hackmanite' },
-      { label: 'Cinnabar', href: '/models/cinnabar/', meta: 'Anime, manga, animation & Oracle lineages', accent: 'cinnabar' },
-      { label: 'Alexandrite', href: '/models/alexandrite/', meta: 'Collective intelligence flagship vision', accent: 'alexandrite' },
+      { label: 'Hackmanite', href: '/models/hackmanite/', meta: 'Universal gaming AI specialization (Training Planned)', accent: 'hackmanite', mark: 'hackmanite' },
+      { label: 'Cinnabar', href: '/models/cinnabar/', meta: 'Anime, manga, animation & Oracle lineages', accent: 'cinnabar', mark: 'cinnabar' },
+      { label: 'Alexandrite', href: '/models/alexandrite/', meta: 'Collective intelligence flagship vision', accent: 'alexandrite', mark: 'alexandrite' },
       { label: 'Model Catalog', href: '/models/', meta: 'Overview, licenses & provenance' },
       { label: 'Model Cards', href: '/model-cards/', meta: 'Base architectures, status & limitations' },
       { label: 'Evaluations', href: '/evaluations/', meta: 'Methodology, baselines & verification' },
@@ -56,14 +58,15 @@ const navGroups: NavGroup[] = [
     id: 'products',
     label: 'Products',
     href: '/products/',
-    lead: 'Standalone applications across fictional intelligence, coding agents & technician utilities.',
+    lead: 'Core FDS applications across autonomous coding, fictional simulation, Roblox worldbuilding & technician utilities.',
     items: [
-      { label: 'Forge BattleVerse', href: '/products/battleverse/', meta: 'Fictional intelligence & creative platform', accent: 'battleverse' },
-      { label: 'BattleVerse Arena', href: '/products/battleverse/arena/', meta: 'Evidence-audited combat simulation', accent: 'battleverse' },
-      { label: 'BattleVerse Creator Studio', href: '/products/battleverse/creator-studio/', meta: 'Anime, manga & animation workflow direction', accent: 'cinnabar' },
-      { label: 'Jaspilite', href: '/products/jaspilite/', meta: 'AI coding-agent environment (Auto · Meld · Solo)', accent: 'jaspilite' },
-      { label: 'Downloads & Releases', href: '/downloads/', meta: 'ForgerEMS preview & verified archives' },
-      { label: 'Extended Portfolio', href: '/projects', meta: 'CodeForge, ForgerEMS & legacy records' },
+      { label: 'Jaspilite', href: '/products/jaspilite/', meta: 'AI coding-agent environment (Auto · Meld · Solo)', accent: 'jaspilite', mark: 'jaspilite' },
+      { label: 'Forge BattleVerse', href: '/products/battleverse/', meta: 'Fictional intelligence & creative platform', accent: 'battleverse', mark: 'battleverse' },
+      { label: 'BattleVerse Arena', href: '/products/battleverse/arena/', meta: 'Evidence-audited combat simulation', accent: 'battleverse', mark: 'battleverse' },
+      { label: 'BattleVerse Creator Studio', href: '/products/battleverse/creator-studio/', meta: 'Anime, manga & animation workflow direction', accent: 'cinnabar', mark: 'cinnabar' },
+      { label: 'ForgeUrWorld Roblox Plugin', href: '/products/forgeurworld/', meta: 'Roblox Studio worldbuilding plugin (Active Dev)', accent: 'hackmanite', mark: 'forgeurworld' },
+      { label: 'ForgerEMS', href: '/forgerems/', meta: 'Windows technician workbench (v1.2.4-preview.1)', accent: 'fds-cobalt', mark: 'forgerems' },
+      { label: 'Downloads & Releases', href: '/downloads/', meta: 'ForgerEMS preview & SHA-256 verification' },
     ],
   },
   {
@@ -72,7 +75,7 @@ const navGroups: NavGroup[] = [
     href: '/research/',
     lead: 'Project Forge foundation powering connected engineering intelligence & model research.',
     items: [
-      { label: 'Project Forge', href: '/research/project-forge/', meta: 'Indexing, verification, retrieval & 15 divisions', accent: 'project-forge' },
+      { label: 'Project Forge', href: '/research/project-forge/', meta: 'Indexing, verification, retrieval & 15 divisions', accent: 'project-forge', mark: 'project-forge' },
       { label: 'Gaming & Engines', href: '/research/gaming/', meta: 'Graphics, physics, gameplay & technical art' },
       { label: 'Animation & Storytelling', href: '/research/animation/', meta: 'Anime, manga, cinematography & narrative' },
       { label: 'Artificial Intelligence', href: '/research/artificial-intelligence/', meta: 'Distillation, specialist models & retrieval' },
@@ -93,7 +96,7 @@ const navGroups: NavGroup[] = [
       { label: 'Model Cards', href: '/model-cards/', meta: 'Open-weight provenance & capabilities' },
       { label: 'Releases', href: '/releases/', meta: 'Versioned builds & SHA-256 checksums' },
       { label: 'Changelog', href: '/changelog/', meta: 'Platform & website revision history' },
-      { label: 'Technology Map', href: '/technology', meta: 'Core stack vs. research & legacy systems' },
+      { label: 'Technology Map', href: '/technology', meta: 'Core stack vs. research & active systems' },
     ],
   },
   {
@@ -102,8 +105,9 @@ const navGroups: NavGroup[] = [
     href: '/studio/',
     lead: 'Original AAA-ambition open-world games and cinematic entertainment.',
     items: [
-      { label: 'State Lines', href: '/studio/state-lines/', meta: 'AAA-ambition open-world crime drama (Preproduction)', accent: 'state-lines' },
-      { label: 'Original Productions', href: '/studio/productions/', meta: 'State Lines, Dead Trails West & studio slate' },
+      { label: 'State Lines', href: '/studio/state-lines/', meta: 'AAA-ambition open-world crime drama (Preproduction)', accent: 'state-lines', mark: 'state-lines' },
+      { label: 'Devils Country', href: '/studio/devils-country/', meta: 'Original FDS production (Private Development)', accent: 'state-lines', mark: 'devils-country' },
+      { label: 'Original Productions', href: '/studio/productions/', meta: 'State Lines, Devils Country & studio slate' },
       { label: 'Studio Overview', href: '/studio/', meta: 'Creative philosophy & asset honesty standards' },
     ],
   },
@@ -135,7 +139,7 @@ const isGroupActive = (group: NavGroup): boolean => {
       <a href="/" class="logo" aria-label="Forger Digital Solutions home">
         <picture class="logo-mark">
           <source srcset="/images/brand/fds-logo-sm.webp" type="image/webp" />
-          <img src="/images/brand/fds-logo-sm.png" width="38" height="38" alt="" decoding="async" />
+          <img src="/images/brand/fds-logo-sm.png" width="40" height="40" alt="" decoding="async" />
         </picture>
         <span class="logo-text">
           <span class="logo-system">Forger Digital Solutions</span>
@@ -192,7 +196,11 @@ const isGroupActive = (group: NavGroup): boolean => {
                       <li data-accent={item.accent}>
                         <a href={item.href} class="mega-menu__item">
                           <span class="mega-menu__item-title">
-                            {item.accent && <span class="mega-menu__dot" aria-hidden="true"></span>}
+                            {item.mark ? (
+                              <FlagshipMark id={item.mark} size={18} />
+                            ) : (
+                              item.accent && <span class="mega-menu__dot" aria-hidden="true"></span>
+                            )}
                             {item.label}
                           </span>
                           <span class="mega-menu__item-meta">{item.meta}</span>
@@ -547,11 +555,13 @@ const isGroupActive = (group: NavGroup): boolean => {
 
   .hamburger::before {
     position: absolute;
+    left: 0;
     top: -0.38rem;
   }
 
   .hamburger::after {
     position: absolute;
+    left: 0;
     top: 0.38rem;
   }
 

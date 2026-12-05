@@ -6,6 +6,7 @@ import { canonicalRelations, deniedRelations } from './semantic-relations';
 import { projectAvailability, standaloneDownloads } from './availability';
 import { sha256 } from '../../lib/kayla/hash';
 import type { ProjectStatusValue } from '../../types';
+import publicStatusRaw from '../../../content/public-status/registry.json';
 
 /**
  * Canonical Knowledge Registry for Kayla.
@@ -80,6 +81,7 @@ export const CANONICAL_INTERNAL_ROUTES = [
   '/products/battleverse',
   '/products/battleverse/arena',
   '/products/battleverse/creator-studio',
+  '/products/forgeurworld',
   '/solutions',
   '/solutions/studio-intelligence-hub',
   '/solutions/game-developers',
@@ -103,6 +105,7 @@ export const CANONICAL_INTERNAL_ROUTES = [
   '/changelog',
   '/studio',
   '/studio/state-lines',
+  '/studio/devils-country',
   '/studio/productions',
   '/company',
   '/contact',
@@ -120,7 +123,6 @@ export const CANONICAL_INTERNAL_ROUTES = [
   '/forgerems',
   '/about',
   '/technology',
-  '/lab',
   '/notes',
   '/support',
   '/support/hardware',
@@ -207,7 +209,7 @@ function buildCanonicalEntities(): CanonicalEntity[] {
   // Core pages
   const pageEntries: { id: string; name: string; route: string }[] = [
     { id: 'forged', name: 'Forged', route: '/forged' },
-    { id: 'lab', name: 'Lab', route: '/lab' },
+    { id: 'lab', name: 'Lab', route: '/research/laboratory' },
     { id: 'notes', name: 'Notes', route: '/notes' },
     { id: 'technology', name: 'Technology', route: '/technology' },
     { id: 'support', name: 'Support', route: '/support' },
@@ -223,6 +225,34 @@ function buildCanonicalEntities(): CanonicalEntity[] {
       route: pg.route,
       downloadable: false,
       tags: [pg.id, 'page']
+    });
+  }
+
+  // Consolidated flagship offerings, models, applications, research & studio productions
+  const flagshipIds = new Set([
+    'studio-intelligence-hub',
+    'jaspilite',
+    'battleverse',
+    'forgeurworld',
+    'hackmanite',
+    'alexandrite',
+    'cinnabar',
+    'project-forge',
+    'state-lines',
+    'devils-country',
+  ]);
+  const existingIds = new Set(result.map((entry) => entry.id));
+  for (const entry of publicStatusRaw.entries) {
+    if (!flagshipIds.has(entry.id) || existingIds.has(entry.id)) continue;
+    result.push({
+      id: entry.id,
+      kind: entry.category === 'application' || entry.category === 'commercial-direction' ? 'product' : 'project',
+      name: entry.name,
+      status: entry.development_status,
+      category: entry.division,
+      route: entry.route,
+      downloadable: entry.availability === 'public-preview' || entry.availability === 'public-release',
+      tags: [entry.id, entry.name.toLowerCase(), entry.division.toLowerCase(), entry.category],
     });
   }
 

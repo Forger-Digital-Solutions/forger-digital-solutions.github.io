@@ -163,6 +163,21 @@ export function runDriftCheck(options: DriftDetectorOptions = {}): DriftReport {
     entityIds.add(gemId);
   }
 
+  for (const flagshipId of [
+    'studio-intelligence-hub',
+    'jaspilite',
+    'battleverse',
+    'forgeurworld',
+    'hackmanite',
+    'alexandrite',
+    'cinnabar',
+    'project-forge',
+    'state-lines',
+    'devils-country',
+  ]) {
+    entityIds.add(flagshipId);
+  }
+
   // 2. STATUS CONSISTENCY
   const recognizedStatuses = new Set(Object.keys(statusMeta));
   for (const p of projects) {
@@ -383,9 +398,30 @@ export function runDriftCheck(options: DriftDetectorOptions = {}): DriftReport {
     }
   }
 
-  // 8. RETRIEVAL COVERAGE
-  for (const p of projects) {
-    const hasDoc = retrievalDocs.some(d => d.entityId === p.slug || d.id === `app-${p.slug}`);
+  // 8. RETRIEVAL COVERAGE (active consolidated public ecosystem; retired legacy slugs are excluded from public discovery)
+  const retiredLegacySlugs = new Set([
+    'codeforge',
+    'forge-control',
+    'dead-trails-west',
+    'kayla-ai-publisher',
+    'we-the-people',
+    'farmstand-finder',
+  ]);
+  const activePublicSlugs: { slug: string; name: string }[] = [
+    ...projects.filter(p => !retiredLegacySlugs.has(p.slug)).map(p => ({ slug: p.slug, name: p.name })),
+    { slug: 'studio-intelligence-hub', name: 'FDS Studio Intelligence Hub' },
+    { slug: 'jaspilite', name: 'Jaspilite' },
+    { slug: 'battleverse', name: 'Forge BattleVerse' },
+    { slug: 'forgeurworld', name: 'ForgeUrWorld Roblox Plugin' },
+    { slug: 'hackmanite', name: 'Hackmanite' },
+    { slug: 'alexandrite', name: 'Alexandrite' },
+    { slug: 'cinnabar', name: 'Cinnabar' },
+    { slug: 'project-forge', name: 'Project Forge' },
+    { slug: 'state-lines', name: 'State Lines' },
+    { slug: 'devils-country', name: 'Devils Country' },
+  ];
+  for (const p of activePublicSlugs) {
+    const hasDoc = retrievalDocs.some(d => d.entityId === p.slug || d.id === `app-${p.slug}` || d.id === `registry-${p.slug}`);
     if (!hasDoc) {
       addError({
         code: 'MISSING_RETRIEVAL_DOCUMENT',
@@ -394,7 +430,7 @@ export function runDriftCheck(options: DriftDetectorOptions = {}): DriftReport {
         expected: `at least one retrieval document for project ${p.slug}`,
         actual: 'none found',
         message: `Public project ${p.name} has no retrieval document in KNOWLEDGE_BASE`,
-        action: 'Ensure retrieval.ts indexes all projects dynamically from apps'
+        action: 'Ensure retrieval.ts indexes all active consolidated projects and products'
       });
     }
   }

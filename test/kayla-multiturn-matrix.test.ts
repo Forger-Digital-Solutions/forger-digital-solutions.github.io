@@ -38,7 +38,7 @@ describe('Subject carryover', () => {
     const [, download] = await converse(['What is CodeForge?', 'Can I download it?']);
     expect(has(download.answer, 'CodeForge')).toBe(true);
     expect(has(download.answer, 'no')).toBe(true);
-    expect(has(download.answer, 'temporarily paused')).toBe(true);
+    expect(has(download.answer, 'retired')).toBe(true);
   });
 });
 

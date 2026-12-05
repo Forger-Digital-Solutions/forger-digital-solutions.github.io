@@ -4,8 +4,9 @@ description: "CodeForge now has a verified Windows release and a clearer public 
 date: 2026-08-29
 category: "Release"
 projectSlug: "codeforge"
+state: "superseded"
 tags: ["CodeForge", "Release", "ForgeZero", "Software Engineering"]
-draft: false
+draft: true
 ---
 
 CodeForge is no longer only part of the machinery behind FDS projects. It is a public product: a Windows-first autonomous software-engineering platform with desktop, command-line, and VS Code surfaces.

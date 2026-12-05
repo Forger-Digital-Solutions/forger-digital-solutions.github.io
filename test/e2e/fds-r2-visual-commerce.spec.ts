@@ -31,21 +31,12 @@ test.describe('FDS Website R2 — Visual Identity, Distribution & Commerce E2E',
     expect(resPng.headers()['content-type']).toContain('image/png');
   });
 
-  test('B. CodeForge Core Emblem Visual Integrity', async ({ page }) => {
+  test('B. Retired CodeForge sign-in route offers no authentication path', async ({ page }) => {
     await page.goto('/codeforge/sign-in');
-
-    const emblem = page.locator('svg.cf-emblem, .cf-emblem');
-    await expect(emblem.first()).toBeVisible();
-
-    // Verify orbits and center diamond elements are rendered
-    const orbitalPlanes = page.locator('.cf-plane');
-    const planeCount = await orbitalPlanes.count();
-    expect(planeCount).toBeGreaterThanOrEqual(3);
-
-    // Verify center diamond facet geometry exists
-    const coreFacets = page.locator('.cf-diamond path');
-    const facetCount = await coreFacets.count();
-    expect(facetCount).toBeGreaterThanOrEqual(4);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page.getByRole('heading', { name: 'CodeForge has been retired.' })).toBeVisible();
+    await expect(page.locator('a[href*="/v1/auth"], a[href*="cloud.forgerdigitalsolutions.com"]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Explore Jaspilite/ })).toBeVisible();
   });
 
   test('C. Homepage Software Distribution & Also from FDS Strip', async ({ page }) => {
@@ -68,77 +59,43 @@ test.describe('FDS Website R2 — Visual Identity, Distribution & Commerce E2E',
     await expect(forgedLink).toBeVisible();
   });
 
-  test('D. Forged Shelf Public Releases & Action Separation', async ({ page }) => {
+  test('D. Forged Shelf Public Releases & Retired Product Consolidation', async ({ page }) => {
     await page.goto('/forged');
 
     // Check distribution badges
     const badgeBar = page.locator('.distribution-badges');
     await expect(badgeBar).toBeVisible();
     await expect(badgeBar).toContainText('Verified Public Builds');
-    await expect(badgeBar).toContainText('Free-First Architecture');
+    await expect(badgeBar).toContainText('Local-First Engineering');
 
-    // CodeForge's stale installer is paused; preserve its non-download project actions.
+    // Discontinued CodeForge card must no longer appear on /forged
     const cfCard = page.locator('.product-card').filter({ hasText: 'CodeForge' });
-    await expect(cfCard).toBeVisible();
-    const cfDownload = cfCard.locator('a.btn-primary').filter({ hasText: 'Download CodeForge' });
-    await expect(cfDownload).toHaveCount(0);
-    await expect(cfCard).toContainText('temporarily paused');
-    await expect(cfCard.locator('a[href*="CodeForge/releases"]')).toHaveCount(0);
-    await page.goto('/projects/codeforge');
-    await expect(page.locator('.release-strip')).toContainText('DOWNLOADS PAUSED');
-    await expect(page.locator('.release-strip a[href*="CodeForge/releases"]')).toHaveCount(0);
-    await expect(page.locator('.release-strip a.btn-primary')).toHaveCount(0);
+    await expect(cfCard).toHaveCount(0);
 
-    const cfUpgrade = cfCard.locator('a.btn-outline').filter({ hasText: 'Upgrade & Licensing' });
-    await page.goto('/forged');
-    const refreshedCfCard = page.locator('.product-card').filter({ hasText: 'CodeForge' });
-    const refreshedCfUpgrade = refreshedCfCard.locator('a.btn-outline').filter({ hasText: 'Upgrade & Licensing' });
-    await expect(refreshedCfUpgrade).toBeVisible();
-    await expect(refreshedCfUpgrade).toHaveAttribute('href', '/codeforge/upgrade');
-
-    // ForgerEMS card
+    // ForgerEMS card remains featured with download action & SHA-256 verification cards
     const emsCard = page.locator('.product-card').filter({ hasText: 'ForgerEMS' });
     await expect(emsCard).toBeVisible();
     const emsDownload = emsCard.locator('a.btn-primary').filter({ hasText: 'Download ForgerEMS' });
     await expect(emsDownload).toBeVisible();
+
+    // Direct bookmark to /projects/codeforge resolves cleanly to noindex archival migration notice
+    await page.goto('/projects/codeforge');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page.locator('.retired-notice')).toBeVisible();
+    await expect(page.locator('.retired-notice a[href="/products/jaspilite/"]')).toBeVisible();
   });
 
-  test('E. Unlisted /codeforge/upgrade Portal & Fail-Closed Guardrails', async ({ page }) => {
+  test('E. Retired /codeforge/upgrade route publishes no plans, pricing, or downloads', async ({ page }) => {
     await page.goto('/codeforge/upgrade');
-
-    // Verify search engine robots directive
-    const robots = page.locator('meta[name="robots"]');
-    await expect(robots).toHaveAttribute('content', 'noindex, nofollow');
-
-    // Verify the free tier is still $0, but its stale download is unavailable.
-    const freeCard = page.locator('#plan-free');
-    await expect(freeCard).toBeVisible();
-    await expect(freeCard.locator('.plan-card__price')).toHaveText('$0');
-    await expect(freeCard.locator('.plan-card__availability')).toContainText('Downloads Temporarily Paused');
-    await expect(freeCard.locator('a.plan-card__btn')).toHaveCount(0);
-
-    // Verify the expanded tier is in development and displays "Not yet published"
-    const expandedCard = page.locator('#plan-expanded');
-    await expect(expandedCard).toBeVisible();
-    await expect(expandedCard.locator('.plan-card__price')).toHaveText('Not yet published');
-    const expandedBtn = expandedCard.locator('button.plan-preview-trigger');
-    await expect(expandedBtn).toBeVisible();
-
-    // Trigger the informational dialog: no checkout exists, no payment accepted
-    await expandedBtn.click();
-    const dialog = page.locator('#preview-dialog');
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('Expanded plans are in development');
-    await expect(dialog).toContainText('no checkout or');
-    await expect(dialog).toContainText('FDS has not');
-
-    const dialogClose = dialog.locator('button.preview-dialog__close');
-    await dialogClose.click();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page.getByRole('heading', { name: 'CodeForge has been retired.' })).toBeVisible();
+    await expect(page.locator('#plan-free, #plan-expanded, .plans-grid, .plan-card__price')).toHaveCount(0);
+    const body = await page.locator('main').innerText();
+    expect(body).not.toMatch(/\$0\b|\/ forever|Downloads Temporarily Paused|Expanded CodeForge Plans/);
+    await expect(page.getByRole('link', { name: /Explore Jaspilite/ })).toBeVisible();
   });
 
-  test('F. No checkout states exist anywhere on the plans portal', async ({ page }) => {
-    // The obsolete pretend-checkout flow ("?status=success" entitlement banners)
-    // was removed: no payment is accepted on this site.
+  test('F. No checkout states exist anywhere on the retired plans route', async ({ page }) => {
     await page.goto('/codeforge/upgrade?status=success');
     await expect(page.locator('.status-banner--success')).toHaveCount(0);
     await expect(page.locator('.status-banner--canceled')).toHaveCount(0);
@@ -192,7 +149,7 @@ test.describe('FDS Website R2 — Visual Identity, Distribution & Commerce E2E',
     for (const vp of viewports) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/codeforge/upgrade');
-      await expect(page.locator('.plans-grid')).toBeVisible();
+      await expect(page.locator('.retired-notice')).toBeVisible();
 
       await page.goto('/forged');
       await expect(page.locator('.distribution-badges')).toBeVisible();

@@ -5,7 +5,7 @@ export const githubRepos: KaylaGitHubRepo[] = [
     project: 'ForgerEMS',
     repositoryName: 'ForgerEMS',
     url: 'https://github.com/forger-digital-solutions/ForgerEMS',
-    description: 'Windows technician workbench repository. The public v1.2.3 preview covers diagnostics, system information, USB tooling, drive validation, driver guidance, and local-first assistance; later repository work includes Dr. Forge integration.',
+    description: 'Windows technician workbench repository. The public v1.2.4-preview.1 preview covers diagnostics, system information, USB tooling, drive validation, driver guidance, and local-first assistance; later repository work includes Dr. Forge integration.',
     public: true,
     docs: 'https://github.com/forger-digital-solutions/ForgerEMS',
     lastUpdated: '2026-08-23'

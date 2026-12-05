@@ -25,9 +25,9 @@
     },
     {
       "name": "FDS Applications",
-      "flagships": ["Jaspilite", "Forge BattleVerse"],
+      "flagships": ["Jaspilite", "Forge BattleVerse", "ForgeUrWorld", "ForgerEMS"],
       "route": "/products/",
-      "summary": "Commercial autonomous software engineering workspaces, fictional intelligence arenas, and creative production platforms."
+      "summary": "Commercial autonomous software engineering workspaces, fictional intelligence arenas, Roblox Studio worldbuilding plugins, and Windows technician tools."
     },
     {
       "name": "FDS Research",
@@ -37,7 +37,7 @@
     },
     {
       "name": "FDS Original Productions",
-      "flagships": ["State Lines"],
+      "flagships": ["State Lines", "Devils Country"],
       "route": "/studio/",
       "summary": "Original AAA-ambition open-world entertainment properties and long-form cinematic storytelling."
     }

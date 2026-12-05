@@ -79,9 +79,9 @@ describe('Kayla Visitor Goal Classification (Phase 11)', () => {
   });
 
   it('provides contextual follow-up chips based on last query and actions', () => {
-    const codeforgeFollowUps = getFollowUpSuggestions('Tell me about CodeForge');
-    expect(codeforgeFollowUps).toContain('See the release');
-    expect(codeforgeFollowUps).toContain('How does it compare?');
+    const jaspiliteFollowUps = getFollowUpSuggestions('Tell me about Jaspilite');
+    expect(jaspiliteFollowUps).toContain('Is it publicly downloadable?');
+    expect(jaspiliteFollowUps).toContain('How does it compare?');
 
     const retiredPortfolioFollowUps = getFollowUpSuggestions('What is GEMS?');
     expect(retiredPortfolioFollowUps).toContain('Explore the projects');

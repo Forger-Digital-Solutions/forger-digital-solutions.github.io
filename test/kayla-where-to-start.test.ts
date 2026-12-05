@@ -95,7 +95,9 @@ describe('Where should I start? — deterministic Hub-first answer', () => {
     expect(text).toMatch(/its own AI provider API keys/);
     expect(text).toMatch(/Cursor MCP connection has been tested, while the full end-to-end workflow is still in testing/);
     expect(text).toMatch(/Blueprint logic indexing is not yet implemented/);
-    expect(text).toMatch(/Forge Control is a separate FDS product in active development with no public release/);
+    expect(text).toMatch(/ForgerEMS v1\.2\.4-preview\.1/);
+    expect(text).toMatch(/Jaspilite/);
+    expect(text).not.toMatch(/Forge Control|CodeForge|Dead Trails West|Kayla AI Publisher|We The People|FarmStand Finder/i);
     expect(text).not.toMatch(/\$\s?\d|per month|pricing is|price is/i);
     expect(text).not.toMatch(/\b(?:is|are)\s+(?:SOC\s*2|ISO\s*27001|HIPAA)\b|\bcertified\b/i);
     expect(text).not.toMatch(/generally available|available now|production[- ]ready/i);

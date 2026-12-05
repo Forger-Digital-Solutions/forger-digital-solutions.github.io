@@ -64,7 +64,7 @@ describe('Operation Digital Forge — Governance & Truthfulness Guards', () => {
     expect(battleverse.non_claims.join(' ')).toMatch(/canonical fact|Cinnabar/i);
   });
 
-  it('preserves verified ForgerEMS and CodeForge SHA-256 checksums in releases registry', () => {
+  it('preserves verified ForgerEMS SHA-256 checksums in releases registry, removes discontinued CodeForge from public shelves, and preserves historical artifact on disk', () => {
     const ems = publicReleasesData.find((r) => r.id === 'forgerems-v1.2.4-preview.1');
     expect(ems).toBeDefined();
     expect(ems!.artifacts.map((a) => a.sha256)).toEqual([
@@ -72,9 +72,19 @@ describe('Operation Digital Forge — Governance & Truthfulness Guards', () => {
       'F7C3541860015A533D437CE80B8D0D8B70DD78F0DE9CF47091353C1175B8A9BB',
     ]);
 
-    const cf = publicReleasesData.find((r) => r.id === 'codeforge-v0.2.0');
-    expect(cf).toBeDefined();
-    expect(cf!.artifacts[0].sha256).toBe('a6e16d0056deebeeb8d8b99f7228f5fed43c380722e97012e45b26d5c6fe3208');
+    expect(publicReleasesData.find((r) => r.id === 'codeforge-v0.2.0')).toBeUndefined();
+    expect(existsSync(join(repoRoot, 'public/downloads/codeforge/CodeForge-source-6b0770b.zip'))).toBe(false);
+    expect(existsSync(join(repoRoot, 'archives/historical/codeforge/CodeForge-source-6b0770b.zip'))).toBe(true);
+
+    const fuw = getRegistryEntry('forgeurworld');
+    expect(fuw.approved_for_publication).toBe(true);
+    expect(fuw.development_status).toBe('active-development');
+    expect(fuw.availability).toBe('not-publicly-available');
+
+    const dc = getRegistryEntry('devils-country');
+    expect(dc.approved_for_publication).toBe(true);
+    expect(dc.development_status).toBe('private-development');
+    expect(dc.availability).toBe('private-development');
   });
 
   it('never leaks private Windows paths, personal Drive paths, or fake enterprise certifications', () => {

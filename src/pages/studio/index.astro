@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import SpecimenMedia from '../../components/SpecimenMedia.astro';
 import { getRegistryEntry } from '../../data/registry';
 
 const stateLines = getRegistryEntry('state-lines');
-const deadTrails = getRegistryEntry('dead-trails-west');
+const devilsCountry = getRegistryEntry('devils-country');
 ---
 
 <BaseLayout
@@ -73,19 +74,19 @@ const deadTrails = getRegistryEntry('dead-trails-west');
           <span class="slate-kicker">FLAGSHIP PRODUCTION</span>
           <StatusPill status={stateLines.development_status} label="Preproduction" tone="private" />
         </div>
-        <h3>State Lines</h3>
+        <h3 class="slate-heading"><FlagshipMark id="state-lines" size={22} /><span>State Lines</span></h3>
         <p>{stateLines.public_summary}</p>
         <a href="/studio/state-lines/" class="text-link">Explore State Lines <span aria-hidden="true">→</span></a>
       </article>
 
       <article class="fds-panel slate-card">
         <div class="slate-card__top">
-          <span class="slate-kicker">ORIGINAL FRONTIER PRODUCTION</span>
-          <StatusPill status={deadTrails.development_status} label="Private Development" tone="private" />
+          <span class="slate-kicker">ORIGINAL PRODUCTION</span>
+          <StatusPill status={devilsCountry.development_status} label="Private Development" tone="private" />
         </div>
-        <h3>Dead Trails West</h3>
-        <p>{deadTrails.public_summary}</p>
-        <a href="/projects/dead-trails-west" class="text-link">View Project Profile <span aria-hidden="true">→</span></a>
+        <h3 class="slate-heading"><FlagshipMark id="devils-country" size={22} /><span>Devils Country</span></h3>
+        <p>{devilsCountry.public_summary}</p>
+        <a href="/studio/devils-country/" class="text-link">Explore Devils Country <span aria-hidden="true">→</span></a>
       </article>
     </div>
   </section>
@@ -157,6 +158,7 @@ const deadTrails = getRegistryEntry('dead-trails-west');
     letter-spacing: 0.12em;
   }
   .slate-card h3 { margin: 0; font-size: 1.45rem; }
+  .slate-heading { display: inline-flex; align-items: center; gap: 0.55rem; }
   .slate-card p { margin: 0; color: var(--color-text-muted); font-size: 0.94rem; line-height: 1.65; flex: 1; }
 
   @media (max-width: 760px) { .slate-grid { grid-template-columns: 1fr; } }

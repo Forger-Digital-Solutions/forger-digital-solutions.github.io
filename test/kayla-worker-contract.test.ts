@@ -171,7 +171,7 @@ describe('Kayla Worker - answers without a provider', () => {
     expect(response.status).toBe(200);
     const body = await response.json() as { answer: string; mode: string };
     expect(body.mode).toBe('local');
-    expect(body.answer.toLowerCase()).toContain('temporarily paused');
+    expect(body.answer.toLowerCase()).toContain('retired');
     expect(body.answer.toLowerCase()).toContain('v0.2.0');
   });
 

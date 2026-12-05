@@ -34,9 +34,10 @@ const CAPTURE_PAGES = [
   { path: '/products/jaspilite/', name: 'jaspilite' },
   { path: '/products/battleverse/arena/', name: 'battleverse-arena' },
   { path: '/research/project-forge/', name: 'project-forge' },
+  { path: '/products/forgeurworld/', name: 'forgeurworld' },
   { path: '/studio/state-lines/', name: 'state-lines' },
+  { path: '/studio/devils-country/', name: 'devils-country' },
   { path: '/forged', name: 'forged' },
-  { path: '/projects/codeforge', name: 'codeforge' },
   { path: '/projects/forgerems', name: 'forgerems' },
   { path: '/about', name: 'about' },
 ];

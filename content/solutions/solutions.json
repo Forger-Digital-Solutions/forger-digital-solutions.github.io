@@ -44,7 +44,7 @@
       "status": "commercial-direction",
       "headline": "Specialist intelligence engineered for game code, shaders, physics, and shipping builds.",
       "summary": "Designed for solo builders and small engineering teams working in Unreal, Unity, Godot, Roblox, FiveM/RedM, or custom C++/Rust engines who want domain-grounded assistance rather than generic web-dev chatbots.",
-      "flagships": ["Hackmanite Prime (Planned)", "Hackmanite Reasoning (Planned)", "Jaspilite"],
+      "flagships": ["Hackmanite Prime (Planned)", "Hackmanite Reasoning (Planned)", "ForgeUrWorld Roblox Plugin", "Jaspilite"],
       "challenges": [
         { "title": "Engine-Specific Depth", "detail": "General-purpose models frequently hallucinate engine APIs, Blueprint/GDScript/Luau signatures, and frame-budget constraints." },
         { "title": "Multi-File System Debugging", "detail": "Gameplay bugs span physics ticks, animation state machines, replication graphs, and memory lifecycles simultaneously." },
@@ -52,10 +52,11 @@
       ],
       "proposedWorkflows": [
         "Hackmanite Game Engineer for gameplay mechanics, shader drafting, and engine scripting (training planned on Qwen/Qwen3.8-27B & openai/gpt-oss-120b).",
+        "ForgeUrWorld Roblox Plugin (active development) for structured Roblox Studio worldbuilding and scene assembly workflows.",
         "Jaspilite Auto, Meld, and Solo workspace orchestration across local open-weight models, customer-provided API keys, and supported provider integrations where verified.",
         "Project Forge-backed architecture guidance spanning graphics, physics, networking, and automated regression harnesses."
       ],
-      "availabilityBoundary": "Hackmanite specialist checkpoints and Jaspilite public installers are not yet commercially released. Early developer preview inquiries are open via /contact/?track=developer-preview.",
+      "availabilityBoundary": "Hackmanite specialist checkpoints, ForgeUrWorld Roblox Plugin, and Jaspilite public installers are not yet commercially released. Early developer preview inquiries are open via /contact/?track=developer-preview.",
       "ctaLabel": "Express Interest in Developer Preview",
       "ctaHref": "/contact/?track=developer-preview"
     },
@@ -136,7 +137,7 @@
       "status": "active-development",
       "headline": "Governed autonomous engineering across local models and team-authorized providers.",
       "summary": "Jaspilite brings Auto, Meld, and Solo multi-agent workflows to individual engineers and development teams that demand repository awareness, verifiable tests, cost transparency, and explicit human control.",
-      "flagships": ["Jaspilite", "CodeForge (Archived Source / Paused Installer)", "ForgerEMS (Public Preview)"],
+      "flagships": ["Jaspilite", "ForgerEMS (Public Preview)", "Project Forge"],
       "challenges": [
         { "title": "Vendor Lock-In & Runaway Token Bills", "detail": "Single-vendor coding tools trap teams inside opaque credit pools and volatile usage pricing." },
         { "title": "Unverified Agent Edits", "detail": "Autonomous agents that edit files without clear scope locks, diff verification, and test gates introduce costly regressions." },
@@ -147,7 +148,7 @@
         "Local open-weight model discovery paired with customer-provided API keys and supported provider integrations where verified under each provider's own billing and terms—never routing consumer subscriptions.",
         "Workspace permission gates, live progress reporting, file-ownership boundaries, and automated verification before commit."
       ],
-      "availabilityBoundary": "Jaspilite is in active platform development with private builds only. ForgerEMS v1.2.4-preview.1 is publicly downloadable today for Windows technicians; CodeForge installer downloads are temporarily paused.",
+      "availabilityBoundary": "Jaspilite is in active platform development with private builds only. ForgerEMS v1.2.4-preview.1 is publicly downloadable today for Windows technicians with published SHA-256 verification checksums.",
       "ctaLabel": "Express Interest in Jaspilite Preview",
       "ctaHref": "/contact/?track=developer-preview"
     },

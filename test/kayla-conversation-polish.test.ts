@@ -25,12 +25,12 @@ describe('action labels name the entity actually being discussed', () => {
     if (forgedAction) expect(forgedAction.label).toContain('ForgerEMS');
   });
 
-  it('routes CodeForge download questions to its paused availability page', () => {
+  it('routes CodeForge download questions to its Jaspilite replacement and Forged rather than legacy /projects/codeforge', () => {
     const context = resolveConversation('Can I download CodeForge?', []);
     const composed = conversationAnswer(context) || [];
     const actions = rankConversationActions(context, composed[0]?.actions || []);
-    expect(actions.some((a) => a.href === '/forged')).toBe(false);
-    expect(actions.find((a) => a.href === '/projects/codeforge')?.label).toContain('CodeForge');
+    expect(actions.some((a) => a.href === '/projects/codeforge')).toBe(false);
+    expect(actions.find((a) => a.href === '/products/jaspilite/')?.label).toContain('Jaspilite');
   });
 });
 
@@ -53,18 +53,18 @@ describe('the Kayla Copilot vs Kayla AI Publisher comparison speaks status in pr
   it('does not surface the raw ALL-CAPS status token', () => {
     const answer = canonicalAnswer('How is Kayla AI Publisher different from Kayla Copilot?');
     expect(answer?.text).not.toMatch(/ACTIVE DEVELOPMENT|PRIVATE DEVELOPMENT|RESEARCH\b/);
-    expect(answer?.text.toLowerCase()).toContain('active development');
+    expect(answer?.text.toLowerCase()).toContain('retired');
   });
 });
 
 describe('follow-up suggestions do not repeat the question just asked', () => {
   it('drops "How does it compare?" after a comparison question', () => {
-    const followUps = getFollowUpSuggestions('How is ForgerEMS different from CodeForge?');
+    const followUps = getFollowUpSuggestions('How is ForgerEMS different from Jaspilite?');
     expect(followUps.some((s) => /compare/i.test(s))).toBe(false);
   });
 
   it('still offers "How does it compare?" after a plain identity question', () => {
-    const followUps = getFollowUpSuggestions('Tell me about CodeForge');
+    const followUps = getFollowUpSuggestions('Tell me about Jaspilite');
     expect(followUps).toContain('How does it compare?');
   });
 });

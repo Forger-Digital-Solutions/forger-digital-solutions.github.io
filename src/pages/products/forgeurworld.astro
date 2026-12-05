@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
+import StatusPill from '../../components/StatusPill.astro';
+import { getRegistryEntry, flagshipAppsData } from '../../data/registry';
+
+const entry = getRegistryEntry('forgeurworld');
+const pluginData = flagshipAppsData.find((p) => p.id === 'forgeurworld');
+---
+
+<BaseLayout
+  title="ForgeUrWorld Roblox Plugin — Roblox Studio Worldbuilding Tooling"
+  description="ForgeUrWorld Roblox Plugin is a core Forger Digital Solutions Roblox Studio plugin in active development for structured worldbuilding and creator workflows."
+  accent="hackmanite"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span>
+    <a href="/products/">Products</a><span aria-hidden="true">/</span>
+    <span aria-current="page">ForgeUrWorld Roblox Plugin</span>
+  </nav>
+
+  <header class="fuw-hero" data-accent="hackmanite">
+    <div class="fuw-hero__copy">
+      <div class="meta-bar">
+        <FlagshipMark id="forgeurworld" size={28} />
+        <span class="page-eyebrow">FDS Applications · Roblox Studio Plugin</span>
+        <StatusPill status={entry.development_status} />
+      </div>
+      <h1 class="page-title">ForgeUrWorld Roblox Plugin</h1>
+      <p class="fuw-tagline">{pluginData?.tagline ?? 'Worldbuilding & studio tooling built for Roblox creators.'}</p>
+      <p class="page-description">
+        {entry.public_summary} Designed as a standalone core FDS product focused directly on practical Roblox Studio workflows—separate from our AI foundation models and managed studio pilots.
+      </p>
+      <div class="hero-actions">
+        <a href="/contact/?track=developer-preview" class="btn btn-primary">Express Developer Interest <span aria-hidden="true">→</span></a>
+        <a href="/solutions/studio-intelligence-hub/" class="btn btn-outline">Roblox Studio Intelligence Hub</a>
+        <a href="/products/" class="btn btn-ghost">All Core Products</a>
+      </div>
+      <div class="fds-callout">
+        <strong>Availability &amp; Honesty Disclosure:</strong> ForgeUrWorld Roblox Plugin is in <strong>active development</strong>. No public Roblox Creator Store listing, downloadable plugin archive, release version, or pricing is published on this website yet. Forger Digital Solutions is independent and does not claim official endorsement or partnership with Roblox Corporation.
+      </div>
+    </div>
+  </header>
+
+  <section class="page-section page-section--surface" aria-labelledby="fuw-pillars-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Core Direction</p>
+        <h2 id="fuw-pillars-heading">Engineered for structured Roblox Studio worldbuilding.</h2>
+        <p>Every public capability listed here reflects approved product direction; exact packaged toolbars, APIs, and version metadata will be documented upon verified public release.</p>
+      </div>
+    </div>
+
+    <div class="pillar-grid">
+      {(pluginData?.pillars ?? []).map((item, idx) => (
+        <article class="pillar-cell">
+          <span class="pillar-idx">0{idx + 1}</span>
+          <h3>{item.title}</h3>
+          <p>{item.detail}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="fuw-boundary-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Ecosystem Boundaries &amp; Status</p>
+        <h2 id="fuw-boundary-heading">Clear separation across FDS Roblox tooling.</h2>
+      </div>
+    </div>
+
+    <div class="boundary-grid">
+      <article class="fds-panel boundary-card">
+        <h3>What ForgeUrWorld Is</h3>
+        <ul>
+          {entry.verified_capabilities.map((item) => (
+            <li>{item}</li>
+          ))}
+          {(entry.planned_capabilities ?? []).map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="fds-panel boundary-card">
+        <h3>Known Limitations &amp; Non-Claims</h3>
+        <ul>
+          {entry.known_limitations.map((item) => (
+            <li>{item}</li>
+          ))}
+          {entry.non_claims.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+
+    <div class="related-strip">
+      <p>
+        Looking for connected Luau codebase &amp; documentation investigation for a Roblox studio team? Explore the{' '}
+        <a href="/solutions/studio-intelligence-hub/"><strong>FDS Studio Intelligence Hub</strong></a> or review our gaming AI research under{' '}
+        <a href="/models/hackmanite/"><strong>Hackmanite</strong></a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .fuw-hero {
+    padding: clamp(2.5rem, 5vw, 4rem) 0 3rem;
+    max-width: 56rem;
+  }
+  .meta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.75rem; }
+  .meta-bar .page-eyebrow { margin: 0; }
+  .fuw-tagline { margin: 0.45rem 0 0; color: var(--accent-hackmanite, #a855f7); font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; }
+  .fuw-hero .fds-callout { margin-top: 1.5rem; }
+
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--color-border-structural);
+    border-radius: var(--radius-md);
+    background: var(--color-border);
+    overflow: hidden;
+  }
+  .pillar-cell { padding: 1.5rem; background: var(--color-bg-secondary); }
+  .pillar-idx { color: var(--accent-hackmanite, #a855f7); font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; }
+  .pillar-cell h3 { margin: 0.45rem 0 0.4rem; font-size: 1.08rem; }
+  .pillar-cell p { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.62; }
+
+  .boundary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .boundary-card { padding: 1.55rem; }
+  .boundary-card h3 { margin: 0 0 0.85rem; font-size: 1.12rem; }
+  .boundary-card ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.55rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .related-strip {
+    margin-top: 1.75rem;
+    padding: 1.15rem 1.35rem;
+    border: 1px solid var(--color-border-structural);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+  }
+  .related-strip p { margin: 0; color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.62; }
+
+  @media (max-width: 820px) {
+    .pillar-grid,
+    .boundary-grid { grid-template-columns: 1fr; }
+  }
+</style>

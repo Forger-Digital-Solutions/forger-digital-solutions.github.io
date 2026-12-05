@@ -137,7 +137,9 @@ describe('Kayla Ecosystem - Roadmap', () => {
     const provider = createProvider();
     const results = await provider.search('What is on the roadmap?');
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].snippet).toContain('CodeForge');
+    expect(results[0].snippet).toContain('Jaspilite');
+    expect(results[0].snippet).toContain('ForgerEMS');
+    expect(results[0].snippet).not.toMatch(/CodeForge|Dead Trails West|FarmStand Finder|We The People|Kayla AI Publisher/i);
   });
 
   it('distinguishes released vs active vs experimental vs planned', async () => {
@@ -178,7 +180,8 @@ describe('Kayla Ecosystem - Product Relationships', () => {
     const results = await provider.search('Which FDS app should I use for game development?');
     expect(results.length).toBeGreaterThan(0);
     const combined = results.map(r => r.snippet.toLowerCase()).join(' ');
-    expect(combined).toContain('dead trails west');
+    expect(combined).toMatch(/state lines|hackmanite|forgeurworld|studio intelligence hub/);
+    expect(combined).not.toContain('dead trails west');
   });
 
   it('recommends ForgerEMS for toolkit needs', async () => {
@@ -204,8 +207,10 @@ describe('Kayla Ecosystem - Synthesis', () => {
     const results = await provider.search('Explain all of FDS to me');
     expect(results.length).toBeGreaterThan(0);
     const combined = results.map(r => r.snippet).join(' ');
-    expect(combined).toContain('Forge Control');
+    expect(combined).toContain('Studio Intelligence Hub');
+    expect(combined).toContain('Jaspilite');
     expect(combined).toContain('ForgerEMS');
     expect(combined).toContain('Forged');
+    expect(combined).not.toMatch(/CodeForge|Forge Control|Dead Trails West|Kayla AI Publisher|We The People|FarmStand Finder/i);
   });
 });

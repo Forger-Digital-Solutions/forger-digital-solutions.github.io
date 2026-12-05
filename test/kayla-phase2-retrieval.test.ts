@@ -15,36 +15,38 @@ describe('Kayla Phase 2 - Fuzzy Retrieval', () => {
     expect(results[0].doc.text.toLowerCase()).toContain('forgerems');
   });
 
-  it('handles Forge Control alias', () => {
-    const results = retrieveKnowledge('Forge Control');
+  it('handles Jaspilite fuzzy typo', () => {
+    const results = retrieveKnowledge('Jaspilte');
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].doc.text.toLowerCase()).toContain('forge control');
+    expect(results[0].doc.text.toLowerCase()).toContain('jaspilite');
   });
 
-  it('handles FarmStand Finder variations', () => {
-    const results = retrieveKnowledge('Farmstand finder');
+  it('handles ForgeUrWorld variations', () => {
+    const results = retrieveKnowledge('ForgeUrWorld Roblox');
     expect(results.length).toBeGreaterThan(0);
     const combined = results.map(r => r.doc.text.toLowerCase()).join(' ');
-    expect(combined).toContain('farmstand');
+    expect(combined).toContain('forgeurworld');
   });
 
-  it('handles WeThePeople typo', () => {
-    const results = retrieveKnowledge('WeThePeple');
+  it('handles BattleVerse typo', () => {
+    const results = retrieveKnowledge('BatleVerse');
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].doc.text.toLowerCase()).toContain('people');
+    expect(results[0].doc.text.toLowerCase()).toContain('battleverse');
   });
 
-  it('handles Kayla Publisher variations', () => {
-    const results = retrieveKnowledge('Kayla Publisher');
+  it('handles Kayla assistant retrieval without promoting retired standalone publisher', () => {
+    const results = retrieveKnowledge('Kayla');
     expect(results.length).toBeGreaterThan(0);
     const combined = results.map(r => r.doc.text.toLowerCase()).join(' ');
-    expect(combined).toContain('kayla ai publisher');
+    expect(combined).toContain('embedded read-only ai assistant');
   });
 
   it('resolves entity aliases', () => {
     expect(resolveEntity('gems')).toBeUndefined();
     expect(resolveEntity('forger ems')).toBe('forgerems');
     expect(resolveEntity('ems')).toBe('forgerems');
+    expect(resolveEntity('jaspilite')).toBe('jaspilite');
+    expect(resolveEntity('forgeurworld')).toBe('forgeurworld');
   });
 
   it('does not resolve an entity from generic words', () => {
@@ -62,13 +64,13 @@ describe('Kayla Phase 2 - Fuzzy Retrieval', () => {
 
   it('boosts results based on page context', () => {
     const context: KaylaPageContext = {
-      route: '/projects/forge-control',
+      route: '/products/jaspilite/',
       pageType: 'project',
-      entity: 'forge-control'
+      entity: 'jaspilite'
     };
-    const results = retrieveKnowledge('forge control', context);
+    const results = retrieveKnowledge('jaspilite', context);
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].doc.entityId).toBe('forge-control');
+    expect(results[0].doc.entityId).toBe('jaspilite');
   });
 });
 

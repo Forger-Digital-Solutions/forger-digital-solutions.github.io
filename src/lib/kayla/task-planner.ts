@@ -48,11 +48,11 @@ export function buildTaskPlan(
   // 1. FALSE PREMISE DEFENSE
   if (/\b(codeforge\s+pro|pro\s+subscription|\$25|subscribe|subscription|purchase|buy\s+codeforge|buy\s+it|paid\s+plan|how\s+much\s+does.*cost)\b/i.test(query)) {
     isFalsePremise = true;
-    requiredFacts = ['CodeForge is completely free and open source', 'No paid subscription or Pro tier exists'];
-    recommendedSources = [{ label: 'CodeForge', kind: 'project', route: '/projects/codeforge' }];
+    requiredFacts = ['CodeForge has been retired from current public downloads', 'No paid subscription or Pro tier exists'];
+    recommendedSources = [{ label: 'Products', kind: 'page', route: '/products/' }];
     recommendedActions = [
-      { type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' },
-      { type: 'OPEN_APP', label: 'Check CodeForge availability', href: '/projects/codeforge' },
+      { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+      { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
       { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }
     ];
     return {
@@ -61,7 +61,7 @@ export function buildTaskPlan(
       requiredFacts,
       recommendedSources,
       recommendedActions: filterSafe(recommendedActions),
-      reason: 'Correcting false purchase premise: CodeForge has no paid tiers or subscriptions',
+      reason: 'Correcting false purchase premise: no paid tiers or subscriptions are published',
       providerNeeded: false,
       isFalsePremise: true
     };
@@ -72,22 +72,22 @@ export function buildTaskPlan(
     (/\b(ai|gems|model)\b/i.test(query) && /\b(download|run|use|install)\b/i.test(query) && !/codeforge/i.test(query)) ||
     (match.isMultiGoal && match.primaryGoal === 'FIND_RELEASED_SOFTWARE' && match.secondaryGoals?.includes('EXPLORE_AI_RESEARCH'))
   ) {
-    tradeoffExplanation = 'FDS does not currently list a public AI research model. Forged lists software that is publicly available, including CodeForge and the ForgerEMS preview.';
+    tradeoffExplanation = 'FDS AI model families (Alexandrite, Hackmanite, Cinnabar) and Project Forge do not offer downloadable binaries today. Forged and Downloads list ForgerEMS v1.2.4-preview.1 as the current public build.';
     requiredFacts = ['Current public software releases', 'Current public project catalog'];
     recommendedSources = [{ label: 'Forged', kind: 'page', route: '/forged' }];
     recommendedActions = [
-      { type: 'OPEN_FORGED', label: 'See Released Software', href: '/forged' },
-      { type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' }
+      { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
+      { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' }
     ];
     return {
       goal: 'FIND_RELEASED_SOFTWARE',
       secondaryGoals: ['EXPLORE_AI_RESEARCH'],
-      entities: ['codeforge'],
+      entities: ['forgerems'],
       requiredFacts,
       recommendedSources,
       recommendedActions: filterSafe(recommendedActions),
       tradeoffExplanation,
-      reason: 'AI + download conflict: no public AI research model is listed; current software releases are available through Forged',
+      reason: 'AI + download conflict: no public AI research model binary is listed; ForgerEMS is available through Forged',
       providerNeeded: false
     };
   }
@@ -136,16 +136,17 @@ export function buildTaskPlan(
       break;
 
     case 'DOWNLOAD_SOFTWARE': {
-      const targetEntity = entities[0] || 'codeforge';
+      const targetEntity = entities[0] || 'forgerems';
       const prod = product(targetEntity);
       if (prod?.distributionPaused) {
-        const ent = getKaylaEntity(targetEntity);
-        const name = ent?.name || prod.name;
-        requiredFacts = [`${name} downloads are temporarily paused`, 'Last version listed on this website'];
-        recommendedSources = [{ label: name, kind: 'project', route: `/projects/${targetEntity}` }];
-        recommendedActions = [{ type: 'OPEN_APP', label: `Check ${name} availability`, href: `/projects/${targetEntity}` }];
-        guidanceSteps = ['Do not install the previously listed CodeForge build from this website.', 'Check the CodeForge project page for an updated availability notice.'];
-        tradeoffExplanation = `${name} installer and portable downloads are paused while the release is updated.`;
+        requiredFacts = ['CodeForge has been retired from public downloads', 'ForgerEMS v1.2.4-preview.1 is available on Downloads & Releases'];
+        recommendedSources = [{ label: 'Downloads & Releases', kind: 'page', route: '/downloads/' }];
+        recommendedActions = [
+          { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+          { type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' },
+        ];
+        guidanceSteps = ['CodeForge has been retired from public downloads on this website.', 'Explore Jaspilite for current autonomous software engineering work, or visit Downloads for ForgerEMS.'];
+        tradeoffExplanation = 'CodeForge has been retired from current public downloads on this website.';
       } else if (prod?.downloadUrl && !prod.comingSoon) {
         requiredFacts = [`${prod.name} version ${prod.version}`, 'Download URL on GitHub Releases'];
         recommendedSources = [
@@ -158,20 +159,19 @@ export function buildTaskPlan(
         ];
         guidanceSteps = [
           `Navigate to ${prod.name} on Forged or GitHub Releases.`,
-          'Download the installer for your platform.',
-          'Run the installer to begin using the software.'
+          'Download the package for your platform and verify its published SHA-256 digest.',
+          'Run the installer or portable package to begin using the software.'
         ];
       } else {
-        // Not downloadable
         const ent = getKaylaEntity(targetEntity);
         const name = ent?.name || targetEntity;
-        requiredFacts = [`${name} has no public download`, 'Currently in research or development'];
+        requiredFacts = [`${name} has no public download`, 'Currently in research, development, or retired'];
         recommendedSources = [
-          { label: name, kind: 'project', route: `/projects/${targetEntity}` },
+          { label: 'Products', kind: 'page', route: '/products/' },
           { label: 'Forged', kind: 'page', route: '/forged' }
         ];
         recommendedActions = [
-          { type: 'OPEN_APP', label: `View ${name}`, href: `/projects/${targetEntity}` },
+          { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
           { type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' }
         ];
       }
@@ -179,45 +179,46 @@ export function buildTaskPlan(
     }
 
     case 'VIEW_RELEASE':
-      requiredFacts = ['CodeForge downloads are temporarily paused', 'Forged catalogue'];
+      requiredFacts = ['ForgerEMS v1.2.4-preview.1 with SHA-256 checksums', 'Forged and Downloads catalog'];
       recommendedSources = [
         { label: 'Forged', kind: 'page', route: '/forged' },
-        { label: 'CodeForge', kind: 'project', route: '/projects/codeforge' }
+        { label: 'Downloads', kind: 'page', route: '/downloads/' }
       ];
       recommendedActions = [
         { type: 'OPEN_FORGED', label: 'View Releases on Forged', href: '/forged' },
-        { type: 'OPEN_APP', label: 'Check CodeForge availability', href: '/projects/codeforge' }
+        { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }
       ];
       break;
 
     case 'FIND_RELEASED_SOFTWARE':
-      requiredFacts = ['CodeForge downloads are temporarily paused', 'ForgerEMS has technician preview', 'Available on Forged'];
+      requiredFacts = ['ForgerEMS v1.2.4-preview.1 public preview', 'Verified SHA-256 packages on Forged and Downloads'];
       recommendedSources = [{ label: 'Forged', kind: 'page', route: '/forged' }];
       recommendedActions = [
         { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
-        { type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' }
+        { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }
       ];
       guidanceSteps = [
-        'Open Forged, which catalogs all software with public builds.',
-        'Choose currently available software from the list.',
-        'CodeForge downloads will return after its release has been updated.'
+        'Open Forged (/forged) or Downloads (/downloads/), which list verified public FDS builds.',
+        'Download ForgerEMS v1.2.4-preview.1 (Portable ZIP or Windows EXE Installer).',
+        'Verify the file digest against the published SHA-256 checksum.'
       ];
       break;
 
     case 'FIND_DEVELOPER_PROJECTS':
-      requiredFacts = ['CodeForge is the developer engineering platform', 'CodeForge downloads are temporarily paused'];
+      requiredFacts = ['FDS Studio Intelligence Hub managed pilots', 'Jaspilite autonomous software engineering platform', 'ForgerEMS Windows preview'];
       recommendedSources = [
-        { label: 'CodeForge', kind: 'project', route: '/projects/codeforge' },
+        { label: 'Products', kind: 'page', route: '/products/' },
         { label: 'Forged', kind: 'page', route: '/forged' }
       ];
       recommendedActions = [
-        { type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' },
+        { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
+        { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
         { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }
       ];
       guidanceSteps = [
-        'Examine CodeForge, FDS’s free-first developer workbench.',
-        'Check features and roadmap on the CodeForge project page.',
-        'Download the public release from Forged to test it.'
+        'Explore FDS Studio Intelligence Hub for managed Roblox Studio and Unreal Engine codebase intelligence pilots.',
+        'Inspect Jaspilite (Auto, Meld, Solo) for autonomous software engineering and multi-agent orchestration.',
+        'Visit Forged or Downloads for verified ForgerEMS packages.'
       ];
       break;
 
@@ -232,14 +233,14 @@ export function buildTaskPlan(
       break;
 
     case 'FIND_COMMUNITY_PROJECT':
-      requiredFacts = ['We The People civic platform', 'FarmStand Finder local food', 'Community Impact overview'];
+      requiredFacts = ['Community Impact overview', 'Current public FDS ecosystem'];
       recommendedSources = [
         { label: 'Community Impact', kind: 'page', route: '/community-impact' },
-        { label: 'We The People', kind: 'project', route: '/projects/we-the-people' }
+        { label: 'Products', kind: 'page', route: '/products/' }
       ];
       recommendedActions = [
         { type: 'OPEN_PAGE', label: 'Community Impact', href: '/community-impact' },
-        { type: 'OPEN_APP', label: 'View We The People', href: '/projects/we-the-people' }
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' }
       ];
       break;
 
@@ -248,7 +249,7 @@ export function buildTaskPlan(
       recommendedSources = [{ label: 'Projects', kind: 'page', route: '/projects' }];
       recommendedActions = [
         { type: 'SHOW_APPS', label: 'Compare Projects', href: '/projects' },
-        { type: 'OPEN_FORGED', label: 'See Released Software', href: '/forged' }
+        { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' }
       ];
       providerNeeded = true;
       break;
@@ -274,11 +275,11 @@ export function buildTaskPlan(
     case 'FIND_LAB_INFO':
       requiredFacts = ['The Lab overview', 'Notes and technical writings'];
       recommendedSources = [
-        { label: 'The Lab', kind: 'page', route: '/lab' },
+        { label: 'Engineering Laboratory', kind: 'page', route: '/research/laboratory' },
         { label: 'Notes', kind: 'page', route: '/notes' }
       ];
       recommendedActions = [
-        { type: 'OPEN_PAGE', label: 'Visit The Lab', href: '/lab' },
+        { type: 'OPEN_PAGE', label: 'Visit the Engineering Laboratory', href: '/research/laboratory' },
         { type: 'OPEN_PAGE', label: 'Read Notes', href: '/notes' }
       ];
       break;
@@ -297,7 +298,7 @@ export function buildTaskPlan(
       recommendedSources = [{ label: 'Projects', kind: 'page', route: '/projects' }];
       recommendedActions = [
         { type: 'SHOW_APPS', label: 'View All Projects', href: '/projects' },
-        { type: 'OPEN_FORGED', label: 'See Released Software', href: '/forged' }
+        { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' }
       ];
       break;
 
@@ -328,16 +329,16 @@ export function buildTaskPlan(
       (primaryGoal === 'EXPLORE_AI_RESEARCH' && secondaryGoals.includes('FIND_DEVELOPER_PROJECTS'))
     ) {
       recommendedSources = [
-        { label: 'CodeForge', kind: 'project', route: '/projects/codeforge' },
-        { label: 'Projects', kind: 'page', route: '/projects' }
+        { label: 'Jaspilite', kind: 'page', route: '/products/jaspilite/' },
+        { label: 'Project Forge', kind: 'page', route: '/research/project-forge/' }
       ];
       recommendedActions = [
-        { type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' },
-        { type: 'OPEN_PAGE', label: 'View Current Projects', href: '/projects' }
+        { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+        { type: 'OPEN_PAGE', label: 'Explore Project Forge', href: '/research/project-forge/' }
       ];
       guidanceSteps = [
-        'For developer tooling: Check out CodeForge, FDS’s free-first developer workbench.',
-        'For current project status, review the Projects page.'
+        'For autonomous software engineering workflows: explore Jaspilite (/products/jaspilite/).',
+        'For AI research and model programs: review Project Forge (/research/project-forge/) and Models (/models/).'
       ];
       providerNeeded = true;
     }

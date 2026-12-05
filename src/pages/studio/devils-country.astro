@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
+import StatusPill from '../../components/StatusPill.astro';
+import { getRegistryEntry } from '../../data/registry';
+
+const entry = getRegistryEntry('devils-country');
+---
+
+<BaseLayout
+  title="Devils Country — FDS Original Productions"
+  description="Devils Country is an original entertainment production in private development under Forger Digital Solutions Original Productions alongside State Lines."
+  accent="state-lines"
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span>
+    <a href="/studio/">Studio</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Devils Country</span>
+  </nav>
+
+  <header class="dc-hero" data-accent="state-lines">
+    <div class="meta-bar">
+      <FlagshipMark id="devils-country" size={28} />
+      <span class="page-eyebrow">FDS Original Productions // Private Development</span>
+      <StatusPill status={entry.development_status} label="Private Development" tone="private" />
+    </div>
+    <h1 class="dc-title">Devils Country</h1>
+    <p class="dc-lead">
+      {entry.public_summary} Built under the same human-authored storytelling discipline and strict public honesty standards that guide our flagship production, <a href="/studio/state-lines/">State Lines</a>.
+    </p>
+    <div class="dc-actions">
+      <a href="/studio/productions/" class="btn btn-primary">All Original Productions <span aria-hidden="true">→</span></a>
+      <a href="/studio/state-lines/" class="btn btn-outline">Explore State Lines</a>
+      <a href="/contact/?track=studio-partnership" class="btn btn-ghost">Studio Inquiries</a>
+    </div>
+  </header>
+
+  <section class="page-section page-section--surface" aria-labelledby="dc-status-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Production Disclosure</p>
+        <h2 id="dc-status-heading">Verified public scope &amp; intentional boundaries.</h2>
+        <p>
+          Forger Digital Solutions never publishes fabricated gameplay claims, speculative release dates, or unapproved story details before a production is ready for formal reveal.
+        </p>
+      </div>
+    </div>
+
+    <div class="dc-grid">
+      <article class="fds-panel dc-card">
+        <h3>Current Production Status</h3>
+        <dl class="dc-facts">
+          <div>
+            <dt>Division</dt>
+            <dd>{entry.division}</dd>
+          </div>
+          <div>
+            <dt>Stage</dt>
+            <dd>Private Development</dd>
+          </div>
+          <div>
+            <dt>Public Availability</dt>
+            <dd>No public playable build, release window, or platform announcement</dd>
+          </div>
+          <div>
+            <dt>Intellectual Property</dt>
+            <dd>{entry.license_info}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="fds-panel dc-card">
+        <h3>Known Limitations &amp; Non-Claims</h3>
+        <ul class="dc-list">
+          {entry.known_limitations.map((item) => (
+            <li>{item}</li>
+          ))}
+          {entry.non_claims.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+
+    <div class="fds-callout dc-note">
+      <strong>No Spoilers, No Fake Gameplay:</strong> Narrative direction, character dossiers, and engine capture for <em>Devils Country</em> remain intentionally private while in active development. Official visual reveals and production milestones will be announced through the <a href="/news/">FDS Newsroom</a> only when cleared by the studio.
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dc-hero {
+    max-width: 54rem;
+    padding: clamp(2.5rem, 5.5vw, 4.5rem) 0 3rem;
+  }
+  .meta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.9rem; }
+  .meta-bar .page-eyebrow { margin: 0; }
+  .dc-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.8rem, 6vw, 4.8rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+  .dc-lead {
+    max-width: 44rem;
+    margin: 1.25rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  .dc-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.65rem; }
+
+  .dc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .dc-card { padding: 1.65rem; }
+  .dc-card h3 { margin: 0 0 1rem; font-size: 1.15rem; }
+  .dc-facts { margin: 0; display: grid; gap: 0.9rem; }
+  .dc-facts dt {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .dc-facts dd { margin: 0.25rem 0 0; color: var(--color-text); font-size: 0.92rem; line-height: 1.55; }
+
+  .dc-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.6rem;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.62;
+  }
+
+  .dc-note { margin-top: 1.75rem; }
+
+  @media (max-width: 820px) {
+    .dc-grid { grid-template-columns: 1fr; }
+  }
+</style>
