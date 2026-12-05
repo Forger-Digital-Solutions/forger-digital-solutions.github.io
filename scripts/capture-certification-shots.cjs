@@ -14,7 +14,7 @@ const PAGES = [
   ['wtp', '/projects/we-the-people'],
   ['upgrade', '/codeforge/upgrade'],
   ['technology', '/technology'],
-  ['lab', '/lab'],
+  ['lab', '/research/laboratory/'],
   ['notes', '/notes'],
   ['about', '/about'],
   ['faq', '/faq'],

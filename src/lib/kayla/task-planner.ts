@@ -275,11 +275,11 @@ export function buildTaskPlan(
     case 'FIND_LAB_INFO':
       requiredFacts = ['The Lab overview', 'Notes and technical writings'];
       recommendedSources = [
-        { label: 'The Lab', kind: 'page', route: '/lab' },
+        { label: 'Engineering Laboratory', kind: 'page', route: '/research/laboratory' },
         { label: 'Notes', kind: 'page', route: '/notes' }
       ];
       recommendedActions = [
-        { type: 'OPEN_PAGE', label: 'Visit The Lab', href: '/lab' },
+        { type: 'OPEN_PAGE', label: 'Visit the Engineering Laboratory', href: '/research/laboratory' },
         { type: 'OPEN_PAGE', label: 'Read Notes', href: '/notes' }
       ];
       break;

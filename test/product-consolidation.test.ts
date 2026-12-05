@@ -39,7 +39,7 @@ const ACTIVE_PUBLIC_SURFACES = [
   'src/pages/docs/index.astro',
   'src/pages/developers/index.astro',
   'src/pages/trust/index.astro',
-  'src/pages/lab.astro',
+  'src/pages/research/laboratory.astro',
   'src/pages/privacy.astro',
   'src/data/technology.ts',
   'content/public-status/registry.json',
@@ -178,5 +178,47 @@ describe('Kayla Public Product Discovery Consolidation', () => {
     expect(response.answer).toContain('ForgerEMS');
     expect(response.answer).toContain('v1.2.4-preview.1');
     expect(response.answer).not.toMatch(/CodeForge/i);
+  });
+});
+
+describe('Phase V legacy route & asset consolidation', () => {
+  it('redirects the retired /lab route to the Engineering Laboratory with a static, noindex redirect document', () => {
+    const lab = read('src/pages/lab.astro');
+    expect(lab).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(lab).toContain('<link rel="canonical" href={canonical} />');
+    expect(lab).toContain("const destination = '/research/laboratory/'");
+    expect(lab).toContain('http-equiv="refresh"');
+    expect(read('astro.config.mjs')).toContain("!page.endsWith('/lab/')");
+  });
+
+  it('preserves the /lab engineering evidence, release history and decision loop on /research/laboratory/', () => {
+    const lab = read('src/pages/research/laboratory.astro');
+    for (const marker of ['Engineering Evidence', 'Shipped software', 'Question to iteration', 'Non-conflation research governance']) {
+      expect(lab, marker).toContain(marker);
+    }
+    expect(lab).not.toContain('href="/lab"');
+  });
+
+  it('keeps /technology as a current, accurate technology map linked from the Developers navigation', () => {
+    expect(read('src/components/Header.astro')).toContain("href: '/technology'");
+    expect(read('src/pages/technology.astro')).toContain('Technology in context');
+  });
+
+  it('moves unreferenced legacy images out of public/ into archives/historical/images/ without losing them', () => {
+    for (const file of [
+      'images/kyrablox/kyrablox-command-center-development.png',
+      'images/ecosystem/8bit/wtp-8bit.png',
+      'images/ecosystem/8bit/farmstand-8bit.webp',
+      'images/gems/gems-training-grounds-family.svg',
+    ]) {
+      expect(existsSync(new URL(`../archives/historical/${file}`, import.meta.url)), `archived ${file}`).toBe(true);
+      expect(existsSync(new URL(`../public/${file}`, import.meta.url)), `not published ${file}`).toBe(false);
+    }
+  });
+
+  it('keeps every image still referenced by the ecosystem map published', () => {
+    for (const slug of ['intelligence', 'forged', 'publishing', 'applications', 'gaming', 'foraging', 'civic', 'systems', 'forgerems']) {
+      expect(existsSync(new URL(`../public/images/ecosystem/8bit/${slug}-8bit.webp`, import.meta.url)), slug).toBe(true);
+    }
   });
 });

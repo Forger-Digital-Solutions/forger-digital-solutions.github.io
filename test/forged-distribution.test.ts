@@ -31,7 +31,9 @@ describe('FDS Software Distribution Architecture', () => {
     expect(codeforge?.downloadUrl).toBeUndefined();
     expect(codeforge?.distributionPaused).toBe(true);
     expect(codeforge?.distributionNotice).toContain('temporarily paused');
-    expect(codeforge?.upgradeUrl).toBe('/codeforge/upgrade');
+    // Retired legacy record: no upgrade path, never featured.
+    expect(codeforge?.upgradeUrl).toBeUndefined();
+    expect(codeforge?.featured).toBe(false);
 
     const forgerems = products.find((p) => p.slug === 'forgerems');
     expect(forgerems).toBeDefined();

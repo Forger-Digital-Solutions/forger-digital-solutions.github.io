@@ -123,7 +123,6 @@ export const CANONICAL_INTERNAL_ROUTES = [
   '/forgerems',
   '/about',
   '/technology',
-  '/lab',
   '/notes',
   '/support',
   '/support/hardware',
@@ -210,7 +209,7 @@ function buildCanonicalEntities(): CanonicalEntity[] {
   // Core pages
   const pageEntries: { id: string; name: string; route: string }[] = [
     { id: 'forged', name: 'Forged', route: '/forged' },
-    { id: 'lab', name: 'Lab', route: '/lab' },
+    { id: 'lab', name: 'Lab', route: '/research/laboratory' },
     { id: 'notes', name: 'Notes', route: '/notes' },
     { id: 'technology', name: 'Technology', route: '/technology' },
     { id: 'support', name: 'Support', route: '/support' },

@@ -17,7 +17,7 @@ const routes = [
   ['/projects/we-the-people', ['We The People']],
   ['/projects/farmstand-finder', ['FarmStand']],
   ['/forged', ['Archive SHA-256', 'Copy SHA-256', 'Download ZIP', 'Archive status by project', EXPECTED_SHA]],
-  ['/lab', []],
+  ['/research/laboratory/', []],
   ['/notes', []],
   ['/technology', []],
   ['/about', []],

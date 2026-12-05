@@ -8,6 +8,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) =>
+        !page.endsWith('/lab/') &&
         !page.includes('/codeforge/upgrade') &&
         !page.includes('/codeforge/sign-in') &&
         !page.includes('/projects/codeforge') &&
