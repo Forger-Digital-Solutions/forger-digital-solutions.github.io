@@ -68,7 +68,10 @@ const stages: Stage[] = [
       <button
         type="button"
         role="tab"
+        id={`cin-tab-${st.id}`}
         aria-selected={idx === 1 ? 'true' : 'false'}
+        aria-controls="cin-stage-panel"
+        tabindex={idx === 1 ? 0 : -1}
         class:list={['cin-tab', idx === 1 && 'is-active']}
         data-cin-tab={st.id}
         data-step={st.step}
@@ -84,8 +87,15 @@ const stages: Stage[] = [
     ))}
   </div>
 
-  <div class="cin-stage__copy" aria-live="polite">
-    <h4 data-cin-title>{stages[1].title}</h4>
+  <div
+    id="cin-stage-panel"
+    class="cin-stage__copy"
+    role="tabpanel"
+    aria-labelledby="cin-tab-keyframe"
+    aria-live="polite"
+    data-cin-panel
+  >
+    <p class="cin-stage__title" data-cin-title>{stages[1].title}</p>
     <p data-cin-summary>{stages[1].summary}</p>
     <p class="cin-stage__caption">
       Original concept artwork · Cinnabar Oracle models are text specialists, not native video generators
@@ -96,25 +106,46 @@ const stages: Stage[] = [
 <script>
   document.querySelectorAll<HTMLElement>('[data-cin-stage]').forEach((root) => {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cin-tab]'));
+    const panel = root.querySelector<HTMLElement>('[data-cin-panel]');
     const bracket = root.querySelector<HTMLElement>('[data-cin-bracket]');
     const tag = root.querySelector<HTMLElement>('[data-cin-tag]');
     const titleEl = root.querySelector<HTMLElement>('[data-cin-title]');
     const summaryEl = root.querySelector<HTMLElement>('[data-cin-summary]');
 
-    tabs.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        tabs.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        if (bracket) {
-          bracket.style.left = `${btn.dataset.left || 48}%`;
-          bracket.style.width = `${btn.dataset.width || 50}%`;
+    const activate = (btn: HTMLButtonElement, moveFocus = false) => {
+      tabs.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.tabIndex = active ? 0 : -1;
+      });
+      if (panel && btn.id) panel.setAttribute('aria-labelledby', btn.id);
+      if (bracket) {
+        bracket.style.left = `${btn.dataset.left || 48}%`;
+        bracket.style.width = `${btn.dataset.width || 50}%`;
+      }
+      if (tag) tag.textContent = `${btn.dataset.step || ''} · ${btn.dataset.label || ''}`;
+      if (titleEl) titleEl.textContent = btn.dataset.title || '';
+      if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
+      if (moveFocus) btn.focus();
+    };
+
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activate(btn));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = e.key === 'ArrowRight'
+            ? (idx + 1) % tabs.length
+            : (idx - 1 + tabs.length) % tabs.length;
+          activate(tabs[next], true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activate(tabs[0], true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activate(tabs[tabs.length - 1], true);
         }
-        if (tag) tag.textContent = `${btn.dataset.step || ''} · ${btn.dataset.label || ''}`;
-        if (titleEl) titleEl.textContent = btn.dataset.title || '';
-        if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
       });
     });
   });
@@ -215,10 +246,13 @@ const stages: Stage[] = [
     font-weight: 600;
   }
 
-  .cin-stage__copy h4 {
+  .cin-stage__title {
     margin: 0 0 0.35rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
     font-size: 1.02rem;
     letter-spacing: -0.015em;
+    color: var(--color-text);
   }
 
   .cin-stage__copy p {

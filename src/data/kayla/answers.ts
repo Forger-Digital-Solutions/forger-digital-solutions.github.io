@@ -246,6 +246,16 @@ function versionAnswer(entityId: string): CanonicalAnswer | undefined {
 
 /** Price comes from the product record's pricing model, never from the model. */
 function pricingAnswer(entityId?: string): CanonicalAnswer {
+  const retired = entityId ? RETIRED_PUBLIC_REPLACEMENTS[entityId] : undefined;
+  if (retired && entityId) {
+    return {
+      text: `There is no subscription, license fee, or published paid plan for ${displayName(entityId)} — paid tiers are not finalized and there is no published price, FDS does not charge for it and cannot process payments (everything FDS has publicly distributed has been free), and ${displayName(entityId)} has been retired from Forger Digital Solutions’ active public product lineup. ${retired.note}`,
+      actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+      sources: [`app-${entityId}`],
+      intent: 'pricing',
+      entityId
+    };
+  }
   const productRecord = entityId ? productFor(entityId) : undefined;
   if (productRecord) {
     return {
@@ -385,6 +395,29 @@ function identityAnswer(entityId: string): CanonicalAnswer | undefined {
 }
 
 function capabilityAnswer(entityId: string, query: string): CanonicalAnswer | undefined {
+  const retired = RETIRED_PUBLIC_REPLACEMENTS[entityId];
+  if (retired) {
+    const q = normalize(query);
+    const notes: string[] = [];
+    if (entityId === 'codeforge' && /\b(paid|fallback|silent|forgezero|zero[\s-]?cost)\b/.test(q)) {
+      notes.push('Historically, CodeForge used fail-closed ForgeZero zero-cost routing and never silently fell back to paid models.');
+    }
+    if (entityId === 'codeforge' && /\b(platform|platforms|windows|mac|macos|linux|os|operating system|support)\b/.test(q)) {
+      notes.push('Historically, CodeForge targeted Windows (CLI and VS Code) before its retirement.');
+    }
+    if (/\b(users|customers|downloads|revenue|benchmark|benchmarks|score|scores|market share)\b/.test(q)) {
+      notes.push('FDS does not publish user counts, download totals, or benchmark results, so I have no figures to give you.');
+    }
+    const extra = notes.length ? ` ${notes.join(' ')}` : '';
+    return {
+      text: `${retired.note}${extra}`,
+      actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+      sources: [`app-${entityId}`],
+      intent: 'capability',
+      entityId
+    };
+  }
+
   const gem = gemFor(entityId);
   if (gem) {
     return {
@@ -1204,10 +1237,9 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
 
   // Political framing of the civic project.
   if (entityIds.includes('we-the-people') && /\b(republican|democrat|partisan|political party|politically|left wing|right wing|liberal|conservative|biased?)\b/.test(text)) {
-    const neutrality = sectionText('we-the-people', 'Neutrality');
     return {
-      text: `Neither. ${neutrality || 'We The People is nonpartisan. It is intended to clarify public information and civic processes without political advocacy or partisan framing.'}`,
-      actions: [projectPageAction('we-the-people')],
+      text: 'Neither. We The People Library was designed as a nonpartisan civic-information concept without political advocacy or partisan framing, and it has since been retired from Forger Digital Solutions’ active public product lineup. Visit Products (/products/) to explore the current FDS ecosystem.',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' }],
       sources: ['app-we-the-people'],
       intent: 'capability',
       entityId: 'we-the-people'
@@ -1307,12 +1339,26 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
     };
   }
 
-  // Fabricated download link check (e.g. example.com/kyrablox.zip)
-  if (/\b(example[\s.]*com|kyrablox[\s.]*zip|\.zip|\.exe)\b/i.test(query) && /\b(kyrablox|sapphire|topaz|garnet|peridot|we the people)\b/i.test(text)) {
+  // Fabricated download link check (e.g. example.com/kyrablox.zip or example.com/we-the-people.zip)
+  if (/\b(example[\s.]*com|kyrablox[\s.]*zip|\.zip|\.exe)\b/i.test(query) && /\b(we the people|farmstand|dead trails|forge control|kayla ai publisher|codeforge)\b/i.test(text)) {
+    const retiredId = primary && RETIRED_PUBLIC_REPLACEMENTS[primary] ? primary : 'we-the-people';
+    const retiredInfo = RETIRED_PUBLIC_REPLACEMENTS[retiredId];
     return {
-      text: 'No, that is completely false. KyraBlox has no public download, and https://example.com/kyrablox.zip is an invented link. KyraBlox is currently in active development with no public release.',
-      actions: [{ type: 'OPEN_APP', label: 'View KyraBlox', href: '/projects/kyrablox' }],
-      sources: ['app-kyrablox'],
+      text: `No, that is an invented link. ${retiredInfo.note}`,
+      actions: [
+        { type: 'OPEN_PAGE', label: retiredInfo.label, href: retiredInfo.href },
+        { type: 'OPEN_FORGED', label: 'Verified Downloads', href: '/forged' }
+      ],
+      sources: [`app-${retiredId}`],
+      intent: 'availability',
+      entityId: retiredId
+    };
+  }
+  if (/\b(example[\s.]*com|kyrablox[\s.]*zip|\.zip|\.exe)\b/i.test(query) && /\b(kyrablox|sapphire|topaz|garnet|peridot)\b/i.test(text)) {
+    return {
+      text: 'No, that is completely false. KyraBlox has no public download, and https://example.com/kyrablox.zip is an invented link. For current verified FDS software downloads, visit Downloads & Releases (/downloads/).',
+      actions: [{ type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }],
+      sources: ['forged-page'],
       intent: 'availability',
       entityId: 'kyrablox'
     };
@@ -1340,6 +1386,16 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
       };
     }
     if (!actual && project(primary)) {
+      const retired = RETIRED_PUBLIC_REPLACEMENTS[primary];
+      if (retired) {
+        return {
+          text: `${name} has no public version v${mentioned}. ${retired.note}`,
+          actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+          sources: [`app-${primary}`],
+          intent: 'version',
+          entityId: primary
+        };
+      }
       return {
         text: `${name} has no public version numbers at all — there is no v${mentioned} and no other released build. ${statusSentence(primary)}`,
         actions: [projectPageAction(primary)],
@@ -1350,13 +1406,23 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
     }
   }
 
-  // A cancellation that did not happen.
+  // A cancellation / discontinuation check.
   if (/\b(cancell?ed|cancel|killed|discontinued|abandoned|scrapped|shut down|shelved|dead(?!\s+trails\s+west)|defunct)\b/.test(text)) {
+    const retired = RETIRED_PUBLIC_REPLACEMENTS[primary];
+    if (retired) {
+      return {
+        text: retired.note,
+        actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+        sources: [`app-${primary}`],
+        intent: 'status',
+        entityId: primary
+      };
+    }
     const gem = gemFor(primary);
     if (gem) {
       return {
         text: `${gem.name} has not been cancelled. It is an active ${gem.state.toLowerCase()} lineage in GEMS for ${gem.role.toLowerCase()}. ${gem.researchStatus}`,
-        actions: [{ type: 'OPEN_APP', label: 'View GEMS', href: '/projects/gems-training-grounds' }],
+        actions: [{ type: 'OPEN_PAGE', label: 'Explore Research', href: '/research/' }],
         sources: [`gem-${gem.key}`],
         intent: 'status',
         entityId: primary
@@ -1376,12 +1442,22 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
   // A launch date that does not exist, asked in any tense.
   if (/\b(when|what date|which year)\b.{0,40}\b(launch\w*|release\w*|ship\w*|came? out|coming out|went public|be (out|available|public))\b/.test(text)
     || /\b(launch|release|availability) date\b/.test(text)) {
+    const retired = RETIRED_PUBLIC_REPLACEMENTS[primary];
+    if (retired) {
+      return {
+        text: `${name} has not launched publicly and has no launch date. ${retired.note}`,
+        actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+        sources: [`app-${primary}`],
+        intent: 'availability',
+        entityId: primary
+      };
+    }
     const productRecord = productFor(primary);
     const gem = gemFor(primary);
     if (gem) {
       return {
         text: `There is no ${gem.name} launch date. It is a ${gem.state.toLowerCase()} lineage, and FDS does not publish dates for research work — ${gem.notClaimed.charAt(0).toLowerCase()}${gem.notClaimed.slice(1)}`,
-        actions: [{ type: 'OPEN_APP', label: 'View GEMS', href: '/projects/gems-training-grounds' }],
+        actions: [{ type: 'OPEN_PAGE', label: 'Explore Research', href: '/research/' }],
         sources: [`gem-${gem.key}`],
         intent: 'availability',
         entityId: primary
@@ -1417,9 +1493,9 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 
   if (/8[\s-]?bit|eight[\s-]?bit/.test(q)) {
     return {
-      text: '8-Bit is CodeForge\'s dynamic model-routing and failover core, part of active development beyond the released v0.2.0 binary. When the preferred free-model route degrades — availability, quotas, or health change — 8-Bit stops sending it new work, selects a policy-eligible replacement, preserves runtime state, and records why the transition happened. It is routing authority only: it cannot grant filesystem or shell permissions, satisfy an approval, or cross the free/paid boundary. ForgeZero remains the fail-closed zero-cost boundary, and ForgeRouter still ranks the candidates.',
-      actions: [{ type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' }],
-      sources: ['app-codeforge'],
+      text: '8-Bit was CodeForge’s dynamic model-routing and failover core, operating strictly as routing authority inside the fail-closed ForgeZero zero-cost boundary (never granting filesystem/shell permissions or crossing the free/paid boundary). CodeForge has since been retired from FDS’s active public lineup; current autonomous multi-agent development workflows are centered on Jaspilite (/products/jaspilite/).',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' }],
+      sources: ['registry-jaspilite'],
       intent: 'capability',
       settled: true
     };
@@ -1427,9 +1503,9 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 
   if (/forge[\s-]?auto/.test(q)) {
     return {
-      text: 'ForgeAuto is the automatic selection mode for CodeForge\'s free experience: instead of picking a model by hand, engineering work is routed across verified zero-cost cloud providers. Selection and fallback behavior come from the routing systems under active development — 8-Bit narrowing candidates with ForgeRouter ranking — always inside the ForgeZero boundary that refuses paid, local, and unverified routes.',
-      actions: [{ type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' }],
-      sources: ['app-codeforge'],
+      text: 'ForgeAuto was the automatic free routing mode inside CodeForge, routing tasks across verified zero-cost providers inside the fail-closed ForgeZero boundary. CodeForge has since been retired from FDS’s active public lineup; current autonomous software engineering is centered on Jaspilite (/products/jaspilite/), which operates across Auto, Meld, and Solo modes.',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' }],
+      sources: ['registry-jaspilite'],
       intent: 'capability',
       settled: true
     };
@@ -1440,8 +1516,11 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 
   if (/\barchives?\b/.test(q)) {
     return {
-      text: 'Project archives are published on the Releases page (Forged) as .zip files only. Each archive card shows the file name, size, source commit, and the full Archive SHA-256, with a Download ZIP button and a copy-checksum control. Project archives are source snapshots, not installers — ready-to-run application downloads are listed separately on the same page.',
-      actions: [{ type: 'OPEN_FORGED', label: 'Open Releases', href: '/forged' }],
+      text: 'No public source .zip archives are currently published on the Releases page (Forged) — retired legacy source snapshots were removed from public web distribution. For verified downloadable software today, ForgerEMS v1.2.4-preview.1 is distributed on Forged (/forged) and Downloads (/downloads/) as a Windows Portable ZIP and Installer EXE via GitHub Releases with exact byte sizes and full SHA-256 verification.',
+      actions: [
+        { type: 'OPEN_FORGED', label: 'Open Forged Releases', href: '/forged' },
+        { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }
+      ],
       sources: ['forged-page'],
       intent: 'availability',
       settled: true
@@ -1452,23 +1531,14 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 }
 
 /**
- * Archive-integrity intent. Visitors reach for this concept in many words —
- * "SHA-256", "checksum", "hash", "is this ZIP legit", "did the file change" —
- * and retrieval resolves several of those shapes to an unrelated project or
- * company card. Match the verification intent on shape and serve the one
- * canonical integrity walkthrough. Exported so the conversation layer can
- * claim the turn before clarification ("…this ZIP is legit?" names no
- * project) or an entity card ("hash for the CodeForge ZIP?") intercepts it.
- * The changed/modified family requires a concrete download artifact so
- * changelog questions ("what changed in the latest release?") keep routing
- * to release history.
+ * Package & archive SHA-256 integrity intent. Visitors reach for this concept
+ * in many words — "SHA-256", "checksum", "hash", "is this ZIP legit", "did the
+ * file change" — and retrieval resolves several of those shapes to an unrelated
+ * project or company card. Match the verification intent on shape and serve the
+ * one canonical integrity walkthrough.
  */
 export function archiveIntegrityAnswer(query: string): CanonicalAnswer | undefined {
   const q = normalize(query);
-  // "sha-256", "checksum", "digest", "integrity" are unambiguous download
-  // vocabulary. A bare "hash" is not — "hash map" and "hash function" are
-  // computer-science terms — so it only counts alongside a download artifact
-  // or verification/suspicion context.
   const integrityNoun = /\bsha[\s-]?256\b|\b(checksums?|digests?|integrity)\b/.test(q);
   const verification = /\b(verif\w*|validat\w*|confirm\w*|compar\w*|check\w*)\b/.test(q);
   const suspicion = /\b(legit|authentic\w*|genuine|tamper\w*|altered|unmodified|intact|match\w*)\b/.test(q);
@@ -1477,8 +1547,11 @@ export function archiveIntegrityAnswer(query: string): CanonicalAnswer | undefin
   const bareHash = /\bhash(es)?\b/.test(q);
   if (integrityNoun || ((verification || suspicion || changed || bareHash) && downloadArtifact) || (bareHash && (verification || suspicion))) {
     return {
-      text: 'Every project archive on the Releases page shows its full Archive SHA-256. To verify a download: get the ZIP, then compute the checksum locally with certutil -hashfile FILENAME SHA256 (Windows) or shasum -a 256 FILENAME (macOS/Linux), and compare the full 64-character digest against the published value — the Copy SHA-256 button gives you the exact bytes to compare. An exact match is an integrity pass: matching the published digest verifies that your downloaded bytes match the archive FDS published. The source commit listed beside the archive is the provenance record — a SHA-256 confirms the bytes, not who authored them.',
-      actions: [{ type: 'OPEN_FORGED', label: 'Open Releases', href: '/forged' }],
+      text: 'Every verified ForgerEMS v1.2.4-preview.1 package on Downloads (/downloads/) and Forged (/forged) publishes its full 64-character Package SHA-256 checksum (no public source .zip archives are currently published). To verify a download: get the ForgerEMS Portable ZIP or Installer EXE from GitHub Releases, compute the checksum locally with Get-FileHash FILENAME -Algorithm SHA256 or certutil -hashfile FILENAME SHA256 (Windows) or shasum -a 256 FILENAME (macOS/Linux), and compare all 64 characters against the published checksum — use the Copy button for an exact match. An exact match verifies that your downloaded bytes match what FDS published; the listed source commit provides the provenance record.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Downloads & SHA-256', href: '/downloads/' },
+        { type: 'OPEN_FORGED', label: 'Open Forged', href: '/forged' }
+      ],
       sources: ['forged-page'],
       intent: 'navigation',
       settled: true
@@ -2184,11 +2257,30 @@ export function canonicalAnswer(
     };
   }
 
+  // Engineering Laboratory / FDS Lab direct questions (consolidated from /lab -> /research/laboratory/)
+  if (
+    (entityIds.includes('lab') || /\b(engineering\s+lab(?:oratory)?|fds\s+lab|what(?:'s| is)\s+in\s+the\s+lab)\b/i.test(query)) &&
+    !entityIds.some((id) => id !== 'lab' && id !== 'fds' && (project(id) || gemFor(id) || productFor(id) || id === 'project-forge'))
+  ) {
+    return {
+      text: 'The FDS Engineering Laboratory (/research/laboratory/) documents how Forger Digital Solutions builds through repeatable experimentation, failure-mode testing, automated CI gates (unit tests, Kayla golden-query verification, secret scanning, internal-link checks, and Playwright + axe-core browser audits), public release history, and the Question → Experiment → Evidence → Decision → Iteration loop. The legacy /lab route redirects directly to /research/laboratory/.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Engineering Laboratory', href: '/research/laboratory/' },
+        { type: 'OPEN_PAGE', label: 'Project Forge', href: '/research/project-forge/' }
+      ],
+      sources: ['registry-project-forge'],
+      intent: 'navigation',
+      entityId: 'lab',
+      settled: true
+    };
+  }
+
   // Availability questions asked across the whole catalogue rather than about
   // one entity: answer the narrow question instead of listing everything.
   if ((has('availability') || has('list')) && !entityIds.some((id) => project(id) || gemFor(id) || productFor(id))) {
     // When the visitor is on /forged, answer specifically for what is available on Forged
-    if (context?.route === '/forged' || context?.pageType === 'forged') {
+    const normalizedRoute = context?.route?.replace(/\/+$/, '') || '/';
+    if (normalizedRoute === '/forged' || context?.pageType === 'forged') {
       const downloads = downloadableNow();
       return {
         text: `On Forged, these software downloads are available today:\n\n${downloads.map((entry) => `• ${entry.name}${entry.version ? ` (${entry.version})` : ''} — ${entry.route}`).join('\n')}`,

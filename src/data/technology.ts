@@ -2,9 +2,9 @@
  * FDS technology map.
  *
  * Tiers are deliberate and must reflect reality:
- * - core:      actively foundational technologies (used across current systems)
- * - active:    infrastructure and platforms currently in use
- * - research:  experimental technology being evaluated or built, not yet load-bearing
+ * - core:       actively foundational technologies (used across current systems)
+ * - active:     infrastructure and platforms currently in use
+ * - research:   experimental technology being evaluated or built, not yet load-bearing
  * - historical: previously used or evaluated; not presented as current infrastructure
  */
 
@@ -50,13 +50,13 @@ export const technologyGroups: TechnologyGroup[] = [
       'TypeScript',
       'Node.js',
       'Python',
-      'C# / .NET',
-      'Electron',
-      'React',
+      'C# / .NET 8 & WPF',
+      'Luau (Roblox Studio)',
+      'C++ (Unreal Engine)',
+      'Astro',
       'SQLite',
       'Git',
       'PowerShell',
-      'Astro',
       'Windows APIs',
     ],
   },
@@ -65,10 +65,10 @@ export const technologyGroups: TechnologyGroup[] = [
     name: 'Engineering & verification core',
     description: 'The engineering disciplines that carry current FDS products.',
     items: [
-      'Agentic execution',
-      'Repository intelligence',
-      'Automated testing',
-      'Packaged-app validation',
+      'Read-only repository intelligence & MCP retrieval',
+      'Multi-agent orchestration & bounded tool execution',
+      'Automated testing (Vitest, Playwright, axe-core)',
+      'SHA-256 package & release integrity validation',
     ],
   },
   {
@@ -80,7 +80,7 @@ export const technologyGroups: TechnologyGroup[] = [
       'GitHub Pages',
       'Cloudflare Workers (Kayla runtime)',
       'Windows 10/11 build machines',
-      'NVIDIA CUDA / local GPU systems',
+      'PyTorch & NVIDIA CUDA / local GPU systems',
     ],
   },
   {
@@ -88,11 +88,11 @@ export const technologyGroups: TechnologyGroup[] = [
     name: 'Research technology',
     description: 'Experimental systems under evaluation or construction — not yet load-bearing.',
     items: [
-      'From-scratch foundation model experiments (longer-term)',
-      'Multimodal module research (Garnet)',
-      'Unreal engine bridge (fixture-validated)',
-      'ForgeGreen runtime efficiency systems',
-      '8-Bit dynamic model routing / failover',
+      'Apache-2.0 specialist model fine-tuning (Hackmanite & Cinnabar)',
+      'Multi-teacher collective intelligence synthesis (Alexandrite)',
+      'Project Forge retrieval, provenance & evaluation governance',
+      'Deterministic fictional physics & probabilistic simulation (BattleVerse)',
+      'Scoped engine-reference indexing (Roblox Studio & Unreal Engine)',
     ],
   },
   {

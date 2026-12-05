@@ -20,7 +20,9 @@ interface Props {
 }
 
 const { id, size = 28, class: className = '' } = Astro.props;
-const uid = `fm-${id}-${Math.random().toString(36).slice(2, 7)}`;
+const g = globalThis as { __fdsMarkSeq?: number };
+g.__fdsMarkSeq = (g.__fdsMarkSeq ?? 0) + 1;
+const uid = `fm-${id}-${g.__fdsMarkSeq}`;
 ---
 
 <svg

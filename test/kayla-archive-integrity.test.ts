@@ -47,7 +47,7 @@ describe('archive integrity paraphrases reach the canonical walkthrough', () => 
     expect(answer?.text).toContain('shasum -a 256 FILENAME');
     expect(answer?.text).toContain('64-character');
     // Correct integrity claim: bytes match, authorship is not proven.
-    expect(answer?.text).toContain('downloaded bytes match the archive FDS published');
+    expect(answer?.text).toContain('downloaded bytes match what FDS published');
   });
 
   it('answers through the conversation layer, ahead of clarification and entity cards', () => {

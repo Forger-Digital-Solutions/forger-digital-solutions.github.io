@@ -68,10 +68,10 @@ const modelEntries = publicRegistry.filter(
         <p>Filter by development stage. No private adapter weights, unavailable APIs, or simulated playgrounds are advertised.</p>
       </div>
       <div class="filter-bar" role="group" aria-label="Filter models by status">
-        <button type="button" class="filter-btn is-active" data-filter="all">All ({modelEntries.length})</button>
-        <button type="button" class="filter-btn" data-filter="research-vision">Research Vision</button>
-        <button type="button" class="filter-btn" data-filter="training-planned">Training Planned</button>
-        <button type="button" class="filter-btn" data-filter="experimental">Experimental</button>
+        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All ({modelEntries.length})</button>
+        <button type="button" class="filter-btn" data-filter="research-vision" aria-pressed="false">Research Vision</button>
+        <button type="button" class="filter-btn" data-filter="training-planned" aria-pressed="false">Training Planned</button>
+        <button type="button" class="filter-btn" data-filter="experimental" aria-pressed="false">Experimental</button>
       </div>
     </div>
 
@@ -214,7 +214,11 @@ const modelEntries = publicRegistry.filter(
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.filter || 'all';
-      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       cards.forEach((card) => {
         const visible = target === 'all' || card.dataset.status === target;
         card.style.display = visible ? '' : 'none';

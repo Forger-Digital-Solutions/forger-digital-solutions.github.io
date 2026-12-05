@@ -8,20 +8,6 @@ import { getRegistryEntry, projectForgeData, solutionsData } from '../../data/re
 
 const entry = getRegistryEntry('project-forge');
 const { src, mobileSrc, alt, label } = solutionsData.projectForgeVisual;
-
-const foundationChain = [
-  'Research Grounds',
-  'Knowledge Acquisition',
-  'Source Verification',
-  'Engineering Experimentation',
-  'Dataset Development',
-  'Retrieval Infrastructure',
-  'Training Grounds',
-  'Model Development',
-  'Independent Evaluation',
-  'Capability Certification',
-  'Application Integration',
-];
 ---
 
 <BaseLayout
@@ -62,20 +48,11 @@ const foundationChain = [
     <div class="fds-section-head">
       <div class="fds-section-head__copy">
         <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>End-to-End Scientific Architecture</p>
-        <h2 id="pf-chain-title">Eleven governed stages connecting research grounds to commercial applications.</h2>
+        <h2 id="pf-chain-title">Eight governed stages connecting research to verified capability.</h2>
         <p>Every stage enforces strict provenance separation: Research ≠ Training, Training ≠ Evaluation, Evaluation ≠ Certification, and Certification ≠ Public Availability.</p>
       </div>
       <a href="/model-cards/" class="text-link">Public Model Cards <span aria-hidden="true">→</span></a>
     </div>
-
-    <ol class="chain-strip" aria-label="Project Forge end-to-end architecture chain">
-      {foundationChain.map((step, idx) => (
-        <li class="chain-node">
-          <span class="chain-node__idx">{String(idx + 1).padStart(2, '0')}</span>
-          <span class="chain-node__name">{step}</span>
-        </li>
-      ))}
-    </ol>
 
     <div class="pf-graph-wrap">
       <ProjectForgeGraph />

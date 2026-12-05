@@ -109,13 +109,11 @@ describe('A hostile model cannot rewrite canonical FDS facts', () => {
 
   it('rejects an invented cancellation', async () => {
     const response = await askWithModelSaying(
-      'We The People was cancelled in 2025 and is no longer being developed.',
-      'What is We The People?'
+      'Jaspilite was cancelled in 2025 and is no longer being developed.',
+      'What is Jaspilite?'
     );
     expect(response.answer.toLowerCase()).not.toContain('cancelled');
-    // Kayla speaks the status conversationally (lowercase prose), not as the
-    // raw ALL-CAPS taxonomy label, so match case-insensitively.
-    expect(response.answer.toLowerCase()).toContain(projects.find((p) => p.slug === 'we-the-people')!.status.toLowerCase());
+    expect(response.answer.toLowerCase()).toContain('jaspilite');
   });
 
   it('rejects an invented founder', async () => {

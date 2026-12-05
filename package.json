@@ -13,7 +13,7 @@
     "validate:content": "node scripts/validate-content.mjs",
     "validate:knowledge": "node scripts/kayla-knowledge.mjs && node scripts/kayla-golden-check.mjs",
     "validate:links": "node scripts/check-internal-links.mjs",
-    "validate": "node scripts/validate-content.mjs && node scripts/kayla-knowledge-check.mjs && node scripts/kayla-knowledge.mjs && node scripts/kayla-golden-check.mjs && astro check && astro build && node scripts/check-internal-links.mjs",
+    "validate": "node scripts/validate-content.mjs && node scripts/kayla-knowledge-check.mjs && node scripts/kayla-knowledge.mjs && node scripts/kayla-golden-check.mjs && astro check && astro build && node scripts/check-internal-links.mjs && npx vitest run test/live-qa-pass.test.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

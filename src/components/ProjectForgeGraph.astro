@@ -50,7 +50,10 @@ const stages = projectForgeData.lifecycle.map((item, idx) => ({
       <button
         type="button"
         role="tab"
+        id={`pf-tab-${st.step}`}
         aria-selected={idx === 5 ? 'true' : 'false'}
+        aria-controls="pf-spotlight-panel"
+        tabindex={idx === 5 ? 0 : -1}
         class:list={['pf-node', idx <= 5 && 'is-reached', idx === 5 && 'is-active']}
         data-pf-stage={idx}
         data-step={st.step}
@@ -65,7 +68,14 @@ const stages = projectForgeData.lifecycle.map((item, idx) => ({
   </div>
 
   <!-- Live Editorial Stage Detail -->
-  <div class="forge-lab__spotlight" aria-live="polite">
+  <div
+    id="pf-spotlight-panel"
+    class="forge-lab__spotlight"
+    role="tabpanel"
+    aria-labelledby="pf-tab-06"
+    aria-live="polite"
+    data-pf-panel
+  >
     <div class="forge-lab__spotlight-meta">
       <span class="forge-lab__phase" data-pf-phase>{stages[5].phase}</span>
       <span class="forge-lab__step-label" data-pf-step>Stage {stages[5].step} of 08</span>
@@ -73,45 +83,56 @@ const stages = projectForgeData.lifecycle.map((item, idx) => ({
     <h3 class="forge-lab__title" data-pf-title>{stages[5].name}</h3>
     <p class="forge-lab__summary" data-pf-summary>{stages[5].summary}</p>
   </div>
-
-  {!compact && (
-    <ol class="forge-stage-index">
-      {stages.map((stage) => (
-        <li class="forge-stage-row">
-          <span class="forge-stage-row__step">{stage.step}</span>
-          <strong>{stage.name}</strong>
-          <p>{stage.summary}</p>
-        </li>
-      ))}
-    </ol>
-  )}
 </div>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-forge-lab]').forEach((root) => {
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pf-stage]'));
+    const panel = root.querySelector<HTMLElement>('[data-pf-panel]');
     const progress = root.querySelector<HTMLElement>('[data-pf-progress]');
     const phaseEl = root.querySelector<HTMLElement>('[data-pf-phase]');
     const stepEl = root.querySelector<HTMLElement>('[data-pf-step]');
     const titleEl = root.querySelector<HTMLElement>('[data-pf-title]');
     const summaryEl = root.querySelector<HTMLElement>('[data-pf-summary]');
 
+    const activate = (idx: number, moveFocus = false) => {
+      const btn = buttons[idx];
+      if (!btn) return;
+      buttons.forEach((b, bIdx) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.classList.toggle('is-reached', bIdx <= idx);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.tabIndex = active ? 0 : -1;
+      });
+      if (panel && btn.id) panel.setAttribute('aria-labelledby', btn.id);
+      if (progress) {
+        const pct = buttons.length > 1 ? (idx / (buttons.length - 1)) * 100 : 100;
+        progress.style.width = `${pct}%`;
+      }
+      if (phaseEl) phaseEl.textContent = btn.dataset.phase || '';
+      if (stepEl) stepEl.textContent = `Stage ${btn.dataset.step || ''} of 08`;
+      if (titleEl) titleEl.textContent = btn.dataset.name || '';
+      if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
+      if (moveFocus) btn.focus();
+    };
+
     buttons.forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
-        buttons.forEach((b, bIdx) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.classList.toggle('is-reached', bIdx <= idx);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        if (progress) {
-          const pct = buttons.length > 1 ? (idx / (buttons.length - 1)) * 100 : 100;
-          progress.style.width = `${pct}%`;
+      btn.addEventListener('click', () => activate(idx));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = e.key === 'ArrowRight'
+            ? (idx + 1) % buttons.length
+            : (idx - 1 + buttons.length) % buttons.length;
+          activate(next, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activate(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activate(buttons.length - 1, true);
         }
-        if (phaseEl) phaseEl.textContent = btn.dataset.phase || '';
-        if (stepEl) stepEl.textContent = `Stage ${btn.dataset.step || ''} of 08`;
-        if (titleEl) titleEl.textContent = btn.dataset.name || '';
-        if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
       });
     });
   });

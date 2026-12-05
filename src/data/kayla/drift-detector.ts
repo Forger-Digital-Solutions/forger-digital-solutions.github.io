@@ -208,9 +208,18 @@ export function runDriftCheck(options: DriftDetectorOptions = {}): DriftReport {
     }
   }
 
-  // 3. ROUTE INTEGRITY
+  // 3. ROUTE INTEGRITY (active public projects only — retired archival notices are excluded from Kayla navigation routes)
+  const retiredRouteSlugs = new Set([
+    'codeforge',
+    'forge-control',
+    'dead-trails-west',
+    'kayla-ai-publisher',
+    'we-the-people',
+    'farmstand-finder',
+  ]);
   const routeSet = new Set(internalRoutes);
   for (const p of projects) {
+    if (retiredRouteSlugs.has(p.slug)) continue;
     const expectedRoute = `/projects/${p.slug}`;
     if (!routeSet.has(expectedRoute)) {
       addError({

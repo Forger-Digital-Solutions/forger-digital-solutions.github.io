@@ -175,7 +175,7 @@ export interface KaylaSafeAction {
  */
 export const KAYLA_PAGE_TYPES = [
   'home', 'projects', 'project', 'about', 'technology', 'lab', 'forged',
-  'notes', 'support', 'hardware', 'community', 'faq', 'privacy', 'terms', 'other'
+  'downloads', 'notes', 'support', 'hardware', 'community', 'faq', 'privacy', 'terms', 'other'
 ] as const;
 
 export type KaylaPageType = (typeof KAYLA_PAGE_TYPES)[number];

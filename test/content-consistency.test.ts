@@ -60,8 +60,8 @@ describe('content consistency guards (Phase 28)', () => {
     expect(statusStripEntries.some((e) => e.id === 'forgerems')).toBe(true);
     expect(ecosystemNodes.some((n) => n.id === 'forgerems')).toBe(true);
     expect(faqPage).toContain('ForgerEMS');
-    expect(footer).toContain('/projects/forgerems');
-    expect(read('src/data/kayla/canonical-registry.ts')).toContain('/projects/forgerems');
+    expect(footer).toContain('/forgerems/');
+    expect(read('src/data/kayla/canonical-routes.ts')).toContain('/projects/forgerems');
   });
 
   it('keeps the homepage fed from the canonical public status registry and preserves legacy status strip entries', () => {

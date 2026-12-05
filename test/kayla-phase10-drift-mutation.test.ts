@@ -44,15 +44,15 @@ describe('Phase 10 — Intentional Knowledge Drift Mutations', () => {
   });
 
   it('detects a missing or changed project route', () => {
-    // Remove /projects/codeforge from canonical internal routes
-    const mutatedRoutes = CANONICAL_INTERNAL_ROUTES.filter(r => r !== '/projects/codeforge');
+    // Remove /projects/forgerems from canonical internal routes
+    const mutatedRoutes = CANONICAL_INTERNAL_ROUTES.filter(r => r !== '/projects/forgerems');
 
     const report = runDriftCheck({ internalRoutes: mutatedRoutes });
     expect(report.passed).toBe(false);
     const issue = report.errors.find(e => e.code === 'MISSING_PROJECT_ROUTE');
     expect(issue).toBeDefined();
-    expect(issue?.entity).toBe('codeforge');
-    expect(issue?.expected).toBe('/projects/codeforge');
+    expect(issue?.entity).toBe('forgerems');
+    expect(issue?.expected).toBe('/projects/forgerems');
   });
 
   it('detects when a project marked RELEASED has no download URL', () => {

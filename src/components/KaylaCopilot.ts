@@ -14,7 +14,7 @@ interface KaylaMessage {
  * site-relative route, or an https URL. Defense in depth alongside the
  * server-side derivation, which already never invents a source. */
 export function isSourceLinkSafe(source: KaylaSource): boolean {
-  if (source.route) return source.route.startsWith('/');
+  if (source.route) return source.route.startsWith('/') && !/^\/[\\/]/.test(source.route);
   if (source.url) return /^https:\/\//i.test(source.url);
   return true; // a source with neither is still a valid "internal knowledge, no link" citation
 }
@@ -327,6 +327,12 @@ export function getStartersForContext(): string[] {
 
   if (ctx.entity) {
     const appStarters: Record<string, string[]> = {
+      'studio-intelligence-hub': [
+        'How does a four-week pilot work?',
+        'Is my studio code safe?',
+        'Does it work with Cursor?',
+        'Book a pilot call'
+      ],
       'forgerems': [
         'What does ForgerEMS do?',
         'Download ForgerEMS',

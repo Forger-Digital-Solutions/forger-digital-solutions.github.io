@@ -79,7 +79,7 @@ const privatePrograms = publicRegistry.filter(
                 <div class="artifact-info">
                   <div class="artifact-name">
                     <strong>{art.name}</strong>
-                    <span class="tag">{art.installerType}</span>
+                    {art.installerType && art.installerType !== art.name && <span class="tag">{art.installerType}</span>}
                     <span class="artifact-size">{formatMb(art.sizeBytes)}</span>
                   </div>
                   <div class="artifact-hash">

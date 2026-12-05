@@ -84,7 +84,10 @@ const lenses: Lens[] = [
         <button
           type="button"
           role="tab"
+          id={`bv-tab-${lens.id}`}
           aria-selected={idx === 2 ? 'true' : 'false'}
+          aria-controls="bv-readout-panel"
+          tabindex={idx === 2 ? 0 : -1}
           class:list={['bv-tab', idx === 2 && 'is-active']}
           data-bv-tab={lens.id}
           data-headline={lens.headline}
@@ -100,8 +103,15 @@ const lenses: Lens[] = [
       ))}
     </div>
 
-    <div class="bv-sim__readout" aria-live="polite">
-      <h4 data-bv-headline>{lenses[2].headline}</h4>
+    <div
+      id="bv-readout-panel"
+      class="bv-sim__readout"
+      role="tabpanel"
+      aria-labelledby={`bv-tab-${lenses[2].id}`}
+      aria-live="polite"
+      data-bv-panel
+    >
+      <p class="bv-sim__title" data-bv-headline>{lenses[2].headline}</p>
       <p data-bv-summary>{lenses[2].summary}</p>
       <dl class="bv-sim__metrics">
         <div>
@@ -120,6 +130,7 @@ const lenses: Lens[] = [
 <script>
   document.querySelectorAll<HTMLElement>('[data-bv-sim]').forEach((root) => {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bv-tab]'));
+    const panel = root.querySelector<HTMLElement>('[data-bv-panel]');
     const pathEl = root.querySelector<SVGPathElement>('[data-bv-path]');
     const areaEl = root.querySelector<SVGPathElement>('[data-bv-area]');
     const headlineEl = root.querySelector<HTMLElement>('[data-bv-headline]');
@@ -129,22 +140,42 @@ const lenses: Lens[] = [
     const mbk = root.querySelector<HTMLElement>('[data-bv-mbk]');
     const mbv = root.querySelector<HTMLElement>('[data-bv-mbv]');
 
-    tabs.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        tabs.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        const curve = btn.dataset.curve || '';
-        if (pathEl && curve) pathEl.setAttribute('d', curve);
-        if (areaEl && curve) areaEl.setAttribute('d', `${curve} L 308 76 L 12 76 Z`);
-        if (headlineEl) headlineEl.textContent = btn.dataset.headline || '';
-        if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
-        if (mak) mak.textContent = btn.dataset.maK || '';
-        if (mav) mav.textContent = btn.dataset.maV || '';
-        if (mbk) mbk.textContent = btn.dataset.mbK || '';
-        if (mbv) mbv.textContent = btn.dataset.mbV || '';
+    const activate = (btn: HTMLButtonElement, moveFocus = false) => {
+      tabs.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.tabIndex = active ? 0 : -1;
+      });
+      if (panel && btn.id) panel.setAttribute('aria-labelledby', btn.id);
+      const curve = btn.dataset.curve || '';
+      if (pathEl && curve) pathEl.setAttribute('d', curve);
+      if (areaEl && curve) areaEl.setAttribute('d', `${curve} L 308 76 L 12 76 Z`);
+      if (headlineEl) headlineEl.textContent = btn.dataset.headline || '';
+      if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
+      if (mak) mak.textContent = btn.dataset.maK || '';
+      if (mav) mav.textContent = btn.dataset.maV || '';
+      if (mbk) mbk.textContent = btn.dataset.mbK || '';
+      if (mbv) mbv.textContent = btn.dataset.mbV || '';
+      if (moveFocus) btn.focus();
+    };
+
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activate(btn));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = e.key === 'ArrowRight'
+            ? (idx + 1) % tabs.length
+            : (idx - 1 + tabs.length) % tabs.length;
+          activate(tabs[next], true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activate(tabs[0], true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activate(tabs[tabs.length - 1], true);
+        }
       });
     });
   });
@@ -236,9 +267,12 @@ const lenses: Lens[] = [
     color: #dbeafe;
   }
 
-  .bv-sim__readout h4 {
+  .bv-sim__title {
     margin: 0 0 0.35rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
     font-size: 1.02rem;
+    color: var(--color-text);
   }
 
   .bv-sim__readout p {

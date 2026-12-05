@@ -206,6 +206,7 @@ a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--color-accent-bright);
@@ -361,7 +362,7 @@ img {
   border-color: transparent;
   background: transparent;
   color: var(--color-text-muted);
-  padding-inline: 0.6rem;
+  padding-inline: 0;
 }
 
 .btn-ghost:hover {
@@ -544,7 +545,7 @@ img {
 }
 
 .fds-table-wrap:focus-visible {
-  outline: 2px solid var(--color-brand-cobalt-bright);
+  outline: 2px solid var(--color-accent-bright);
   outline-offset: 2px;
 }
 

@@ -1,5 +1,5 @@
 import type { KaylaSafeAction } from '../../data/kayla/types';
-import { CANONICAL_INTERNAL_ROUTES } from '../../data/kayla/canonical-registry';
+import { CANONICAL_INTERNAL_ROUTES } from '../../data/kayla/canonical-routes';
 
 /**
  * Explicit whitelist of allowed read-only navigational action types.
@@ -105,7 +105,9 @@ export function validateSafeAction(
       }
 
       if (href.startsWith('/')) {
-        if (options.strictCanonical) {
+        if (/^\/[\\/]/.test(href)) {
+          violations.push(`Protocol-relative href is forbidden: ${href}`);
+        } else if (options.strictCanonical) {
           const canonicalRoutes: readonly string[] = CANONICAL_INTERNAL_ROUTES;
           const normalizedHref = href.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
           const routeMatches = canonicalRoutes.some((r) => r === normalizedHref || (r === '/' && normalizedHref === ''));
@@ -118,19 +120,17 @@ export function validateSafeAction(
           violations.push(`mailto: href is only allowed for OPEN_CONTACT, got ${a.type}`);
         }
       } else if (/^https?:\/\//i.test(href)) {
-        if (options.strictCanonical) {
-          try {
-            const parsed = new URL(href);
-            const hostname = parsed.hostname.toLowerCase();
-            const isAllowedDomain = ALLOWED_EXTERNAL_DOMAINS.some(
-              (d) => hostname === d || hostname.endsWith(`.${d}`)
-            );
-            if (!isAllowedDomain) {
-              violations.push(`External href domain "${hostname}" is not in canonical allowed domains`);
-            }
-          } catch {
-            violations.push(`Invalid external URL: ${href}`);
+        try {
+          const parsed = new URL(href);
+          const hostname = parsed.hostname.toLowerCase();
+          const isAllowedDomain = ALLOWED_EXTERNAL_DOMAINS.some(
+            (d) => hostname === d || hostname.endsWith(`.${d}`)
+          );
+          if (!isAllowedDomain) {
+            violations.push(`External href domain "${hostname}" is not in canonical allowed domains`);
           }
+        } catch {
+          violations.push(`Invalid external URL: ${href}`);
         }
       } else {
         violations.push(`Action href must start with "/" or be an absolute http(s)/mailto URL: ${href}`);

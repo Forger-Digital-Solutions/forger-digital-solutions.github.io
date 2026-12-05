@@ -752,6 +752,14 @@ const isGroupActive = (group: NavGroup): boolean => {
     }
   });
 
+  const siteHeader = document.querySelector<HTMLElement>('.site-header');
+  siteHeader?.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && !siteHeader.contains(next)) {
+      closeAllMenus();
+    }
+  });
+
   navLinks?.addEventListener('click', (event) => {
     const link = (event.target as HTMLElement).closest('a');
     if (link) closeMobile();

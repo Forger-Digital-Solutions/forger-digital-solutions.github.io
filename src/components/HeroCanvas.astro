@@ -149,10 +149,12 @@ const {
       resize();
       drawFrame();
 
+      let isInView = true;
+
       // Animate on fine-pointer desktop only; render crisp static frame on coarse/mobile devices
       if (finePointer.matches) {
         start();
-        const heroEl = canvas.closest('.hero-stage');
+        const heroEl = canvas.closest('.hero') || canvas.parentElement;
         heroEl?.addEventListener('pointermove', (ev) => {
           const e = ev as PointerEvent;
           if (e.pointerType !== 'mouse') return;
@@ -163,6 +165,15 @@ const {
           targetX = 0.64 + (nx - 0.5) * 0.16;
           targetY = 0.46 + (ny - 0.5) * 0.14;
         }, { passive: true });
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((entries) => {
+            isInView = Boolean(entries[0]?.isIntersecting);
+            if (isInView && !document.hidden) start();
+            else stop();
+          }, { threshold: 0.01 });
+          io.observe(canvas);
+        }
       }
 
       window.addEventListener('resize', () => {
@@ -172,7 +183,7 @@ const {
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stop();
-        else if (finePointer.matches) start();
+        else if (finePointer.matches && isInView) start();
       });
 
       prefersReduced.addEventListener('change', (ev) => {

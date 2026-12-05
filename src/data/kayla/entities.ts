@@ -101,7 +101,7 @@ const EXTRA_ALIASES: Record<string, string[]> = {
 
 const PAGE_ENTITIES: KaylaEntity[] = [
   { id: 'forged', kind: 'page', name: 'Forged', aliases: ['forged', 'forged store', 'forged storefront'], route: '/forged' },
-  { id: 'lab', kind: 'page', name: 'FDS Lab', aliases: ['fds lab', 'the lab'], route: '/research/laboratory' },
+  { id: 'lab', kind: 'page', name: 'Engineering Laboratory', aliases: ['fds lab', 'the lab', 'engineering laboratory', 'engineering lab', 'fds engineering laboratory'], route: '/research/laboratory' },
   { id: 'notes', kind: 'page', name: 'Notes', aliases: ['fds notes', 'build notes', 'build log'], route: '/notes' },
   { id: 'technology', kind: 'page', name: 'Technology', aliases: ['technology page', 'tech stack'], route: '/technology' },
   { id: 'support', kind: 'page', name: 'Support', aliases: ['support page', 'donations page'], route: '/support' },

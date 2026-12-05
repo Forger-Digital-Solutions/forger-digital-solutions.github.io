@@ -2,7 +2,24 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import EcosystemGraph from '../../components/EcosystemGraph.astro';
-import { companyProfile, flagshipEntries, statusDisplayLabels } from '../../data/registry';
+import { companyProfile, publicRegistry, statusDisplayLabels } from '../../data/registry';
+
+const ECOSYSTEM_ORDER = [
+  'studio-intelligence-hub',
+  'project-forge',
+  'hackmanite',
+  'cinnabar',
+  'alexandrite',
+  'jaspilite',
+  'battleverse',
+  'forgeurworld',
+  'forgerems',
+  'state-lines',
+  'devils-country',
+];
+const companyEcosystemEntries = ECOSYSTEM_ORDER
+  .map((id) => publicRegistry.find((entry) => entry.id === id))
+  .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 ---
 
 <BaseLayout
@@ -71,8 +88,8 @@ import { companyProfile, flagshipEntries, statusDisplayLabels } from '../../data
   <section class="page-section page-section--surface" aria-labelledby="comp-divisions-title">
     <div class="fds-section-head">
       <div class="fds-section-head__copy">
-        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Four Interconnected Divisions</p>
-        <h2 id="comp-divisions-title">One architecture from fundamental research to original worlds.</h2>
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Five Interconnected Divisions</p>
+        <h2 id="comp-divisions-title">One architecture from commercial pilots and research to original worlds.</h2>
       </div>
     </div>
 
@@ -104,7 +121,7 @@ import { companyProfile, flagshipEntries, statusDisplayLabels } from '../../data
       <EcosystemGraph />
     </div>
 
-    <div class="fds-table-wrap" tabindex="0" role="region" aria-label="Scrollable data table">
+    <div class="fds-table-wrap" tabindex="0" role="region" aria-label="Consolidated FDS ecosystem registry">
       <table class="fds-table">
         <thead>
           <tr>
@@ -115,7 +132,7 @@ import { companyProfile, flagshipEntries, statusDisplayLabels } from '../../data
           </tr>
         </thead>
         <tbody>
-          {flagshipEntries.map((entry) => (
+          {companyEcosystemEntries.map((entry) => (
             <tr>
               <th scope="row"><a href={entry.route}>{entry.name}</a></th>
               <td>{entry.division}</td>
