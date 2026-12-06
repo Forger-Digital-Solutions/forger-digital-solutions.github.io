@@ -2,7 +2,7 @@
 import { siteConfig } from '../config/site';
 const COUNTER_URL = `https://countapi.mileshilliard.com/api/v1/hit/${siteConfig.visitorCounterKey}`;
 ---
-<span class="visitor-counter" id="fds-visitor-counter" data-counter-url={COUNTER_URL} data-state="pending" aria-hidden="true">
+<span class="visitor-counter" id="fds-visitor-counter" data-counter-url={COUNTER_URL} data-state="pending" aria-label="Visitor count">
   <span class="visitor-counter__dot" aria-hidden="true"></span>
   <span class="visitor-counter__label">Visitors</span>
   <span class="visitor-counter__value" id="fds-visitor-count">--</span>

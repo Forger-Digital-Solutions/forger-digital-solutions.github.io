@@ -66,7 +66,8 @@ test.describe('Site release-critical surfaces', () => {
     const graph = page.locator('.eco-arch');
     await expect(graph).toBeVisible();
     const nodes = graph.locator('.eco-node');
-    await expect(nodes).toHaveCount(10);
+    await expect(nodes).toHaveCount(11);
+    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('FDS Studio Intelligence Hub');
 
     const hackNode = graph.locator('.eco-node[data-eco-id="hackmanite"]');
     await hackNode.focus();

@@ -176,13 +176,15 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
   test('integrated Frontier interactive flagship showcases respond cleanly across Hackmanite, Cinnabar, BattleVerse, and Project Forge', async ({ page }) => {
     test.setTimeout(90_000);
 
-    // Hackmanite wireframe-to-PBR discipline selector & scrubber
+    // Hackmanite wireframe-to-PBR discipline selector & focal callout frame
     await page.goto('/models/hackmanite/');
     await page.locator('[data-hack-tab="topology"]').click();
     await expect(page.locator('[data-hack-focus]')).toContainText('Clean geometry');
-    await page.locator('[data-hack-range]').fill('70');
-    await page.locator('[data-hack-range]').dispatchEvent('input');
-    await expect(page.locator('[data-hack-veil]')).toHaveCSS('width', /.+/);
+    await expect(page.locator('[data-hack-tag]')).toContainText('Mesh & Topology');
+    await page.locator('[data-hack-tab="shaders"]').click();
+    await expect(page.locator('[data-hack-focus]')).toContainText('Materials, shaders');
+    await expect(page.locator('[data-hack-tag]')).toContainText('Lighting & PBR');
+    await expect(page.locator('[data-hack-frame]')).toHaveCSS('width', /.+/);
 
     // Cinnabar interactive storytelling stage explorer
     await page.goto('/models/cinnabar/');
