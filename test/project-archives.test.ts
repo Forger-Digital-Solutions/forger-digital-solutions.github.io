@@ -9,6 +9,12 @@ const repoRoot = new URL('..', import.meta.url);
 const forgedPage = readFileSync(new URL('../src/pages/forged.astro', import.meta.url), 'utf8');
 
 const publishedArchives = productManifest.filter((entry) => entry.archive.available);
+const HISTORICAL_CODEFORGE_ARCHIVE = {
+  name: 'CodeForge (historical non-public snapshot)',
+  path: './archives/historical/codeforge/CodeForge-source-6b0770b.zip',
+  sha256: 'a6e16d0056deebeeb8d8b99f7228f5fed43c380722e97012e45b26d5c6fe3208',
+  sizeBytes: 2269934,
+};
 
 /** Parse ZIP central directory entry names and their inflated contents. */
 function readZipEntries(bytes: Buffer): Array<{ name: string; content: Buffer }> {
@@ -52,8 +58,16 @@ const SECRET_PATTERNS: Array<{ name: string; re: RegExp }> = [
 const PLACEHOLDER_SHAPE = /fake|example|placeholder|sentinel|dummy|sample|redact|test|your[_-]|xxx/i;
 
 describe('project archive system', () => {
-  it('publishes project archives as .zip only', () => {
-    expect(publishedArchives.length).toBeGreaterThan(0);
+  it('removes CodeForge ZIP from public web downloads while preserving the historical archive outside public/', () => {
+    expect(existsSync(new URL('./public/downloads/codeforge/CodeForge-source-6b0770b.zip', repoRoot))).toBe(false);
+    expect(publishedArchives.some((entry) => entry.id === 'codeforge')).toBe(false);
+
+    const historicalPath = new URL(HISTORICAL_CODEFORGE_ARCHIVE.path, repoRoot);
+    expect(existsSync(historicalPath), 'historical archive must be preserved outside public/').toBe(true);
+    expect(statSync(historicalPath).size).toBe(HISTORICAL_CODEFORGE_ARCHIVE.sizeBytes);
+  });
+
+  it('publishes any active project archives as .zip only', () => {
     for (const entry of publishedArchives) {
       expect(entry.archive.filename, `${entry.name} archive filename`).toMatch(/\.zip$/);
       expect(entry.archive.url, `${entry.name} archive url`).toMatch(/\.zip$/);
@@ -86,17 +100,28 @@ describe('project archive system', () => {
     }
   });
 
-  it('verifies each published archive hashes exactly to its manifest checksum', () => {
+  it('verifies each published and preserved historical archive hashes exactly to its recorded checksum', () => {
     for (const entry of publishedArchives) {
       const bytes = readFileSync(new URL(`./public${entry.archive.url}`, repoRoot));
       const actual = createHash('sha256').update(bytes).digest('hex');
       expect(actual, `${entry.name} archive integrity`).toBe(entry.archive.sha256);
     }
+    const historicalBytes = readFileSync(new URL(HISTORICAL_CODEFORGE_ARCHIVE.path, repoRoot));
+    expect(createHash('sha256').update(historicalBytes).digest('hex')).toBe(HISTORICAL_CODEFORGE_ARCHIVE.sha256);
   });
 
-  it('excludes sensitive file classes from every published archive', () => {
-    for (const entry of publishedArchives) {
-      const bytes = readFileSync(new URL(`./public${entry.archive.url}`, repoRoot));
+  it('excludes sensitive file classes from every published and preserved archive', () => {
+    const targets: Array<{ name: string; bytes: Buffer }> = [
+      ...publishedArchives.map((entry) => ({
+        name: entry.name,
+        bytes: readFileSync(new URL(`./public${entry.archive.url}`, repoRoot)),
+      })),
+      {
+        name: HISTORICAL_CODEFORGE_ARCHIVE.name,
+        bytes: readFileSync(new URL(HISTORICAL_CODEFORGE_ARCHIVE.path, repoRoot)),
+      },
+    ];
+    for (const { name: targetName, bytes } of targets) {
       const names: string[] = [];
       let offset = 0;
       while (offset < bytes.length - 4) {
@@ -110,12 +135,12 @@ describe('project archive system', () => {
       }
       expect(names.length).toBeGreaterThan(0);
       for (const name of names) {
-        expect(name, `no .git entries in ${entry.name} archive`).not.toMatch(/(^|\/)\.git(\/|$)/);
-        expect(name, `no node_modules in ${entry.name} archive`).not.toMatch(/(^|\/)node_modules(\/|$)/);
-        expect(name, `no .env in ${entry.name} archive`).not.toMatch(/(^|\/)\.env(\.|$)/);
-        expect(name, `no key material in ${entry.name} archive`).not.toMatch(/\.(pem|key|pfx|p12)$/i);
-        expect(name, `no databases in ${entry.name} archive`).not.toMatch(/\.(db|sqlite|sqlite3)$/i);
-        expect(name, `no cert bundles in ${entry.name} archive`).not.toMatch(/(^|\/)certs(\/|$)/);
+        expect(name, `no .git entries in ${targetName}`).not.toMatch(/(^|\/)\.git(\/|$)/);
+        expect(name, `no node_modules in ${targetName}`).not.toMatch(/(^|\/)node_modules(\/|$)/);
+        expect(name, `no .env in ${targetName}`).not.toMatch(/(^|\/)\.env(\.|$)/);
+        expect(name, `no key material in ${targetName}`).not.toMatch(/\.(pem|key|pfx|p12)$/i);
+        expect(name, `no databases in ${targetName}`).not.toMatch(/\.(db|sqlite|sqlite3)$/i);
+        expect(name, `no cert bundles in ${targetName}`).not.toMatch(/(^|\/)certs(\/|$)/);
       }
     }
   });
@@ -183,21 +208,39 @@ describe('project archive system', () => {
     }
   });
 
-  it('opens every published archive as a structurally valid ZIP', () => {
-    for (const entry of publishedArchives) {
-      const bytes = readFileSync(new URL(`./public${entry.archive.url}`, repoRoot));
+  it('opens every published and preserved archive as a structurally valid ZIP', () => {
+    const targets: Array<{ name: string; bytes: Buffer }> = [
+      ...publishedArchives.map((entry) => ({
+        name: entry.name,
+        bytes: readFileSync(new URL(`./public${entry.archive.url}`, repoRoot)),
+      })),
+      {
+        name: HISTORICAL_CODEFORGE_ARCHIVE.name,
+        bytes: readFileSync(new URL(HISTORICAL_CODEFORGE_ARCHIVE.path, repoRoot)),
+      },
+    ];
+    for (const { name, bytes } of targets) {
       const entries = readZipEntries(bytes);
-      expect(entries.length, `${entry.name} archive must contain files`).toBeGreaterThan(0);
+      expect(entries.length, `${name} must contain files`).toBeGreaterThan(0);
       expect(
         entries.some((e) => !e.name.endsWith('/')),
-        `${entry.name} archive must contain at least one file`
+        `${name} must contain at least one file`
       ).toBe(true);
     }
   });
 
-  it('scans published archive contents for live credential shapes', () => {
-    for (const entry of publishedArchives) {
-      const bytes = readFileSync(new URL(`./public${entry.archive.url}`, repoRoot));
+  it('scans published and preserved archive contents for live credential shapes', () => {
+    const targets: Array<{ name: string; bytes: Buffer }> = [
+      ...publishedArchives.map((entry) => ({
+        name: entry.name,
+        bytes: readFileSync(new URL(`./public${entry.archive.url}`, repoRoot)),
+      })),
+      {
+        name: HISTORICAL_CODEFORGE_ARCHIVE.name,
+        bytes: readFileSync(new URL(HISTORICAL_CODEFORGE_ARCHIVE.path, repoRoot)),
+      },
+    ];
+    for (const { name: targetName, bytes } of targets) {
       const entries = readZipEntries(bytes);
       for (const { name, content } of entries) {
         const text = content.toString('utf8');
@@ -205,7 +248,7 @@ describe('project archive system', () => {
           const match = text.match(re);
           if (!match) continue;
           const filtered = PLACEHOLDER_SHAPE.test(match[0]) || /(^|\/)(test|tests|__tests__|fixtures?)(\/|$)/i.test(name);
-          expect(filtered, `${entry.name}: ${label} in ${name}`).toBe(true);
+          expect(filtered, `${targetName}: ${label} in ${name}`).toBe(true);
         }
       }
     }

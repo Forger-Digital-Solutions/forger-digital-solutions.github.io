@@ -1,39 +1,57 @@
-// R3 production verification: routes, archive integrity, page markers.
+// Production verification: consolidated flagship routes, ForgerEMS SHA-256 digests,
+// retired-route fail-closed notices, and removed CodeForge ZIP 404 verification.
 // Run after deployment: node scripts/verify-production.cjs [baseUrl]
-const { createHash } = require('node:crypto');
 
-const BASE = process.argv[2] || 'https://forgerdigitalsolutions.com';
-const EXPECTED_SHA = 'a6e16d0056deebeeb8d8b99f7228f5fed43c380722e97012e45b26d5c6fe3208';
-const ARCHIVE_URL = '/downloads/codeforge/CodeForge-source-6b0770b.zip';
+const BASE = (process.argv[2] || 'https://forgerdigitalsolutions.com').replace(/\/+$/, '');
+const FORGEREMS_ZIP_SHA = '61A000203FD3E866C10221856322AD318A38562B5CE9E122626205997373B137';
+const FORGEREMS_EXE_SHA = 'F7C3541860015A533D437CE80B8D0D8B70DD78F0DE9CF47091353C1175B8A9BB';
+const REMOVED_ARCHIVE_URL = '/downloads/codeforge/CodeForge-source-6b0770b.zip';
 
-const routes = [
-  ['/', ['Forger Digital Solutions', 'FDS']],
-  ['/projects', ['CodeForge', 'ForgerEMS']],
-  ['/projects/codeforge', ['CodeForge']],
-  ['/projects/forgerems', ['ForgerEMS']],
-  ['/projects/gems-training-grounds', ['GEMS']],
-  ['/projects/kyrablox', ['KyraBlox']],
-  ['/projects/kayla-ai-publisher', ['Kayla']],
-  ['/projects/we-the-people', ['We The People']],
-  ['/projects/farmstand-finder', ['FarmStand']],
-  ['/forged', ['Archive SHA-256', 'Copy SHA-256', 'Download ZIP', 'Archive status by project', EXPECTED_SHA]],
-  ['/lab', []],
-  ['/notes', []],
-  ['/technology', []],
-  ['/about', []],
-  ['/faq', ['ForgerEMS']],
-  ['/support', []],
-  ['/privacy', []],
-  ['/terms', []],
-  ['/codeforge/sign-in', []],
-  ['/codeforge/upgrade', []],
+const activeRoutes = [
+  ['/', ['Forger Digital Solutions', 'Studio Intelligence Hub', 'Build the tools. Build the worlds.']],
+  ['/solutions/studio-intelligence-hub/', ['Studio Intelligence Hub', 'read-only']],
+  ['/products/', ['Jaspilite', 'BattleVerse', 'ForgeUrWorld', 'ForgerEMS']],
+  ['/products/jaspilite/', ['Jaspilite']],
+  ['/products/battleverse/', ['Forge BattleVerse']],
+  ['/products/forgeurworld/', ['ForgeUrWorld Roblox Plugin']],
+  ['/models/', ['Hackmanite', 'Alexandrite', 'Cinnabar']],
+  ['/models/hackmanite/', ['Hackmanite']],
+  ['/models/alexandrite/', ['Alexandrite']],
+  ['/models/cinnabar/', ['Cinnabar']],
+  ['/research/project-forge/', ['Project Forge']],
+  ['/research/laboratory/', ['Engineering Laboratory', 'Question to iteration', '2026-10-08']],
+  ['/studio/state-lines/', ['State Lines']],
+  ['/studio/devils-country/', ['Devils Country']],
+  ['/forgerems/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/forged/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/downloads/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/releases/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/projects/', ['ForgerEMS']],
+  ['/technology/', ['Technology in context']],
+  ['/company/', ['Studio Intelligence Hub', 'Forger Digital Solutions']],
+  ['/about/', ['Forger Digital Solutions']],
+  ['/faq/', ['ForgerEMS']],
+  ['/support/', ['Support Forger Digital Solutions']],
+  ['/privacy/', []],
+  ['/terms/', []],
+];
+
+const retiredRoutes = [
+  '/projects/codeforge/',
+  '/projects/forge-control/',
+  '/projects/dead-trails-west/',
+  '/projects/kayla-ai-publisher/',
+  '/projects/we-the-people/',
+  '/projects/farmstand-finder/',
+  '/codeforge/sign-in/',
+  '/codeforge/upgrade/',
 ];
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log('FAIL', msg); };
 
 (async () => {
-  for (const [route, markers] of routes) {
+  for (const [route, markers] of activeRoutes) {
     try {
       const res = await fetch(BASE + route, { redirect: 'follow' });
       if (res.status !== 200) { fail(`${route} -> ${res.status}`); continue; }
@@ -46,19 +64,42 @@ const fail = (msg) => { failures++; console.log('FAIL', msg); };
     }
   }
 
-  // Archive download integrity from production bytes.
+  for (const route of retiredRoutes) {
+    try {
+      const res = await fetch(BASE + route, { redirect: 'follow' });
+      if (res.status !== 200) { fail(`${route} -> ${res.status}`); continue; }
+      const html = await res.text();
+      if (!html.includes('noindex, nofollow')) fail(`${route} missing noindex, nofollow`);
+      else if (!html.includes('Archived Legacy Route')) fail(`${route} missing retired archival notice`);
+      else console.log('ok  ', route, '(noindex retired notice)');
+    } catch (e) {
+      fail(`${route} -> ${e.message}`);
+    }
+  }
+
+  // Legacy /lab static redirect check
   try {
-    const res = await fetch(BASE + ARCHIVE_URL, { redirect: 'follow' });
-    if (res.status !== 200) {
-      fail(`${ARCHIVE_URL} -> ${res.status}`);
+    const res = await fetch(BASE + '/lab/', { redirect: 'follow' });
+    const html = await res.text();
+    if (res.status !== 200 || !html.includes('/research/laboratory/') || !html.includes('noindex, follow')) {
+      fail(`/lab/ redirect check failed (status ${res.status})`);
     } else {
-      const buf = Buffer.from(await res.arrayBuffer());
-      const sha = createHash('sha256').update(buf).digest('hex');
-      if (sha !== EXPECTED_SHA) fail(`${ARCHIVE_URL} sha256 ${sha} != expected ${EXPECTED_SHA}`);
-      else console.log('ok  ', `${ARCHIVE_URL} sha256 verified (${buf.length} bytes)`);
+      console.log('ok   /lab/ (static noindex redirect -> /research/laboratory/)');
     }
   } catch (e) {
-    fail(`${ARCHIVE_URL} -> ${e.message}`);
+    fail(`/lab/ -> ${e.message}`);
+  }
+
+  // Removed CodeForge ZIP must return 404 on public web distribution
+  try {
+    const res = await fetch(BASE + REMOVED_ARCHIVE_URL, { redirect: 'follow' });
+    if (res.status !== 404) {
+      fail(`${REMOVED_ARCHIVE_URL} expected 404, got ${res.status}`);
+    } else {
+      console.log('ok  ', `${REMOVED_ARCHIVE_URL} -> 404 (removed from public distribution)`);
+    }
+  } catch (e) {
+    fail(`${REMOVED_ARCHIVE_URL} -> ${e.message}`);
   }
 
   console.log(failures === 0 ? 'PRODUCTION VERIFICATION: ALL PASS' : `PRODUCTION VERIFICATION: ${failures} FAILURES`);

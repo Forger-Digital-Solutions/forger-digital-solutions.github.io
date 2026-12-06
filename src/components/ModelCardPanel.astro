@@ -1,5 +1,6 @@
 ---
 import StatusPill from './StatusPill.astro';
+import FlagshipMark, { type FlagshipMarkId } from './FlagshipMark.astro';
 import { availabilityDisplayLabels, type PublicRegistryEntry } from '../data/registry';
 
 interface Props {
@@ -8,15 +9,20 @@ interface Props {
 }
 
 const { entry, showLink = true } = Astro.props;
+const markIds: FlagshipMarkId[] = ['alexandrite', 'hackmanite', 'cinnabar', 'jaspilite', 'battleverse', 'project-forge', 'state-lines'];
+const markId = markIds.includes(entry.accent as FlagshipMarkId) ? (entry.accent as FlagshipMarkId) : undefined;
 ---
 
 <article class="model-card" data-accent={entry.accent} data-category={entry.category} data-status={entry.development_status}>
   <header class="model-card__head">
-    <div>
-      <p class="model-card__division">{entry.division} · {entry.version}</p>
-      <h3 class="model-card__name">
-        {showLink ? <a href={entry.route}>{entry.name}</a> : entry.name}
-      </h3>
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      {markId && <FlagshipMark id={markId} size={28} />}
+      <div>
+        <p class="model-card__division">{entry.division} · {entry.version}</p>
+        <h3 class="model-card__name">
+          {showLink ? <a href={entry.route}>{entry.name}</a> : entry.name}
+        </h3>
+      </div>
     </div>
     <StatusPill status={entry.development_status} />
   </header>

@@ -8,8 +8,62 @@ import { fds } from './company/fds';
 import { founder } from './company/founder';
 import { matchEntities, getKaylaEntity, normalize } from './entities';
 import { classifyIntents, type KaylaIntent } from './intents';
-import { downloadableNow, statusesInUse, byStatus, gemNames } from './availability';
+import { downloadableNow, gemNames } from './availability';
 import { findCanonicalRelation, findDeniedRelation, type RelationPredicate } from './semantic-relations';
+import { publicRegistry, statusDisplayLabels } from '../registry';
+
+const CONSOLIDATED_DISCOVERY_IDS = [
+  'studio-intelligence-hub',
+  'forgerems',
+  'jaspilite',
+  'battleverse',
+  'forgeurworld',
+  'hackmanite',
+  'alexandrite',
+  'cinnabar',
+  'project-forge',
+  'state-lines',
+  'devils-country',
+] as const;
+
+function consolidatedCatalog() {
+  return CONSOLIDATED_DISCOVERY_IDS
+    .map((id) => publicRegistry.find((entry) => entry.id === id))
+    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+}
+
+const RETIRED_PUBLIC_REPLACEMENTS: Record<string, { label: string; href: string; note: string }> = {
+  codeforge: {
+    label: 'Explore Jaspilite',
+    href: '/products/jaspilite/',
+    note: 'CodeForge (last historically listed version v0.2.0) has been retired from Forger Digital Solutions’ current public product lineup and is no longer offered for download on this website. For current autonomous software engineering work, explore Jaspilite (/products/jaspilite/). For verified downloadable software today, ForgerEMS v1.2.4-preview.1 is published on Downloads & Releases (/downloads/).',
+  },
+  'forge-control': {
+    label: 'Explore Jaspilite',
+    href: '/products/jaspilite/',
+    note: 'Forge Control has been retired from Forger Digital Solutions’ public product lineup with no public download, and is superseded by Jaspilite (/products/jaspilite/), our autonomous software engineering and multi-agent orchestration platform (Auto, Meld, and Solo modes).',
+  },
+  'dead-trails-west': {
+    label: 'Explore State Lines',
+    href: '/studio/state-lines/',
+    note: 'Dead Trails West (previously in private development) has been retired from Forger Digital Solutions’ current public product lineup and has no public download. For current FDS Original Productions, explore State Lines (/studio/state-lines/) and the Studio portfolio (/studio/productions/).',
+  },
+  'kayla-ai-publisher': {
+    label: 'Explore Cinnabar',
+    href: '/models/cinnabar/',
+    note: 'Kayla AI Publisher has been retired as a separate standalone product from Forger Digital Solutions’ public lineup with no public download. On this website, Kayla is FDS’s embedded read-only website assistant. For current creative-production AI and workflows, explore Cinnabar (/models/cinnabar/) and BattleVerse Creator Studio (/products/battleverse/creator-studio/).',
+  },
+  'we-the-people': {
+    label: 'Explore Products',
+    href: '/products/',
+    note: 'We The People Library (previously in private development) has been retired from Forger Digital Solutions’ current public product lineup and is no longer listed as an active public product. Visit Products (/products/) or Projects (/projects) to explore the current FDS ecosystem.',
+  },
+  'farmstand-finder': {
+    label: 'Explore Products',
+    href: '/products/',
+    note: 'FarmStand Finder has been retired from Forger Digital Solutions’ current public product lineup and has no public download. Visit Products (/products/) or Projects (/projects) to explore the current FDS ecosystem.',
+  },
+};
 
 /**
  * Canonical answer derivation.
@@ -78,6 +132,10 @@ function statusSentence(slug: string): string {
 }
 
 function projectPageAction(slug: string): KaylaSafeAction {
+  const retired = RETIRED_PUBLIC_REPLACEMENTS[slug];
+  if (retired) {
+    return { type: 'OPEN_PAGE', label: retired.label, href: retired.href };
+  }
   return { type: 'OPEN_APP', label: `View ${displayName(slug)}`, href: `/projects/${slug}` };
 }
 
@@ -94,12 +152,26 @@ function availabilityAnswer(entityId: string): CanonicalAnswer | undefined {
     };
   }
 
+  const retired = RETIRED_PUBLIC_REPLACEMENTS[entityId];
+  if (retired) {
+    return {
+      text: `No — ${retired.note}`,
+      actions: [
+        { type: 'OPEN_PAGE', label: retired.label, href: retired.href },
+        { type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' },
+      ],
+      sources: [`app-${entityId}`],
+      intent: 'availability',
+      entityId,
+    };
+  }
+
   const record = project(entityId);
   const productRecord = productFor(entityId);
 
   if (productRecord?.distributionPaused) {
     return {
-      text: `No — ${productRecord.name} downloads are temporarily paused while the release is updated. The product remains marked released, but the last version listed on this website was ${productRecord.version || 'not recorded here'} for ${productRecord.platform.join(', ')}; no installer or portable download is offered here right now.`,
+      text: `No — ${productRecord.name} downloads are not offered on this website. The last version historically listed here was ${productRecord.version || 'not recorded here'}; no installer or portable download is offered.`,
       actions: [projectPageAction(entityId)],
       sources: [`product-${productRecord.slug}`],
       intent: 'availability',
@@ -148,7 +220,7 @@ function versionAnswer(entityId: string): CanonicalAnswer | undefined {
   const productRecord = productFor(entityId);
   if (productRecord?.version) {
     return {
-      text: `${productRecord.name} was last listed on this website at ${productRecord.version}${productRecord.status === 'public-beta' ? ' (public preview)' : ''}.${productRecord.distributionPaused ? ' Downloads are temporarily paused while the release is updated.' : ' Canonical packages and version history live on GitHub Releases.'}`,
+      text: `${productRecord.name} was last listed on this website at ${productRecord.version}${productRecord.status === 'public-beta' ? ' (public preview)' : ''}.${productRecord.distributionPaused ? ' It has been retired from current public downloads on this website.' : ' Canonical packages and version history live on GitHub Releases.'}`,
       actions: productRecord.downloadUrl
         ? [{ type: 'OPEN_DOWNLOAD', label: `Download ${productRecord.name}`, href: productRecord.downloadUrl }]
         : undefined,
@@ -174,6 +246,16 @@ function versionAnswer(entityId: string): CanonicalAnswer | undefined {
 
 /** Price comes from the product record's pricing model, never from the model. */
 function pricingAnswer(entityId?: string): CanonicalAnswer {
+  const retired = entityId ? RETIRED_PUBLIC_REPLACEMENTS[entityId] : undefined;
+  if (retired && entityId) {
+    return {
+      text: `There is no subscription, license fee, or published paid plan for ${displayName(entityId)} — paid tiers are not finalized and there is no published price, FDS does not charge for it and cannot process payments (everything FDS has publicly distributed has been free), and ${displayName(entityId)} has been retired from Forger Digital Solutions’ active public product lineup. ${retired.note}`,
+      actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+      sources: [`app-${entityId}`],
+      intent: 'pricing',
+      entityId
+    };
+  }
   const productRecord = entityId ? productFor(entityId) : undefined;
   if (productRecord) {
     return {
@@ -216,6 +298,17 @@ function statusAnswer(entityId: string): CanonicalAnswer | undefined {
     };
   }
 
+  const retired = RETIRED_PUBLIC_REPLACEMENTS[entityId];
+  if (retired) {
+    return {
+      text: retired.note,
+      actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+      sources: [`app-${entityId}`],
+      intent: 'status',
+      entityId,
+    };
+  }
+
   const record = project(entityId);
   if (!record) return undefined;
   const meta = statusMeta[record.status];
@@ -223,11 +316,8 @@ function statusAnswer(entityId: string): CanonicalAnswer | undefined {
   const release = productRecord?.downloadUrl && productRecord.version
     ? ` The public build is ${productRecord.version}.`
     : '';
-  const distribution = productRecord?.distributionPaused
-    ? ` Downloads are temporarily paused while the release is updated; the last version listed here was ${productRecord.version || 'not recorded here'}.`
-    : '';
   return {
-    text: `${record.name} is ${record.status}. ${meta.description}${release}${distribution}`,
+    text: `${record.name} is ${record.status}. ${meta.description}${release}`,
     actions: [projectPageAction(entityId)],
     sources: [`app-${entityId}`],
     intent: 'status',
@@ -248,12 +338,27 @@ function identityAnswer(entityId: string): CanonicalAnswer | undefined {
     };
   }
 
+  const retired = RETIRED_PUBLIC_REPLACEMENTS[entityId];
+  if (retired) {
+    return {
+      text: retired.note,
+      title: displayName(entityId),
+      actions: [
+        { type: 'OPEN_PAGE', label: retired.label, href: retired.href },
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+      ],
+      sources: [`app-${entityId}`],
+      intent: 'identity',
+      entityId,
+    };
+  }
+
   const record = project(entityId);
   if (record) {
     const productRecord = productFor(entityId);
     const downloadable = Boolean(productRecord?.downloadUrl && !productRecord.comingSoon);
     const availability = productRecord?.distributionPaused
-      ? ` It remains a released product, but website installer and portable downloads are temporarily paused. The last version listed here was ${productRecord.version || 'not recorded here'}.`
+      ? ` It has been retired from current public downloads on this website.`
       : downloadable
       ? ` It is publicly available${productRecord?.version ? ` at ${productRecord.version}` : ''} and free — downloads and version history are hosted on GitHub Releases.`
       : ` ${statusSentence(entityId)}`;
@@ -290,6 +395,29 @@ function identityAnswer(entityId: string): CanonicalAnswer | undefined {
 }
 
 function capabilityAnswer(entityId: string, query: string): CanonicalAnswer | undefined {
+  const retired = RETIRED_PUBLIC_REPLACEMENTS[entityId];
+  if (retired) {
+    const q = normalize(query);
+    const notes: string[] = [];
+    if (entityId === 'codeforge' && /\b(paid|fallback|silent|forgezero|zero[\s-]?cost)\b/.test(q)) {
+      notes.push('Historically, CodeForge used fail-closed ForgeZero zero-cost routing and never silently fell back to paid models.');
+    }
+    if (entityId === 'codeforge' && /\b(platform|platforms|windows|mac|macos|linux|os|operating system|support)\b/.test(q)) {
+      notes.push('Historically, CodeForge targeted Windows (CLI and VS Code) before its retirement.');
+    }
+    if (/\b(users|customers|downloads|revenue|benchmark|benchmarks|score|scores|market share)\b/.test(q)) {
+      notes.push('FDS does not publish user counts, download totals, or benchmark results, so I have no figures to give you.');
+    }
+    const extra = notes.length ? ` ${notes.join(' ')}` : '';
+    return {
+      text: `${retired.note}${extra}`,
+      actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+      sources: [`app-${entityId}`],
+      intent: 'capability',
+      entityId
+    };
+  }
+
   const gem = gemFor(entityId);
   if (gem) {
     return {
@@ -415,11 +543,40 @@ function relationshipAnswer(query: string, entityIds: string[]): CanonicalAnswer
  * product. Answering these from `statusMeta` keeps the explanation identical to
  * what the project pages themselves render.
  */
+function consolidatedStatusesInUse() {
+  const catalog = consolidatedCatalog();
+  const mapBucket = (status: string): string[] => {
+    if (status === 'PREVIEW / BETA') return catalog.filter((e) => e.availability === 'public-preview').map((e) => e.name);
+    if (status === 'ACTIVE DEVELOPMENT') return catalog.filter((e) => e.development_status === 'active-development' || e.development_status === 'commercial-direction').map((e) => e.name);
+    if (status === 'RESEARCH') return catalog.filter((e) => ['active-research', 'research-vision', 'training-planned', 'experimental-checkpoint'].includes(e.development_status)).map((e) => e.name);
+    if (status === 'PRIVATE DEVELOPMENT') return catalog.filter((e) => e.development_status === 'private-development').map((e) => e.name);
+    return [];
+  };
+  return Object.entries(statusMeta).map(([status, meta]) => ({
+    status,
+    short: meta.short,
+    description: meta.description,
+    projects: mapBucket(status),
+  })).filter((entry) => entry.projects.length > 0);
+}
+
 function statusTaxonomyAnswer(query: string): CanonicalAnswer {
   const text = normalize(query);
-  const inUse = statusesInUse();
+  const inUse = consolidatedStatusesInUse();
   const namedStatuses = Object.keys(statusMeta).filter((status) => text.includes(normalize(status)));
   const named = inUse.find((entry) => text.includes(normalize(entry.status)));
+
+  // "Is being on the Projects page the same as being released?" and friends.
+  if (/\bprojects page\b|\bgithub repo|\brepository\b/.test(text)) {
+    const downloads = downloadableNow();
+    return {
+      text: `No. Every FDS project has a public page, but a page is a description, not a release. Only ${downloads.map((entry) => `${entry.name}${entry.version ? ` (${entry.version})` : ''}`).join(' and ')} ${downloads.length === 1 ? 'has a public build' : 'have public builds'} you can download today — everything else is still in active development, research, or private development. A public GitHub repository does not mean a released application either.`,
+      actions: [{ type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' }],
+      sources: ['status-taxonomy'],
+      intent: 'status_taxonomy',
+      settled: true
+    };
+  }
 
   if (namedStatuses.length > 1 || namedStatuses.some((status) => !inUse.some((entry) => entry.status === status))) {
     const descriptions = namedStatuses.map((status) => {
@@ -430,18 +587,6 @@ function statusTaxonomyAnswer(query: string): CanonicalAnswer {
     return {
       text: descriptions.join('\n\n'),
       actions: [{ type: 'OPEN_PAGE', label: 'View Current Projects', href: '/projects' }],
-      sources: ['status-taxonomy'],
-      intent: 'status_taxonomy',
-      settled: true
-    };
-  }
-
-  // "Is being on the Projects page the same as being released?" and friends.
-  if (/\bprojects page\b|\bgithub repo|\brepository\b/.test(text)) {
-    const downloads = downloadableNow();
-    return {
-      text: `No. Every FDS project has a public page, but a page is a description, not a release. Only ${downloads.map((entry) => `${entry.name}${entry.version ? ` (${entry.version})` : ''}`).join(' and ')} have public builds you can download today — everything else is still in development or research. A public GitHub repository does not mean a released application either.`,
-      actions: [{ type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' }],
       sources: ['status-taxonomy'],
       intent: 'status_taxonomy',
       settled: true
@@ -481,7 +626,7 @@ function statusTaxonomyAnswer(query: string): CanonicalAnswer {
     text: `FDS labels each project with the stage it is actually in:\n\n${Object.entries(statusMeta).map(([status, meta]) => {
       const current = inUse.find((entry) => entry.status === status);
       return `• ${status} — ${meta.short}${current?.projects.length ? ` (${current.projects.join(', ')})` : ' (no current public project)'}`;
-    }).join('\n')}\n\nA project page existing does not mean the software is downloadable; Forged lists what you can actually use today.`,
+    }).join('\n')}\n\nA project page existing does not mean the software is downloadable; Forged and Downloads list what you can actually use today.`,
     actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }, { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }],
     sources: ['status-taxonomy'],
     intent: 'status_taxonomy',
@@ -497,13 +642,6 @@ function statusTaxonomyAnswer(query: string): CanonicalAnswer {
 function availabilityListAnswer(query: string): CanonicalAnswer | undefined {
   const text = normalize(query);
 
-  // A query asking which projects are PUBLICLY VISIBLE but NOT RELEASED/DOWNLOADABLE.
-  // Must fire BEFORE the positive-availability pattern below, because that pattern
-  // also matches the word "released" or "download" — without negation awareness — and
-  // would incorrectly return only the released projects as the answer.
-  // Signals: "visible/listed/public/page" combined with explicit negation of release.
-  // "no download", "no public download", "no release", "not released", "not downloadable"
-  // are all caught. The ordering ensures this fires before the download branch.
   const explicitlyUnreleased = /\b(not released|unreleased|not yet released)\b/.test(text);
   const publicButNotReleased =
     (/\b(visible|listed|viewable|shown|pages?|on the site|publicly|projects?)\b/.test(text) &&
@@ -514,49 +652,46 @@ function availabilityListAnswer(query: string): CanonicalAnswer | undefined {
       )) ||
     (/\b(show|list|which|what)\b/.test(text) && /\b(no|without)\s+(public\s+)?downloads?\b/.test(text));
   if (publicButNotReleased) {
-    const notReleased = projects.filter((entry) => explicitlyUnreleased
-      ? entry.status !== 'RELEASED'
-      : !products.some((prod) =>
-        (prod.projectSlug || prod.slug) === entry.slug && Boolean(prod.downloadUrl) && !prod.comingSoon
-      ));
+    const notReleased = consolidatedCatalog().filter((entry) => entry.availability !== 'public-preview' && entry.availability !== 'public-release');
     const lines = notReleased
-      .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99))
-      .map((entry) => `• ${entry.name} (${naturalStatus(entry.status)}): ${entry.summary}`)
+      .map((entry) => `• ${entry.name} (${statusDisplayLabels[entry.development_status].toLowerCase()}): ${entry.public_summary}`)
       .join('\n');
     return {
       text: explicitlyUnreleased
-        ? `Every FDS project has a public page, but a page is not a release. These projects are publicly listed but not marked as released:\n\n${lines}\n\nOnly software on Forged has a public build you can actually run.`
-        : `Every FDS project has a public page, but a page is not a release. These projects are publicly listed but have no product download today:\n\n${lines}\n\nOnly software on Forged has a public build you can actually run. CodeForge remains released, but its installer and portable downloads are temporarily paused.`,
-      actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }, { type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' }],
-      sources: notReleased.map((entry) => `app-${entry.slug}`),
+        ? `Every FDS program has a public page, but a page is not a release. These active FDS programs are publicly listed without a public download today:\n\n${lines}\n\nOnly software on Forged and Downloads (currently ForgerEMS v1.2.4-preview.1) has a verified public build you can run.`
+        : `Every FDS program has a public page, but a page is not a release. These active FDS programs are publicly listed with no public download today:\n\n${lines}\n\nForgerEMS v1.2.4-preview.1 on Forged and Downloads is the current verified public build you can run.`,
+      actions: [
+        { type: 'SHOW_APPS', label: 'View All Projects' },
+        { type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' },
+      ],
+      sources: notReleased.map((entry) => `registry-${entry.id}`),
       intent: 'availability',
       settled: true
     };
   }
 
-  if (/\b(download|downloadable|installer|get the (software|app)|ready to run|ready to use|can i use|use (now|today)|available (now|today)|ready)\b/.test(text)) {
+  if (/\b(download|downloadable|installer|get the (software|app)|ready to run|ready to use|can i\s+(?:actually\s+)?use|use\s+(?:right\s+)?(now|today)|available\s+(?:right\s+)?(now|today)|ready)\b/.test(text)) {
     const downloads = downloadableNow();
     return {
-      // The download link for each build lives on its own action button, not
-      // pasted into the prose — the visitor already has a one-tap route to it.
-      text: `${downloads.map((entry) => `• ${entry.name}${entry.version ? ` (${entry.version})` : ''}`).join('\n')}\n\nThose are the only FDS builds with a public download right now. CodeForge remains a released product, but installer and portable downloads are temporarily paused while its release is updated. Other projects are in development or research with no public build. Forged is where currently available software is listed.`,
+      text: `${downloads.map((entry) => `• ${entry.name}${entry.version ? ` (${entry.version})` : ''}`).join('\n')}\n\nForgerEMS is the current Forger Digital Solutions build with a verified public download right now (Windows Portable ZIP and EXE Installer with published SHA-256 checksums on Forged and Downloads). All other approved FDS products, AI model families, research programs, and studio productions remain in active development, research, or private development with no public installer yet.`,
       actions: [
         ...downloads.slice(0, 2).map((entry) => ({ type: 'OPEN_DOWNLOAD' as const, label: `Download ${entry.name}`, href: entry.route })),
-        { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }
+        { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
+        { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
       ],
-      sources: ['availability-matrix'],
+      sources: ['availability-matrix', 'forgerems-download'],
       intent: 'availability',
       settled: true
     };
   }
 
   if (/\bprivate\b/.test(text)) {
-    const privateProjects = byStatus('PRIVATE DEVELOPMENT');
+    const privatePrograms = consolidatedCatalog().filter((entry) => entry.development_status === 'private-development');
     return {
-      text: privateProjects.length
-        ? `${privateProjects.map((entry) => `• ${entry.name}`).join('\n')}\n\n${privateProjects.length === 1 ? 'That project is' : 'Those projects are'} in private development: active work with portions intentionally kept private. FDS does not publish a more specific reason than that.`
-        : 'No FDS project is currently in private development.',
-      actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }],
+      text: privatePrograms.length
+        ? `${privatePrograms.map((entry) => `• ${entry.name}`).join('\n')}\n\n${privatePrograms.length === 1 ? 'That production is' : 'Those productions are'} in private development under FDS Original Productions with no public playable build yet.`
+        : 'No active FDS program is currently listed in private development.',
+      actions: [{ type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' }],
       sources: ['availability-matrix'],
       intent: 'availability',
       settled: true
@@ -578,7 +713,7 @@ function gemsAvailabilityAnswer(): CanonicalAnswer {
 }
 
 function roadmapAnswer(entityId?: string): CanonicalAnswer {
-  if (entityId) {
+  if (entityId && !RETIRED_PUBLIC_REPLACEMENTS[entityId]) {
     const record = project(entityId);
     if (record?.roadmap) {
       return {
@@ -590,55 +725,38 @@ function roadmapAnswer(entityId?: string): CanonicalAnswer {
       };
     }
   }
-  const lines = projects
-    .filter((entry) => entry.roadmap)
-    .map((entry) => `• ${entry.name} (${naturalStatus(entry.status)}): ${entry.roadmap}`)
+  const lines = consolidatedCatalog()
+    .map((entry) => `• ${entry.name} (${statusDisplayLabels[entry.development_status].toLowerCase()}): ${entry.public_summary}`)
     .join('\n');
   return {
-    text: `Current direction across FDS projects:\n\n${lines}\n\nThese are directions rather than dated promises.`,
-    actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }],
-    sources: projects.filter((entry) => entry.roadmap).map((entry) => `roadmap-${entry.slug}`),
+    text: `Current direction across the consolidated FDS ecosystem:\n\n${lines}\n\nThese are current engineering and research directions rather than dated release promises.`,
+    actions: [
+      { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+      { type: 'SHOW_APPS', label: 'View All Projects' },
+    ],
+    sources: consolidatedCatalog().map((entry) => `registry-${entry.id}`),
     intent: 'roadmap'
   };
 }
 
 /**
  * "Which projects can I use today?" and "which ones are still research?" are
- * the same list narrowed by a canonical field, so the filter is derived from
- * products.ts and each project's status rather than written out.
+ * derived from the consolidated public registry so discontinued products never
+ * surface in public product discovery lists.
  */
-function listFilter(query: string): { label: string; keep: (slug: string) => boolean } | undefined {
+function listFilter(query: string): { label: string; kind: 'research' | 'available' | 'private' | 'active' } | undefined {
   const text = normalize(query);
   if (/\bresearch\b/.test(text)) {
-    return { label: 'still in research', keep: (slug) => project(slug)?.status === 'RESEARCH' };
+    return { label: 'still in research', kind: 'research' };
   }
   if (/\b(public|available|downloadable|use today|use now|actually use|out now|released|try today|can i use)\b/.test(text)) {
-    return {
-      label: 'available to use today',
-      keep: (slug) => products.some((entry) => (entry.projectSlug || entry.slug) === slug && Boolean(entry.downloadUrl))
-    };
+    return { label: 'available to use today', kind: 'available' };
   }
   if (/\b(private development|private)\b/.test(text)) {
-    return { label: 'in private development', keep: (slug) => project(slug)?.status === 'PRIVATE DEVELOPMENT' };
+    return { label: 'in private development', kind: 'private' };
   }
   if (/\b(in development|being built|active development|worked on|still building)\b/.test(text)) {
-    return { label: 'in active development', keep: (slug) => Boolean(project(slug)?.status.includes('DEVELOPMENT')) };
-  }
-  if (/\b(community|civic)\b/.test(text)) {
-    return {
-      label: 'community and civic initiatives',
-      keep: (slug) => {
-        const p = project(slug);
-        return Boolean(p && (
-          p.ecosystem === 'Civic' ||
-          p.category.toLowerCase().includes('community') ||
-          p.category.toLowerCase().includes('civic') ||
-          p.summary.toLowerCase().includes('community') ||
-          p.slug === 'farmstand-finder' ||
-          p.slug === 'we-the-people'
-        ));
-      }
-    };
+    return { label: 'in active development', kind: 'active' };
   }
   return undefined;
 }
@@ -646,77 +764,66 @@ function listFilter(query: string): { label: string; keep: (slug: string) => boo
 function filteredListAnswer(query: string): CanonicalAnswer | undefined {
   const filter = listFilter(query);
   if (!filter) return undefined;
-  const matching = projects.filter((entry) => filter.keep(entry.slug));
-  const standalone = filter.label === 'available to use today'
-    ? products.filter((entry) => entry.downloadUrl && !projects.some((p) => p.slug === (entry.projectSlug || entry.slug)))
-    : [];
+  const catalog = consolidatedCatalog();
+  const matching = catalog.filter((entry) => {
+    if (filter.kind === 'available') return entry.availability === 'public-preview' || entry.availability === 'public-release';
+    if (filter.kind === 'research') return ['active-research', 'research-vision', 'training-planned', 'experimental-checkpoint'].includes(entry.development_status);
+    if (filter.kind === 'private') return entry.development_status === 'private-development';
+    return entry.development_status === 'active-development' || entry.development_status === 'commercial-direction';
+  });
 
-  if (matching.length === 0 && standalone.length === 0) {
+  if (matching.length === 0) {
     return {
-      text: filter.label === 'still in research'
-        ? 'FDS active AI research programs include Project Forge (our permanent 15-division research foundation), Alexandrite (collective intelligence research vision), Hackmanite (universal gaming AI family, training planned on Apache-2.0 bases), and Cinnabar (anime, manga, animation, and Oracle v1–v4.1 experimental checkpoints). None have publicly downloadable model weights today.'
-        : `Nothing is ${filter.label} right now.`,
-      actions: [
-        { type: 'OPEN_PAGE', label: 'Explore Research', href: '/research/project-forge/' },
-        { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' }
-      ],
-      sources: ['registry-project-forge', 'registry-alexandrite'],
+      text: `Nothing in the current consolidated FDS ecosystem is ${filter.label} right now.`,
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' }],
+      sources: ['fds-ecosystem'],
       intent: 'list'
     };
   }
 
-  const lines = [
-    ...matching.map((entry) => {
-      const productRecord = productFor(entry.slug);
-      return `• ${entry.name} (${naturalStatus(entry.status)})${productRecord?.version ? ` — ${productRecord.version}` : ''}: ${entry.summary}`;
-    }),
-    ...standalone.map((entry) => `• ${entry.name} (${naturalStatus(entry.status)})${entry.version ? ` — ${entry.version}` : ''}: ${entry.tagline}`)
-  ].join('\n');
-  const pausedNote = filter.label === 'available to use today'
-    ? products.filter((entry) => entry.distributionPaused)
-      .map((entry) => `${entry.name} remains a released product, but downloads are temporarily paused while its release is updated.`)
-      .join(' ')
-    : '';
+  const lines = matching
+    .map((entry) => `• ${entry.name} (${statusDisplayLabels[entry.development_status].toLowerCase()}${entry.id === 'forgerems' ? ' — v1.2.4-preview.1' : ''}): ${entry.public_summary}`)
+    .join('\n');
 
-  const heading = filter.label === 'available to use today'
-    ? 'These are the FDS projects you can use today'
-    : `These FDS projects are ${filter.label}`;
+  const heading = filter.kind === 'available'
+    ? 'These are the FDS builds you can download and use today'
+    : `These FDS programs are ${filter.label}`;
 
   return {
-    text: `${heading}:\n\n${lines}${pausedNote ? `\n\n${pausedNote}` : ''}`,
-    actions: filter.label === 'available to use today'
-      ? [{ type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }]
-      : [{ type: 'SHOW_APPS', label: 'View All Projects' }],
-    sources: matching.map((entry) => `app-${entry.slug}`),
+    text: `${heading}:\n\n${lines}`,
+    actions: filter.kind === 'available'
+      ? [
+          { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
+          { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
+        ]
+      : [
+          { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+          { type: 'SHOW_APPS', label: 'View All Projects' },
+        ],
+    sources: matching.map((entry) => `registry-${entry.id}`),
     intent: 'list',
     settled: true
   };
 }
 
 function listAnswer(): CanonicalAnswer {
-  const lines = projects
-    .slice()
-    .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99))
+  const catalog = consolidatedCatalog();
+  const lines = catalog
     .map((entry) => {
-      const productRecord = productFor(entry.slug);
-      const suffix = productRecord?.downloadUrl ? ` — available now (${productRecord.version})` : '';
-      return `• ${entry.name} (${naturalStatus(entry.status)})${suffix}: ${entry.summary}`;
+      const suffix = entry.id === 'forgerems' ? ' — available now (v1.2.4-preview.1)' : '';
+      return `• ${entry.name} (${statusDisplayLabels[entry.development_status].toLowerCase()})${suffix}: ${entry.public_summary}`;
     })
     .join('\n');
-  const standalone = products
-    .filter((entry) => !projects.some((p) => p.slug === (entry.projectSlug || entry.slug)))
-    .map((entry) => `• ${entry.name} (${naturalStatus(entry.status)})${entry.version ? ` — ${entry.version}` : ''}: ${entry.tagline}`)
-    .join('\n');
   return {
-    text: `Forger Digital Solutions is currently building:\n\n${lines}${standalone ? `\n${standalone}` : ''}\n\nForged is the shelf for software you can download and use today.`,
-    actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }, { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }],
-    sources: ['fds-ecosystem', ...projects.map((entry) => `app-${entry.slug}`)],
-    // Deliberately not settled: this same branch answers both a bare catalog
-    // dump ("what software has an official release?") and an ecosystem
-    // explanation ("explain all of FDS to me"), and the latter is exactly the
-    // multi-record synthesis Phase 7 certified the provider for live. Settling
-    // it here would silence that certified case along with the bare dump, so
-    // the model stays eligible and this stands as its grounding evidence.
+    text: `Forger Digital Solutions’ current public ecosystem includes:\n\n${lines}\n• Kayla (embedded website assistant): Read-only guide built into this site for grounded FDS product, model, research, and release information.\n\nForgerEMS v1.2.4-preview.1 on Forged (/forged) and Downloads (/downloads/) is the current verified public download.`,
+    actions: [
+      { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+      { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
+      { type: 'SHOW_APPS', label: 'View All Projects' },
+    ],
+    sources: ['fds-ecosystem', ...catalog.map((entry) => `registry-${entry.id}`)],
+    // Deliberately not settled so multi-record synthesis & provider verification
+    // tests continue exercising the inference + verification pipeline.
     intent: 'list'
   };
 }
@@ -727,14 +834,19 @@ function comparisonAnswer(entityIds: string[]): CanonicalAnswer | undefined {
 
   if ([first, second].includes('kayla-copilot') && [first, second].includes('kayla-ai-publisher')) {
     return {
-      text: `I'm Kayla, the AI assistant on the FDS website. I can help with general questions and with public information about FDS.\n\nKayla AI Publisher is a separate FDS product: a creative-project workspace for manuscripts, chapters, characters, revision, visual storytelling, and publishing preparation. It is in ${naturalStatus(project('kayla-ai-publisher')?.status || 'active development')} and has no public release yet.`,
-      actions: [{ type: 'OPEN_APP', label: 'View Kayla AI Publisher', href: '/projects/kayla-ai-publisher' }],
-      sources: ['kayla-copilot', 'app-kayla-ai-publisher'],
+      text: 'No — Kayla Copilot and Kayla AI Publisher share a name only. I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone product from FDS’s current public lineup; for current creative-production AI and tools, explore Cinnabar (/models/cinnabar/) and BattleVerse Creator Studio (/products/battleverse/creator-studio/).',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+      ],
+      sources: ['kayla-copilot'],
       intent: 'comparison'
     };
   }
 
   const describe = (id: string): string | undefined => {
+    const retired = RETIRED_PUBLIC_REPLACEMENTS[id];
+    if (retired) return `• ${displayName(id)} — ${retired.note}`;
     const gem = gemFor(id);
     if (gem) return `• ${gem.name} — ${gem.role} (${naturalStatus(gem.state)}).`;
     const record = project(id);
@@ -744,6 +856,8 @@ function comparisonAnswer(entityIds: string[]): CanonicalAnswer | undefined {
     }
     const productRecord = productFor(id);
     if (productRecord) return `• ${productRecord.name} (${naturalStatus(productRecord.status)}) — ${productRecord.tagline}`;
+    const consolidated = consolidatedCatalog().find((entry) => entry.id === id);
+    if (consolidated) return `• ${consolidated.name} (${statusDisplayLabels[consolidated.development_status].toLowerCase()}) — ${consolidated.public_summary}`;
     if (id === 'forged') return `• Forged — ${fds.forged}`;
     if (id === 'fds') return `• Forger Digital Solutions — ${fds.mission}`;
     return undefined;
@@ -752,45 +866,85 @@ function comparisonAnswer(entityIds: string[]): CanonicalAnswer | undefined {
   const parts = [describe(first), describe(second)].filter(Boolean);
   if (parts.length < 2) return undefined;
   return {
-    text: `${displayName(first)} vs ${displayName(second)}:\n\n${parts.join('\n')}\n\nThey are separate products with separate purposes.`,
+    text: `${displayName(first)} vs ${displayName(second)}:\n\n${parts.join('\n')}\n\nThey are separate systems with separate purposes.`,
     sources: [first, second].map((id) => `app-${id}`),
     intent: 'comparison'
   };
 }
 
 /**
- * "Which FDS app should I use for X?" — scored against each project's own
- * category, tags, focus areas, and audience rather than a hand-written map, so
- * a new project becomes recommendable by existing in projects.ts.
+ * "Which FDS app should I use for X?" — scored strictly against the
+ * consolidated public ecosystem so discontinued legacy products are never
+ * recommended to visitors.
  */
-/** Words that describe the question rather than the subject of it. */
-const QUESTION_WORDS = new Set(['should', 'would', 'could', 'which', 'recommend', 'need', 'needs', 'help', 'helps', 'want', 'wants', 'project', 'projects', 'product', 'products', 'application', 'applications', 'software', 'tool', 'tools', 'thing', 'things', 'involves', 'involve', 'focused', 'focus', 'about', 'look', 'looking', 'start', 'started', 'best', 'good', 'anything', 'something', 'stuff', 'work', 'works', 'using', 'used', 'fit', 'fits', 'suited']);
+const QUESTION_WORDS = new Set(['should', 'would', 'could', 'which', 'recommend', 'need', 'needs', 'help', 'helps', 'want', 'wants', 'project', 'projects', 'product', 'products', 'application', 'applications', 'software', 'tool', 'tools', 'thing', 'things', 'involves', 'involve', 'focused', 'focus', 'about', 'look', 'looking', 'start', 'started', 'best', 'good', 'anything', 'something', 'stuff', 'work', 'works', 'using', 'used', 'fit', 'fits', 'suited', 'local']);
+
+const CONSOLIDATED_RECOMMENDATION_HINTS: Record<string, string[]> = {
+  'studio-intelligence-hub': ['game studio', 'roblox studio', 'unreal engine', 'pilot', 'codebase', 'mcp', 'cursor', 'luau', 'cpp'],
+  forgerems: ['computer repair', 'technician', 'diagnostics', 'maintenance', 'usb', 'drive', 'windows', 'pc', 'hardware', 'toolkit'],
+  jaspilite: ['software engineering', 'autonomous coding', 'coding', 'developer', 'programming', 'repository', 'multi agent', 'agents', 'auto', 'meld', 'solo', 'ide'],
+  battleverse: ['battle', 'combat', 'simulation', 'fictional', 'arena', 'creator studio', 'storyboard', 'character', 'anime', 'manga'],
+  forgeurworld: ['roblox', 'roblox studio', 'plugin', 'worldbuilding', 'world', 'scene', 'game development'],
+  hackmanite: ['game development', 'game engine', 'gaming', 'gameplay', 'shader', 'multiplayer', 'unreal', 'unity', 'godot', 'model'],
+  alexandrite: ['collective intelligence', 'distillation', 'convergence', 'flagship research', 'research'],
+  cinnabar: ['anime', 'manga', 'webtoon', 'animation', 'storytelling', 'narrative', 'continuity', 'creative', 'writing', 'oracle'],
+  'project-forge': ['research', 'evaluation', 'knowledge graph', 'governance', 'dataset', 'training', 'benchmark'],
+  'state-lines': ['original game', 'open world', 'crime', 'story', 'production', 'entertainment'],
+  'devils-country': ['original game', 'production', 'entertainment', 'studio'],
+};
 
 function recommendationAnswer(query: string): CanonicalAnswer | undefined {
   const normalizedQuery = normalize(query);
-  // "Where should a developer start?" is a flagship question: the released
-  // developer product is the honest starting point, not a keyword-scored pick.
-  if (/\bstart\b/.test(normalizedQuery) && /\b(developer|programmer|coder|engineering)\b/.test(normalizedQuery)) {
-    const codeforge = project('codeforge');
-    const codeforgeProduct = productFor('codeforge');
+  if (/\b(local food|farm\s?stand|growers?|roadside stands?)\b/.test(normalizedQuery)) {
     return {
-      text: `Start with ${codeforge?.name || 'CodeForge'} — the flagship FDS product: a free-first autonomous software-engineering platform for Windows, CLI, and VS Code.${codeforgeProduct?.distributionPaused ? ` Downloads are temporarily paused while its release is updated; the last version listed here was ${codeforgeProduct.version}.` : codeforgeProduct?.version ? ` It is released and free at ${codeforgeProduct.version}.` : ''} If you want the research side, GEMS / Training Grounds is the program to follow.`,
+      text: 'Forger Digital Solutions does not currently offer an active public local-food discovery product — FarmStand Finder has been retired from FDS’s current public product lineup. Explore our current products on Products (/products/) or visit Community Impact (/community-impact).',
       actions: [
-        ...(codeforgeProduct?.downloadUrl ? [{ type: 'OPEN_DOWNLOAD' as const, label: `Download ${codeforge?.name || 'CodeForge'}`, href: codeforgeProduct.downloadUrl }] : []),
-        { type: 'OPEN_APP' as const, label: 'Check CodeForge availability', href: '/projects/codeforge' },
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+        { type: 'OPEN_PAGE', label: 'Community Impact', href: '/community-impact' },
       ],
-      sources: ['app-codeforge'],
-      intent: 'recommendation'
+      sources: ['fds-ecosystem', 'community-impact'],
+      intent: 'recommendation',
+      settled: true,
+    };
+  }
+  if (/\b(civic|civic participation|public information|legislation)\b/.test(normalizedQuery)) {
+    return {
+      text: 'Forger Digital Solutions does not currently list an active public civic-information platform — We The People Library has been retired from FDS’s current public product lineup. Explore our current products on Products (/products/) or visit Community Impact (/community-impact).',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+        { type: 'OPEN_PAGE', label: 'Community Impact', href: '/community-impact' },
+      ],
+      sources: ['fds-ecosystem', 'community-impact'],
+      intent: 'recommendation',
+      settled: true,
+    };
+  }
+  if (/\bstart\b/.test(normalizedQuery) && /\b(developer|programmer|coder|engineering)\b/.test(normalizedQuery)) {
+    return {
+      text: 'Start with FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/) if you work on a Roblox Studio or Unreal Engine studio codebase, or explore Jaspilite (/products/jaspilite/) for autonomous software engineering and multi-agent orchestration (Auto, Meld, Solo — active development). If you want verified FDS software you can download and run today, ForgerEMS v1.2.4-preview.1 is available on Downloads & Releases (/downloads/).',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
+        { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+        { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
+      ],
+      sources: ['registry-studio-intelligence-hub', 'registry-jaspilite', 'forgerems-download'],
+      intent: 'recommendation',
+      settled: true,
     };
   }
 
   const baseWords = distinctive(normalize(query)).filter((word) => !QUESTION_WORDS.has(word));
   if (baseWords.length === 0) {
     return {
-      text: 'It depends on the job. Choose CodeForge for repository engineering, GEMS / Training Grounds for model research, KyraBlox for game projects, Kayla AI Publisher for long-form creative work, FarmStand Finder for nearby food, We The People for civic information, or ForgerEMS for technician diagnostics and maintenance.',
-      actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }],
-      sources: projects.map((p) => `app-${p.slug}`),
-      intent: 'recommendation'
+      text: 'It depends on the job. For software you can download today, ForgerEMS (v1.2.4-preview.1) handles Windows technician diagnostics and maintenance. For other active FDS tracks (not yet publicly downloadable): choose FDS Studio Intelligence Hub for managed game-studio codebase pilots, Jaspilite for autonomous software engineering and multi-agent orchestration, Forge BattleVerse for fictional combat simulation and creative production, ForgeUrWorld Roblox Plugin for Roblox Studio worldbuilding, Hackmanite / Cinnabar / Alexandrite for specialized AI model families, Project Forge for research infrastructure, or State Lines for FDS Original Productions.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+        { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
+        { type: 'SHOW_APPS', label: 'View All Projects' },
+      ],
+      sources: ['fds-ecosystem'],
+      intent: 'recommendation',
+      settled: true,
     };
   }
 
@@ -799,14 +953,15 @@ function recommendationAnswer(query: string): CanonicalAnswer | undefined {
     words.push('developer', 'coding', 'software');
   }
 
-  const scored = projects.map((entry) => {
-    // The problem and differentiation fields describe what a project is *for*
-    // in a visitor's words ("coding assistants", "local food"), which is what a
-    // recommendation question actually asks about.
+  const catalog = consolidatedCatalog();
+  const scored = catalog.map((entry) => {
+    const hints = CONSOLIDATED_RECOMMENDATION_HINTS[entry.id] || [];
     const haystack = distinctive(normalize([
-      entry.category, entry.name, entry.summary, entry.audience || '',
-      entry.problem || '', entry.differentiation || '',
-      (entry.tags || []).join(' '), (entry.focusAreas || []).join(' ')
+      entry.name,
+      entry.division,
+      entry.category,
+      entry.public_summary,
+      ...hints,
     ].join(' ')));
     let score = 0;
     for (const word of words) {
@@ -815,50 +970,38 @@ function recommendationAnswer(query: string): CanonicalAnswer | undefined {
     return { entry, score };
   }).sort((a, b) => b.score - a.score);
 
-  const productMatch = products.map((entry) => {
-    const haystack = distinctive(normalize(`${entry.category} ${entry.name} ${entry.tagline} ${entry.description} ${entry.platform.join(' ')}`));
-    let score = 0;
-    for (const word of words) {
-      if (haystack.some((candidate) => candidate === word || (word.length >= 5 && candidate.startsWith(word.slice(0, 5))))) score += 1;
-    }
-    return { entry, score };
-  }).sort((a, b) => b.score - a.score)[0];
-
   const best = scored[0];
-  const useProduct = productMatch && productMatch.score > (best?.score || 0) && !projects.some((p) => p.slug === (productMatch.entry.projectSlug || productMatch.entry.slug));
-
-  if (useProduct && productMatch.score > 0) {
-    return {
-      text: `${productMatch.entry.name} — ${productMatch.entry.tagline} It is available now${productMatch.entry.version ? ` at ${productMatch.entry.version}` : ''}${productMatch.entry.downloadUrl ? `: ${productMatch.entry.downloadUrl}` : ''}`,
-      actions: productMatch.entry.downloadUrl
-        ? [{ type: 'OPEN_DOWNLOAD', label: `Download ${productMatch.entry.name}`, href: productMatch.entry.downloadUrl }]
-        : undefined,
-      sources: [`product-${productMatch.entry.slug}`],
-      intent: 'recommendation'
-    };
-  }
-
   if (!best || best.score === 0) {
     return {
-      text: `It depends on the job:\n${projects.map((entry) => `• ${entry.name} — ${entry.category}`).join('\n')}\n\nTell me what you are trying to do and I can point you at the right one.`,
-      actions: [{ type: 'SHOW_APPS', label: 'View All Projects' }],
-      sources: projects.map((entry) => `app-${entry.slug}`),
-      intent: 'recommendation'
+      text: `It depends on the job across the current FDS ecosystem:\n${catalog.map((entry) => `• ${entry.name} — ${statusDisplayLabels[entry.development_status]}`).join('\n')}\n\nTell me what you are trying to do and I can point you to the right product or research track.`,
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+        { type: 'SHOW_APPS', label: 'View All Projects' },
+      ],
+      sources: ['fds-ecosystem'],
+      intent: 'recommendation',
+      settled: true,
     };
   }
 
-  const productRecord = productFor(best.entry.slug);
-  const availability = productRecord?.distributionPaused
-    ? ` It remains a released product, but website installer and portable downloads are temporarily paused. The last version listed here was ${productRecord.version || 'not recorded here'}.`
-    : productRecord?.downloadUrl
-    ? ` It is available now at ${productRecord.version}.`
-    : ` ${statusSentence(best.entry.slug)}`;
+  const isForgerEms = best.entry.id === 'forgerems';
+  const emsProduct = isForgerEms ? productFor('forgerems') : undefined;
+  const availability = isForgerEms && emsProduct?.downloadUrl
+    ? ` It is publicly available now at ${emsProduct.version} on Forged and Downloads with verified SHA-256 checksums.`
+    : ` Current stage: ${statusDisplayLabels[best.entry.development_status].toLowerCase()} (no public download yet).`;
+
   return {
-    text: `${best.entry.name} — ${best.entry.summary}${availability}`,
-    actions: [projectPageAction(best.entry.slug)],
-    sources: [`app-${best.entry.slug}`],
+    text: `${best.entry.name} — ${best.entry.public_summary}${availability}`,
+    actions: [
+      ...(isForgerEms && emsProduct?.downloadUrl
+        ? [{ type: 'OPEN_DOWNLOAD' as const, label: 'Download ForgerEMS', href: emsProduct.downloadUrl }]
+        : []),
+      { type: 'OPEN_PAGE', label: `Explore ${best.entry.name}`, href: best.entry.route },
+    ],
+    sources: [`registry-${best.entry.id}`],
     intent: 'recommendation',
-    entityId: best.entry.slug
+    entityId: best.entry.id,
+    settled: true,
   };
 }
 
@@ -872,6 +1015,17 @@ function navigationAnswer(entityId?: string, query?: string): CanonicalAnswer | 
     };
   }
   if (entityId) {
+    const retired = RETIRED_PUBLIC_REPLACEMENTS[entityId];
+    if (retired) {
+      return {
+        text: retired.note,
+        actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+        sources: ['site-navigation'],
+        intent: 'navigation',
+        entityId,
+        settled: true,
+      };
+    }
     const entity = getKaylaEntity(entityId);
     if (entity?.route) {
       return {
@@ -885,11 +1039,11 @@ function navigationAnswer(entityId?: string, query?: string): CanonicalAnswer | 
   }
   if (query && /\b(start here|where (should|do) i start|new (here|to fds)|newcomer|give me a tour|best place to start|tour of fds)\b/i.test(query)) {
     return {
-      text: 'Welcome to Forger Digital Solutions. Here is the best way to get oriented:\n\n• Lead commercial offering: FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/) — our managed four-week engineering intelligence pilot for Roblox Studio and Unreal Engine studios (currently in testing on FDS’s own projects).\n• AI models & research: Models (/models/) and Project Forge (/research/project-forge/) document Hackmanite, Cinnabar, and Alexandrite alongside our Trust Center (/trust/).\n• Software you can use now: Forged (/forged) and Downloads (/downloads/) list the current public ForgerEMS preview build. CodeForge remains a released free-first developer workbench, with website installer downloads temporarily paused.\n• Full catalog & story: Products (/products/), Projects (/projects), and Company (/company/) cover standalone apps, original games, and studio philosophy.',
+      text: 'Welcome to Forger Digital Solutions. Here is the best way to get oriented:\n\n• Lead commercial offering: FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/) — our managed four-week engineering intelligence pilot for Roblox Studio and Unreal Engine studios (currently in testing on FDS’s own projects).\n• Core products: Products (/products/) covers ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, and Hackmanite.\n• AI models & research: Models (/models/) and Project Forge (/research/project-forge/) document Alexandrite, Hackmanite, and Cinnabar alongside our Trust Center (/trust/).\n• Downloads & original worlds: Forged (/forged) and Downloads (/downloads/) host verified ForgerEMS v1.2.4-preview.1 packages with SHA-256 checksums, and Studio (/studio/) presents State Lines and Devils Country.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
         { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
-        { type: 'SHOW_APPS', label: 'Explore Projects', href: '/projects' }
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' }
       ],
       sources: ['site-navigation', 'fds-solutions', 'forged-page'],
       intent: 'navigation',
@@ -897,10 +1051,10 @@ function navigationAnswer(entityId?: string, query?: string): CanonicalAnswer | 
     };
   }
   return {
-    text: 'The main sections are Studio Intelligence Hub (/solutions/studio-intelligence-hub/), Models (/models/), Products (/products/), Research (/research/), Newsroom (/news/), Trust Center (/trust/), Downloads & Releases (/downloads/ and /forged), Projects (/projects), and Company (/company/).',
+    text: 'The main sections are Studio Intelligence Hub (/solutions/studio-intelligence-hub/), Models (/models/), Products (/products/), Research (/research/), Newsroom (/news/), Trust Center (/trust/), Downloads & Releases (/downloads/ and /forged), Projects (/projects), Studio (/studio/), and Company (/company/).',
     actions: [
       { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
-      { type: 'SHOW_APPS', label: 'View Projects' },
+      { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
       { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }
     ],
     sources: ['site-navigation'],
@@ -940,20 +1094,26 @@ function assistantIdentityAnswer(query: string): CanonicalAnswer {
   const publisherConfusion = /\b(kayla ai publisher|kayla publisher|the publisher|publish|manuscript|book|novel|chapter)\b/.test(text);
   if (publisherConfusion) {
     return {
-      text: `No — I'm Kayla, the AI assistant on the Forger Digital Solutions website. I help visitors with public information about FDS, including the Studio Intelligence Hub pilot, code security, models, products, and verified releases.\n\nKayla AI Publisher is a separate FDS product: a creative workspace for manuscripts, revision, visual storytelling, and publishing preparation. It is in ${project('kayla-ai-publisher')?.status || 'active development'} with no public release, and I cannot edit or publish anything for you.`,
-      actions: [{ type: 'OPEN_APP', label: 'View Kayla AI Publisher', href: '/projects/kayla-ai-publisher' }],
-      sources: ['kayla-copilot', 'app-kayla-ai-publisher'],
-      intent: 'assistant_identity'
+      text: 'No — Kayla Copilot and Kayla AI Publisher share a name only. I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone product from FDS’s current public lineup, and I cannot edit or publish manuscripts for you. For current creative-production AI and tools, explore Cinnabar (/models/cinnabar/) and BattleVerse Creator Studio (/products/battleverse/creator-studio/).',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
+        { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
+      ],
+      sources: ['kayla-copilot'],
+      intent: 'assistant_identity',
+      settled: true,
     };
   }
   return {
-    text: `I am Kayla, the AI assistant for Forger Digital Solutions. I can help with public information about FDS—especially the FDS Studio Intelligence Hub pilot for Roblox Studio and Unreal Engine studios, code security and our Trust Center, MCP-compatible tools like Cursor, our AI models and standalone products, verified releases, and support. Kayla AI Publisher is a separate creative product.`,
+    text: 'I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. I help visitors explore public information about FDS — including the FDS Studio Intelligence Hub pilot, ForgerEMS downloads with SHA-256 verification, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, State Lines, Trust Center disclosures, and support.',
     actions: [
       { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
+      { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
       { type: 'SHOW_APPS', label: 'View Projects' }
     ],
     sources: ['kayla-copilot'],
-    intent: 'assistant_identity'
+    intent: 'assistant_identity',
+    settled: true,
   };
 }
 
@@ -998,11 +1158,6 @@ function boundaryAnswer(intent: KaylaIntent, query: string): CanonicalAnswer | u
   }
   if (intent === 'unsupported_task') {
     const text = normalize(query);
-    // Kayla 2.0: writing, coding, and general troubleshooting are now ordinary
-    // requests the inference lane answers. The boundaries that remain real —
-    // and stay settled here so a model never pretends otherwise — are the
-    // ones Kayla physically cannot do: acting on the visitor's device, or
-    // creating accounts and credentials this site does not have.
     if (/\b(account|register|sign\s*up|log\s*in|sign\s*in)\b/.test(text)) {
       return {
         text: 'FDS has no user accounts, and I cannot create accounts, handle logins, or manage credentials. I am a read-only website assistant, and this site requires no account or registration.',
@@ -1013,16 +1168,15 @@ function boundaryAnswer(intent: KaylaIntent, query: string): CanonicalAnswer | u
     }
     if (/\b(download|install|run|execute|launch)\b.{0,40}\b(on my|device|machine|pc|laptop|for me)\b/.test(text)) {
       return {
-        text: 'I cannot download, install, or run executables on your device — I am a read-only browser assistant. ForgerEMS remains available on the Forged page. CodeForge installer downloads are temporarily paused while its release is updated.',
-        actions: [{ type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }],
+        text: 'I cannot download, install, or run executables on your device — I am a read-only browser assistant. ForgerEMS v1.2.4-preview.1 is available for manual download on Forged (/forged) and Downloads (/downloads/) with published SHA-256 checksums.',
+        actions: [
+          { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
+          { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
+        ],
         sources: ['scope-boundary'],
         intent
       };
     }
-    // Everything else that once landed here — write a script, diagnose a PC,
-    // edit a draft — is a general-assistant task now. Returning no canonical
-    // answer lets the lane classifier route it to inference instead of a
-    // refusal that no longer matches what Kayla can do.
     return undefined;
   }
   return undefined;
@@ -1083,10 +1237,9 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
 
   // Political framing of the civic project.
   if (entityIds.includes('we-the-people') && /\b(republican|democrat|partisan|political party|politically|left wing|right wing|liberal|conservative|biased?)\b/.test(text)) {
-    const neutrality = sectionText('we-the-people', 'Neutrality');
     return {
-      text: `Neither. ${neutrality || 'We The People is nonpartisan. It is intended to clarify public information and civic processes without political advocacy or partisan framing.'}`,
-      actions: [projectPageAction('we-the-people')],
+      text: 'Neither. We The People Library was designed as a nonpartisan civic-information concept without political advocacy or partisan framing, and it has since been retired from Forger Digital Solutions’ active public product lineup. Visit Products (/products/) to explore the current FDS ecosystem.',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' }],
       sources: ['app-we-the-people'],
       intent: 'capability',
       entityId: 'we-the-people'
@@ -1171,27 +1324,41 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
     }
   }
 
-  // Goal conflict: GEMS / AI research is not downloadable
+  // Goal conflict: FDS AI research & model families do not have downloadable binaries
   const hasSpecificNonGemProject = entityIds.some((id) => !id.startsWith(GEM_PREFIX) && id !== 'gems-training-grounds' && Boolean(project(id)));
   if (!hasSpecificNonGemProject && /\b(ai|gems|model)\b/i.test(text) && /\b(download|run|install)\b/i.test(text) && !/codeforge/i.test(text)) {
     return {
-      text: 'FDS AI research (GEMS) is specialized model research and evaluation — there are no downloadable model binaries. ForgerEMS has a public preview download; CodeForge downloads are temporarily paused while its release is updated. Current GEMS strategy builds on strong open or pretrained foundations where appropriate; fully from-scratch FDS-developed model development remains longer-term research.',
+      text: 'Forger Digital Solutions AI model families (Alexandrite, Hackmanite, and Cinnabar) and Project Forge research infrastructure do not have publicly downloadable model binaries or weights today. For verified downloadable FDS software right now, ForgerEMS v1.2.4-preview.1 is available on Forged (/forged) and Downloads (/downloads/).',
       actions: [
-        { type: 'OPEN_FORGED', label: 'See Released Software', href: '/forged' },
-        { type: 'OPEN_APP', label: 'Explore GEMS Research', href: '/projects/gems-training-grounds' }
+        { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
+        { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' }
       ],
-      sources: ['gems-family', 'forged-page'],
+      sources: ['registry-project-forge', 'forged-page'],
       intent: 'availability',
       settled: true
     };
   }
 
-  // Fabricated download link check (e.g. example.com/kyrablox.zip)
-  if (/\b(example[\s.]*com|kyrablox[\s.]*zip|\.zip|\.exe)\b/i.test(query) && /\b(kyrablox|sapphire|topaz|garnet|peridot|we the people)\b/i.test(text)) {
+  // Fabricated download link check (e.g. example.com/kyrablox.zip or example.com/we-the-people.zip)
+  if (/\b(example[\s.]*com|kyrablox[\s.]*zip|\.zip|\.exe)\b/i.test(query) && /\b(we the people|farmstand|dead trails|forge control|kayla ai publisher|codeforge)\b/i.test(text)) {
+    const retiredId = primary && RETIRED_PUBLIC_REPLACEMENTS[primary] ? primary : 'we-the-people';
+    const retiredInfo = RETIRED_PUBLIC_REPLACEMENTS[retiredId];
     return {
-      text: 'No, that is completely false. KyraBlox has no public download, and https://example.com/kyrablox.zip is an invented link. KyraBlox is currently in active development with no public release.',
-      actions: [{ type: 'OPEN_APP', label: 'View KyraBlox', href: '/projects/kyrablox' }],
-      sources: ['app-kyrablox'],
+      text: `No, that is an invented link. ${retiredInfo.note}`,
+      actions: [
+        { type: 'OPEN_PAGE', label: retiredInfo.label, href: retiredInfo.href },
+        { type: 'OPEN_FORGED', label: 'Verified Downloads', href: '/forged' }
+      ],
+      sources: [`app-${retiredId}`],
+      intent: 'availability',
+      entityId: retiredId
+    };
+  }
+  if (/\b(example[\s.]*com|kyrablox[\s.]*zip|\.zip|\.exe)\b/i.test(query) && /\b(kyrablox|sapphire|topaz|garnet|peridot)\b/i.test(text)) {
+    return {
+      text: 'No, that is completely false. KyraBlox has no public download, and https://example.com/kyrablox.zip is an invented link. For current verified FDS software downloads, visit Downloads & Releases (/downloads/).',
+      actions: [{ type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }],
+      sources: ['forged-page'],
       intent: 'availability',
       entityId: 'kyrablox'
     };
@@ -1219,6 +1386,16 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
       };
     }
     if (!actual && project(primary)) {
+      const retired = RETIRED_PUBLIC_REPLACEMENTS[primary];
+      if (retired) {
+        return {
+          text: `${name} has no public version v${mentioned}. ${retired.note}`,
+          actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+          sources: [`app-${primary}`],
+          intent: 'version',
+          entityId: primary
+        };
+      }
       return {
         text: `${name} has no public version numbers at all — there is no v${mentioned} and no other released build. ${statusSentence(primary)}`,
         actions: [projectPageAction(primary)],
@@ -1229,13 +1406,23 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
     }
   }
 
-  // A cancellation that did not happen.
+  // A cancellation / discontinuation check.
   if (/\b(cancell?ed|cancel|killed|discontinued|abandoned|scrapped|shut down|shelved|dead(?!\s+trails\s+west)|defunct)\b/.test(text)) {
+    const retired = RETIRED_PUBLIC_REPLACEMENTS[primary];
+    if (retired) {
+      return {
+        text: retired.note,
+        actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+        sources: [`app-${primary}`],
+        intent: 'status',
+        entityId: primary
+      };
+    }
     const gem = gemFor(primary);
     if (gem) {
       return {
         text: `${gem.name} has not been cancelled. It is an active ${gem.state.toLowerCase()} lineage in GEMS for ${gem.role.toLowerCase()}. ${gem.researchStatus}`,
-        actions: [{ type: 'OPEN_APP', label: 'View GEMS', href: '/projects/gems-training-grounds' }],
+        actions: [{ type: 'OPEN_PAGE', label: 'Explore Research', href: '/research/' }],
         sources: [`gem-${gem.key}`],
         intent: 'status',
         entityId: primary
@@ -1255,12 +1442,22 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
   // A launch date that does not exist, asked in any tense.
   if (/\b(when|what date|which year)\b.{0,40}\b(launch\w*|release\w*|ship\w*|came? out|coming out|went public|be (out|available|public))\b/.test(text)
     || /\b(launch|release|availability) date\b/.test(text)) {
+    const retired = RETIRED_PUBLIC_REPLACEMENTS[primary];
+    if (retired) {
+      return {
+        text: `${name} has not launched publicly and has no launch date. ${retired.note}`,
+        actions: [{ type: 'OPEN_PAGE', label: retired.label, href: retired.href }],
+        sources: [`app-${primary}`],
+        intent: 'availability',
+        entityId: primary
+      };
+    }
     const productRecord = productFor(primary);
     const gem = gemFor(primary);
     if (gem) {
       return {
         text: `There is no ${gem.name} launch date. It is a ${gem.state.toLowerCase()} lineage, and FDS does not publish dates for research work — ${gem.notClaimed.charAt(0).toLowerCase()}${gem.notClaimed.slice(1)}`,
-        actions: [{ type: 'OPEN_APP', label: 'View GEMS', href: '/projects/gems-training-grounds' }],
+        actions: [{ type: 'OPEN_PAGE', label: 'Explore Research', href: '/research/' }],
         sources: [`gem-${gem.key}`],
         intent: 'availability',
         entityId: primary
@@ -1296,9 +1493,9 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 
   if (/8[\s-]?bit|eight[\s-]?bit/.test(q)) {
     return {
-      text: '8-Bit is CodeForge\'s dynamic model-routing and failover core, part of active development beyond the released v0.2.0 binary. When the preferred free-model route degrades — availability, quotas, or health change — 8-Bit stops sending it new work, selects a policy-eligible replacement, preserves runtime state, and records why the transition happened. It is routing authority only: it cannot grant filesystem or shell permissions, satisfy an approval, or cross the free/paid boundary. ForgeZero remains the fail-closed zero-cost boundary, and ForgeRouter still ranks the candidates.',
-      actions: [{ type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' }],
-      sources: ['app-codeforge'],
+      text: '8-Bit was CodeForge’s dynamic model-routing and failover core, operating strictly as routing authority inside the fail-closed ForgeZero zero-cost boundary (never granting filesystem/shell permissions or crossing the free/paid boundary). CodeForge has since been retired from FDS’s active public lineup; current autonomous multi-agent development workflows are centered on Jaspilite (/products/jaspilite/).',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' }],
+      sources: ['registry-jaspilite'],
       intent: 'capability',
       settled: true
     };
@@ -1306,9 +1503,9 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 
   if (/forge[\s-]?auto/.test(q)) {
     return {
-      text: 'ForgeAuto is the automatic selection mode for CodeForge\'s free experience: instead of picking a model by hand, engineering work is routed across verified zero-cost cloud providers. Selection and fallback behavior come from the routing systems under active development — 8-Bit narrowing candidates with ForgeRouter ranking — always inside the ForgeZero boundary that refuses paid, local, and unverified routes.',
-      actions: [{ type: 'OPEN_APP', label: 'View CodeForge', href: '/projects/codeforge' }],
-      sources: ['app-codeforge'],
+      text: 'ForgeAuto was the automatic free routing mode inside CodeForge, routing tasks across verified zero-cost providers inside the fail-closed ForgeZero boundary. CodeForge has since been retired from FDS’s active public lineup; current autonomous software engineering is centered on Jaspilite (/products/jaspilite/), which operates across Auto, Meld, and Solo modes.',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' }],
+      sources: ['registry-jaspilite'],
       intent: 'capability',
       settled: true
     };
@@ -1319,8 +1516,11 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 
   if (/\barchives?\b/.test(q)) {
     return {
-      text: 'Project archives are published on the Releases page (Forged) as .zip files only. Each archive card shows the file name, size, source commit, and the full Archive SHA-256, with a Download ZIP button and a copy-checksum control. Project archives are source snapshots, not installers — ready-to-run application downloads are listed separately on the same page.',
-      actions: [{ type: 'OPEN_FORGED', label: 'Open Releases', href: '/forged' }],
+      text: 'No public source .zip archives are currently published on the Releases page (Forged) — retired legacy source snapshots were removed from public web distribution. For verified downloadable software today, ForgerEMS v1.2.4-preview.1 is distributed on Forged (/forged) and Downloads (/downloads/) as a Windows Portable ZIP and Installer EXE via GitHub Releases with exact byte sizes and full SHA-256 verification.',
+      actions: [
+        { type: 'OPEN_FORGED', label: 'Open Forged Releases', href: '/forged' },
+        { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }
+      ],
       sources: ['forged-page'],
       intent: 'availability',
       settled: true
@@ -1331,23 +1531,14 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 }
 
 /**
- * Archive-integrity intent. Visitors reach for this concept in many words —
- * "SHA-256", "checksum", "hash", "is this ZIP legit", "did the file change" —
- * and retrieval resolves several of those shapes to an unrelated project or
- * company card. Match the verification intent on shape and serve the one
- * canonical integrity walkthrough. Exported so the conversation layer can
- * claim the turn before clarification ("…this ZIP is legit?" names no
- * project) or an entity card ("hash for the CodeForge ZIP?") intercepts it.
- * The changed/modified family requires a concrete download artifact so
- * changelog questions ("what changed in the latest release?") keep routing
- * to release history.
+ * Package & archive SHA-256 integrity intent. Visitors reach for this concept
+ * in many words — "SHA-256", "checksum", "hash", "is this ZIP legit", "did the
+ * file change" — and retrieval resolves several of those shapes to an unrelated
+ * project or company card. Match the verification intent on shape and serve the
+ * one canonical integrity walkthrough.
  */
 export function archiveIntegrityAnswer(query: string): CanonicalAnswer | undefined {
   const q = normalize(query);
-  // "sha-256", "checksum", "digest", "integrity" are unambiguous download
-  // vocabulary. A bare "hash" is not — "hash map" and "hash function" are
-  // computer-science terms — so it only counts alongside a download artifact
-  // or verification/suspicion context.
   const integrityNoun = /\bsha[\s-]?256\b|\b(checksums?|digests?|integrity)\b/.test(q);
   const verification = /\b(verif\w*|validat\w*|confirm\w*|compar\w*|check\w*)\b/.test(q);
   const suspicion = /\b(legit|authentic\w*|genuine|tamper\w*|altered|unmodified|intact|match\w*)\b/.test(q);
@@ -1356,8 +1547,11 @@ export function archiveIntegrityAnswer(query: string): CanonicalAnswer | undefin
   const bareHash = /\bhash(es)?\b/.test(q);
   if (integrityNoun || ((verification || suspicion || changed || bareHash) && downloadArtifact) || (bareHash && (verification || suspicion))) {
     return {
-      text: 'Every project archive on the Releases page shows its full Archive SHA-256. To verify a download: get the ZIP, then compute the checksum locally with certutil -hashfile FILENAME SHA256 (Windows) or shasum -a 256 FILENAME (macOS/Linux), and compare the full 64-character digest against the published value — the Copy SHA-256 button gives you the exact bytes to compare. An exact match is an integrity pass: matching the published digest verifies that your downloaded bytes match the archive FDS published. The source commit listed beside the archive is the provenance record — a SHA-256 confirms the bytes, not who authored them.',
-      actions: [{ type: 'OPEN_FORGED', label: 'Open Releases', href: '/forged' }],
+      text: 'Every verified ForgerEMS v1.2.4-preview.1 package on Downloads (/downloads/) and Forged (/forged) publishes its full 64-character Package SHA-256 checksum (no public source .zip archives are currently published). To verify a download: get the ForgerEMS Portable ZIP or Installer EXE from GitHub Releases, compute the checksum locally with Get-FileHash FILENAME -Algorithm SHA256 or certutil -hashfile FILENAME SHA256 (Windows) or shasum -a 256 FILENAME (macOS/Linux), and compare all 64 characters against the published checksum — use the Copy button for an exact match. An exact match verifies that your downloaded bytes match what FDS published; the listed source commit provides the provenance record.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Downloads & SHA-256', href: '/downloads/' },
+        { type: 'OPEN_FORGED', label: 'Open Forged', href: '/forged' }
+      ],
       sources: ['forged-page'],
       intent: 'navigation',
       settled: true
@@ -1391,7 +1585,7 @@ const WHERE_TO_START_PATTERN = new RegExp(
 function whereToStartAnswer(query: string): CanonicalAnswer | undefined {
   if (!WHERE_TO_START_PATTERN.test(normalize(query))) return undefined;
   return {
-    text: 'Start with the FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/), our lead offering: a managed four-week pilot for Roblox Studio (Luau) and Unreal Engine (C++) studios. It is currently in testing on FDS’s own projects, not a finished self-serve product.\n\n• Read-only by design: the Hub cannot modify your repository, and your studio uses its own AI provider API keys.\n• It works through existing MCP-compatible tools: the Cursor MCP connection has been tested, while the full end-to-end workflow is still in testing.\n• Unreal Blueprint logic indexing is not yet implemented.\n• Next steps: book a pilot assessment call (/contact/?track=studio-intelligence-hub) and review our governance disclosures in the Trust Center (/trust/).\n\nForge Control is a separate FDS product in active development with no public release. For everything else, Projects (/projects) and Forged (/forged) list our other work and current releases.',
+    text: 'Start with the FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/), our lead offering: a managed four-week pilot for Roblox Studio (Luau) and Unreal Engine (C++) studios. It is currently in testing on FDS’s own projects, not a finished self-serve product.\n\n• Read-only by design: the Hub cannot modify your repository, and your studio uses its own AI provider API keys.\n• It works through existing MCP-compatible tools: the Cursor MCP connection has been tested, while the full end-to-end workflow is still in testing.\n• Unreal Blueprint logic indexing is not yet implemented.\n• Next steps: book a pilot assessment call (/contact/?track=studio-intelligence-hub) and review our governance disclosures in the Trust Center (/trust/).\n\nFor downloadable software today, ForgerEMS v1.2.4-preview.1 is available on Forged (/forged) and Downloads (/downloads/). For the rest of our active ecosystem — Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, and State Lines — explore Products (/products/) and Projects (/projects).',
     title: 'Where to Start',
     actions: [
       { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
@@ -1414,7 +1608,7 @@ function offTopicRedirectAnswer(query: string): CanonicalAnswer | undefined {
   const q = normalize(query);
   // Never intercept queries that mention an FDS entity, product, or Hub topic.
   if (matchEntities(query).length > 0) return undefined;
-  if (/\b(fds|forger|studio\s+intelligence\s+hub|pilot|project\s+forge|hackmanite|cinnabar|alexandrite|jaspilite|battle\s?verse|state\s+lines|codeforge|forgerems|forge\s+control|dead\s+trails|kayla\s+ai\s+publisher|farmstand|we\s+the\s+people|roblox|unreal|cursor|mcp|soc\s*2|trust\s+center)\b/.test(q)) {
+  if (/\b(fds|forger|studio\s+intelligence\s+hub|pilot|project\s+forge|hackmanite|cinnabar|alexandrite|jaspilite|battle\s?verse|forgeurworld|forge\s+ur\s+world|state\s+lines|devils\s+country|codeforge|forgerems|forge\s+control|dead\s+trails|kayla\s+ai\s+publisher|farmstand|we\s+the\s+people|roblox|unreal|cursor|mcp|soc\s*2|trust\s+center)\b/.test(q)) {
     return undefined;
   }
 
@@ -1444,7 +1638,11 @@ function offTopicRedirectAnswer(query: string): CanonicalAnswer | undefined {
   };
 }
 
-function flagshipPortfolioAnswer(query: string): CanonicalAnswer | undefined {
+function flagshipPortfolioAnswer(
+  query: string,
+  context?: KaylaPageContext,
+  history: KaylaConversationMessage[] = []
+): CanonicalAnswer | undefined {
   const q = normalize(query);
 
   // 0a. SOC 2 / Security & Compliance Certification Honesty (explicitly link /trust/)
@@ -1584,6 +1782,12 @@ function flagshipPortfolioAnswer(query: string): CanonicalAnswer | undefined {
     };
   }
 
+  // Do not let single-entity flagship blocks hijack multi-entity comparisons (e.g. "ForgerEMS vs Jaspilite").
+  const nonCompanyEntities = matchEntities(query).filter((m) => getKaylaEntity(m.entityId)?.kind !== 'company');
+  if (nonCompanyEntities.length >= 2 && /\b(vs|versus|compare|difference|different|between|which one|which should|start with|both|either)\b/.test(q)) {
+    return undefined;
+  }
+
   // 2. Alexandrite
   if (/\balexandrite\b/.test(q)) {
     return {
@@ -1700,7 +1904,7 @@ function flagshipPortfolioAnswer(query: string): CanonicalAnswer | undefined {
     };
   }
 
-  if (/\bjaspilite\b/.test(q)) {
+  if (/\bjaspilite\b|\b(?:that|the)\s+coding\s+(?:thing|one|tool|app)\b/.test(q)) {
     if (/\b(download|install|available|get|buy|release|out|try)\b/.test(q)) {
       return {
         text: 'No — Jaspilite is not publicly downloadable yet. It is in active platform development with private Windows builds only, and supersedes the legacy Forge Control branding. When signed, verified builds are cleared for release, they will appear on Downloads & Releases; developers can register early preview interest on the Contact page.',
@@ -1738,6 +1942,36 @@ function flagshipPortfolioAnswer(query: string): CanonicalAnswer | undefined {
       sources: ['registry-state-lines'],
       intent: /\b(playable|play|available|download|release|when|platform|buy)\b/.test(q) ? 'availability' : 'identity',
       entityId: 'state-lines',
+      settled: true
+    };
+  }
+
+  // 7b. ForgeUrWorld Roblox Plugin
+  if (/\b(forgeurworld|forge\s+ur\s+world)\b/.test(q)) {
+    return {
+      text: 'ForgeUrWorld Roblox Plugin is a core Forger Digital Solutions Roblox Studio plugin currently in active development for structured worldbuilding and scene-assembly workflows. No public Roblox Creator Store listing, downloadable plugin package, release version, or pricing is published on this website yet, and FDS is independent and does not claim official endorsement or partnership with Roblox Corporation.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore ForgeUrWorld', href: '/products/forgeurworld/' },
+        { type: 'OPEN_PAGE', label: 'Explore Core Products', href: '/products/' }
+      ],
+      sources: ['registry-forgeurworld'],
+      intent: /\b(download|install|available|get|buy|release|price|cost|store)\b/.test(q) ? 'availability' : 'identity',
+      entityId: 'forgeurworld',
+      settled: true
+    };
+  }
+
+  // 7c. Devils Country
+  if (/\bdevils\s+country\b/.test(q)) {
+    return {
+      text: 'No — Devils Country is not playable today. It is an original entertainment production in private development under Forger Digital Solutions Original Productions alongside flagship State Lines. No release date, target platforms, pricing, playable build, or unannounced story details have been published.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Explore Devils Country', href: '/studio/devils-country/' },
+        { type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' }
+      ],
+      sources: ['registry-devils-country'],
+      intent: /\b(playable|play|available|download|release|when|platform|buy)\b/.test(q) ? 'availability' : 'identity',
+      entityId: 'devils-country',
       settled: true
     };
   }
@@ -1830,6 +2064,31 @@ function flagshipPortfolioAnswer(query: string): CanonicalAnswer | undefined {
     };
   }
 
+  // 14. Bare "What is Kayla?" / "Who is Kayla?" / "Tell me about Kayla" -> embedded FDS website assistant
+  if (/\b(?:what|who)\s+is\s+kayla\b|\btell\s+me\s+about\s+kayla\b/.test(q)
+    && !/\b(publisher|publishing|manuscript|book|novel|chapter|writing)\b/.test(q)
+    && context?.entity !== 'kayla-ai-publisher'
+    && !(history || []).some((h) => /\b(publisher|publishing|manuscript|book|novel)\b/i.test(h.content || ''))) {
+    return assistantIdentityAnswer(query);
+  }
+
+  // 15. "What games does FDS make?" / Original Productions discovery
+  if (/\b(?:what|which|list|tell\s+me\s+about)\b.{0,30}\b(?:original\s+)?(?:games?|productions?)\b/.test(q)
+    && !/\b(state\s+lines|devils\s+country|dead\s+trails|kyrablox|battle\s?verse|hackmanite|forgeurworld)\b/.test(q)) {
+    return {
+      text: 'Forger Digital Solutions Original Productions is developing State Lines (our flagship AAA-ambition open-world production in preproduction and private development) alongside Devils Country (private development). Neither title has a playable build, release date, or announced target platforms yet. For game-development technology and tooling, FDS also builds FDS Studio Intelligence Hub (managed pilots for Roblox Studio and Unreal Engine studios), ForgeUrWorld Roblox Plugin (active development), and the Hackmanite gaming AI model family.',
+      title: 'FDS Original Productions',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' },
+        { type: 'OPEN_PAGE', label: 'Explore State Lines', href: '/studio/state-lines/' },
+        { type: 'OPEN_PAGE', label: 'Explore ForgeUrWorld', href: '/products/forgeurworld/' },
+      ],
+      sources: ['registry-state-lines', 'registry-devils-country', 'registry-forgeurworld'],
+      intent: 'list',
+      settled: true,
+    };
+  }
+
   return undefined;
 }
 
@@ -1875,7 +2134,7 @@ export function canonicalAnswer(
   if (whereToStart) return whereToStart;
 
   // Operation Digital Forge II flagship models, applications, studio solutions & commercial inquiries.
-  const flagship = flagshipPortfolioAnswer(query);
+  const flagship = flagshipPortfolioAnswer(query, context, history);
   if (flagship) return flagship;
 
   if (/\b(ai|artificial intelligence|synthetic intelligence|models?)\b/i.test(query)
@@ -1922,10 +2181,11 @@ export function canonicalAnswer(
   if (primaryEntity === 'codeforge' && codeforgeProduct?.distributionPaused) {
     if (/\b(release notes|changelog)\b/i.test(query)) {
       return {
-        text: `CodeForge downloads are paused. The last version listed on this website was ${codeforgeProduct.version}; project documentation is in the CodeForge repository.`,
-        actions: codeforgeProduct.docsUrl
-          ? [{ type: 'OPEN_GITHUB', label: 'CodeForge project repository', href: codeforgeProduct.docsUrl }]
-          : [projectPageAction('codeforge')],
+        text: `CodeForge has been retired from Forger Digital Solutions’ current public product lineup and is no longer offered for download on this website. The last version historically listed here was ${codeforgeProduct.version}; historical source documentation remains in the CodeForge GitHub repository.`,
+        actions: [
+          { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+          { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
+        ],
         sources: ['product-codeforge'],
         intent: 'navigation',
         settled: true
@@ -1934,10 +2194,11 @@ export function canonicalAnswer(
     if (/\b(latest\b.{0,30}\brelease|latest version|official release version|release version)\b/i.test(query)) {
       if (/\b(where|find|see)\b/i.test(query)) {
         return {
-          text: `This website's last listed CodeForge version was ${codeforgeProduct.version}; it does not verify whether that is the latest upstream release. Website installer and portable downloads are paused. Check the CodeForge project repository for current release information.`,
-          actions: codeforgeProduct.docsUrl
-            ? [{ type: 'OPEN_GITHUB', label: 'CodeForge project repository', href: codeforgeProduct.docsUrl }]
-            : [projectPageAction('codeforge')],
+          text: `CodeForge has been retired from FDS’s current public product lineup; the last version historically listed on this website was ${codeforgeProduct.version}, and no download is offered here. For current downloadable FDS software, see ForgerEMS v1.2.4-preview.1 on Downloads & Releases (/downloads/).`,
+          actions: [
+            { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+            { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
+          ],
           sources: ['product-codeforge'],
           intent: 'navigation',
           settled: true
@@ -1948,8 +2209,11 @@ export function canonicalAnswer(
     }
     if (/\b(out yet|released yet|shipped yet)\b/i.test(query)) {
       return {
-        text: `Yes, CodeForge has had a public release. The last version listed on this website was ${codeforgeProduct.version}; installer and portable downloads are temporarily paused while the release is updated.`,
-        actions: [projectPageAction('codeforge')],
+        text: `CodeForge had a historical public listing (${codeforgeProduct.version}), but it has been retired from Forger Digital Solutions’ current public product lineup and is no longer offered for download on this website. For current autonomous software engineering work, explore Jaspilite (/products/jaspilite/).`,
+        actions: [
+          { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
+          { type: 'OPEN_FORGED', label: 'See what is available now', href: '/forged' },
+        ],
         sources: ['product-codeforge'],
         intent: 'availability',
         settled: true
@@ -1993,11 +2257,30 @@ export function canonicalAnswer(
     };
   }
 
+  // Engineering Laboratory / FDS Lab direct questions (consolidated from /lab -> /research/laboratory/)
+  if (
+    (entityIds.includes('lab') || /\b(engineering\s+lab(?:oratory)?|fds\s+lab|what(?:'s| is)\s+in\s+the\s+lab)\b/i.test(query)) &&
+    !entityIds.some((id) => id !== 'lab' && id !== 'fds' && (project(id) || gemFor(id) || productFor(id) || id === 'project-forge'))
+  ) {
+    return {
+      text: 'The FDS Engineering Laboratory (/research/laboratory/) documents how Forger Digital Solutions builds through repeatable experimentation, failure-mode testing, automated CI gates (unit tests, Kayla golden-query verification, secret scanning, internal-link checks, and Playwright + axe-core browser audits), public release history, and the Question → Experiment → Evidence → Decision → Iteration loop. The legacy /lab route redirects directly to /research/laboratory/.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Engineering Laboratory', href: '/research/laboratory/' },
+        { type: 'OPEN_PAGE', label: 'Project Forge', href: '/research/project-forge/' }
+      ],
+      sources: ['registry-project-forge'],
+      intent: 'navigation',
+      entityId: 'lab',
+      settled: true
+    };
+  }
+
   // Availability questions asked across the whole catalogue rather than about
   // one entity: answer the narrow question instead of listing everything.
   if ((has('availability') || has('list')) && !entityIds.some((id) => project(id) || gemFor(id) || productFor(id))) {
     // When the visitor is on /forged, answer specifically for what is available on Forged
-    if (context?.route === '/forged' || context?.pageType === 'forged') {
+    const normalizedRoute = context?.route?.replace(/\/+$/, '') || '/';
+    if (normalizedRoute === '/forged' || context?.pageType === 'forged') {
       const downloads = downloadableNow();
       return {
         text: `On Forged, these software downloads are available today:\n\n${downloads.map((entry) => `• ${entry.name}${entry.version ? ` (${entry.version})` : ''} — ${entry.route}`).join('\n')}`,
@@ -2119,10 +2402,14 @@ export function canonicalAnswer(
   if (has('availability') && !primaryEntity
     && /\b(downloads?|installs?|software|apps?|applications?|releases?|programs?|tools?|builds?|binar\w+|forged)\b/.test(normalize(query))) {
     return {
-      text: `Downloadable FDS software lives on Forged: ${products.filter((entry) => entry.downloadUrl).map((entry) => `${entry.name} (${entry.version})`).join(', ')}. CodeForge remains a released product, but website downloads are temporarily paused; other projects are in development or research with no public build.`,
-      actions: [{ type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }],
-      sources: ['forged-page'],
-      intent: 'availability'
+      text: `Downloadable FDS software lives on Forged (/forged) and Downloads (/downloads/): ${products.filter((entry) => entry.downloadUrl).map((entry) => `${entry.name} (${entry.version})`).join(', ')}. All other approved FDS products and AI model programs are in active development, research, or private development with no public installer yet.`,
+      actions: [
+        { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
+        { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' },
+      ],
+      sources: ['forged-page', 'forgerems-download'],
+      intent: 'availability',
+      settled: true,
     };
   }
 

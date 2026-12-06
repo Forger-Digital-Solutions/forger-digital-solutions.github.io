@@ -4,12 +4,12 @@ import StatusPill from '../../components/StatusPill.astro';
 import { getRegistryEntry } from '../../data/registry';
 
 const stateLines = getRegistryEntry('state-lines');
-const deadTrails = getRegistryEntry('dead-trails-west');
+const devilsCountry = getRegistryEntry('devils-country');
 ---
 
 <BaseLayout
   title="Original Productions — Interactive Worlds Portfolio"
-  description="Original games and interactive worlds in development at Forger Digital Solutions Studio, including State Lines and Dead Trails West."
+  description="Original games and interactive worlds in development at Forger Digital Solutions Studio, including State Lines and Devils Country."
   accent="state-lines"
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -46,13 +46,13 @@ const deadTrails = getRegistryEntry('dead-trails-west');
       <li class="fds-ledger__row">
         <span class="prod-tag">ORIGINAL IP</span>
         <div>
-          <h3 class="prod-name"><a href="/projects/dead-trails-west">Dead Trails West</a></h3>
-          <p class="prod-sub">Dark Western Survival Experience</p>
+          <h3 class="prod-name"><a href="/studio/devils-country/">Devils Country</a></h3>
+          <p class="prod-sub">Original FDS Interactive Entertainment Property</p>
         </div>
-        <p class="prod-desc">{deadTrails.public_summary}</p>
+        <p class="prod-desc">{devilsCountry.public_summary}</p>
         <div class="prod-right">
-          <StatusPill status={deadTrails.development_status} label="Private Development" tone="private" />
-          <a href="/projects/dead-trails-west" class="text-link">View Profile →</a>
+          <StatusPill status={devilsCountry.development_status} label="Private Development" tone="private" />
+          <a href="/studio/devils-country/" class="text-link">View Dossier →</a>
         </div>
       </li>
     </ul>

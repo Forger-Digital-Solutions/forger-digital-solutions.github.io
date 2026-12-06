@@ -25,7 +25,7 @@
     <div class="kayla-panel__header">
       <div class="kayla-panel__title">
         <span class="kayla-panel__name">Kayla</span>
-        <span class="kayla-panel__subtitle">AI assistant from Forger Digital Solutions</span>
+        <span class="kayla-panel__subtitle">FDS Website Assistant</span>
       </div>
       <div class="kayla-panel__status" role="status" aria-live="polite">
         <span class="kayla-status-dot" aria-hidden="true"></span>
@@ -87,25 +87,25 @@
     bottom: 1.25rem;
     display: inline-flex;
     align-items: center;
-    gap: .6rem;
-    padding: .7rem 1.1rem;
-    border: 1px solid var(--color-border-strong);
+    gap: .58rem;
+    padding: .56rem .98rem .56rem .62rem;
+    border: 1px solid #323b4d;
     border-radius: 999px;
-    background: var(--color-accent);
-    color: #f5f7fa;
-    font: 800 .78rem/1 var(--font-mono);
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    background: #131720;
+    color: #f4f5f7;
+    font: 600 .8rem/1 var(--font-display);
+    letter-spacing: -.01em;
     cursor: pointer;
-    box-shadow: var(--shadow-md);
-    transition: transform .2s ease, opacity .2s ease, border-color .2s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 36px rgba(0, 0, 0, 0.56);
+    transition: transform .2s cubic-bezier(.2, .8, .2, 1), opacity .2s ease, border-color .2s ease, background-color .2s ease;
   }
   .kayla-launcher:hover {
     transform: translateY(-2px);
-    border-color: var(--color-accent-hover);
+    background: #191f2b;
+    border-color: #6fa0ff;
   }
   .kayla-launcher:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-accent-bright);
     outline-offset: 3px;
   }
   .kayla-launcher--hidden {
@@ -117,11 +117,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 50%;
-    background: rgba(255,255,255,.18);
-    font-size: .82rem;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2c64d8 0%, #10b981 100%);
+    color: #ffffff;
+    font: 700 .78rem/1 var(--font-mono);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
   .kayla-launcher__tooltip {
     display: none;
@@ -146,10 +148,10 @@
     max-height: min(70dvh, 38rem);
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid #2e3748;
     border-radius: var(--radius-lg);
-    background: var(--color-bg-secondary);
-    box-shadow: var(--shadow-md);
+    background: #0d1016;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     opacity: 0;
     transform: translateY(1.2rem) scale(.97);
     pointer-events: none;
@@ -166,10 +168,10 @@
 
   .kayla-panel__header {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: .6rem;
-    padding: 1rem 1.1rem;
+    gap: .45rem;
+    padding: .9rem 1rem;
     border-bottom: 1px solid var(--color-border);
   }
   .kayla-panel__title {
@@ -181,25 +183,30 @@
   }
   .kayla-panel__name {
     color: var(--color-text);
+    font-family: var(--font-display);
     font-size: 1rem;
-    font-weight: 750;
-    letter-spacing: -.01em;
+    font-weight: 700;
+    letter-spacing: -.02em;
   }
   .kayla-panel__subtitle {
     color: var(--color-text-subtle);
-    font: 700 .68rem/1.2 var(--font-mono);
-    letter-spacing: .04em;
+    font: 600 .62rem/1.2 var(--font-mono);
+    letter-spacing: .03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .kayla-panel__status {
     display: inline-flex;
     align-items: center;
-    gap: .4rem;
-    padding: .35rem .6rem;
+    gap: .38rem;
+    flex-shrink: 0;
+    padding: .32rem .55rem;
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background: var(--color-surface);
     color: var(--color-text-muted);
-    font: 700 .68rem/1 var(--font-mono);
+    font: 700 .66rem/1 var(--font-mono);
   }
   .kayla-status-dot {
     display: inline-block;
@@ -215,19 +222,20 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
+    flex-shrink: 0;
+    width: 1.95rem;
+    height: 1.95rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--color-text-muted);
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     line-height: 1;
     cursor: pointer;
     transition: color .2s ease, border-color .2s ease;
   }
   .kayla-new-chat {
-    font-size: 1rem;
+    font-size: .98rem;
   }
   .kayla-close:hover,
   .kayla-new-chat:hover {
@@ -254,8 +262,9 @@
   }
   .kayla-msg--user {
     align-self: flex-end;
-    background: var(--color-accent);
-    color: #f5f7fa;
+    background: #1d2740;
+    border: 1px solid rgba(111, 160, 255, 0.34);
+    color: #f4f5f7;
     border-bottom-right-radius: .25rem;
   }
   .kayla-msg--kayla {
@@ -480,12 +489,22 @@
     justify-content: center;
     width: 2.4rem;
     height: 2.4rem;
-    border: 1px solid transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: var(--radius-sm);
-    background: var(--color-accent);
-    color: #f5f7fa;
+    background: #f4f5f7;
+    color: #090b10;
+    outline-color: var(--color-accent-bright);
     cursor: pointer;
     transition: background .2s ease, transform .2s ease;
+  }
+  .kayla-send:focus-visible,
+  .kayla-send:focus {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: 2px;
+  }
+  .kayla-send:hover {
+    background: #ffffff;
+    transform: translateY(-1px);
   }
   .kayla-stop {
     display: inline-flex;
@@ -527,10 +546,9 @@
       font-size: .74rem;
     }
     .kayla-launcher__icon {
-      width: 1.5rem;
-      height: 1.5rem;
-      background: transparent;
-      font-size: .88rem;
+      width: 1.75rem;
+      height: 1.75rem;
+      font-size: .82rem;
     }
   }
 

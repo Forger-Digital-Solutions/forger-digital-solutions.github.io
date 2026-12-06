@@ -45,7 +45,7 @@ describe('context bounds and isolation', () => {
       const result = await handleKaylaChat({ message: 'Can I download it?', history }, endpoint());
       const response = result.response as KaylaChatResponse;
       expect(response.answer).toContain(name);
-      expect(response.actions?.[0]?.href).toBe(i % 2 ? '/projects/forge-control' : '/projects/codeforge');
+      expect(response.actions?.[0]?.href).toBe('/products/jaspilite/');
     }));
   });
   it('forgets entities outside the bounded window', () => {
@@ -75,23 +75,22 @@ describe('context bounds and isolation', () => {
 });
 
 describe('comparison stays within the resolved subjects', () => {
-  // Production canary: "Which one should I start with?" over CodeForge and
-  // Forge Control must only compare those resolved subjects.
-  // matched a neighbouring record by query text rather than by subject.
+  // Production canary: "Which one should I start with?" over Jaspilite and
+  // ForgerEMS must only compare those resolved subjects.
   it('never introduces an entity the visitor did not raise', async () => {
     const history: KaylaConversationMessage[] = [
       { role: 'user', content: "I'm a developer. What should I look at?" },
-      { role: 'assistant', content: 'CodeForge — a free-first autonomous software-engineering platform.' },
-      { role: 'user', content: 'What about Forge Control?' },
-      { role: 'assistant', content: 'Forge Control is an active development project.' }
+      { role: 'assistant', content: 'Jaspilite is FDS’s autonomous software engineering platform.' },
+      { role: 'user', content: 'What about ForgerEMS?' },
+      { role: 'assistant', content: 'ForgerEMS is a public-preview Windows technician workbench.' }
     ];
     const resolved = resolveConversation('Which one should I start with?', history);
-    expect(resolved.entities).toEqual(['forge-control', 'codeforge']);
+    expect(resolved.entities).toEqual(['forgerems', 'jaspilite']);
     const result = await handleKaylaChat({ message: 'Which one should I start with?', history }, endpoint());
     const answer = (result.response as KaylaChatResponse).answer;
-    expect(answer).toContain('CodeForge');
-    expect(answer).toContain('Forge Control');
-    for (const uninvited of ['GEMS', 'KyraBlox', 'FarmStand Finder']) {
+    expect(answer).toContain('Jaspilite');
+    expect(answer).toContain('ForgerEMS');
+    for (const uninvited of ['GEMS', 'KyraBlox', 'FarmStand Finder', 'CodeForge']) {
       expect(answer, `${uninvited} was never raised as a subject`).not.toMatch(new RegExp(`${uninvited} vs|vs ${uninvited}`, 'i'));
     }
   });

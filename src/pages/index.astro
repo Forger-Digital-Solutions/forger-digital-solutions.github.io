@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StatusPill from '../components/StatusPill.astro';
+import HeroCanvas from '../components/HeroCanvas.astro';
+import FlagshipMark, { type FlagshipMarkId } from '../components/FlagshipMark.astro';
 import HubArchitectureFlow from '../components/HubArchitectureFlow.astro';
 import HubInvestigationPreview from '../components/HubInvestigationPreview.astro';
 import PilotBookingActions from '../components/PilotBookingActions.astro';
@@ -16,9 +18,17 @@ import {
 const hub = studioIntelligenceHubData;
 const hubRegistry = getRegistryEntry('studio-intelligence-hub');
 
-const alsoFromFds = [
+const alsoFromFds: {
+  idx: string;
+  mark: FlagshipMarkId;
+  name: string;
+  detail: string;
+  href: string;
+  cta: string;
+}[] = [
   {
     idx: '01',
+    mark: 'alexandrite',
     name: 'Models',
     detail: 'Hackmanite, Cinnabar & Alexandrite model families and model cards.',
     href: '/models/',
@@ -26,13 +36,15 @@ const alsoFromFds = [
   },
   {
     idx: '02',
+    mark: 'jaspilite',
     name: 'Products & Releases',
-    detail: 'Jaspilite, Forge BattleVerse, ForgerEMS preview & verified downloads.',
+    detail: 'Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin & ForgerEMS preview.',
     href: '/products/',
     cta: 'Explore Products',
   },
   {
     idx: '03',
+    mark: 'project-forge',
     name: 'Research',
     detail: 'Project Forge foundation, evaluation standards & FDS Trust Center.',
     href: '/research/',
@@ -40,6 +52,7 @@ const alsoFromFds = [
   },
   {
     idx: '04',
+    mark: 'state-lines',
     name: 'Newsroom',
     detail: 'Dated studio updates, release dispatches & engineering field notes.',
     href: '/news/',
@@ -71,43 +84,31 @@ const homepageServiceSchema = {
   accent="fds-cobalt"
   jsonLd={homepageServiceSchema}
 >
-  <!-- Compact Factual Announcement Strip -->
+  <!-- Edge-to-Edge Factual Pilot Availability Ribbon -->
   <div class="announce-strip" role="region" aria-label="Studio Intelligence Hub pilot availability">
-    <span class="announce-strip__tag">Pilot Open</span>
-    <p class="announce-strip__text">
-      Four-week managed pilots open for Roblox Studio &amp; Unreal Engine teams · First five Founding Studios receive 50% off the applicable pilot fee.
-    </p>
-    <a class="announce-strip__link" href="/solutions/studio-intelligence-hub/">Explore the Hub <span aria-hidden="true">→</span></a>
+    <div class="announce-strip__inner">
+      <span class="announce-strip__tag">Pilot Open</span>
+      <p class="announce-strip__text">
+        Four-week managed pilots open for Roblox Studio &amp; Unreal Engine teams · First five Founding Studios receive 50% off the applicable pilot fee.
+      </p>
+      <a class="announce-strip__link" href="/solutions/studio-intelligence-hub/">Explore the Hub <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 
-  <!-- SECTION A: HERO — STUDIO INTELLIGENCE HUB FIRST -->
+  <!-- SECTION A: FULL-BLEED EXPANSIVE FRONTIER HERO — STUDIO INTELLIGENCE HUB FIRST -->
   <section class="hero" aria-labelledby="hero-heading">
-    <div class="hero__backdrop" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 760px)" srcset={hub.hero.imageSm} type="image/webp" />
-        <img
-          src={hub.hero.image}
-          alt=""
-          width="1600"
-          height="900"
-          loading="eager"
-          fetchpriority="high"
-          decoding="sync"
-        />
-      </picture>
-      <div class="hero__scrim"></div>
-    </div>
+    <HeroCanvas imageSrc={hub.hero.image} mobileImageSrc={hub.hero.imageSm} />
 
     <div class="hero__inner">
       <div class="hero__eyebrow-row">
+        <FlagshipMark id="studio-hub" size={24} />
         <p class="fds-eyebrow">
-          <span class="fds-eyebrow__rule"></span>
           FDS Studio Intelligence Hub · Managed Engineering Intelligence Pilot
         </p>
         <StatusPill status={hubRegistry.development_status} label="Pilot Scope · In Testing" />
       </div>
       <h1 id="hero-heading" class="hero__title">
-        Your Game Studio's Knowledge.<br />Connected.
+        Your Game Studio's Knowledge. <br />Connected.
       </h1>
       <p class="hero__lead">
         {hub.hero.supportingCopy}
@@ -329,7 +330,10 @@ const homepageServiceSchema = {
     <div class="also-grid">
       {alsoFromFds.map((item) => (
         <a href={item.href} class="also-card">
-          <span class="also-card__idx">{item.idx}</span>
+          <div class="also-card__top">
+            <FlagshipMark id={item.mark} size={20} />
+            <span class="also-card__idx">{item.idx}</span>
+          </div>
           <h3 class="also-card__name">{item.name}</h3>
           <p class="also-card__detail">{item.detail}</p>
           <span class="also-card__cta">{item.cta} <span aria-hidden="true">→</span></span>
@@ -355,18 +359,23 @@ const homepageServiceSchema = {
 </BaseLayout>
 
 <style>
-  /* Announcement Strip */
+  /* Edge-to-Edge Factual Pilot Availability Ribbon */
   .announce-strip {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    border-bottom: 1px solid var(--color-border);
+    background: rgba(16, 18, 23, 0.92);
+    font-size: 0.8rem;
+  }
+
+  .announce-strip__inner {
+    width: min(calc(100% - 2.5rem), var(--content-width));
+    margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem 0.9rem;
-    margin-top: 1rem;
-    padding: 0.58rem 0.9rem;
-    border: 1px solid var(--color-border-structural);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-secondary);
-    font-size: 0.82rem;
+    padding: 0.56rem 0;
   }
 
   .announce-strip__tag {
@@ -394,57 +403,33 @@ const homepageServiceSchema = {
     white-space: nowrap;
   }
 
-  /* Hero */
+  /* Full-Bleed Expansive Frontier Hero */
   .hero {
     position: relative;
-    margin-top: 1rem;
-    border: 1px solid var(--color-border-structural);
-    border-radius: var(--radius-lg);
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: clamp(34rem, 78svh, 48rem);
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--color-border);
     background: var(--color-recessed);
     overflow: hidden;
-    box-shadow: var(--shadow-panel), var(--surface-highlight);
-  }
-
-  .hero__backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  .hero__backdrop img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right center;
-    opacity: 0.9;
-  }
-
-  .hero__scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      95deg,
-      rgba(8, 9, 12, 0.97) 0%,
-      rgba(8, 9, 12, 0.9) 48%,
-      rgba(8, 9, 12, 0.35) 78%,
-      rgba(8, 9, 12, 0.14) 100%
-    );
   }
 
   .hero__inner {
     position: relative;
     z-index: 2;
-    max-width: 52rem;
-    padding: clamp(2rem, 4.8vw, 3.85rem) clamp(1.25rem, 4vw, 3.25rem) clamp(1.65rem, 3.6vw, 2.75rem);
+    width: min(calc(100% - 2.5rem), var(--content-width));
+    margin: 0 auto;
+    padding: clamp(3rem, 6.5vh, 5.25rem) 0 clamp(2.5rem, 5.5vh, 4.25rem);
   }
 
   .hero__eyebrow-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.9rem;
-    margin-bottom: 0.85rem;
+    gap: 0.55rem 0.85rem;
+    margin-bottom: 1.1rem;
   }
 
   .hero__eyebrow-row .fds-eyebrow {
@@ -452,31 +437,33 @@ const homepageServiceSchema = {
   }
 
   .hero__title {
+    max-width: 54rem;
     margin: 0;
-    font-size: clamp(2.15rem, 4.4vw, 4.05rem);
-    line-height: 1.04;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.45rem, 5.3vw, 4.85rem);
+    line-height: 0.99;
+    letter-spacing: -0.045em;
     color: var(--color-text);
+    text-wrap: balance;
   }
 
   .hero__lead {
-    max-width: 40rem;
-    margin: 1.15rem 0 0;
+    max-width: 42rem;
+    margin: 1.35rem 0 0;
     color: var(--color-text-muted);
-    font-size: clamp(0.96rem, 1.45vw, 1.12rem);
-    line-height: 1.64;
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
+    line-height: 1.66;
   }
 
   .hero__actions {
-    margin-top: 1.6rem;
+    margin-top: 1.85rem;
   }
 
   .hero__scope-note {
-    max-width: 42rem;
-    margin: 1rem 0 0;
+    max-width: 46rem;
+    margin: 1.15rem 0 0;
     color: var(--color-text-subtle);
     font-size: 0.82rem;
-    line-height: 1.54;
+    line-height: 1.56;
   }
 
   .hero__scope-note strong {
@@ -488,9 +475,10 @@ const homepageServiceSchema = {
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.4rem 0.85rem;
-    margin: 1.5rem 0 0;
-    padding-top: 0.9rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    max-width: 46rem;
+    margin: 1.75rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .hero__heritage span {
@@ -825,6 +813,13 @@ const homepageServiceSchema = {
     background: var(--color-surface);
   }
 
+  .also-card__top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.15rem;
+  }
+
   .also-card__idx {
     color: var(--color-accent-bright);
     font-family: var(--font-mono);
@@ -893,28 +888,23 @@ const homepageServiceSchema = {
 
   @media (max-width: 760px) {
     .announce-strip {
-      gap: 0.25rem 0.55rem;
-      margin-top: 0.65rem;
-      padding: 0.45rem 0.68rem;
       font-size: 0.74rem;
       line-height: 1.38;
     }
 
-    .hero {
-      margin-top: 0.65rem;
+    .announce-strip__inner {
+      width: calc(100% - 1.5rem);
+      gap: 0.25rem 0.55rem;
+      padding: 0.5rem 0;
     }
 
-    .hero__scrim {
-      background: linear-gradient(
-        180deg,
-        rgba(8, 9, 12, 0.94) 0%,
-        rgba(8, 9, 12, 0.9) 62%,
-        rgba(8, 9, 12, 0.72) 100%
-      );
+    .hero {
+      min-height: auto;
     }
 
     .hero__inner {
-      padding: 1.15rem 0.95rem 1.05rem;
+      width: calc(100% - 1.5rem);
+      padding: 1.65rem 0 1.45rem;
     }
 
     .hero__eyebrow-row {

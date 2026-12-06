@@ -185,8 +185,8 @@ const GOAL_RULES: GoalRule[] = [
   {
     goal: 'FIND_LAB_INFO',
     patterns: [
-      /\b(the\s+lab|lab\s+experiments|research\s+notes|technical\s+notes|fds\s+notes|homelab|home\s+lab|lab\s+hardware|lab\s+infrastructure|hardware\s+testbed)\b/i,
-      /\bwhat('?s| is)\s+in\s+the\s+lab\b/i,
+      /\b(the\s+lab|fds\s+lab|engineering\s+lab(?:oratory)?|lab\s+experiments|research\s+notes|technical\s+notes|fds\s+notes|homelab|home\s+lab|lab\s+hardware|lab\s+infrastructure|hardware\s+testbed)\b/i,
+      /\bwhat('?s| is)\s+in\s+the\s+(engineering\s+)?lab(?:oratory)?\b/i,
       /\bwhat\s+hardware\s+do\s+you\s+run\b/i
     ]
   },

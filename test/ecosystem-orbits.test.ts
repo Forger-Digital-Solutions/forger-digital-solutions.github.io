@@ -364,8 +364,8 @@ describe('FDS ecosystem orbital model (Ecosystem 2.0)', () => {
     expect(ecosystemNodes).toHaveLength(7);
     for (const node of ecosystemNodes) {
       expect(node.character).toMatch(/^\/images\/ecosystem\/8bit\/.+-8bit\.webp$/);
-      const diskPath = new URL(`../public${node.character}`, import.meta.url);
-      expect(existsSync(diskPath), `Asset must exist on disk: ${node.character}`).toBe(true);
+      const diskPath = new URL(`../archives/historical${node.character}`, import.meta.url);
+      expect(existsSync(diskPath), `Historical asset must be preserved in archives: ${node.character}`).toBe(true);
       const stat = statSync(diskPath);
       expect(stat.size).toBeGreaterThan(5000);
     }

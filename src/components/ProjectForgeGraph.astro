@@ -1,141 +1,349 @@
 ---
 import { projectForgeData } from '../data/registry';
+import FlagshipMark from './FlagshipMark.astro';
 
 interface Props {
   compact?: boolean;
 }
 
 const { compact = false } = Astro.props;
+
+const publicCompactCopy = [
+  { short: 'Research', name: 'Deep Domain Research', summary: 'Primary technical literature, engine internals, narrative craft, and domain fundamentals studied before training begins.' },
+  { short: 'Validation', name: 'Source Verification', summary: 'Cross-checking technical claims, citations, and real-world engineering behavior so training material stays grounded.' },
+  { short: 'Experiments', name: 'Controlled Experiments', summary: 'Small, repeatable lab runs to test training recipes, model architecture choices, and real task performance.' },
+  { short: 'Knowledge', name: 'Structured Knowledge', summary: 'Turning verified findings into structured corpora and reasoning datasets tailored to each specialist model.' },
+  { short: 'Data Prep', name: 'Dataset Curation', summary: 'Filtering, deduplicating, and screening training datasets for quality, originality, and rights compliance.' },
+  { short: 'Training', name: 'Specialist Training', summary: 'Training compact, domain-focused specialists like Hackmanite and Cinnabar on curated datasets.' },
+  { short: 'Evaluation', name: 'Task Evaluation', summary: 'Testing each model on unseen, real-world domain benchmarks against clear baselines before claiming capability.' },
+  { short: 'Release', name: 'Capability Release', summary: 'Publishing transparent model cards, documentation, and honest availability status only when results earn it.' },
+];
+
+const stages = projectForgeData.lifecycle.map((item, idx) => ({
+  idx,
+  step: item.step,
+  name: compact ? (publicCompactCopy[idx]?.name || item.name) : item.name,
+  short: compact
+    ? (publicCompactCopy[idx]?.short || item.name)
+    : (['Research', 'Verify', 'Experiments', 'Knowledge', 'Clearance', 'Training', 'Evaluation', 'Certify'][idx] || item.name),
+  summary: compact ? (publicCompactCopy[idx]?.summary || item.summary) : item.summary,
+  phase: idx < 4 ? 'Knowledge & Discovery' : 'Specialization & Proof',
+}));
 ---
 
-<div class:list={['forge-pipeline', compact && 'forge-pipeline--compact']}>
-  <div class="forge-pipeline__visual" aria-hidden="true">
-    <svg viewBox="0 0 880 210" role="presentation" focusable="false">
-      <defs>
-        <linearGradient id="pf-rail" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#525a69" />
-          <stop offset="45%" stop-color="#e59f2a" />
-          <stop offset="100%" stop-color="#f2c94c" />
-        </linearGradient>
-      </defs>
-      <!-- Computational knowledge graph curves feeding the 8-stage pipeline -->
-      <g stroke="#292e38" stroke-width="1" fill="none">
-        <path d="M 40 38 C 120 38, 130 96, 190 96" />
-        <path d="M 40 96 L 190 96" />
-        <path d="M 40 154 C 120 154, 130 96, 190 96" />
-        <path d="M 190 96 C 260 96, 290 48, 360 48 C 430 48, 460 96, 530 96" />
-        <path d="M 190 96 C 260 96, 290 144, 360 144 C 430 144, 460 96, 530 96" />
-      </g>
-      <!-- Main governed pipeline axis -->
-      <line x1="60" y1="96" x2="820" y2="96" stroke="url(#pf-rail)" stroke-width="2" />
-
-      <!-- 8 pipeline stage nodes -->
-      {[
-        { x: 70, n: '01', label: 'RESEARCH' },
-        { x: 175, n: '02', label: 'VERIFY' },
-        { x: 280, n: '03', label: 'EXPERIMENTS' },
-        { x: 385, n: '04', label: 'RETRIEVAL' },
-        { x: 490, n: '05', label: 'ELIGIBILITY' },
-        { x: 595, n: '06', label: 'TRAINING' },
-        { x: 700, n: '07', label: 'EVALUATION' },
-        { x: 805, n: '08', label: 'CERTIFY' },
-      ].map((node, i) => (
-        <g transform={`translate(${node.x}, 96)`}>
-          <circle r="14" fill="#101217" stroke={i >= 4 ? '#e59f2a' : '#64748b'} stroke-width="1.5" />
-          <text y="4" text-anchor="middle" fill="#f4f5f7" font-family="monospace" font-size="9.5" font-weight="600">{node.n}</text>
-          <text y="34" text-anchor="middle" fill="#a7afbc" font-family="monospace" font-size="8.5" letter-spacing="1">{node.label}</text>
-        </g>
-      ))}
-
-      <!-- Provenance gate callout -->
-      <line x1="438" y1="30" x2="438" y2="168" stroke="#e59f2a" stroke-dasharray="3 4" stroke-opacity="0.7" />
-      <text x="438" y="20" text-anchor="middle" fill="#f2c94c" font-family="monospace" font-size="8.5" letter-spacing="1.2">
-        PROVENANCE &amp; RIGHTS CLEARANCE GATE
-      </text>
-      <text x="438" y="188" text-anchor="middle" fill="#838c9e" font-family="monospace" font-size="8">
-        RESEARCH ARCHIVES NEVER AUTOMATICALLY ENTER TRAINING WEIGHTS
-      </text>
-    </svg>
+<div class:list={['forge-lab', compact && 'forge-lab--compact']} data-forge-lab>
+  <div class="forge-lab__header">
+    <div class="forge-lab__brand">
+      <FlagshipMark id="project-forge" size={24} />
+      <span>Research-to-Capability Pipeline</span>
+    </div>
+    <span class="forge-lab__hint">Select any stage to inspect how FDS turns study into real model capability</span>
   </div>
 
-  <ol class="forge-stage-grid">
-    {projectForgeData.lifecycle.map((stage) => (
-      <li class="forge-stage">
-        <span class="forge-stage__step">{stage.step}</span>
-        <h3>{stage.name}</h3>
-        <p>{stage.summary}</p>
-      </li>
+  <!-- Interactive 8-Stage Progression Rail -->
+  <div class="forge-lab__rail" role="tablist" aria-label="Project Forge 8-stage research lifecycle">
+    <div class="forge-lab__track" aria-hidden="true">
+      <div class="forge-lab__progress" data-pf-progress style="width: 71.43%;"></div>
+    </div>
+
+    {stages.map((st, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`pf-tab-${st.step}`}
+        aria-selected={idx === 5 ? 'true' : 'false'}
+        aria-controls="pf-spotlight-panel"
+        tabindex={idx === 5 ? 0 : -1}
+        class:list={['pf-node', idx <= 5 && 'is-reached', idx === 5 && 'is-active']}
+        data-pf-stage={idx}
+        data-step={st.step}
+        data-name={st.name}
+        data-phase={st.phase}
+        data-summary={st.summary}
+      >
+        <span class="pf-node__dot">{st.step}</span>
+        <span class="pf-node__label">{st.short}</span>
+      </button>
     ))}
-  </ol>
+  </div>
+
+  <!-- Live Editorial Stage Detail -->
+  <div
+    id="pf-spotlight-panel"
+    class="forge-lab__spotlight"
+    role="tabpanel"
+    aria-labelledby="pf-tab-06"
+    aria-live="polite"
+    data-pf-panel
+  >
+    <div class="forge-lab__spotlight-meta">
+      <span class="forge-lab__phase" data-pf-phase>{stages[5].phase}</span>
+      <span class="forge-lab__step-label" data-pf-step>Stage {stages[5].step} of 08</span>
+    </div>
+    <h3 class="forge-lab__title" data-pf-title>{stages[5].name}</h3>
+    <p class="forge-lab__summary" data-pf-summary>{stages[5].summary}</p>
+  </div>
 </div>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-forge-lab]').forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pf-stage]'));
+    const panel = root.querySelector<HTMLElement>('[data-pf-panel]');
+    const progress = root.querySelector<HTMLElement>('[data-pf-progress]');
+    const phaseEl = root.querySelector<HTMLElement>('[data-pf-phase]');
+    const stepEl = root.querySelector<HTMLElement>('[data-pf-step]');
+    const titleEl = root.querySelector<HTMLElement>('[data-pf-title]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-pf-summary]');
+
+    const activate = (idx: number, moveFocus = false) => {
+      const btn = buttons[idx];
+      if (!btn) return;
+      buttons.forEach((b, bIdx) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.classList.toggle('is-reached', bIdx <= idx);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.tabIndex = active ? 0 : -1;
+      });
+      if (panel && btn.id) panel.setAttribute('aria-labelledby', btn.id);
+      if (progress) {
+        const pct = buttons.length > 1 ? (idx / (buttons.length - 1)) * 100 : 100;
+        progress.style.width = `${pct}%`;
+      }
+      if (phaseEl) phaseEl.textContent = btn.dataset.phase || '';
+      if (stepEl) stepEl.textContent = `Stage ${btn.dataset.step || ''} of 08`;
+      if (titleEl) titleEl.textContent = btn.dataset.name || '';
+      if (summaryEl) summaryEl.textContent = btn.dataset.summary || '';
+      if (moveFocus) btn.focus();
+    };
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activate(idx));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = e.key === 'ArrowRight'
+            ? (idx + 1) % buttons.length
+            : (idx - 1 + buttons.length) % buttons.length;
+          activate(next, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activate(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activate(buttons.length - 1, true);
+        }
+      });
+    });
+  });
+</script>
+
 <style>
-  .forge-pipeline__visual {
-    margin-bottom: 1.5rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-border-structural);
-    border-top: 2px solid var(--accent-project-forge);
-    border-radius: var(--radius-md);
-    background: var(--color-recessed);
-    overflow-x: auto;
-  }
-
-  .forge-pipeline__visual svg {
-    display: block;
-    width: 100%;
-    min-width: 38rem;
-    height: auto;
-  }
-
-  .forge-stage-grid {
+  .forge-lab {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--color-border-structural);
-    border-radius: var(--radius-md);
-    background: var(--color-border);
-    list-style: none;
-    overflow: hidden;
+    gap: 1.5rem;
   }
 
-  .forge-stage {
-    padding: 1.15rem 1.15rem 1.25rem;
-    background: var(--color-bg-secondary);
+  .forge-lab__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
   }
 
-  .forge-stage__step {
-    display: inline-block;
-    color: var(--accent-project-forge);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
+  .forge-lab__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 1rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
-  }
-
-  .forge-stage h3 {
-    margin: 0.45rem 0 0.35rem;
-    font-size: 0.98rem;
     letter-spacing: -0.015em;
   }
 
-  .forge-stage p {
+  .forge-lab__hint {
+    color: var(--color-text-subtle);
+    font-size: 0.84rem;
+  }
+
+  .forge-lab__rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 1.4rem 0 0.5rem;
+  }
+
+  .forge-lab__track {
+    position: absolute;
+    top: 2.35rem;
+    left: 6.25%;
+    right: 6.25%;
+    height: 2px;
+    background: var(--color-border-structural);
+    pointer-events: none;
+  }
+
+  .forge-lab__progress {
+    height: 100%;
+    background: linear-gradient(90deg, #94a3b8 0%, #e59f2a 55%, #f2c94c 100%);
+    transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .pf-node {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-subtle);
+    cursor: pointer;
+    transition: color 0.16s ease, transform 0.16s ease;
+  }
+
+  .pf-node:hover {
+    color: var(--color-text);
+    transform: translateY(-2px);
+  }
+
+  .pf-node__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-border-strong);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .pf-node.is-reached .pf-node__dot {
+    border-color: rgba(229, 159, 42, 0.68);
+    color: var(--color-text);
+  }
+
+  .pf-node.is-active .pf-node__dot {
+    border-color: var(--accent-project-forge-alt);
+    background: #231c0d;
+    color: #fef3c7;
+    box-shadow: 0 0 0 4px rgba(229, 159, 42, 0.14);
+  }
+
+  .pf-node__label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .pf-node.is-active .pf-node__label {
+    color: var(--accent-project-forge-alt);
+  }
+
+  .forge-lab__spotlight {
+    padding: 1.5rem 0 0.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .forge-lab__spotlight-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.25rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .forge-lab__phase {
+    color: var(--accent-project-forge);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .forge-lab__step-label {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .forge-lab__title {
+    margin: 0 0 0.45rem;
+    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+    letter-spacing: -0.025em;
+  }
+
+  .forge-lab__summary {
+    max-width: 48rem;
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 0.83rem;
-    line-height: 1.56;
+    font-size: 0.96rem;
+    line-height: 1.68;
   }
 
-  @media (max-width: 960px) {
-    .forge-stage-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .forge-stage-index {
+    display: grid;
+    gap: 0;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .forge-stage-row {
+    display: grid;
+    grid-template-columns: 3.5rem 13rem minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .forge-stage-row__step {
+    color: var(--accent-project-forge);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .forge-stage-row strong {
+    color: var(--color-text);
+    font-size: 0.95rem;
+  }
+
+  .forge-stage-row p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.58;
+  }
+
+  @media (max-width: 820px) {
+    .forge-lab__rail {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem 0.5rem;
+      padding-top: 0.5rem;
     }
-  }
-
-  @media (max-width: 560px) {
-    .forge-stage-grid {
+    .forge-lab__track {
+      display: none;
+    }
+    .forge-stage-row {
       grid-template-columns: 1fr;
+      gap: 0.35rem;
     }
   }
 </style>

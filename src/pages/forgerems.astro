@@ -45,12 +45,18 @@ const sourceCommit = 'fc54150844b36c2e6d6a4fd18d6ea9dd065fd4fb';
 >
   <section class="page-section" aria-labelledby="forgerems-title">
     <SectionHeader
+      id="forgerems-title"
       eyebrow="Public Preview"
       title="ForgerEMS"
       description={product?.description ?? 'Windows technician workbench for diagnostics, USB toolkit creation, drive validation, and local-first diagnostics.'}
       align="center"
       headingLevel="h1"
     />
+
+    <div class="forgerems-quick-actions" style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.75rem;margin:-1rem 0 2rem;">
+      <a href="#downloads" class="btn btn-primary">Download v1.2.4-preview.1 &amp; SHA-256 <span aria-hidden="true">↓</span></a>
+      <a href="/downloads/" class="btn btn-outline">Downloads &amp; Verification</a>
+    </div>
 
     <div class="forgerems-hero">
       <img

@@ -1,6 +1,7 @@
 import { projects } from '../../data/projects';
 import { products } from '../../data/products';
 import { gems } from '../../data/gems';
+import { publicRegistry } from '../../data/registry';
 import { siteConfig } from '../../config/site';
 import { verifyRelationsInText } from './verify-relations';
 
@@ -66,6 +67,9 @@ const notDownloadable = new Set<string>([
   ...projects
     .filter((entry) => !products.some((product) => (product.projectSlug || product.slug) === entry.slug && product.downloadUrl))
     .map((entry) => entry.name.toLowerCase()),
+  ...publicRegistry
+    .filter((entry) => entry.id !== 'forgerems')
+    .map((entry) => entry.name.toLowerCase()),
   'studio intelligence hub',
   'fds studio intelligence hub',
   'alexandrite',
@@ -79,8 +83,11 @@ const notDownloadable = new Set<string>([
   'battleverse',
   'battleverse arena',
   'battleverse creator studio',
+  'forgeurworld',
+  'forgeurworld roblox plugin',
   'project forge',
   'state lines',
+  'devils country',
   'kyrablox',
   'gems',
   'training grounds',
@@ -113,11 +120,25 @@ const allowedUrlHosts = new Set<string>(
 
 const canonicalFounder = siteConfig.author.toLowerCase();
 
+/** Retired legacy products that CAN truthfully be described as retired/discontinued. */
+const RETIRED_ENTITY_NAMES = new Set<string>([
+  'codeforge',
+  'forge control',
+  'dead trails west',
+  'kayla ai publisher',
+  'kayla publisher',
+  'we the people',
+  'we the people library',
+  'farmstand finder',
+  'farmstand',
+]);
+
 /** All entity names the verifier recognises in a sentence. */
-const entityNames: string[] = [
+const entityNames: string[] = Array.from(new Set([
   ...projects.map((p) => p.name),
   ...projects.flatMap((p) => (p.shortName ? [p.shortName] : [])),
   ...products.map((p) => p.name),
+  ...publicRegistry.map((entry) => entry.name),
   'Studio Intelligence Hub',
   'FDS Studio Intelligence Hub',
   'Alexandrite',
@@ -131,13 +152,16 @@ const entityNames: string[] = [
   'BattleVerse',
   'BattleVerse Arena',
   'BattleVerse Creator Studio',
+  'ForgeUrWorld',
+  'ForgeUrWorld Roblox Plugin',
   'Project Forge',
   'State Lines',
+  'Devils Country',
   'KyraBlox',
   'GEMS',
   'Training Grounds',
   ...gems.map((g) => g.name)
-];
+]));
 
 function sentences(text: string): string[] {
   return text
@@ -260,6 +284,7 @@ function checkCancellation(sentence: string, violations: CanonViolation[]): void
   if (!/\b(cancell?ed|discontinued|abandoned|shut down|scrapped|defunct|no longer (being )?(developed|maintained)|dead(?!\s+trails\s+west)|shelved|terminated|killed|sunsetted?)\b/i.test(sentence)) return;
   if (deniesCancellation(sentence)) return;
   for (const name of entitiesIn(sentence)) {
+    if (RETIRED_ENTITY_NAMES.has(name.toLowerCase())) continue;
     violations.push({ kind: 'cancellation', detail: `${name} is not cancelled in canonical data`, sentence });
   }
 }

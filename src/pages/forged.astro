@@ -2,11 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { products, featuredProducts } from '../data/products';
 import { productManifest } from '../data/manifest';
+import { publicRegistry, publicReleasesData } from '../data/registry';
 import ProductCard from '../components/ProductCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 
-const hasProducts = products.length > 0;
-const hasFeatured = featuredProducts.length > 0;
+/** Consolidated public shelf: ForgerEMS is the active downloadable Windows utility. */
+const ACTIVE_SHELF_SLUGS = new Set(['forgerems']);
+const activeProducts = products.filter((p) => ACTIVE_SHELF_SLUGS.has(p.slug));
+const activeFeatured = featuredProducts.filter((p) => ACTIVE_SHELF_SLUGS.has(p.slug));
+const hasProducts = activeProducts.length > 0;
+const hasFeatured = activeFeatured.length > 0;
 
 const formatSize = (bytes: number): string => {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -14,9 +19,11 @@ const formatSize = (bytes: number): string => {
   return `${bytes} B`;
 };
 
-/** Published project archives: only entries whose real artifact exists. */
+const forgeremsRelease = publicReleasesData.find((r) => r.id === 'forgerems-v1.2.4-preview.1');
+
+/** Published project source archives for active consolidated products only. */
 const publishedArchives = productManifest
-  .filter((entry) => entry.archive.available && entry.archive.url && entry.archive.sha256)
+  .filter((entry) => ACTIVE_SHELF_SLUGS.has(entry.id) && entry.archive.available && entry.archive.url && entry.archive.sha256)
   .map((entry) => ({
     project: entry.name,
     filename: entry.archive.filename!,
@@ -29,43 +36,50 @@ const publishedArchives = productManifest
   }));
 const hasArchives = publishedArchives.length > 0;
 
-/**
- * Projects without a public source archive. No fake disabled download cards:
- * each unpublished project is listed once with the policy reason it is not
- * distributed.
- */
-const archiveStatusLabels: Record<string, string> = {
-  'not-published': 'Not Publicly Distributed',
-  private: 'Private Source',
-  'not-applicable': 'Not Applicable',
-};
-/** Plain-language primary reason; the full policy stays one click away. */
-const archiveStatusShort: Record<string, string> = {
-  'not-published': 'Source archive not publicly distributed',
-  private: 'Source code is not public',
-  'not-applicable': 'No source archive applies to this project',
-};
-const unpublishedArchives = productManifest
-  .filter((entry) => !entry.archive.available)
-  .map((entry) => ({
+const CONSOLIDATED_TABLE_IDS = [
+  'forgerems',
+  'jaspilite',
+  'battleverse',
+  'forgeurworld',
+  'hackmanite',
+  'cinnabar',
+  'alexandrite',
+  'project-forge',
+  'state-lines',
+  'devils-country',
+];
+
+const unpublishedArchives = CONSOLIDATED_TABLE_IDS.map((id) => {
+  const entry = publicRegistry.find((item) => item.id === id);
+  const legacy = productManifest.find((m) => m.id === id);
+  if (!entry) return null;
+  const isPublicPreview = entry.availability === 'public-preview';
+  const status = isPublicPreview ? 'not-published' : 'private';
+  return {
     project: entry.name,
-    projectUrl: entry.projectUrl,
-    status: entry.archive.status,
-    statusLabel: archiveStatusLabels[entry.archive.status] ?? 'Not Publicly Distributed',
-    reason: archiveStatusShort[entry.archive.status] ?? 'Source archive not publicly distributed',
-    policy: entry.archive.policy ?? 'Source archive not publicly distributed.',
-  }));
+    projectUrl: entry.route,
+    status,
+    statusLabel: isPublicPreview ? 'Binary Preview Only' : 'Private Source',
+    reason: isPublicPreview
+      ? 'Compiled Windows packages published on GitHub Releases; source archive not redistributed'
+      : 'Active development or private research; no public source snapshot distributed',
+    policy:
+      legacy?.archive.policy ??
+      `${entry.name} (${entry.division}) is ${entry.version.toLowerCase()}. Private source repositories and uncertified builds are never packaged for public redistribution.`,
+  };
+}).filter((item): item is NonNullable<typeof item> => Boolean(item));
 ---
 
 <BaseLayout
   title="Forged — Releases & Downloads"
-  description="Public FDS software, project packages, and verified release artifacts, with SHA-256 checksums for every project archive."
+  description="Official Forger Digital Solutions software downloads, ForgerEMS v1.2.4-preview.1 Windows packages, and SHA-256 verification checksums."
 >
   <section class="page-section" aria-labelledby="forged-title">
     <SectionHeader
+      id="forged-title"
       eyebrow="Forged"
       title="Releases & Downloads"
-      description="Public FDS software, project packages, and verified release artifacts. A product can appear here and still remain under active development."
+      description="Verified public Forger Digital Solutions software downloads and release integrity records. Every downloadable build publishes exact file sizes, signing status, and full SHA-256 checksums."
       align="center"
       headingLevel="h1"
     />
@@ -75,7 +89,7 @@ const unpublishedArchives = productManifest
         <span class="distribution-badge__check" aria-hidden="true">✓</span> Verified Public Builds
       </span>
       <span class="distribution-badge">
-        <span class="distribution-badge__check" aria-hidden="true">✓</span> Free-First Architecture
+        <span class="distribution-badge__check" aria-hidden="true">✓</span> Local-First Engineering
       </span>
       <span class="distribution-badge">
         <span class="distribution-badge__check" aria-hidden="true">✓</span> Standalone Windows Binaries
@@ -86,19 +100,20 @@ const unpublishedArchives = productManifest
     </div>
 
     <h2 class="forged-shelf-title">Application downloads</h2>
-    <p class="forged-shelf-note">Ready-to-run software for end users. Installers and portable builds are published through GitHub Releases.</p>
-    <p class="forged-shelf-note">CodeForge downloads are temporarily paused while its release is updated; no CodeForge installer is offered here at this time.</p>
+    <p class="forged-shelf-note">
+      Ready-to-run public software published through GitHub Releases. Looking for our full core lineup including Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, and Hackmanite? Visit <a href="/products/">Products</a> or <a href="/downloads/">Downloads &amp; Releases</a>.
+    </p>
     {hasFeatured && (
       <div class="forged-featured">
-        {featuredProducts.map((product) => (
+        {activeFeatured.map((product) => (
           <ProductCard product={product} />
         ))}
       </div>
     )}
 
-    {hasProducts && (
+    {hasProducts && activeProducts.filter((p) => !p.featured).length > 0 && (
       <div class="forged-grid">
-        {products.filter((p) => !p.featured).map((product) => (
+        {activeProducts.filter((p) => !p.featured).map((product) => (
           <ProductCard product={product} />
         ))}
       </div>
@@ -109,18 +124,68 @@ const unpublishedArchives = productManifest
         <p class="forged-empty__title">No public products yet</p>
         <p class="forged-empty__desc">
           Products will appear here as FDS applications reach public release.
-          In the meantime, explore the projects in the Forge or read the latest engineering notes.
+          In the meantime, explore the core lineup or read the latest engineering notes.
         </p>
         <div class="forged-empty__actions">
-          <a href="/projects" class="btn btn-primary">Explore Products</a>
+          <a href="/products/" class="btn btn-primary">Explore Products</a>
           <a href="/notes" class="btn btn-outline">Read Notes</a>
         </div>
       </div>
     )}
 
+    {forgeremsRelease && (
+      <section aria-labelledby="forgerems-verify-title">
+        <h2 class="forged-shelf-title forged-shelf-title--archives" id="forgerems-verify-title">
+          ForgerEMS {forgeremsRelease.version} — Verified Package Checksums
+        </h2>
+        <p class="forged-shelf-note">
+          Compare the SHA-256 digest of your downloaded ForgerEMS artifact against the official GitHub Releases checksums below before running unsigned preview binaries. Full release notes and SmartScreen guidance live on <a href="/forgerems/">ForgerEMS</a>.
+        </p>
+        <div class="archive-grid">
+          {forgeremsRelease.artifacts.map((art) => (
+            <article class="archive-card" data-archive-filename={art.filename}>
+              <header class="archive-card__head">
+                <p class="archive-card__eyebrow">VERIFIED RELEASE PACKAGE</p>
+                <h3 class="archive-card__name">{forgeremsRelease.product} — {art.name}</h3>
+                <p class="archive-card__kind">{art.installerType} ({forgeremsRelease.os} {forgeremsRelease.architecture})</p>
+              </header>
+              <dl class="archive-card__meta">
+                <div class="archive-card__row"><dt>Version</dt><dd>{forgeremsRelease.version}</dd></div>
+                <div class="archive-card__row">
+                  <dt>Source commit</dt>
+                  <dd><code class="archive-card__commit">{forgeremsRelease.sourceCommit}</code></dd>
+                </div>
+                <div class="archive-card__row"><dt>File</dt><dd>{art.filename}</dd></div>
+                <div class="archive-card__row"><dt>Size</dt><dd>{formatSize(art.sizeBytes)}</dd></div>
+              </dl>
+              <div class="archive-card__checksum">
+                <p class="archive-card__checksum-label">Package SHA-256</p>
+                <code class="archive-card__sha" id={`sha-${art.filename}`}>{art.sha256}</code>
+              </div>
+              <div class="archive-card__actions">
+                <a href={art.downloadUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                  Download {art.name}
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-outline archive-copy"
+                  data-copy-sha={art.sha256}
+                  aria-label={`Copy SHA-256 checksum for ${art.filename}`}
+                >Copy SHA-256</button>
+              </div>
+              <p class="archive-card__verify">
+                Verify after download: <code>Get-FileHash .\{art.filename} -Algorithm SHA256</code> (PowerShell) or
+                <code>shasum -a 256 {art.filename}</code> (macOS/Linux).
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
     <h2 class="forged-shelf-title forged-shelf-title--archives">Project archives</h2>
     <p class="forged-shelf-note">
-      Source/project snapshots are published as <code>.zip</code> archives only. Each archive's
+      Source/project snapshots are published as <code>.zip</code> archives only when approved for public redistribution. Each archive's
       <strong>Archive SHA-256</strong> is computed from the exact downloadable file; the source commit is listed
       separately. Project archives are not installers — use the application downloads above for ready-to-run builds.
     </p>
@@ -174,10 +239,9 @@ const unpublishedArchives = productManifest
       </div>
     ) : (
       <div class="forged-empty">
-        <p class="forged-empty__title">No project archives published yet</p>
+        <p class="forged-empty__title">No active source archives published</p>
         <p class="forged-empty__desc">
-          Source archives are published per project as they are prepared and verified. Application downloads above
-          remain available now.
+          Source snapshots are published only when a project's license permits public redistribution. ForgerEMS compiled Windows packages above remain available now on GitHub Releases.
         </p>
       </div>
     )}
@@ -191,7 +255,7 @@ const unpublishedArchives = productManifest
       <h3 class="archive-status__title" id="archive-status-title">Archive status by project</h3>
       <table class="archive-status__table">
         <caption class="sr-only">
-          Projects without a public source archive and the reason each archive is not distributed
+          Active FDS products and technologies without a public source archive and the reason each archive is not distributed
         </caption>
         <thead>
           <tr>

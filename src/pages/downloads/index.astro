@@ -32,8 +32,8 @@ const privatePrograms = publicRegistry.filter(
   <section class="page-section page-section--tight" aria-labelledby="dl-public-title">
     <div class="fds-section-head">
       <div class="fds-section-head__copy">
-        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Publicly Available &amp; Archived Packages</p>
-        <h2 id="dl-public-title">Current public artifacts.</h2>
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Publicly Available Packages</p>
+        <h2 id="dl-public-title">Current verified downloads.</h2>
       </div>
       <a href="/releases/" class="text-link">Full Release Index <span aria-hidden="true">→</span></a>
     </div>
@@ -79,7 +79,7 @@ const privatePrograms = publicRegistry.filter(
                 <div class="artifact-info">
                   <div class="artifact-name">
                     <strong>{art.name}</strong>
-                    <span class="tag">{art.installerType}</span>
+                    {art.installerType && art.installerType !== art.name && <span class="tag">{art.installerType}</span>}
                     <span class="artifact-size">{formatMb(art.sizeBytes)}</span>
                   </div>
                   <div class="artifact-hash">

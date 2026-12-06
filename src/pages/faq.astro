@@ -5,103 +5,71 @@ import { siteConfig } from '../config/site';
 const faqs = [
   {
     q: 'What is Forger Digital Solutions?',
-    a: `FDS is an independent AI and software company. It builds AI systems, developer tools,
-        software products, technical utilities, and specialized research systems — real products
-        where they are ready, transparent research where they are not.`
+    a: `FDS is an independent AI research laboratory, specialized model developer, autonomous software
+        engineering company, and original entertainment studio—real products where they are ready,
+        transparent research where they are not.`
   },
   {
     q: 'What does FDS build?',
-    a: `Work spans CodeForge (autonomous software engineering), ForgerEMS (Windows technician
-        workbench), Forge Control (active engineering development), Dead Trails West (private
-        game development), Kayla AI Publisher (creative/publishing software), We The People
-        Library (offline knowledge), and FarmStand Finder (local discovery). The current
-        line-up, grouped by availability, is on the Products page.`
+    a: `FDS builds the FDS Studio Intelligence Hub (managed four-week engineering intelligence pilot
+        for Roblox Studio and Unreal Engine studios), core software products including ForgerEMS
+        (Windows technician workbench), Jaspilite (autonomous coding platform), Forge BattleVerse
+        (Arena & Creator Studio), and ForgeUrWorld Roblox Plugin, specialized AI model families
+        (Hackmanite, Cinnabar, and Alexandrite), Project Forge research infrastructure, and original
+        studio productions (State Lines and Devils Country).`
   },
   {
-    q: 'What are FDS’s seven flagship technologies?',
-    a: `Forger Digital Solutions organizes its ecosystem around seven interconnected technologies:
-        Alexandrite (collective intelligence research vision), Hackmanite (gaming and game-development
-        AI models targeting Hackmanite Prime and Hackmanite Reasoning), Cinnabar (anime, manga,
-        animation craft, and fictional intelligence models including Oracle v1–v4.1), Jaspilite
-        (autonomous AI development platform with Auto, Meld, and Solo modes), Forge BattleVerse
-        (standalone fictional intelligence and probabilistic combat simulation platform), Project Forge
-        (permanent 15-division research foundation), and State Lines (original AAA-ambition open-world
-        game in preproduction).`
+    q: 'What are FDS’s core products and flagship technologies?',
+    a: `Core products span ForgerEMS (public Windows preview), Jaspilite (Auto, Meld, and Solo
+        autonomous development workspace), Forge BattleVerse (fictional intelligence simulation and
+        creative studio), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding tooling), and
+        Hackmanite (gaming and game-development AI models targeting Hackmanite Prime and Hackmanite
+        Reasoning). Website overhaul technologies also include Alexandrite (collective intelligence
+        research vision), Cinnabar (anime, manga, animation craft, and Oracle text lineages), Project
+        Forge (15-division research foundation), State Lines and Devils Country (FDS Original
+        Productions), and Kayla (our grounded website AI assistant).`
   },
   {
     q: 'Are FDS AI models or a public hosted API available right now?',
     a: `No. FDS does not currently operate a public hosted model API, commercial API key portal, or
         public weight release for Alexandrite, Hackmanite, or Cinnabar. Base open-weight architectures
-        such as Qwen/Qwen3.8-27B and openai/gpt-oss-120b are publicly available upstream, which is
-        distinct from completed FDS specialist fine-tuning or independent certification. Check /models/
-        and /evaluations/ for official status updates.`
+        such as Qwen/Qwen3.8-27B and openai/gpt-oss-120b are publicly available upstream under Apache
+        2.0, which is distinct from completed FDS specialist fine-tuning or independent certification.
+        Check /models/ and /evaluations/ for official status updates.`
   },
   {
-    q: 'How do Jaspilite and Forge Control relate?',
-    a: `Jaspilite is FDS’s flagship autonomous development and multi-agent orchestration platform
-        operating across Auto, Meld, and Solo modes. It supersedes the earlier Forge Control project
-        name, which remains documented at /projects/forge-control as a historical reference.`
+    q: 'What can I download and use right now?',
+    a: `The Downloads (/downloads/) and Forged (/forged) pages publish ForgerEMS v1.2.4-preview.1 for
+        Windows x64 as a portable ZIP and EXE installer on GitHub Releases with full SHA-256 checksums.
+        Game studios can also book an assessment call for the FDS Studio Intelligence Hub four-week
+        managed pilot. Other products, model families, and original studio titles carry explicit status
+        labels separating research vision, planned training, active development, and private development.`
   },
   {
-    q: 'What can I use right now?',
-    a: `The Downloads and Forged pages list public software. CodeForge installer downloads are temporarily
-        paused while its release is updated; ForgerEMS v1.2.4-preview.1 has public-preview packages on
-        GitHub Releases with SHA-256 checksums; a CodeForge source archive is published as a ZIP with a
-        verified SHA-256 checksum. Other projects and models have status labels that separate research
-        vision, planned training, private development, prerelease software, and public releases.`
+    q: 'What is ForgeUrWorld Roblox Plugin?',
+    a: `ForgeUrWorld Roblox Plugin is a core FDS Roblox Studio plugin currently in active development
+        for structured worldbuilding and scene-assembly workflows. No public Roblox Creator Store
+        listing, package download, version number, or pricing is published on this website yet.`
   },
   {
-    q: 'What are ForgeAuto, 8-Bit, and ForgeZero?',
-    a: `They are CodeForge model-control systems. ForgeZero is the fail-closed zero-cost boundary:
-        it refuses paid inference, local models, and unverified providers rather than falling back
-        silently. ForgeAuto is the automatic selection mode that routes free-experience work across
-        verified zero-cost models. 8-Bit is the dynamic model-routing and failover core that keeps
-        sessions working as free-model availability, quotas, and health change — routing authority
-        only, with no path into permissions, approvals, or verification. These systems are part of
-        active development; specifics are not backported onto the released v0.2.0 binary.`
+    q: 'What are State Lines and Devils Country?',
+    a: `State Lines (flagship open-world organized-crime drama inspired by NY/NJ/PA) and Devils Country
+        are original entertainment productions in private development under FDS Original Productions.
+        Neither has an announced release date, target platforms, or playable public build, and concept
+        imagery for State Lines is explicitly labeled as work-in-progress concept art rather than gameplay.`
   },
   {
-    q: 'Are paid CodeForge plans available?',
-    a: `No. CodeForge downloads are temporarily paused while its release is updated. Expanded commercial plans are in development — final
-        tier names, prices, limits, and billing terms have not been published, and no checkout is
-        active anywhere on this site.`
+    q: 'How do I verify ForgerEMS downloads?',
+    a: `Every ForgerEMS v1.2.4-preview.1 download on /forgerems/, /downloads/, and /forged publishes
+        its exact byte size, source commit, and full 64-character SHA-256 checksum with a copy button.
+        After downloading, run Get-FileHash .\\FILENAME -Algorithm SHA256 (Windows PowerShell) or
+        shasum -a 256 FILENAME (macOS/Linux) and compare the digest before running unsigned preview binaries.`
   },
   {
-    q: 'What is Forge AAA?',
-    a: `Forge AAA is an architecture workstream within the CodeForge ecosystem, not a standalone
-        public product. Its details are not presented as released capabilities beyond the current
-        CodeForge version.`
-  },
-  {
-    q: 'What is Forge Control?',
-    a: `Forge Control is an active FDS development project. There is no public release, and this
-        site does not claim specific shipped capabilities or integrations.`
-  },
-  {
-    q: 'What is Dead Trails West?',
-    a: `Dead Trails West is a private Unreal Engine 4.27 game project with an 1882 setting. The
-        owner-reported persistent-world simulation work has not been independently verified here;
-        no public playable build or release date is available.`
-  },
-  {
-    q: 'How do I download and verify project archives?',
-    a: `Project archives are published on the Releases page as .zip files only. Each archive card
-        shows the file name, size, source commit, and the full Archive SHA-256, with a copy button.
-        After downloading, run certutil -hashfile FILE SHA256 (Windows) or shasum -a 256 FILE
-        (macOS/Linux) and compare the value before trusting the archive.`
-  },
-  {
-    q: 'What is We The People?',
-    a: `We The People Library is an offline-first knowledge platform in private development:
-        practical reference material — civics, public information, science, engineering, trades,
-        agriculture, mathematics, and general reference — designed to stay available offline,
-        stored locally with source provenance.`
-  },
-  {
-    q: 'Are you Kayla Publisher?',
-    a: `No. Kayla is the AI assistant on the FDS website. She can help with general questions and
-        public information about FDS. Kayla AI Publisher is a separate product for creative and
-        publishing work.`
+    q: 'Who is Kayla?',
+    a: `Kayla is the grounded AI assistant embedded on the Forger Digital Solutions website. She helps
+        visitors navigate the FDS Studio Intelligence Hub pilot, Trust Center disclosures, core products,
+        AI model families, verified releases, and support links strictly from published FDS records.`
   },
   {
     q: 'How can I support FDS?',
@@ -112,8 +80,8 @@ const faqs = [
   },
   {
     q: 'How do I get in touch?',
-    a: `Email is the best way to reach us. You can also join the community on Discord for more
-        casual conversation.`
+    a: `Email is the best way to reach us. You can also book a Studio Intelligence Hub pilot assessment
+        call via /contact/ or join the community on Discord for casual conversation.`
   },
   {
     q: 'Do you collect my data when I visit?',
@@ -124,8 +92,8 @@ const faqs = [
   },
   {
     q: 'Where can I follow updates?',
-    a: `Check the Engineering Log for build logs and research write-ups, and subscribe on YouTube or
-        join Discord for ongoing updates.`
+    a: `Check the Newsroom (/news/) and Engineering Log (/notes) for studio announcements, build logs,
+        and research write-ups, and subscribe on YouTube or join Discord for ongoing updates.`
   }
 ];
 ---

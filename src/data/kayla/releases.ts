@@ -10,18 +10,18 @@ export const releases: KaylaRelease[] = [
     version: codeforgeProduct?.version || 'v0.2.0',
     status: 'paused',
     date: '2026-08-29',
-    notes: 'The last version listed on this website was v0.2.0. Downloads are temporarily paused while the release is updated.',
+    notes: 'Historical record: the last version listed on this website was v0.2.0. CodeForge has been retired from active public distribution and superseded by Jaspilite.',
     downloads: [],
-    changelog: 'No current installer or portable build is offered on this website.'
+    changelog: 'Retired from public distribution; no installer, portable build, or source ZIP is offered on this website.'
   },
   {
     appId: 'forgerems',
     version: forgeremsProduct?.version || 'Public Preview',
     status: 'preview',
-    date: '2026-07-02',
-    notes: 'ForgerEMS public preview: Windows technician diagnostics, USB systems, drive validation, system information, driver guidance, and local-first assistance.',
+    date: '2026-10-08',
+    notes: 'ForgerEMS v1.2.4-preview.1 public preview: Windows technician diagnostics, USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics.',
     downloads: forgeremsProduct?.downloadUrl ? [forgeremsProduct.downloadUrl] : [],
-    changelog: 'Canonical version and assets are maintained on GitHub Releases.'
+    changelog: 'Canonical version, Portable ZIP, Installer EXE, and SHA-256 checksums are maintained on GitHub Releases.'
   }
 ];
 

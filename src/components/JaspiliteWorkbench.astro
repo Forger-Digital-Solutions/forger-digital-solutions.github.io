@@ -1,59 +1,69 @@
 ---
+import FlagshipMark from './FlagshipMark.astro';
+
 interface ModeSpec {
   id: string;
   name: string;
   label: string;
+  badge: string;
   routing: string;
   concurrency: string;
   governance: string;
   summary: string;
-  steps: string[];
+  sessionPrompt: string;
+  steps: { tag: string; text: string }[];
 }
 
 const modes: ModeSpec[] = [
   {
     id: 'auto',
     name: 'Auto',
-    label: 'Adaptive Multi-Model Routing',
-    routing: 'Dynamic task-to-model matching across local models, customer-provided API keys, and verified providers',
-    concurrency: 'Single or staged handoff based on task scope',
-    governance: 'Workspace scope lock · command approval gate · secret redaction',
+    label: 'Adaptive Model Routing',
+    badge: 'Smart Route',
+    routing: 'Matches planning, coding, and debugging across local models, customer-provided API keys, and verified providers',
+    concurrency: 'Automatic staged handoffs across reasoning and implementation',
+    governance: 'Workspace diff preview · command confirmation · local repo control',
     summary:
-      'Auto evaluates task complexity and routes planning, code synthesis, debugging, and verification to eligible configured models while keeping every repository write inspectable.',
+      'Auto reads repository scope and picks the right model for each phase—fast coding models for focused edits, deeper reasoning models for multi-file debugging—while every write stays inspectable.',
+    sessionPrompt: 'Refactor physics collision solver and add regression coverage',
     steps: [
-      'Inspect repository graph & open session context',
-      'Select eligible local model or verified customer-provided API route',
-      'Execute bounded edits, tests & diff review under approval policy',
+      { tag: 'PLAN', text: 'Map touched subsystems and lock repository scope' },
+      { tag: 'ROUTE', text: 'Select eligible local model or verified customer-provided API route' },
+      { tag: 'VERIFY', text: 'Run test suite and present clean unified diff for approval' },
     ],
   },
   {
     id: 'meld',
     name: 'Meld',
     label: 'Coordinated Multi-Agent Execution',
-    routing: 'Specialist agents assigned in parallel across disjoint repository boundaries',
-    concurrency: 'Parallel bounded sub-tasks with shared state reconciliation',
-    governance: 'File-ownership isolation · merge conflict checks · unified test gate',
+    badge: 'Parallel Agents',
+    routing: 'Specialist agents working concurrently on isolated modules inside one session',
+    concurrency: 'Parallel workstreams reconciled into one verified branch',
+    governance: 'Path isolation · conflict checks · unified build & test gate',
     summary:
-      'Meld coordinates multiple specialist agent roles concurrently — separating architecture planning, implementation, and verification inside one cohesive engineering session.',
+      'Meld orchestrates multiple specialized agents side by side—separating architecture, implementation, and test verification so complex features converge faster without stepping on each other.',
+    sessionPrompt: 'Ship new shader pipeline UI alongside backend asset validator',
     steps: [
-      'Decompose engineering objective into independent workstreams',
-      'Coordinate parallel agents with explicit path & tool boundaries',
-      'Synthesize diffs and run unified build & test verification',
+      { tag: 'SPLIT', text: 'Partition UI, validator, and tests into disjoint file tracks' },
+      { tag: 'MELD', text: 'Run specialist agents concurrently with shared session memory' },
+      { tag: 'MERGE', text: 'Reconcile outputs and certify full build + integration pass' },
     ],
   },
   {
     id: 'solo',
     name: 'Solo',
-    label: 'Deterministic Single-Model Session',
-    routing: 'Pinned to one explicitly selected local model or verified customer-provided API route',
-    concurrency: 'Sequential single-agent turn execution',
-    governance: 'Direct step-by-step developer approval · zero automatic model switching',
+    label: 'Focused Single-Model Control',
+    badge: 'Pinned Model',
+    routing: 'Pinned to one explicitly selected local runtime or customer-provided API key model',
+    concurrency: 'Direct sequential execution with zero automatic switching',
+    governance: 'Step-by-step developer approval · reproducible model behavior',
     summary:
-      'Solo locks a workspace session to one chosen model — ideal when an engineer wants exact behavioral predictability, local-only execution, or direct model comparison.',
+      'Solo pins the workspace to a single model of your choice—ideal for local offline workflows, direct model evaluation, or when you want exact turn-by-turn predictability.',
+    sessionPrompt: 'Audit memory allocator hot path with pinned local checkpoint',
     steps: [
-      'Pin explicit local runtime or customer-provided API key model',
-      'Run interactive repository edits and shell verification',
-      'Audit exact prompt context, file diffs, and tool outputs',
+      { tag: 'PIN', text: 'Bind session strictly to one chosen local runtime or customer-provided API key model' },
+      { tag: 'EDIT', text: 'Apply targeted diffs with full prompt & tool visibility' },
+      { tag: 'AUDIT', text: 'Verify benchmarks and inspect exact patch behavior' },
     ],
   },
 ];
@@ -62,8 +72,8 @@ const modes: ModeSpec[] = [
 <div class="jasp-bench" data-jasp-bench>
   <div class="jasp-bench__topbar">
     <div class="jasp-bench__brand">
-      <span class="jasp-bench__mark" aria-hidden="true"></span>
-      <span>JASPILITE // ORCHESTRATION ARCHITECTURE</span>
+      <FlagshipMark id="jaspilite" size={20} />
+      <span class="jasp-bench__wordmark">Jaspilite Workspace</span>
     </div>
     <div class="jasp-bench__modes" role="tablist" aria-label="Jaspilite operating modes">
       {modes.map((mode, idx) => (
@@ -91,55 +101,78 @@ const modes: ModeSpec[] = [
         class:list={['jasp-panel', idx !== 0 && 'is-hidden']}
         data-jasp-panel={mode.id}
       >
+        <div class="jasp-prompt">
+          <span class="jasp-prompt__chevron" aria-hidden="true">›</span>
+          <span class="jasp-prompt__text">{mode.sessionPrompt}</span>
+          <span class="jasp-prompt__badge">{mode.badge}</span>
+        </div>
+
         <div class="jasp-panel__header">
           <div>
-            <p class="jasp-panel__kicker">Operating Mode · {mode.name}</p>
-            <h4>{mode.label}</h4>
+            <p class="jasp-panel__kicker">{mode.name} Mode</p>
+            <h3>{mode.label}</h3>
           </div>
-          <span class="jasp-panel__pill">Workspace Governed</span>
+          <span class="jasp-panel__pill">Human-Approved Diffs</span>
         </div>
 
         <p class="jasp-panel__summary">{mode.summary}</p>
 
         <ol class="jasp-steps">
-          {mode.steps.map((step, sIdx) => (
+          {mode.steps.map((step) => (
             <li>
-              <span class="jasp-steps__num">0{sIdx + 1}</span>
-              <span>{step}</span>
+              <span class="jasp-steps__tag">{step.tag}</span>
+              <span>{step.text}</span>
             </li>
           ))}
         </ol>
 
         <dl class="jasp-specs">
           <div>
-            <dt>Routing Policy</dt>
+            <dt>Model Routing</dt>
             <dd>{mode.routing}</dd>
           </div>
           <div>
-            <dt>Execution Model</dt>
+            <dt>Execution</dt>
             <dd>{mode.concurrency}</dd>
-          </div>
-          <div>
-            <dt>Safety Controls</dt>
-            <dd>{mode.governance}</dd>
           </div>
         </dl>
       </div>
     ))}
   </div>
 
-  <p class="jasp-bench__footer">
-    <strong>Architectural Workflow Preview:</strong> Interactive mode specification — not a live screenshot of an unreleased installer. Approved desktop captures will replace this schematic upon public release.
+  <p class="jasp-bench__footnote">
+    Interactive workflow concept · Actual desktop screenshots &amp; recordings will appear upon public build release
   </p>
 </div>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-jasp-bench]').forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-jasp-mode]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-jasp-panel]'));
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.jaspMode;
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle('is-hidden', panel.dataset.jaspPanel !== target);
+        });
+      });
+    });
+  });
+</script>
+
 <style>
   .jasp-bench {
-    border: 1px solid #2b2024;
+    border: 1px solid #2b2d36;
     border-top: 2px solid var(--accent-jaspilite);
-    border-radius: var(--radius-md);
-    background: #0a0b0e;
-    box-shadow: var(--shadow-panel), var(--surface-highlight);
+    border-radius: var(--radius-lg);
+    background: #0a0b0f;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     overflow: hidden;
   }
 
@@ -149,50 +182,46 @@ const modes: ModeSpec[] = [
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
-    padding: 0.85rem 1.15rem;
-    border-bottom: 1px solid #22252e;
-    background: #0f1116;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    background: #101218;
   }
 
   .jasp-bench__brand {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    color: #cbd5e1;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
   }
 
-  .jasp-bench__mark {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 2px;
-    background: var(--accent-jaspilite);
+  .jasp-bench__wordmark {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   .jasp-bench__modes {
     display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.2rem;
-    border: 1px solid #292e38;
+    padding: 0.22rem;
+    border: 1px solid var(--color-border-structural);
     border-radius: var(--radius-sm);
     background: #07080b;
+    gap: 0.2rem;
   }
 
   .jasp-mode-btn {
-    padding: 0.38rem 0.85rem;
+    padding: 0.42rem 0.9rem;
     border: 1px solid transparent;
     border-radius: 4px;
     background: transparent;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   }
 
   .jasp-mode-btn:hover {
@@ -200,17 +229,52 @@ const modes: ModeSpec[] = [
   }
 
   .jasp-mode-btn.is-active {
-    border-color: rgba(220, 38, 38, 0.55);
-    background: rgba(220, 38, 38, 0.16);
-    color: #ffffff;
+    background: rgba(248, 113, 113, 0.16);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fee2e2;
   }
 
   .jasp-bench__body {
-    padding: 1.35rem 1.25rem;
+    padding: 1.35rem 1.4rem 1.25rem;
   }
 
   .jasp-panel.is-hidden {
     display: none;
+  }
+
+  .jasp-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.72rem 0.95rem;
+    margin-bottom: 1.2rem;
+    border: 1px solid #242834;
+    border-radius: var(--radius-sm);
+    background: #06070a;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .jasp-prompt__chevron {
+    color: var(--accent-jaspilite);
+    font-weight: 700;
+  }
+
+  .jasp-prompt__text {
+    color: var(--color-brand-silver);
+    flex: 1 1 12rem;
+  }
+
+  .jasp-prompt__badge {
+    padding: 0.18rem 0.5rem;
+    border-radius: 3px;
+    background: rgba(248, 113, 113, 0.14);
+    color: #fecaca;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .jasp-panel__header {
@@ -218,135 +282,111 @@ const modes: ModeSpec[] = [
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
   }
 
   .jasp-panel__kicker {
-    margin: 0;
-    color: #f87171;
+    margin: 0 0 0.2rem;
+    color: var(--accent-jaspilite);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  .jasp-panel__header h4 {
-    margin: 0.25rem 0 0;
-    font-size: 1.22rem;
+  .jasp-panel__header h3 {
+    margin: 0;
+    font-size: 1.15rem;
     letter-spacing: -0.02em;
   }
 
   .jasp-panel__pill {
-    padding: 0.22rem 0.55rem;
-    border: 1px solid #303642;
+    padding: 0.25rem 0.58rem;
+    border: 1px solid var(--color-border-structural);
     border-radius: var(--radius-xs);
-    background: #13161d;
-    color: #cbd5e1;
+    color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
   }
 
   .jasp-panel__summary {
-    margin: 0.75rem 0 0;
+    margin: 0 0 1.15rem;
     color: var(--color-text-muted);
     font-size: 0.9rem;
     line-height: 1.62;
   }
 
   .jasp-steps {
-    display: grid;
-    gap: 0.45rem;
-    margin: 1.1rem 0 0;
+    margin: 0 0 1.2rem;
     padding: 0;
     list-style: none;
+    display: grid;
+    gap: 0.55rem;
   }
 
   .jasp-steps li {
     display: flex;
     align-items: baseline;
-    gap: 0.7rem;
-    padding: 0.6rem 0.75rem;
-    border: 1px solid #1e222b;
+    gap: 0.75rem;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid #1d212b;
     border-radius: var(--radius-xs);
     background: #101218;
     color: var(--color-text);
     font-size: 0.85rem;
   }
 
-  .jasp-steps__num {
-    color: #f87171;
+  .jasp-steps__tag {
+    min-width: 3.4rem;
+    color: var(--accent-jaspilite);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    flex-shrink: 0;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
   }
 
   .jasp-specs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.85rem;
-    margin: 1.15rem 0 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1.25rem;
+    margin: 0;
     padding-top: 1rem;
-    border-top: 1px solid #1f232c;
+    border-top: 1px solid var(--color-border);
   }
 
   .jasp-specs dt {
     color: var(--color-text-subtle);
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.65rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
   .jasp-specs dd {
-    margin: 0.25rem 0 0;
+    margin: 0.22rem 0 0;
     color: var(--color-text-muted);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     line-height: 1.5;
   }
 
-  .jasp-bench__footer {
+  .jasp-bench__footnote {
     margin: 0;
-    padding: 0.75rem 1.25rem;
-    border-top: 1px solid #1e222b;
-    background: #07080a;
+    padding: 0.75rem 1.4rem;
+    border-top: 1px solid var(--color-border);
+    background: #07080b;
     color: var(--color-text-subtle);
-    font-size: 0.76rem;
-    line-height: 1.5;
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.04em;
   }
 
-  .jasp-bench__footer strong {
-    color: var(--color-text-muted);
-  }
-
-  @media (max-width: 720px) {
+  @media (max-width: 640px) {
     .jasp-specs {
       grid-template-columns: 1fr;
     }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-jasp-bench]').forEach((bench) => {
-    const tabs = Array.from(bench.querySelectorAll<HTMLButtonElement>('[data-jasp-mode]'));
-    const panels = Array.from(bench.querySelectorAll<HTMLElement>('[data-jasp-panel]'));
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const mode = tab.dataset.jaspMode;
-        tabs.forEach((t) => {
-          const active = t.dataset.jaspMode === mode;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', String(active));
-        });
-        panels.forEach((p) => {
-          p.classList.toggle('is-hidden', p.dataset.jaspPanel !== mode);
-        });
-      });
-    });
-  });
-</script>

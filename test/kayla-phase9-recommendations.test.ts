@@ -14,12 +14,12 @@ import { canonicalAnswer } from '../src/data/kayla/answers';
 const ctx = { route: '/', pageType: 'home' } as const;
 
 describe('Phase 9 Grounded Recommendations', () => {
-  it('recommends Dead Trails West for game development and disclaims public release', () => {
+  it('recommends active FDS game initiatives for game development and disclaims public release', () => {
     const answer = canonicalAnswer('Which app should I use for game development?', ctx, []);
     expect(answer).toBeDefined();
-    expect(answer!.text).toContain('Dead Trails West');
-    expect(answer!.text).toMatch(/PRIVATE DEVELOPMENT|private development/i);
-    expect(answer!.actions?.[0]?.href).toBe('/projects/dead-trails-west');
+    expect(answer!.text).toMatch(/State Lines|Hackmanite|ForgeUrWorld|Studio Intelligence Hub/i);
+    expect(answer!.text).not.toMatch(/Dead Trails West/i);
+    expect(answer!.text).toMatch(/private development|not.*download|no.*playable build/i);
   });
 
   it('recommends ForgerEMS for technician and drive maintenance', () => {
@@ -29,27 +29,27 @@ describe('Phase 9 Grounded Recommendations', () => {
     expect(answer!.text).toMatch(/available now|download/i);
   });
 
-  it('recommends Kayla AI Publisher for manuscripts and creative writing', () => {
+  it('recommends Cinnabar for creative writing and visual storytelling instead of retired Kayla AI Publisher', () => {
     const answer = canonicalAnswer('Which project handles writing books and manuscripts?', ctx, []);
     expect(answer).toBeDefined();
-    expect(answer!.text).toContain('Kayla AI Publisher');
-    expect(answer!.text).toMatch(/ACTIVE DEVELOPMENT|active development/i);
-    expect(answer!.actions?.[0]?.href).toBe('/projects/kayla-ai-publisher');
+    expect(answer!.text).toContain('Cinnabar');
+    expect(answer!.text).not.toMatch(/Kayla AI Publisher/i);
+    expect(answer!.actions?.[0]?.href).toBe('/models/cinnabar/');
   });
 
-  it('recommends FarmStand Finder for local food discovery', () => {
+  it('honestly discloses FarmStand Finder is retired when asked about nearby farm stands', () => {
     const answer = canonicalAnswer('What should I use to find nearby farm stands?', ctx, []);
     expect(answer).toBeDefined();
     expect(answer!.text).toContain('FarmStand Finder');
-    expect(answer!.text).toMatch(/ACTIVE DEVELOPMENT|active development/i);
+    expect(answer!.text).toMatch(/retired/i);
   });
 
-  it('recommends CodeForge for software engineering and repository work', () => {
+  it('recommends Jaspilite for autonomous software engineering and repository work instead of retired CodeForge', () => {
     const answer = canonicalAnswer('Which tool helps with autonomous software engineering repositories?', ctx, []);
     expect(answer).toBeDefined();
-    expect(answer!.text).toContain('CodeForge');
-    expect(answer!.text).toMatch(/released/i);
-    expect(answer!.text).toMatch(/downloads are temporarily paused/i);
+    expect(answer!.text).toContain('Jaspilite');
+    expect(answer!.text).not.toMatch(/CodeForge/i);
+    expect(answer!.text).toMatch(/active development/i);
   });
 
   it('reports current Operation Digital Forge AI research programs without promoting retired lineages', () => {

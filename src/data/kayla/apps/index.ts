@@ -1,6 +1,7 @@
 import type { KaylaApp } from '../types';
 import { projects } from '../../../data/projects';
 import { products } from '../../../data/products';
+import publicStatusRaw from '../../../../content/public-status/registry.json';
 
 function mapProject(p: typeof projects[number]): KaylaApp {
   const app: KaylaApp = {
@@ -65,28 +66,74 @@ function mapProduct(prod: typeof products[number]): KaylaApp {
   return app;
 }
 
-export const apps: KaylaApp[] = [
+const FLAGSHIP_APP_IDS = new Set([
+  'studio-intelligence-hub',
+  'jaspilite',
+  'battleverse',
+  'forgeurworld',
+  'hackmanite',
+  'alexandrite',
+  'cinnabar',
+  'project-forge',
+  'state-lines',
+  'devils-country',
+]);
+
+function mapRegistryEntry(entry: typeof publicStatusRaw.entries[number]): KaylaApp {
+  return {
+    id: entry.id,
+    name: entry.name,
+    aliases: [entry.id, entry.name.toLowerCase(), entry.division.toLowerCase(), entry.category.toLowerCase()],
+    tagline: entry.public_summary,
+    description: entry.public_summary,
+    status: entry.development_status,
+    category: entry.division,
+    summary: entry.public_summary,
+    purpose: entry.commercial_direction || entry.public_summary,
+    features: [],
+    limitations: entry.known_limitations,
+    url: entry.route,
+  };
+}
+
+const baseApps: KaylaApp[] = [
   ...projects.map(mapProject),
   ...products.filter((product) => !product.projectSlug || !projects.some((project) => project.slug === product.projectSlug)).map(mapProduct)
+];
+
+const existingIds = new Set(baseApps.map((app) => app.id));
+
+export const apps: KaylaApp[] = [
+  ...baseApps,
+  ...publicStatusRaw.entries
+    .filter((entry) => FLAGSHIP_APP_IDS.has(entry.id) && !existingIds.has(entry.id))
+    .map(mapRegistryEntry),
 ];
 
 export const appAliases: Record<string, string> = {
   'codeforge': 'codeforge',
   'code forge': 'codeforge',
-  'software engineering': 'codeforge',
+  'software engineering': 'jaspilite',
+  'jaspilite': 'jaspilite',
+  'battleverse': 'battleverse',
+  'forge battleverse': 'battleverse',
+  'forgeurworld': 'forgeurworld',
+  'hackmanite': 'hackmanite',
+  'alexandrite': 'alexandrite',
+  'cinnabar': 'cinnabar',
+  'project forge': 'project-forge',
+  'state lines': 'state-lines',
+  'devils country': 'devils-country',
   'forge control': 'forge-control',
   'dead trails west': 'dead-trails-west',
-  'kayla': 'kayla-ai-publisher',
   'kayla publisher': 'kayla-ai-publisher',
-  'kayla ai': 'kayla-ai-publisher',
-  'publisher': 'kayla-ai-publisher',
+  'kayla ai publisher': 'kayla-ai-publisher',
   'we the people': 'we-the-people',
   'wethepeople': 'we-the-people',
   'wtp': 'we-the-people',
   'farmstand': 'farmstand-finder',
   'farm stand': 'farmstand-finder',
   'farmstand finder': 'farmstand-finder',
-  'finder': 'farmstand-finder',
   'forgerems': 'forgerems',
   'ems': 'forgerems',
   'forger ems': 'forgerems',

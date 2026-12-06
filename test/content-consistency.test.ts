@@ -5,7 +5,6 @@ import { products } from '../src/data/products';
 import { productManifest, statusStripEntries, manifestByProjectSlug } from '../src/data/manifest';
 import { projectTechnologies } from '../src/data/technology';
 import { ecosystemNodes } from '../src/data/ecosystem';
-import { codeForgePlans } from '../src/data/codeforge-plans';
 
 const repoRoot = new URL('..', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, repoRoot), 'utf8');
@@ -61,8 +60,8 @@ describe('content consistency guards (Phase 28)', () => {
     expect(statusStripEntries.some((e) => e.id === 'forgerems')).toBe(true);
     expect(ecosystemNodes.some((n) => n.id === 'forgerems')).toBe(true);
     expect(faqPage).toContain('ForgerEMS');
-    expect(footer).toContain('/projects/forgerems');
-    expect(read('src/data/kayla/canonical-registry.ts')).toContain('/projects/forgerems');
+    expect(footer).toContain('/forgerems/');
+    expect(read('src/data/kayla/canonical-routes.ts')).toContain('/projects/forgerems');
   });
 
   it('keeps the homepage fed from the canonical public status registry and preserves legacy status strip entries', () => {
@@ -92,7 +91,7 @@ describe('content consistency guards (Phase 28)', () => {
     }
   });
 
-  it('does not describe Dead Trails West simulation work as verified', () => {
+  it('does not describe Dead Trails West simulation work as verified and keeps it off public pages', () => {
     const entry = manifestByProjectSlug['dead-trails-west']!;
     const manifestCopy = [
       entry.oneLineDescription,
@@ -101,30 +100,20 @@ describe('content consistency guards (Phase 28)', () => {
       ...entry.limitations,
       ...entry.nonClaims,
     ].join(' ');
-    const technologyCopy = projectTechnologies.find((item) => item.system === 'Dead Trails West')!.purpose;
 
-    for (const copy of [manifestCopy, technologyCopy, faqPage, page('lab.astro')]) {
-      expect(copy).not.toMatch(/partially verified|partial verification/i);
-    }
+    expect(manifestCopy).not.toMatch(/partially verified|partial verification/i);
     expect(manifestCopy).toContain('not been independently verified');
-    expect(technologyCopy).toContain('not been independently verified');
-    expect(faqPage).toContain('has not been independently verified here');
+    expect(projectTechnologies.some((item) => item.system === 'Dead Trails West')).toBe(false);
+    expect(faqPage).not.toContain('Dead Trails West');
+    expect(page('research/laboratory.astro')).not.toContain('Dead Trails West');
   });
 
-  it('keeps CodeForge commercial plan names from drifting', () => {
-    expect(codeForgePlans.map((p) => p.id)).toEqual(['free', 'expanded']);
-    for (const plan of codeForgePlans) {
-      if (plan.status !== 'active') {
-        expect(plan.checkoutEnabled).toBe(false);
-        expect(plan.price).toBeNull();
-      }
+  it('keeps the retired CodeForge commerce routes free of plans, pricing and checkout', () => {
+    for (const route of ['upgrade', 'sign-in']) {
+      const retired = read(`src/pages/codeforge/${route}.astro`);
+      expect(retired).toContain('CodeForge has been retired.');
+      expect(retired).not.toMatch(/Checkout Session|entitlement|\$\s?\d/i);
     }
-  });
-
-  it('exposes no active checkout for unreleased plans', () => {
-    const upgradePage = read('src/pages/codeforge/upgrade.astro');
-    expect(upgradePage).not.toContain('Checkout Session Received');
-    expect(upgradePage).toContain('no checkout or');
   });
 
   it('gives every download an appropriate public status', () => {

@@ -172,4 +172,33 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     expect(mailtoHref).toContain('mailto:forgerdigisolsupport@gmail.com');
     expect(mailtoHref).toContain('Enterprise');
   });
+
+  test('integrated Frontier interactive flagship showcases respond cleanly across Hackmanite, Cinnabar, BattleVerse, and Project Forge', async ({ page }) => {
+    test.setTimeout(90_000);
+
+    // Hackmanite wireframe-to-PBR discipline selector & focal callout frame
+    await page.goto('/models/hackmanite/');
+    await page.locator('[data-hack-tab="topology"]').click();
+    await expect(page.locator('[data-hack-focus]')).toContainText('Clean geometry');
+    await expect(page.locator('[data-hack-tag]')).toContainText('Mesh & Topology');
+    await page.locator('[data-hack-tab="shaders"]').click();
+    await expect(page.locator('[data-hack-focus]')).toContainText('Materials, shaders');
+    await expect(page.locator('[data-hack-tag]')).toContainText('Lighting & PBR');
+    await expect(page.locator('[data-hack-frame]')).toHaveCSS('width', /.+/);
+
+    // Cinnabar interactive storytelling stage explorer
+    await page.goto('/models/cinnabar/');
+    await page.locator('[data-cin-tab="oracle"]').click();
+    await expect(page.locator('[data-cin-title]')).toContainText('Canonical memory');
+
+    // BattleVerse analytical lens & probability curve explorer
+    await page.goto('/products/battleverse/');
+    await page.locator('[data-bv-tab="physics"]').click();
+    await expect(page.locator('[data-bv-headline]')).toContainText('Energy, velocity, and durability');
+
+    // Project Forge interactive 8-stage progression rail
+    await page.goto('/research/project-forge/');
+    await page.locator('[data-pf-stage="6"]').click();
+    await expect(page.locator('[data-pf-step]')).toContainText('Stage 07 of 08');
+  });
 });

@@ -147,8 +147,11 @@ describe('the emitted page types and the accepted page types cannot drift', () =
     // dropped 'hardware' and 'community' while getPageType still returned them.
     const { getPageType } = await import('../src/lib/kayla/context');
     const routes = [
-      '/', '/projects', '/projects/codeforge', '/forged', '/lab', '/notes',
-      '/notes/introducing-fds-notes', '/technology', '/about', '/support',
+      '/', '/projects/', '/projects/forgerems', '/forgerems/', '/forged/', '/downloads/', '/releases/',
+      '/solutions/studio-intelligence-hub/', '/products/jaspilite/', '/products/battleverse/',
+      '/products/forgeurworld/', '/models/hackmanite/', '/models/alexandrite/', '/models/cinnabar/',
+      '/research/project-forge/', '/research/laboratory/', '/studio/state-lines/', '/studio/devils-country/',
+      '/notes', '/notes/introducing-fds-notes', '/technology/', '/about/', '/support/',
       '/support/hardware', '/community-impact', '/faq', '/privacy', '/terms',
       '/this-route-does-not-exist'
     ];

@@ -15,11 +15,11 @@ export const supportInfo = {
 export const faqs: { q: string; a: string }[] = [
   {
     q: 'What is Forger Digital Solutions?',
-    a: 'Forger Digital Solutions (FDS) is an independent AI research and software engineering studio leading with the FDS Studio Intelligence Hub—managed four-week engineering intelligence pilots for Roblox Studio and Unreal Engine teams—alongside Project Forge research, specialized AI model families (Hackmanite, Cinnabar, Alexandrite), standalone software platforms (Jaspilite, Forge BattleVerse, ForgerEMS, CodeForge), and original games.'
+    a: 'Forger Digital Solutions (FDS) is an independent AI research and software engineering studio leading with the FDS Studio Intelligence Hub—managed four-week engineering intelligence pilots for Roblox Studio and Unreal Engine teams—alongside Project Forge research, specialized AI model families (Alexandrite, Hackmanite, Cinnabar), standalone software platforms (ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin), and original productions (State Lines, Devils Country).'
   },
   {
     q: 'What does FDS build?',
-    a: 'FDS leads with the FDS Studio Intelligence Hub managed pilot service for game studios, backed by Project Forge research, specialized AI model families (Hackmanite, Cinnabar, Alexandrite), standalone platforms (Jaspilite, Forge BattleVerse, CodeForge, ForgerEMS, Forge Control, Kayla AI Publisher, We The People, FarmStand Finder), and original games (State Lines, Dead Trails West).'
+    a: 'FDS leads with the FDS Studio Intelligence Hub managed pilot service for game studios, backed by Project Forge research, specialized AI model families (Alexandrite, Hackmanite, Cinnabar), core products (ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin), and original studio productions (State Lines, Devils Country).'
   },
   {
     q: 'Are FDS projects open source?',

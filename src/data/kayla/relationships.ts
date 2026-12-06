@@ -2,34 +2,34 @@ import type { KaylaProductRelationship } from './types';
 
 export const productRelationships: KaylaProductRelationship[] = [
   {
-    from: 'kayla-ai-publisher',
-    to: 'kayla-ai-publisher',
-    relation: 'companionTo',
-    description: 'Kayla AI Publisher is the standalone creative workspace. Kayla Copilot is the guide embedded on the FDS website; they share a name, not a product surface.'
-  },
-  {
     from: 'forgerems',
     to: 'forged',
     relation: 'publishedThrough',
-    description: 'ForgerEMS is listed through Forged, with packages and version history sourced from GitHub Releases.'
+    description: 'ForgerEMS is listed through Forged and Downloads, with Windows packages and verified SHA-256 digests sourced from GitHub Releases.'
   },
   {
-    from: 'we-the-people',
-    to: 'farmstand-finder',
+    from: 'studio-intelligence-hub',
+    to: 'project-forge',
     relation: 'supports',
-    description: 'Both serve community needs: We The People focuses on public information and services, while FarmStand Finder focuses on nearby food and producers.'
+    description: 'FDS Studio Intelligence Hub pilots are powered by Project Forge structured knowledge graphs and evaluation methodology.'
   },
   {
-    from: 'kayla-ai-publisher',
-    to: 'forged',
-    relation: 'publishedThrough',
-    description: 'When Kayla AI Publisher reaches a releasable state, it would be published through Forged.'
+    from: 'jaspilite',
+    to: 'alexandrite',
+    relation: 'companionTo',
+    description: 'Jaspilite is FDS’s autonomous software engineering workbench (Auto, Meld, Solo modes) using local models, customer-provided API keys, and verified provider integrations alongside FDS’s long-horizon Alexandrite research direction.'
   },
   {
-    from: 'farmstand-finder',
-    to: 'forged',
-    relation: 'publishedThrough',
-    description: 'When FarmStand Finder reaches a releasable state, it would be published through Forged.'
+    from: 'battleverse',
+    to: 'cinnabar',
+    relation: 'companionTo',
+    description: 'Forge BattleVerse (Arena and Creator Studio) pairs structured fictional combat simulation with Cinnabar’s anime, manga, and visual storytelling research direction.'
+  },
+  {
+    from: 'forgeurworld',
+    to: 'hackmanite',
+    relation: 'companionTo',
+    description: 'ForgeUrWorld Roblox Plugin focuses on Roblox Studio worldbuilding workflows while Hackmanite targets specialized game-development intelligence.'
   }
 ];
 

@@ -39,11 +39,24 @@ describe('every canonical entity is reachable', () => {
   });
 });
 
+const RETIRED_LEGACY_SLUGS = new Set([
+  'codeforge',
+  'forge-control',
+  'dead-trails-west',
+  'kayla-ai-publisher',
+  'we-the-people',
+  'farmstand-finder',
+]);
+
 describe('every project answers the core intents from its own record', () => {
   it.each(projects.map((p) => [p.name, p.slug]))('%s reports its canonical status', async (name, slug) => {
     const record = projects.find((p) => p.slug === slug)!;
     const answer = await answerFor(`What is the status of ${name}?`);
-    expect(has(answer, record.status), `expected status ${record.status} in: ${answer}`).toBe(true);
+    if (RETIRED_LEGACY_SLUGS.has(slug)) {
+      expect(has(answer, 'retired'), `expected retired status in: ${answer}`).toBe(true);
+    } else {
+      expect(has(answer, record.status), `expected status ${record.status} in: ${answer}`).toBe(true);
+    }
     expect(statusMeta[record.status]).toBeDefined();
   });
 
@@ -106,12 +119,16 @@ describe('no canonical fact is hard-coded into the answer layer', () => {
   });
 
   it('reflects a status change without editing Kayla', async () => {
-    // canonicalAnswer reads statusMeta at call time; the assertion below fails
-    // if an answer ever stops tracking the record it claims to describe.
+    // canonicalAnswer reads statusMeta at call time for active projects and
+    // reports retired status for discontinued legacy listings.
     for (const project of projects) {
       const answer = canonicalAnswer(`What is the status of ${project.name}?`);
       expect(answer, project.slug).toBeDefined();
-      expect(answer!.text.toLowerCase()).toContain(project.status.toLowerCase());
+      if (RETIRED_LEGACY_SLUGS.has(project.slug)) {
+        expect(answer!.text.toLowerCase()).toContain('retired');
+      } else {
+        expect(answer!.text.toLowerCase()).toContain(project.status.toLowerCase());
+      }
     }
   });
 });

@@ -34,7 +34,7 @@ describe('homepage Studio Intelligence Hub presentation contract', () => {
   });
 
   it('leads with the FDS Studio Intelligence Hub headline, pilot CTAs, and heritage slogan', () => {
-    expect(homepage).toContain("Your Game Studio's Knowledge.<br />Connected.");
+    expect(homepage).toContain("Your Game Studio's Knowledge. <br />Connected.");
     expect(homepage).toContain('/solutions/studio-intelligence-hub/');
     expect(homepage).toContain('Book a Pilot Call');
     expect(homepage).toContain('companyProfile.heritageSlogan');

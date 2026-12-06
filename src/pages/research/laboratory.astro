@@ -1,6 +1,62 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { labPrinciples } from '../../data/lab';
+import { releases } from '../../data/kayla/releases';
+import SectionHeader from '../../components/SectionHeader.astro';
+
+// The decision loop is how FDS establishes what is true; the development loop
+// (Idea → Evolve) is the same discipline applied to daily execution. The two
+// are related but not interchangeable, so the page presents one primary and
+// one subordinate instead of two competing numbered-box diagrams.
+const decisionStages = [
+  { name: 'Question', desc: 'Work begins from a specific, testable objective — not activity for its own sake.' },
+  { name: 'Experiment', desc: 'A bounded experiment is designed with controlled inputs and a defined success condition.' },
+  { name: 'Evidence', desc: 'Results are measured against that condition. Execution alone is not evidence.' },
+  { name: 'Decision', desc: 'The finding is accepted, revised, or rejected based on what the evidence supports.' },
+  { name: 'Iteration', desc: 'Accepted findings are refined and challenged again before they become reusable architecture.' }
+];
+const executionSteps = ['Idea', 'Build', 'Test', 'Measure', 'Learn', 'Evolve'];
+
+// Publishable engineering evidence, sourced from repository-verifiable facts:
+// the canonical release records and the automated validation pipeline of this
+// very site. No private benchmarks or unsupported numbers.
+const releaseHistory = releases
+  .filter((release) => release.appId === 'forgerems')
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  .map((release) => ({
+    name: 'ForgerEMS',
+    version: release.version,
+    date: release.date,
+    state: 'Public preview',
+    href: 'https://github.com/Forger-Digital-Solutions/ForgerEMS/releases',
+  }));
+
+const evidence = [
+  {
+    title: 'Automated verification pipeline',
+    body: 'Every site change runs a unit-test suite, Astro type checking, content validation, internal-link checks, Kayla golden-question checks, and archive checksum verification before it can be called done.',
+  },
+  {
+    title: 'Accessibility & UI gates',
+    body: 'Browser tests with axe-core accessibility scanning, UI contract tests for the homepage and ecosystem, and WCAG 2.2 AA contrast verification run alongside the unit suite.',
+  },
+  {
+    title: 'Verified binary release discipline',
+    body: 'ForgerEMS v1.2.4-preview.1 ships on GitHub Releases with exact byte sizes, source commit hashes, unsigned SmartScreen disclosures, and published SHA-256 checksums for local verification.',
+  },
+  {
+    title: 'Read-only studio intelligence boundaries',
+    body: 'FDS Studio Intelligence Hub pilots are architected as read-only by design—never modifying customer repositories—with isolated per-project indexes and customer-owned AI provider API keys.',
+  },
+  {
+    title: 'Non-conflation research governance',
+    body: 'Project Forge enforces strict separation across Research, Training, Evaluation, Certification, and Public Availability so experimental milestones are never overstated as shipping capabilities.',
+  },
+  {
+    title: 'Grounded assistant verification',
+    body: 'Kayla Copilot runs automated canonical drift detection and hundreds of golden-query regression tests to ensure answers stay anchored to published FDS records.',
+  },
+];
 ---
 
 <BaseLayout
@@ -42,11 +98,37 @@ import { labPrinciples } from '../../data/lab';
         <p>Every change to this public headquarters passes automated content-schema checks, 1,000+ Vitest unit tests, Kayla golden-query regression checks, secret/private-path scanning, internal link verification, and Playwright + axe-core browser certification.</p>
       </div>
       <div class="lab-links">
-        <a href="/lab" class="btn btn-outline">Full FDS Lab Record <span aria-hidden="true">→</span></a>
         <a href="/evaluations/" class="text-link">Evaluation Center</a>
       </div>
     </div>
   </section>
+
+  <div class="lab-record">
+  <section class="evidence page-section" aria-labelledby="evidence-title">
+    <SectionHeader id="evidence-title" eyebrow="Engineering Evidence" title="What the work actually produces" description="Publishable proof from the release record and the automated pipeline — process claims stay tied to verifiable artifacts." />
+    <div class="evidence-grid">
+      {evidence.map((item) => <article class="evidence-card"><h3>{item.title}</h3><p>{item.body}</p></article>)}
+    </div>
+  </section>
+
+  <section class="release-evidence page-section" aria-labelledby="release-evidence-title">
+    <SectionHeader id="release-evidence-title" eyebrow="Public Release History" title="Shipped software" description="Release history is shown with its current distribution status. Availability can change while release records remain preserved." />
+    <ul class="release-list" role="list">
+      {releaseHistory.map((release) => (
+        <li class="release-row">
+          <span class="release-row__name">{release.name}</span>
+          <span class="release-row__version">{release.version}</span>
+          <span class="release-row__state">{release.state}</span>
+          <span class="release-row__date"><time datetime={release.date}>{release.date}</time></span>
+          <a class="text-link release-row__link" href={release.href} target="_blank" rel="noopener noreferrer">Releases <span aria-hidden="true">↗</span></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="lab-flow page-section" aria-labelledby="lab-flow-title"><SectionHeader id="lab-flow-title" eyebrow="Decision Loop" title="Question to iteration" description="Execution is not the same as success. Results matter. This loop is how the lab establishes what is true." align="center" /><ol id="lab-flow" class="decision-loop">{decisionStages.map((stage) => (<li class="decision-stage"><span class="decision-stage__node" aria-hidden="true"></span><div><p class="decision-stage__name">{stage.name}</p><p class="decision-stage__desc">{stage.desc}</p></div></li>))}</ol></section>
+  <section class="process-block page-section" aria-label="FDS development process"><p class="process-block__lead">The development loop applies the same discipline to daily work</p><p class="process-block__steps">{executionSteps.map((step, i) => (<span class="process-block__step">{step}{i < executionSteps.length - 1 && <span class="process-block__arrow" aria-hidden="true">→</span>}</span>))}</p><p class="process-block__note">The decision loop determines what the evidence supports; the development loop turns what survives into better systems. These principles describe FDS engineering philosophy, not universal scientific law or a certification claim.</p></section>
+  </div>
 </BaseLayout>
 
 <style>
@@ -57,4 +139,32 @@ import { labPrinciples } from '../../data/lab';
   .principle-card p { margin: 0; color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.65; }
   .lab-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
   @media (max-width: 720px) { .principles-grid { grid-template-columns: 1fr; } }
+
+  /* Ported from the retired /lab record (Phase V consolidation). */
+  /* Engineering evidence: publishable proof cards. */
+  .evidence { padding-bottom: var(--space-6); }
+  .evidence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+  .evidence-card { padding: 1.3rem 1.35rem; border: 1px solid var(--color-border); border-top: 3px solid var(--color-accent); border-radius: var(--radius-md); background: linear-gradient(150deg, rgba(13,20,32,.96), rgba(7,12,20,.96)); }
+  .evidence-card h3 { margin: 0 0 .5rem; color: var(--color-text); font-size: 1.02rem; letter-spacing: -.01em; }
+  .evidence-card p { margin: 0; color: var(--color-text-muted); font-size: .88rem; line-height: 1.65; }
+
+  /* Release history rows. */
+  .release-evidence { padding-bottom: var(--space-6); }
+  .release-list { display: grid; gap: 1px; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-border); list-style: none; overflow: hidden; }
+  .release-row { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; align-items: baseline; padding: 1rem 1.2rem; background: rgba(6,11,19,.94); }
+  .release-row__name { color: var(--color-text); font-weight: 800; }
+  .release-row__version { color: var(--color-accent-bright); font: 700 .78rem/1 var(--font-mono); }
+  .release-row__state { color: var(--color-text-subtle); font: 650 .68rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .release-row__date { margin-left: auto; color: var(--color-text-subtle); font: 650 .74rem/1 var(--font-mono); }
+  .release-row__link { font-size: .82rem; }
+  .decision-loop { display: grid; gap: 1.1rem; max-width: 42rem; margin: 0 auto; padding: 0; list-style: none; counter-reset: stage; }
+  .decision-stage { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 1.2rem; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); border-radius: var(--radius-md); background: rgba(7,12,20,.92); }
+  .decision-stage__node { flex: none; width: .65rem; height: .65rem; margin-top: .45rem; border-radius: 50%; background: var(--color-accent-bright); box-shadow: 0 0 10px var(--color-accent-bright); }
+  .decision-stage__name { margin: 0 0 .25rem; color: var(--color-text); font: 700 .78rem/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .decision-stage__desc { margin: 0; color: var(--color-text-muted); font-size: .92rem; line-height: 1.6; }
+  .process-block { max-width: 52rem; }
+  .process-block__lead { color: var(--color-text); font-weight: 700; }
+  .process-block__steps { display: flex; flex-wrap: wrap; gap: .4rem; color: var(--color-accent-bright); font: 700 .8rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .process-block__arrow { margin-left: .4rem; color: var(--color-text-subtle); }
+  .process-block__note { color: var(--color-text-subtle); font-size: .84rem; line-height: 1.65; }
 </style>

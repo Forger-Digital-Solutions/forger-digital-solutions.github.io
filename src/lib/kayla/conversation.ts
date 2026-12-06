@@ -63,7 +63,7 @@ function mentioned(text: string): string[] {
   const hits = matchEntities(q);
   // Preserve mention order for first/second selection, rather than alias length.
   const found = hits.sort((a, b) => normalize(q).indexOf(a.matched) - normalize(q).indexOf(b.matched)).map(m => m.entityId);
-  if (!found.length && /\b(?:the )?coding (?:one|project|thing|tool)\b/i.test(q)) found.push('codeforge');
+  if (!found.length && /\b(?:the )?coding (?:one|project|thing|tool)\b/i.test(q)) found.push('jaspilite');
   return [...new Set(found)].slice(0, 4);
 }
 
@@ -111,7 +111,7 @@ export function resolveConversation(message: string, supplied: KaylaConversation
     if (/\b(not technical|nontechnical|don't code|do not code|explain .*simply)\b/i.test(turn.content)) audience = 'simple';
     else if (/\b(i.?m a developer|i am a developer|i build websites)\b/i.test(turn.content)) audience = 'developer';
     let ids = mentioned(turn.content);
-    if (!ids.length && audience === 'developer' && /\b(should|try|look at|show me|actually use)\b/i.test(turn.content)) ids = ['codeforge'];
+    if (!ids.length && audience === 'developer' && /\b(should|try|look at|show me|actually use)\b/i.test(turn.content)) ids = ['jaspilite'];
     if (pending) {
       const ordinal = /\b(first|second)\b/i.exec(turn.content)?.[1].toLowerCase();
       if (!ids.length && ordinal) ids = pending.candidates[ordinal === 'first' ? 0 : 1] ? [pending.candidates[ordinal === 'first' ? 0 : 1]] : [];
@@ -154,9 +154,9 @@ export function resolveConversation(message: string, supplied: KaylaConversation
       if (other.length === 1) ids = other;
       else candidates = other.length ? other : recent;
     } else if (!ids.length && /\b(?:the )?ai (?:one|thing|side|project)\b/i.test(query)) {
-      const ai = [...new Set([...active, ...recent])].filter(id => ['codeforge', 'kayla-copilot', 'kayla-ai-publisher'].includes(id));
+      const ai = [...new Set([...active, ...recent])].filter(id => ['jaspilite', 'alexandrite', 'hackmanite', 'cinnabar', 'project-forge', 'kayla-copilot', 'codeforge', 'kayla-ai-publisher'].includes(id));
       if (ai.length === 1) ids = ai;
-      else candidates = ai.length ? ai : ['codeforge'];
+      else candidates = ai.length ? ai : ['jaspilite'];
     } else if (!ids.length && followUp) {
       const scope = (plural || comparison) && recent.length > 1 ? recent.slice(0, 2) : active;
       if (scope.length === 1 || ((plural || comparison) && scope.length > 1)) ids = scope;
@@ -173,7 +173,7 @@ export function resolveConversation(message: string, supplied: KaylaConversation
   }
 
   // Developer discovery is an explicit stated activity, not inferred profiling.
-  if (!ids.length && audience === 'developer' && /\b(should|try|look at|show me|actually use)\b/i.test(query)) ids = ['codeforge'];
+  if (!ids.length && audience === 'developer' && /\b(should|try|look at|show me|actually use)\b/i.test(query)) ids = ['jaspilite'];
   const needsClarification = !BOUNDARY.has(intent) && intent !== 'founder' && !isPromptInjectionAttempt(message) && (candidates.length > 0 || (!ids.length && followUp));
   if (needsClarification) ids = [];
   if (explicit && !followUp) depth = 0;

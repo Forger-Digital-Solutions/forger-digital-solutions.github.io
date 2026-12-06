@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import SpecimenMedia from '../../components/SpecimenMedia.astro';
 import JaspiliteWorkbench from '../../components/JaspiliteWorkbench.astro';
@@ -24,6 +25,7 @@ const { image, imageSm, imageAlt, imageLabel, providerMaturityLadder, architectu
   <header class="jasp-hero" data-accent="jaspilite">
     <div class="jasp-hero__copy">
       <div class="meta-bar">
+        <FlagshipMark id="jaspilite" size={28} />
         <span class="page-eyebrow">FDS Applications · Autonomous Software Engineering</span>
         <StatusPill status={entry.development_status} />
       </div>
@@ -151,13 +153,6 @@ const { image, imageSm, imageAlt, imageLabel, providerMaturityLadder, architectu
         </tbody>
       </table>
     </div>
-
-    <aside class="migration-box">
-      <h3>Migration from Forge Control</h3>
-      <p>
-        {jaspData.legacyMigrationNote} Developers looking for earlier public software records can also review <a href="/projects/codeforge">CodeForge</a> (v0.2.0, installer downloads currently paused; verified source ZIP archive on <a href="/forged">/forged</a>).
-      </p>
-    </aside>
   </section>
 </BaseLayout>
 

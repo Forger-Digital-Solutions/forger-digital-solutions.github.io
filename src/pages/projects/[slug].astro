@@ -23,11 +23,18 @@ export function getStaticPaths() {
 const { project } = Astro.props;
 // End-of-page links are contextual per project (see exploreNextBySlug in the
 // project data); the sortOrder fallback only covers projects without a mapping.
-const exploreLinks = exploreNextBySlug[project.slug] ?? [
-  ...projects.filter((item) => item.slug !== project.slug).sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99)).slice(0, 2)
-    .map((item) => ({ label: item.shortName || item.name, href: `/projects/${item.slug}`, note: item.category })),
-  { label: 'All Projects', href: '/projects', note: 'Full directory' }
-];
+const exploreLinks =
+  project.slug === 'forgerems'
+    ? [
+        { label: 'ForgerEMS Downloads', href: '/forgerems/', note: 'Portable ZIP, installer & SHA-256 verification' },
+        { label: 'Jaspilite', href: '/products/jaspilite/', note: 'Autonomous AI development workspace' },
+        { label: 'ForgeUrWorld', href: '/products/forgeurworld/', note: 'Roblox Studio worldbuilding plugin' },
+        { label: 'All Products', href: '/products/', note: 'Core FDS product lineup' },
+      ]
+    : exploreNextBySlug[project.slug] ?? [
+        { label: 'Core Products', href: '/products/', note: 'Consolidated FDS product lineup' },
+        { label: 'Downloads', href: '/downloads/', note: 'Verified releases & SHA-256 checksums' },
+      ];
 // The four private-development projects render a signature composition
 // (project-intelligence loop, creative thread, source trace, discovery
 // radius) instead of the generic section loop. Copy still comes from the
@@ -79,7 +86,7 @@ const breadcrumbSchema = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site ?? 'https://forgerdigitalsolutions.com').href },
-    { '@type': 'ListItem', position: 2, name: 'Products', item: new URL('/projects', Astro.site ?? 'https://forgerdigitalsolutions.com').href },
+    { '@type': 'ListItem', position: 2, name: 'Products', item: new URL('/products/', Astro.site ?? 'https://forgerdigitalsolutions.com').href },
     { '@type': 'ListItem', position: 3, name: project.name, item: pageUrl }
   ]
 };
@@ -104,18 +111,96 @@ const projectMetaDescriptions: Record<string, string> = {
   'kayla-ai-publisher': 'Continuous creative workspace for manuscripts, chapters, characters, revision, visual storytelling, and publishing prep.',
   'we-the-people': 'Offline-first knowledge library keeping civics, public information, science, engineering, and practical reference local.',
 };
-const metaDescription = projectMetaDescriptions[project.slug] ?? project.summary.slice(0, 157);
+const RETIRED_MIGRATION_NOTICES: Record<
+  string,
+  {
+    replacementName: string;
+    replacementHref: string;
+    secondaryName: string;
+    secondaryHref: string;
+    reason: string;
+  }
+> = {
+  codeforge: {
+    replacementName: 'Explore Jaspilite',
+    replacementHref: '/products/jaspilite/',
+    secondaryName: 'Studio Intelligence Hub',
+    secondaryHref: '/solutions/studio-intelligence-hub/',
+    reason:
+      'CodeForge has been retired from Forger Digital Solutions’ active public product lineup. Autonomous AI development and multi-agent engineering workflows are now centered on Jaspilite, alongside managed game-studio pilots through FDS Studio Intelligence Hub.',
+  },
+  'forge-control': {
+    replacementName: 'Explore Jaspilite',
+    replacementHref: '/products/jaspilite/',
+    secondaryName: 'Browse Core Products',
+    secondaryHref: '/products/',
+    reason:
+      'Forge Control has been retired from FDS’s active public lineup and superseded by Jaspilite (operating across Auto, Meld, and Solo modes).',
+  },
+  'dead-trails-west': {
+    replacementName: 'FDS Original Productions',
+    replacementHref: '/studio/productions/',
+    secondaryName: 'Explore State Lines',
+    secondaryHref: '/studio/state-lines/',
+    reason:
+      'Dead Trails West has been removed from FDS’s active public studio lineup. Explore FDS Original Productions for our current slate, including flagship State Lines and Devils Country.',
+  },
+  'kayla-ai-publisher': {
+    replacementName: 'Explore Cinnabar Storytelling AI',
+    replacementHref: '/models/cinnabar/',
+    secondaryName: 'BattleVerse Creator Studio',
+    secondaryHref: '/products/battleverse/creator-studio/',
+    reason:
+      'Kayla AI Publisher has been retired as a separate legacy product listing. Kayla remains Forger Digital Solutions’ grounded website AI assistant, while creative storytelling and studio production workflows live under Cinnabar and BattleVerse Creator Studio.',
+  },
+  'we-the-people': {
+    replacementName: 'Explore Core Products',
+    replacementHref: '/products/',
+    secondaryName: 'Explore Project Forge Research',
+    secondaryHref: '/research/project-forge/',
+    reason:
+      'We The People Library is no longer part of Forger Digital Solutions’ active public product lineup. Explore our consolidated lineup of core products, AI model families, and research below.',
+  },
+  'farmstand-finder': {
+    replacementName: 'Explore Core Products',
+    replacementHref: '/products/',
+    secondaryName: 'Company Overview',
+    secondaryHref: '/company/',
+    reason:
+      'FarmStand Finder is no longer part of Forger Digital Solutions’ active public product lineup. Explore our consolidated ecosystem of engineering tools, AI models, and original productions.',
+  },
+};
+
+const retiredNotice = RETIRED_MIGRATION_NOTICES[project.slug];
+const metaDescription = retiredNotice
+  ? `${project.name} has been retired from Forger Digital Solutions’ active public product lineup. Explore our consolidated FDS ecosystem.`
+  : projectMetaDescriptions[project.slug] ?? project.summary.slice(0, 157);
 ---
 
-<BaseLayout title={project.name} description={metaDescription} ogImage={ogImage}>
+<BaseLayout title={retiredNotice ? `${project.name} — Archived Legacy Notice` : project.name} description={metaDescription} ogImage={retiredNotice ? undefined : ogImage} noindex={Boolean(retiredNotice)}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  {softwareSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(softwareSchema)} />}
+  {!retiredNotice && softwareSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(softwareSchema)} />}
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">/</span>
-    <a href="/projects">Projects</a><span aria-hidden="true">/</span>
+    <a href="/products/">Products</a><span aria-hidden="true">/</span>
     <span aria-current="page">{project.shortName || project.name}</span>
   </nav>
-  
+
+  {retiredNotice ? (
+    <article class="retired-notice">
+      <p class="retired-notice__eyebrow">Archived Legacy Route // Retired from Public Lineup</p>
+      <h1 class="retired-notice__title">{project.name}</h1>
+      <p class="retired-notice__body">{retiredNotice.reason}</p>
+      <p class="retired-notice__safeguard">
+        This archival route is preserved so existing bookmarks do not break. No public download, active checkout, or product listing is offered here.
+      </p>
+      <div class="retired-notice__actions">
+        <a href={retiredNotice.replacementHref} class="btn btn-primary">{retiredNotice.replacementName} <span aria-hidden="true">→</span></a>
+        <a href={retiredNotice.secondaryHref} class="btn btn-outline">{retiredNotice.secondaryName}</a>
+        <a href="/forgerems/" class="btn btn-ghost">ForgerEMS Preview</a>
+      </div>
+    </article>
+  ) : (
   <article class="project-page" style={`--project-accent: ${project.accentColor || 'var(--color-accent)'};--eco-color: ${ecoColor}`}>
     <!-- Hero Section -->
     <header class="project-hero" class:list={[project.flagship ? 'project-hero--flagship' : '']}>
@@ -171,7 +256,7 @@ const metaDescription = projectMetaDescriptions[project.slug] ?? project.summary
       )}
       <div class="project-hero__badge-row">
         {project.ecosystem && ecosystemStyle && (
-          <a href="/projects" class="project-hero__ecosystem">
+          <a href="/products/" class="project-hero__ecosystem">
             <span class="eco-dot"></span>
             {project.ecosystem.toUpperCase()}
           </a>
@@ -195,14 +280,6 @@ const metaDescription = projectMetaDescriptions[project.slug] ?? project.summary
       </div>
     </header>
 
-    {project.slug === 'forge-control' && (
-      <div class="fds-callout" role="note" aria-label="Migration notice to Jaspilite" style="margin-bottom: 1.75rem;">
-        <strong>Platform Evolution — Superseded by Jaspilite:</strong>
-        {' '}Forge Control was an earlier orchestration name inside Forger Digital Solutions. Our flagship autonomous development and multi-agent orchestration platform is now{' '}
-        <a href="/products/jaspilite/"><strong>Jaspilite</strong></a> (operating across <strong>Auto</strong>, <strong>Meld</strong>, and <strong>Solo</strong> modes). This page is preserved as a historical reference.
-      </div>
-    )}
-
     {(releaseProduct || productRecord?.distributionPaused) && (
       <section class="release-strip" aria-label={`${productRecord?.name} availability`}>
         <p class="release-strip__meta">
@@ -216,14 +293,11 @@ const metaDescription = projectMetaDescriptions[project.slug] ?? project.summary
               Get {releaseProduct.name}<span aria-hidden="true">→</span>
             </a>
           )}
-          {productRecord?.distributionPaused && (
-            <p class="release-strip__notice" role="status">{productRecord.distributionNotice}</p>
-          )}
-          {project.slug === 'codeforge' && (
-            <a href="/codeforge/sign-in" class="btn btn-outline">Sign in to CodeForge</a>
-          )}
           {productRecord?.docsUrl && (
             <a href={productRecord.docsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline">Documentation</a>
+          )}
+          {project.slug === 'forgerems' && (
+            <a href="/forgerems/" class="btn btn-outline">SHA-256 &amp; Downloads</a>
           )}
           {productRecord?.releaseNotesUrl && (
             <a href={productRecord.releaseNotesUrl} target="_blank" rel="noopener noreferrer" class="release-strip__notes">Release notes and project information</a>
@@ -516,9 +590,50 @@ const metaDescription = projectMetaDescriptions[project.slug] ?? project.summary
   </article>
 
   <ExploreNext links={exploreLinks} />
+  )}
 </BaseLayout>
 
 <style>
+  .retired-notice {
+    max-width: 44rem;
+    margin: 2.5rem 0 4.5rem;
+    padding: 2rem 2.25rem;
+    border: 1px solid var(--color-border-structural);
+    border-top: 2px solid var(--color-accent-bright);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+  }
+  .retired-notice__eyebrow {
+    margin: 0 0 0.65rem;
+    color: var(--color-accent-bright);
+    font: 600 0.7rem/1 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .retired-notice__title {
+    margin: 0 0 0.85rem;
+    font-size: clamp(1.85rem, 4vw, 2.65rem);
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+  }
+  .retired-notice__body {
+    margin: 0 0 0.85rem;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    line-height: 1.68;
+  }
+  .retired-notice__safeguard {
+    margin: 0 0 1.5rem;
+    color: var(--color-text-subtle);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .retired-notice__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
   /* Breadcrumbs */
   .breadcrumbs {
     display: flex;

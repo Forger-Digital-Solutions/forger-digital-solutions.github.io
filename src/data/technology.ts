@@ -2,9 +2,9 @@
  * FDS technology map.
  *
  * Tiers are deliberate and must reflect reality:
- * - core:      actively foundational technologies (used across current systems)
- * - active:    infrastructure and platforms currently in use
- * - research:  experimental technology being evaluated or built, not yet load-bearing
+ * - core:       actively foundational technologies (used across current systems)
+ * - active:     infrastructure and platforms currently in use
+ * - research:   experimental technology being evaluated or built, not yet load-bearing
  * - historical: previously used or evaluated; not presented as current infrastructure
  */
 
@@ -32,11 +32,13 @@ export const tierLabels: Record<TechnologyTier, string> = {
 };
 
 export const projectTechnologies: ProjectTechnology[] = [
-  { system: 'CodeForge', href: '/projects/codeforge', areas: 'TypeScript, Node.js, Electron, React, SQLite, Git, VS Code, model/provider APIs', purpose: 'Repository intelligence, autonomous task execution, desktop/CLI/editor surfaces, and free-first model routing.' },
-  { system: 'ForgerEMS', href: '/projects/forgerems', areas: 'C#, .NET, WPF, Windows APIs, PowerShell, USB and hardware interfaces', purpose: 'Technician diagnostics, drive validation, USB tooling, system information, and local-first assistance.' },
-  { system: 'Forge Control', href: '/projects/forge-control', areas: 'Engineering governance and verification', purpose: 'Active development; no specific integration or shipped capability is publicly verified.' },
-  { system: 'Dead Trails West', href: '/projects/dead-trails-west', areas: 'Unreal Engine 4.27, Blender', purpose: 'A private game project; owner-reported persistent-world simulation work has not been independently verified.' },
-  { system: 'FDS Website', areas: 'Astro, TypeScript, Vitest, Cloudflare Workers, GitHub Pages', purpose: 'Static public publishing plus the separately deployed Kayla site-guide runtime.' }
+  { system: 'FDS Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/', areas: 'Project Forge retrieval, MCP-compatible tool integration, Roblox Luau & Unreal C++ indexing', purpose: 'Managed four-week engineering intelligence pilot for game studios—read-only by design, with customer-owned API keys.' },
+  { system: 'ForgerEMS', href: '/forgerems/', areas: 'C#, .NET 8, WPF, Windows APIs, PowerShell, USB and hardware interfaces', purpose: 'Public preview Windows technician workbench for diagnostics, drive validation, USB tooling, system information, and local-first assistance.' },
+  { system: 'Jaspilite', href: '/products/jaspilite/', areas: 'Autonomous multi-agent orchestration, local open-weight runtimes, customer-provided API keys', purpose: 'Active development engineering workspace organized around Auto, Meld, and Solo modes.' },
+  { system: 'Forge BattleVerse', href: '/products/battleverse/', areas: 'Canonical evidence auditing, fictional physics modeling, probabilistic simulation, Cinnabar integration', purpose: 'Standalone application platform spanning BattleVerse Arena and BattleVerse Creator Studio.' },
+  { system: 'ForgeUrWorld Roblox Plugin', href: '/products/forgeurworld/', areas: 'Roblox Studio plugin architecture, Luau, scene & worldbuilding tooling', purpose: 'Active development Roblox Studio plugin for structured worldbuilding and creator workflows.' },
+  { system: 'FDS Models & Project Forge', href: '/models/', areas: 'Apache-2.0 open-weight foundations (Qwen/Qwen3.8-27B, openai/gpt-oss-120b), Cinnabar Oracle text lineages, PyTorch, retrieval & evaluation harnesses', purpose: 'Specialized AI model research across Hackmanite, Cinnabar, Alexandrite, and the 15-division Project Forge laboratory.' },
+  { system: 'FDS Website & Kayla', areas: 'Astro, TypeScript, Vitest, Playwright, Cloudflare Workers, GitHub Pages', purpose: 'Static public publishing plus the separately deployed Kayla grounded site-assistant runtime.' }
 ];
 
 export const technologyGroups: TechnologyGroup[] = [
@@ -48,13 +50,13 @@ export const technologyGroups: TechnologyGroup[] = [
       'TypeScript',
       'Node.js',
       'Python',
-      'C# / .NET',
-      'Electron',
-      'React',
+      'C# / .NET 8 & WPF',
+      'Luau (Roblox Studio)',
+      'C++ (Unreal Engine)',
+      'Astro',
       'SQLite',
       'Git',
       'PowerShell',
-      'Astro',
       'Windows APIs',
     ],
   },
@@ -63,10 +65,10 @@ export const technologyGroups: TechnologyGroup[] = [
     name: 'Engineering & verification core',
     description: 'The engineering disciplines that carry current FDS products.',
     items: [
-      'Agentic execution',
-      'Repository intelligence',
-      'Automated testing',
-      'Packaged-app validation',
+      'Read-only repository intelligence & MCP retrieval',
+      'Multi-agent orchestration & bounded tool execution',
+      'Automated testing (Vitest, Playwright, axe-core)',
+      'SHA-256 package & release integrity validation',
     ],
   },
   {
@@ -78,7 +80,7 @@ export const technologyGroups: TechnologyGroup[] = [
       'GitHub Pages',
       'Cloudflare Workers (Kayla runtime)',
       'Windows 10/11 build machines',
-      'NVIDIA CUDA / local GPU systems',
+      'PyTorch & NVIDIA CUDA / local GPU systems',
     ],
   },
   {
@@ -86,11 +88,11 @@ export const technologyGroups: TechnologyGroup[] = [
     name: 'Research technology',
     description: 'Experimental systems under evaluation or construction — not yet load-bearing.',
     items: [
-      'From-scratch foundation model experiments (longer-term)',
-      'Multimodal module research (Garnet)',
-      'Unreal engine bridge (fixture-validated)',
-      'ForgeGreen runtime efficiency systems',
-      '8-Bit dynamic model routing / failover',
+      'Apache-2.0 specialist model fine-tuning (Hackmanite & Cinnabar)',
+      'Multi-teacher collective intelligence synthesis (Alexandrite)',
+      'Project Forge retrieval, provenance & evaluation governance',
+      'Deterministic fictional physics & probabilistic simulation (BattleVerse)',
+      'Scoped engine-reference indexing (Roblox Studio & Unreal Engine)',
     ],
   },
   {

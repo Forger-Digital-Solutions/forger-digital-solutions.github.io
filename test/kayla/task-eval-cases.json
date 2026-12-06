@@ -291,7 +291,7 @@
       "question": "What hardware do you run in your homelab?",
       "expectedGoal": "FIND_LAB_INFO",
       "expectedPrimaryActionType": "NAVIGATE",
-      "expectedPrimaryRoute": "/lab",
+      "expectedPrimaryRoute": "/research/laboratory",
       "forbiddenActionTypes": ["SEND_PAYMENT", "SUBMIT_FORM"],
       "expectPlan": true
     },
