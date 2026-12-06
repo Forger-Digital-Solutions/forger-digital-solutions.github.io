@@ -139,7 +139,7 @@ All verification gates passed on the merged `main` commit (`76455d4`, GitHub Act
   - `pnpm --dir worker audit --audit-level high`: **`0` vulnerabilities**
 - **Infrastructure & Cost Boundary:**
   - `public/CNAME` (`forgerdigitalsolutions.com`) and `.github/workflows/deploy.yml`: **zero diff** vs pre-Phase IV `origin/main` (`6ae1314`)
-  - No DNS changes; no paid infrastructure introduced (`\$0.00` free-tier hosting & zero-cost Worker policy preserved)
+  - No DNS changes; no paid infrastructure introduced (`$0.00` free-tier hosting & zero-cost Worker policy preserved)
 
 ---
 
@@ -185,7 +185,7 @@ Independently verified against live `https://forgerdigitalsolutions.com` after G
   - This remote execution VM does not have Cloudflare credentials configured (`CLOUDFLARE_API_TOKEN` is unset and `npx --prefix worker wrangler whoami` returned `You are not authenticated. Please run wrangler login.`).
   - As a result, while the static website on `https://forgerdigitalsolutions.com` is **100% live and consolidated** (including the updated 20.4 KB client widget, entity starters, and page contexts), the live Cloudflare Worker at `https://kayla-api.forgerdigitalsolutions.workers.dev` is still serving the **pre-consolidation** Worker bundle (verified directly: live `/api/kayla/chat` on `"What products does FDS offer?"` currently still lists `CodeForge`, `Forge Control`, `Dead Trails West`, etc.).
 - **Ready-to-Deploy Artifact & Exact Owner Command:**
-  - The consolidated Worker bundle on `main` (`76455d4`) is already tested (`392/392` golden queries, `68/68` Vitest suites, `kayla:deploy:check` PASS, `kayla:secret-scan` PASS) and builds cleanly (`529.99 KiB` / `134.49 KiB` gzip) strictly within the `\$0.00` free-tier policy (`groq:qwen/qwen3.8-27b|openrouter:openrouter/free`, SQLite Durable Object, `workers.dev`).
+  - The consolidated Worker bundle on `main` (`76455d4`) is already tested (`392/392` golden queries, `68/68` Vitest suites, `kayla:deploy:check` PASS, `kayla:secret-scan` PASS) and builds cleanly (`529.99 KiB` / `134.49 KiB` gzip) strictly within the `$0.00` free-tier policy (`groq:qwen/qwen3.8-27b|openrouter:openrouter/free`, SQLite Durable Object, `workers.dev`).
   - From an authenticated Cloudflare environment on your workstation (after `git pull origin main`):
     ```bash
     npm run kayla:deploy
