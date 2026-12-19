@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buck Run: Open Season — Press &amp; Sponsor Kit | Forger Digital Solutions</title>
+    <meta
+      name="description"
+      content="Press and sponsor information for Buck Run: Open Season, an original browser arcade game by Forger Digital Solutions. Fact sheet, screenshots, technology, accessibility notes and roadmap."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0b1f17" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Buck Run: Open Season — Press &amp; Sponsor Kit" />
+    <meta property="og:description" content="Fact sheet, screenshots, technology, accessibility notes and roadmap for the free FDS browser arcade game." />
+    <meta property="og:image" content="../og-image.png" />
+    <style>
+      :root {
+        --ink: #fff4dc;
+        --muted: #cec2a6;
+        --amber: #ffbe45;
+        --orange: #f08d25;
+        --green: #0e2b22;
+        --deep: #07140f;
+        --panel: rgba(9, 31, 24, 0.86);
+        --line: rgba(255, 244, 220, 0.14);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: radial-gradient(1100px 560px at 80% -5%, rgba(255, 163, 70, 0.22), transparent 60%), linear-gradient(180deg, #081c25 0%, #0e2b22 42%, #07140f 100%);
+        color: var(--ink);
+        font-family: 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif;
+        line-height: 1.6;
+      }
+      a { color: var(--amber); }
+      a:focus-visible, .btn:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+      header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0; }
+      .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+      .brand img { width: 38px; height: 38px; }
+      .brand strong { display: block; font-size: 0.78rem; letter-spacing: 0.18em; }
+      .brand span { display: block; font-size: 0.74rem; color: var(--muted); letter-spacing: 0.08em; }
+      .top-links { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 44px; padding: 10px 18px; border-radius: 12px; text-decoration: none;
+        font-weight: 800; font-size: 0.92rem; letter-spacing: 0.04em; border: 1px solid transparent;
+        background: linear-gradient(180deg, #ffe08a, #f3a032); color: #2a1508;
+        box-shadow: 0 4px 0 #a85a1a, 0 10px 22px rgba(0, 0, 0, 0.3);
+      }
+      .btn.soft { background: rgba(255, 244, 220, 0.08); color: var(--ink); box-shadow: none; border-color: var(--line); }
+      .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #a85a1a; }
+      .hero { padding: 26px 0 10px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 34px; align-items: center; }
+      .kicker { margin: 0 0 8px; color: var(--amber); font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.78rem; }
+      h1 { font-family: 'Lilita One', Impact, 'Arial Black', sans-serif; font-weight: 400; font-size: clamp(2.5rem, 6vw, 4.3rem); line-height: 0.95; margin: 0; letter-spacing: 0.01em; text-shadow: 0 5px 0 #6b2f18; }
+      h1 small { display: block; font-size: 0.36em; letter-spacing: 0.2em; color: var(--amber); text-shadow: none; margin-top: 12px; }
+      .tagline { font-size: 1.2rem; margin: 18px 0 8px; }
+      .tagline strong { color: var(--amber); }
+      .lead { color: #e9dcc0; font-size: 1.02rem; margin: 0 0 18px; max-width: 62ch; }
+      .hero-art { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42); transform: rotate(-1.2deg); background: #0b1f17; }
+      .hero-art img { display: block; width: 100%; height: auto; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+      section { padding: 30px 0; }
+      h2 { font-family: 'Lilita One', Impact, sans-serif; font-weight: 400; font-size: clamp(1.6rem, 3.4vw, 2.2rem); margin: 0 0 14px; letter-spacing: 0.02em; }
+      h3 { font-size: 1.02rem; margin: 0 0 6px; color: var(--amber); letter-spacing: 0.03em; }
+      p { margin: 0 0 12px; }
+      .grid { display: grid; gap: 16px; }
+      .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); }
+      .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+      ul.clean { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      ul.clean li { position: relative; padding-left: 22px; }
+      ul.clean li::before { content: ''; position: absolute; left: 2px; top: 0.58em; width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(180deg, #ffe08a, #f3a032); }
+      dl.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; margin: 0; }
+      dl.facts dt { color: var(--muted); font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 3px; }
+      dl.facts dd { margin: 0; font-weight: 700; }
+      .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+      figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; background: #0b1f17; }
+      figcaption { padding: 10px 13px; font-size: 0.86rem; color: var(--muted); }
+      .note { border-left: 4px solid var(--amber); background: rgba(255, 190, 69, 0.08); border-radius: 0 12px 12px 0; padding: 12px 16px; color: #f3e6c8; }
+      .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255, 190, 69, 0.14); border: 1px solid rgba(255, 190, 69, 0.35); color: var(--amber); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; margin: 0 6px 6px 0; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+      th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { color: var(--amber); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+      td:first-child { white-space: nowrap; font-weight: 800; }
+      footer { padding: 28px 0 44px; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+      @media (max-width: 860px) {
+        .hero { grid-template-columns: 1fr; gap: 22px; }
+        .grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 600px) {
+        .grid.two, .grid.three, .shots { grid-template-columns: 1fr; }
+        dl.facts { grid-template-columns: 1fr; gap: 2px 0; }
+        dl.facts dd { margin-bottom: 10px; }
+        .hero-art { transform: none; }
+        td:first-child { white-space: normal; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="https://forgerdigitalsolutions.com/">
+          <img src="../icon-192.png" alt="" width="38" height="38" />
+          <span><strong>FORGER DIGITAL SOLUTIONS</strong><span>ARCADE · ORIGINAL GAME</span></span>
+        </a>
+        <nav class="top-links" aria-label="Press kit links">
+          <a class="btn" href="../">Play Buck Run</a>
+          <a class="btn soft" href="https://forgerdigitalsolutions.com/">forgerdigitalsolutions.com</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <p class="kicker">Press &amp; Sponsor Kit · v1.0.0</p>
+            <h1 id="page-title">BUCK RUN<small>OPEN SEASON</small></h1>
+            <p class="tagline"><strong>It's hunting season.</strong> You're the target.</p>
+            <p class="lead">
+              Buck Run: Open Season is a free, original browser arcade game from Forger Digital Solutions. It mixes
+              Frogger-style road crossing with arcade survival comedy: you play the buck, not the hunter. Cross country
+              roads and interstates, outsmart three kinds of hunter, ride drifting logs through streams, grab acorns, and
+              trigger Buck Fever when the pressure peaks. No download, no account, no ads.
+            </p>
+            <div class="cta-row">
+              <a class="btn" href="../">Play the browser build</a>
+              <a class="btn soft" href="../docs/FINAL_DEVELOPMENT_REPORT.md">Read the development report</a>
+            </div>
+          </div>
+          <div class="hero-art">
+            <img src="../og-image.png" width="1200" height="630" alt="Buck Run: Open Season key art: a cartoon buck with raised antlers in an autumn forest at sunset." />
+          </div>
+        </section>
+
+        <section aria-labelledby="factsheet-title">
+          <h2 id="factsheet-title">Fact sheet</h2>
+          <div class="grid two">
+            <div class="card">
+              <dl class="facts">
+                <dt>Title</dt><dd>Buck Run: Open Season</dd>
+                <dt>Publisher</dt><dd>Forger Digital Solutions</dd>
+                <dt>Genre</dt><dd>2D arcade · endless survival · road crossing</dd>
+                <dt>Platforms</dt><dd>Desktop and mobile web browsers (Chrome, Edge, Firefox, Safari)</dd>
+                <dt>Release</dt><dd>Version 1.0.0 — production build prepared, not yet deployed to the public domain</dd>
+                <dt>Price</dt><dd>Free. No purchases, loot boxes or pay-to-win cosmetics.</dd>
+                <dt>Proposed URL</dt><dd>forgerdigitalsolutions.com/arcade/buck-run/</dd>
+                <dt>Players</dt><dd>Single player, local only</dd>
+                <dt>Session</dt><dd>Short endless runs; Daily Challenge repeats for 24 hours (UTC)</dd>
+                <dt>Controls</dt><dd>Keyboard (arrows / WASD), touch D-pad, swipe, on-screen Dodge and Fever buttons</dd>
+              </dl>
+            </div>
+            <div class="card">
+              <h3>What makes it different</h3>
+              <ul class="clean">
+                <li><strong>Role reversal.</strong> The hunter becomes the hunted in a tongue-in-cheek autumn backwoods.</li>
+                <li><strong>Readable hunter AI.</strong> Rookies, Experienced hunters and Snipers each telegraph every shot with a visible warning line, then lock a reticle so the player can step out of the way.</li>
+                <li><strong>Buck Fever.</strong> Skill fills a meter; spending it slows hazards, shortens the dodge cooldown and doubles points — without making the buck invincible.</li>
+                <li><strong>Fair procedural world.</strong> A seeded generator guarantees safe openings, traffic gaps of at least 96 px and crossable streams on every row.</li>
+                <li><strong>Daily Challenge.</strong> The same seed produces the same course for every player on the same UTC date and game version.</li>
+                <li><strong>Zero-cost, zero-server.</strong> Original art and audio are generated at boot; progress lives only in the browser.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="shots-title">
+          <h2 id="shots-title">Screenshots</h2>
+          <p class="lead">Captured from the built v1.0.0 game in a Chromium browser. These are development captures of the shipping build; no mock-ups.</p>
+          <div class="shots">
+            <figure><img src="screenshots/menu-desktop.png" width="1365" height="820" loading="lazy" alt="Buck Run main menu on desktop: the title, Play and Daily Challenge buttons, and the Classic Buck portrait over an autumn forest backdrop." /><figcaption>Main menu (desktop, 1365 × 820)</figcaption></figure>
+            <figure><img src="screenshots/gameplay-desktop.png" width="1365" height="820" loading="lazy" alt="Buck Run gameplay on desktop: a buck on the road, traffic lanes, forest and the HUD with score, hearts, Buck Fever meter and dodge cooldown." /><figcaption>Gameplay — Backwoods Crossing (desktop)</figcaption></figure>
+            <figure><img src="screenshots/gameover.png" width="1365" height="820" loading="lazy" alt="Game over overlay showing final score, distance, near misses, bullets dodged and a new best run message." /><figcaption>Game over summary</figcaption></figure>
+            <figure><img src="screenshots/howto.png" width="1365" height="820" loading="lazy" alt="How to Play screen with controls, Buck Fever rules and the three hunter archetypes." /><figcaption>How to Play field guide</figcaption></figure>
+            <figure><img src="screenshots/achievements.png" width="1365" height="820" loading="lazy" alt="Achievements screen with twelve achievement cards and a completion progress bar." /><figcaption>Achievements (12 badges)</figcaption></figure>
+            <figure><img src="screenshots/menu-mobile.png" width="390" height="844" loading="lazy" alt="Buck Run main menu on a phone-sized viewport." /><figcaption>Main menu (mobile, 390 × 844)</figcaption></figure>
+          </div>
+          <p class="note" style="margin-top: 14px">
+            The screenshot files are part of the press kit and may be reused in editorial coverage of Buck Run: Open Season with credit to
+            Forger Digital Solutions. Game art and audio are original FDS work.
+          </p>
+        </section>
+
+        <section aria-labelledby="features-title">
+          <h2 id="features-title">Gameplay features</h2>
+          <div class="grid three">
+            <article class="card">
+              <h3>Hazards &amp; world</h3>
+              <ul class="clean">
+                <li>Sedans, pickup trucks, delivery trucks, farm tractors and emergency vehicles with distinct speed, size and footprint</li>
+                <li>Two-lane country roads and four-to-five-lane interstates with alternating directions</li>
+                <li>Streams with drifting logs and stepping stones; a 0.6 s warning before a soak</li>
+                <li>Bear traps, forest obstacles, hunting grounds, rest rows, fallen logs, fences, stands, wildlife and seasonal foliage</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>Hunters &amp; projectiles</h3>
+              <ul class="clean">
+                <li>Rookie: slow aim, wide spread and deliberate comic misses</li>
+                <li>Experienced: leads moving targets, tighter spread</li>
+                <li>Sniper: long range, fast bullet, small spread, long bright warning</li>
+                <li>Fairness floor: at least 1.2 s of aim warning, at most two hunters aiming at once, no shots at a buck on a rest row or while recovering from a hit</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>Scoring &amp; replay</h3>
+              <ul class="clean">
+                <li>Distance, crossing bonuses, acorns, vehicle near misses, bullet dodges, traps and 100 m milestones</li>
+                <li>Buck Fever: 52% hazard speed, 1.0 s dodge cooldown, double points, 5.5 s duration</li>
+                <li>Daily Challenge with a deterministic UTC seed</li>
+                <li>Twelve achievements and five cosmetic bucks (Classic, Albino, Golden, Midnight, Sunglasses) with no gameplay advantage</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="tech-title">
+          <h2 id="tech-title">Technology</h2>
+          <div class="grid two">
+            <div class="card">
+              <h3>Built with</h3>
+              <p>Phaser 3 (rendering and input), TypeScript in strict mode, Vite (build and local preview), HTML5 Canvas/WebGL and CSS3. A pure game engine module (`GameEngine`) owns all rules, collisions, AI and seeded world generation and is covered by unit tests; the Phaser scene only draws and animates.</p>
+              <p>No backend, no database, no paid APIs, no AI inference at runtime, no external network calls to play, and no third-party game assets.</p>
+              <p><span class="tag">Phaser 3.90</span><span class="tag">TypeScript 5.9</span><span class="tag">Vite 7</span><span class="tag">Vitest 4</span><span class="tag">Playwright</span></p>
+            </div>
+            <div class="card">
+              <h3>Original assets</h3>
+              <p>Every sprite, vehicle, environment tile, UI icon, particle and the Open Graph artwork is original and produced for this project. All music and sound effects are synthesized live with the Web Audio API — there are no audio downloads.</p>
+              <p>Fonts are Lilita One and Nunito, bundled from Fontsource under the SIL Open Font License 1.1. The full manifest is in the engineering documentation.</p>
+              <p><a href="../docs/ASSET_LICENSES.md">Asset attribution &amp; license manifest</a></p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="a11y-title">
+          <h2 id="a11y-title">Accessibility &amp; player care</h2>
+          <div class="grid two">
+            <article class="card">
+              <h3>Accessibility</h3>
+              <ul class="clean">
+                <li>Every control has a keyboard path; menus use real buttons, focus management, visible focus rings and ARIA labels.</li>
+                <li>Hunter warnings use colour, line shape, reticle and text (the live danger banner) so they do not rely on colour alone.</li>
+                <li>A “Reduce motion” setting and automatic respect for <code>prefers-reduced-motion</code> cut camera shake, flashes and decorative movement.</li>
+                <li>Sound is optional: mute control, volume slider, and no gameplay information is audio-only.</li>
+                <li>Pause on demand, automatic pause on tab hide or window blur, and a two-step progress reset.</li>
+                <li>Responsive layout from small phones to wide desktops; touch targets sized for thumbs.</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>Player care</h3>
+              <ul class="clean">
+                <li>No blood, gore or realistic violence: hits use cartoon stars, puffs and squash-and-stretch reactions.</li>
+                <li>No accounts, chat, user-generated content, advertising or in-game purchases.</li>
+                <li>No dark patterns, timers, energy gates or loot boxes.</li>
+                <li>Local scores live only in the player's browser and can be erased from Settings.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="analytics-title">
+          <h2 id="analytics-title">Analytics integration status</h2>
+          <div class="grid two">
+            <div class="card">
+              <h3>What exists now</h3>
+              <p>The build includes a privacy-first analytics interface. It keeps aggregate counts on the player's device (game starts, completed sessions, average session duration, returning sessions, device category, daily starts, achievements unlocked and gameplay errors) and exposes a clean hand-off point: <code>window.fdsBuckRunAnalytics</code>.</p>
+              <p>Only allowlisted event names with coarse, non-personal properties are passed to an adapter. Global Privacy Control and Do Not Track suppress the hand-off. No adapter is connected in the current build, so <strong>all numbers stay local to each browser</strong>.</p>
+            </div>
+            <div class="card">
+              <h3>What it does not claim</h3>
+              <ul class="clean">
+                <li>Local device counts are <strong>not</strong> website traffic, player counts or unique-user figures. They must never be presented as such.</li>
+                <li>No analytics vendor has been selected, installed or paid for, and no data leaves the player's browser today.</li>
+                <li>To report real totals, the site owner must connect an approved, consent-aware analytics provider on forgerdigitalsolutions.com and document its privacy terms. That decision is still open.</li>
+                <li>No sponsorship, partner, funding or publication commitment is claimed by this kit.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="roadmap-title">
+          <h2 id="roadmap-title">Future development roadmap</h2>
+          <p class="lead">Ideas under consideration for later versions. Nothing below is promised, scheduled or funded; the v1.0.0 release is complete without them.</p>
+          <div class="card" style="overflow-x: auto">
+            <table>
+              <thead>
+                <tr><th scope="col">Horizon</th><th scope="col">Candidate work</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Next release</td><td>Optional site analytics adapter after owner review; owner-approved go-live on forgerdigitalsolutions.com; hosted-browser test pass recorded on the live URL; leaderboard-free “share your run” text card.</td></tr>
+                <tr><td>Later</td><td>Additional environment themes beyond Backwoods Crossing; new hunter gadgets; accessibility options such as remappable keys and a high-contrast hazard mode; localisation of interface text.</td></tr>
+                <tr><td>Explore only</td><td>Offline install / PWA packaging with an explicitly opt-in cache; controller support; community art contests run by FDS.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="press-title">
+          <h2 id="press-title">Press contact &amp; usage</h2>
+          <div class="card">
+            <p>For press, sponsorship or partnership questions, contact Forger Digital Solutions through the official website: <a href="https://forgerdigitalsolutions.com/contact">forgerdigitalsolutions.com/contact</a>. No direct press email or phone number is published in this kit.</p>
+            <p>Buck Run: Open Season, its artwork and its audio are original works by Forger Digital Solutions. Screenshots in the press kit may be reused in editorial coverage with credit. Please do not imply endorsement, sponsorship or partnership that has not been agreed in writing.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>© 2026 Forger Digital Solutions · Buck Run: Open Season v1.0.0</span>
+        <span><a href="../">Play the game</a> · <a href="../docs/FINAL_DEVELOPMENT_REPORT.md">Development report</a> · <a href="https://forgerdigitalsolutions.com/">Forger Digital Solutions</a></span>
+      </footer>
+    </div>
+  </body>
+</html>
