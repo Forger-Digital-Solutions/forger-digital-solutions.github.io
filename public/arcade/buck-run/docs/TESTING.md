@@ -10,7 +10,7 @@ All commands below were run from `arcade/buck-run/` on 2026-12-19 in the develop
 | Production build | `npm run build` | **Passed**, exit 0, built in ~4.4 s |
 | Unit tests | `npx vitest run` | **Passed**: 3 files, **81 tests**, 0 failed (~1.6 s) |
 | Playwright test discovery | `npx playwright test --list` | **Passed**: 18 tests (9 per project) in `tests/e2e/game.spec.ts` |
-| Playwright browser run | `npx playwright test --project=chromium-desktop -g "loads the branded menu"` | **Failed to launch** — environment limitation, see below |
+| Playwright browser run | `npx playwright test` (with local library workaround, see below) | **Passed**: 9 scenarios ran in headless Chromium (7 desktop, 2 mobile), **9 passed, 0 failed**, 9 skipped by project design (~2.1 min) |
 
 ### Unit test coverage (81 tests)
 
@@ -18,7 +18,7 @@ All commands below were run from `arcade/buck-run/` on 2026-12-19 in the develop
 - `tests/world.test.ts` (12 tests): deterministic generation for the same seed, different worlds for different seeds, safe opening sequence, 80-chunk continuity (row indices, y positions, chunk kinds, no impossible transitions), heavy chunks separated by rest rows, lane counts and alternating directions, every lane has traffic with a gap of at least 96 px, streams always provide logs and stones with a middle support at every moment and full corridor reachability over a drift cycle, traps and acorns clear of blockers and inside the playfield, hunters only in hunting chunks with valid archetypes, decoration placement.
 - `tests/engine.test.ts` (35 tests): movement per input, hop duration, buffered input, forward scoring and metres, boundary clamping and blocked hops, camera never moves backwards, dodge distance/cooldown/facing, Fever dodge cooldown, pause/resume freezing time and input, pause ignored after game over, dt clamping, fresh restart, acorn scoring, road crossing bonus and achievement, 100 m milestone, vehicle near miss (once per vehicle), vehicle collision/invulnerability/game over, water soak and respawn, standing on a support stays dry, trap snap and re-arm, hunter detect → aim → lock → fire → reload, aim cancel on a rest row, no aiming at a safe buck, at most two simultaneous aimers, bullet dodge/far miss/expiry, bullet hit and invulnerability, Fever activation/slowdown/double points/energy pause/expiry/no re-activation, daily seed equality and classic/daily seed handling.
 
-### Playwright end-to-end tests (written, not executed in this VM)
+### Playwright end-to-end tests (executed in this VM, headless Chromium)
 
 `tests/e2e/game.spec.ts` contains 9 scenarios, each listed for the `chromium-desktop` (1365×820) and `chromium-mobile` (Pixel 7) projects:
 
@@ -34,17 +34,52 @@ All commands below were run from `arcade/buck-run/` on 2026-12-19 in the develop
 
 Desktop scenarios are skipped in the mobile project and mobile scenarios are skipped in the desktop project.
 
-**Why the browser run failed here:** Playwright's bundled Chromium cannot start in this VM because required system libraries are missing:
+**Result of the full run on 2026-12-19:** 18 tests listed; 9 ran (7 in `chromium-desktop`, 2 in `chromium-mobile`) and **9 passed, 0 failed**; 9 were skipped by project design (desktop scenarios in the mobile project and the reverse). Time: ~2.1 min.
 
-```
-chrome-headless-shell: error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file
+**Two test bugs were found on the first real run and fixed (no game bug):**
+
+- "plays a classic run" expected the HUD chunk label `Backwoods Crossing` (the static HTML placeholder); the opening chunk is actually named `Country Road`. The test now expects `Country Road`.
+- The same test and the mobile touch test pressed a direction that could not score: a dodge follows the last facing direction, a dodge blocked at the start edge does not start a cooldown (by design), and forward progress only scores on a new highest row. The tests now dodge while the buck faces up the road and swipe to a new row. After the fix the classic-run test passed 2/2 repeat runs and the mobile touch test passed 3/3 repeat runs.
+
+**Running Playwright in this VM (no root):** the VM image lacks the desktop libraries Chromium needs (`libglib-2.0.so.0` and 23 others), has no fonts, and `sudo` is blocked (`no_new_privileges`). The missing Ubuntu 24.04 packages were unpacked into `/tmp/pwlibs/sysroot` without root and pointed to with environment variables:
+
+```bash
+# 1. Download the packages Chromium needs, without root
+R=/tmp/pwapt; mkdir -p $R/etc/apt $R/var/lib/apt/lists/partial $R/var/cache/apt/archives/partial $R/var/lib/dpkg
+mkdir -p $R/etc/apt/sources.list.d $R/etc/apt/preferences.d $R/var/lib/apt/lists/partial $R/var/cache/apt/archives/partial
+touch $R/var/lib/dpkg/status
+printf 'deb [trusted=yes] http://archive.ubuntu.com/ubuntu noble main universe\n' > $R/etc/apt/sources.list
+APT_OPTS="-o Dir=$R -o Dir::State::status=$R/var/lib/dpkg/status -o APT::Sandbox::User=$(whoami) -o Acquire::Languages=none -o Acquire::Check-Valid-Until=false -o Debug::NoLocking=1"
+apt-get $APT_OPTS update
+apt-get $APT_OPTS --download-only --assume-yes install libglib2.0-0t64 libnss3 libnspr4 libgbm1 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libcups2t64 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libxfixes3 libxext6 libx11-6 libxcb1 libpango-1.0-0 libcairo2 libasound2t64 libdbus-1-3 fonts-dejavu-core fontconfig
+
+# 2. Unpack them into a local sysroot
+S=/tmp/pwlibs/sysroot; mkdir -p $S
+for f in $R/var/cache/apt/archives/*.deb; do dpkg-deb -x "$f" "$S"; done
+
+# 3. Minimal font config (the VM has no fonts)
+mkdir -p /tmp/pwlibs/fontcache
+cat > /tmp/pwlibs/fonts.conf <<'EOF'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <dir>/tmp/pwlibs/sysroot/usr/share/fonts</dir>
+  <cachedir>/tmp/pwlibs/fontcache</cachedir>
+</fontconfig>
+EOF
+
+# 4. Run the suite against the built game (vite preview serves dist at /arcade/buck-run/)
+export LD_LIBRARY_PATH=$S/usr/lib/x86_64-linux-gnu:$S/lib/x86_64-linux-gnu
+export FONTCONFIG_FILE=/tmp/pwlibs/fonts.conf
+npm run preview &
+npm run test:e2e
 ```
 
-`sudo` is blocked (`no_new_privileges`), so the libraries cannot be installed. The same limitation blocks `npm run art` from rendering PNGs locally. Run `npm run test:e2e` on a normal workstation or CI runner with Playwright browsers installed (`npx playwright install chromium`).
+This is a VM-only workaround; the project itself has no dependency on it. On a normal workstation or CI runner, `npx playwright install --with-deps chromium && npm run test:e2e` is enough. The workaround also unblocks `npm run art` (not rerun; the PNGs are already committed).
 
 ## 2. Manual browser verification (cloud preview browser)
 
-Because local Playwright could not launch, the production build was served with `vite preview` and exercised in the Freebuff cloud preview browser (Chromium) against the preview hostname. The following was observed directly:
+The production build was served with `vite preview` and exercised in the Freebuff cloud preview browser (Chromium) against the preview hostname (the Playwright suite above covers the same build in headless Chromium). The following was observed directly:
 
 ### Desktop (1365×820)
 
@@ -75,7 +110,7 @@ Touch was emulated in the same preview browser through Chrome DevTools Protocol 
 - **Real devices and other engines:** no testing on physical iOS/Android phones, Safari (macOS/iOS), Firefox or Edge. Only Chromium was available.
 - **Audible audio:** the Web Audio engine initialised and no audio errors appeared, but sound output could not be listened to in the VM. Mute/volume persistence was verified through storage, not by ear.
 - **Frame rate / performance profiling:** no FPS meter or long-session memory profile was run. See performance notes below for what is known.
-- **The Playwright spec itself:** it type-checks and is discovered (18 tests), but it has not been executed end-to-end in a working browser. Treat it as ready-to-run CI coverage, not as a passing suite.
+- **Playwright e2e in other engines:** the suite ran only in Chromium (desktop 1365×820 and emulated Pixel 7). Firefox and WebKit projects are not configured, and the suite has not yet run in a normal workstation/CI environment.
 - **Root Astro site build:** see `docs/WEBSITE_INTEGRATION.md` for the status of the parent site build.
 
 ## 3. Performance notes
@@ -91,5 +126,5 @@ Touch was emulated in the same preview browser through Chrome DevTools Protocol 
 - **Preview proxy manifest 403:** `site.webmanifest` is present and served with 200 by the static preview server, but the cloud preview proxy returned 403 for the browser's manifest fetch. This is an artefact of the preview environment, not the build; verify on the real host.
 - **Mobile tall-screen layout:** on a 390×844 phone the 16:9-ish canvas sits at the top under the HUD and the D-pad/action buttons sit at the bottom, leaving a large empty band between them. This is intentional (the canvas is width-limited and the controls stay in thumb reach) but is a design trade-off worth reviewing on real hardware.
 - **HUD density on small phones:** score, hearts, Fever meter, Fever button, mute and pause all fit in one row at 390 px, but labels are small. Check readability on real devices.
-- **E2E timing:** the "ends the run when the buck stands in traffic" test depends on traffic arriving while the buck idles on the first lane; the manual run took ~19 s, and the test allows 60 s. If it proves flaky in CI, increase the timeout or seed the run.
-- **`npm run art`:** the generator writes HTML renders to `scripts/out/` and then needs Playwright Chromium to rasterise them. In this VM it exits 1 at the Chromium launch step. The shipped PNGs were rendered from those HTML files in the cloud preview browser.
+- **E2E timing:** the "ends the run when the buck stands in traffic" test depends on traffic arriving while the buck idles on the first lane; the manual run took ~19 s, and the test took 52.5 s in one run against a 60 s test timeout (it passed). If it proves flaky in CI, increase the timeout or seed the run.
+- **`npm run art`:** the generator writes HTML renders to `scripts/out/` and then needs Playwright Chromium to rasterise them. It exited 1 at the Chromium launch step before the library workaround above; it was not rerun after the workaround. The shipped PNGs were rendered from those HTML files in the cloud preview browser.

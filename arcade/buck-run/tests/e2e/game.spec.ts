@@ -156,7 +156,8 @@ test.describe('Buck Run desktop', () => {
     await startMode(page, 'play');
 
     await expect(page.locator('#hud-mode')).toHaveText('Classic');
-    await expect(page.locator('#hud-chunk')).toHaveText('Backwoods Crossing');
+    // The opening chunk of the fixed safe start is the country road.
+    await expect(page.locator('#hud-chunk')).toHaveText('Country Road');
     await expect(page.locator('#hud-hearts .heart.is-full')).toHaveCount(3);
     await expect(page.locator('#touch-controls')).toBeHidden();
     await expect(page.locator('#desktop-hint')).toBeVisible();
@@ -164,10 +165,13 @@ test.describe('Buck Run desktop', () => {
     // Arrow keys, WASD and the dodge key all feed the same engine.
     await page.keyboard.press('ArrowUp');
     await expectScoreAtLeast(page, 8);
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('KeyA');
+    // The dodge follows the last facing direction. Dodge while the buck still
+    // faces up the road; at the start edge a left or down dodge is blocked and
+    // (by design) does not start a cooldown.
     await page.keyboard.press('ShiftLeft');
     await expect.poll(() => dodgeFillPercent(page), { timeout: 3_000 }).toBeLessThan(100);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('KeyA');
     await page.keyboard.press('KeyW');
     const afterMoves = await expectScoreAtLeast(page, 16);
 
@@ -291,12 +295,11 @@ test.describe('Buck Run mobile', () => {
     // D-pad: one tap = one hop = 8 progress points.
     await page.locator('.dpad-up').tap();
     const afterUp = await expectScoreAtLeast(page, 8);
-    await page.locator('.dpad-down').tap();
-    await page.waitForTimeout(350);
-    await expect.poll(() => page.locator('.dpad-down').evaluate((el) => el.classList.contains('is-pressed'))).toBe(false);
 
     // Swipe up on the play field with real CDP touch events, so the touch
     // starts on the canvas and bubbles to the #phaser-root swipe listener.
+    // The buck is on the first road row; the swipe climbs to a new row, so it
+    // adds forward progress. (Returning to an already reached row scores 0.)
     const canvasBox = await page.locator('#game-screen canvas').boundingBox();
     expect(canvasBox).not.toBeNull();
     const sx = canvasBox!.x + canvasBox!.width * 0.5;
@@ -308,9 +311,12 @@ test.describe('Buck Run mobile', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(async () => scoreNumber(page), { timeout: 4_500 }).toBeGreaterThan(afterUp);
 
-    // D-pad back to the rest row, hop left so the dodge has a clear lane, then dodge.
+    // D-pad back down (also checks the pressed state clears), hop left so the
+    // dodge has a clear lane, then dodge.
+    await page.waitForTimeout(400);
     await page.locator('.dpad-down').tap();
-    await page.waitForTimeout(350);
+    await expect.poll(() => page.locator('.dpad-down').evaluate((el) => el.classList.contains('is-pressed'))).toBe(false);
+    await page.waitForTimeout(400);
     await page.locator('.dpad-left').tap();
     await page.waitForTimeout(350);
     await page.locator('#touch-dodge').tap();

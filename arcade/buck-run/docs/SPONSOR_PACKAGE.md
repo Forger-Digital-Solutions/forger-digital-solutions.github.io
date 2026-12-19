@@ -52,7 +52,7 @@ The tone is humorous and cartoonish. There is no gore: hits produce stars, puffs
 - Pure deterministic `GameEngine` separated from rendering; frame-rate independent timers; delta clamped to 50 ms.
 - Strict TypeScript across app, engine and tests.
 - 81 unit tests covering engine, world generation, scoring, hunters, Fever, storage, analytics, achievements and daily seeds.
-- 18 Playwright browser tests written for desktop and mobile (not yet executed in this environment; see `docs/TESTING.md`).
+- 18 Playwright browser tests for desktop and mobile (9 scenarios × 2 device projects; the 9 tests for each device ran and passed in headless Chromium, the other 9 are skipped by design; see `docs/TESTING.md`).
 - Original procedural art generated at boot; no external image or audio downloads; no runtime network calls.
 - Production build: 2.8 MB total; main app JS 52 kB gzip; Phaser vendor chunk 332 kB gzip.
 - SEO/OG metadata, JSON-LD, favicon set, web manifest and press page included.

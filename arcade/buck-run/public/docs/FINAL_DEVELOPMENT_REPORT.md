@@ -4,7 +4,7 @@
 **Version:** 1.0.0
 **Date:** 2026-12-19
 **Working branch:** `freebuff/62a65436d2b0e4c40481f378`
-**Status:** Feature-complete production build prepared and locally verified in Chromium. **Not deployed, not published, no commits pushed.** See section 8 for the release-readiness verdict.
+**Status:** Feature-complete production build prepared and verified in Chromium (manual preview browser and Playwright end-to-end suite). **Not deployed or published to the site.** The work is committed on branch `freebuff/62a65436d2b0e4c40481f378` (commit `1facfea`) and that branch was pushed to GitHub on 2026-12-19 for review; no pull request was opened. See section 8 for the release-readiness verdict.
 
 ---
 
@@ -47,17 +47,22 @@ npm run check       -> tsc --noEmit                                  exit 0
 npm run build       -> tsc --noEmit && vite build                    exit 0
 npx vitest run      -> 3 files, 81 tests passed, 0 failed            exit 0
 npx playwright test --list -> 18 tests discovered in 1 file          exit 0
+npx playwright test  -> 9 ran (7 desktop, 2 mobile), 9 passed, 0 failed, 9 skipped by design  exit 0 (headless Chromium, ~2.1 min; local library workaround, see below)
 ```
 
 Unit tests are split across `tests/core.test.ts` (34), `tests/world.test.ts` (12) and `tests/engine.test.ts` (35). They cover seeded RNG, daily seeds, difficulty, traffic, hunter archetypes and fairness helpers, Buck Fever, scoring, achievements, cosmetics, storage, analytics privacy rules, world generation determinism and fairness (including traffic gaps and stream reachability), player movement, dodge/cooldown, pause/resume, restart, collectibles, vehicle near miss/collision/invulnerability/game over, water and traps, hunter aim/lock/fire/cancel, bullet dodge/hit/expiry, Fever activation/slowdown/doubling/expiry, and Daily Challenge seed equality.
 
 ### Playwright end-to-end spec
 
-`tests/e2e/game.spec.ts` contains 9 scenarios for desktop and 9 for mobile (desktop scenarios skipped in the mobile project and vice versa). The spec type-checks and is discovered by Playwright. **It was not executed in this VM**: the bundled Chromium cannot start because system libraries are missing (`libglib-2.0.so.0: cannot open shared object file`); `sudo` is unavailable. Running the desktop "loads the branded menu" test failed at browser launch for that reason, not at an application assertion.
+`tests/e2e/game.spec.ts` contains 9 scenarios for desktop and 9 for mobile (desktop scenarios skipped in the mobile project and vice versa). The full suite was executed against the production build (`vite preview`) in headless Chromium on 2026-12-19: **9 ran (7 desktop, 2 mobile), 9 passed, 0 failed**, 9 skipped by project design, in ~2.1 min.
+
+**Browser launch in this VM:** the VM image lacks the desktop libraries Chromium needs (`libglib-2.0.so.0` and 23 others) and has no fonts; `sudo` is blocked (`no_new_privileges`). The missing Ubuntu 24.04 packages were downloaded and unpacked into `/tmp/pwlibs/sysroot` without root and pointed to with `LD_LIBRARY_PATH` and `FONTCONFIG_FILE`. The exact commands are in `docs/TESTING.md`. This is a VM-only workaround; the project has no dependency on it. On a normal workstation or CI runner, `npx playwright install --with-deps chromium && npm run test:e2e` is enough.
+
+**Test bugs found and fixed on the first real run (no game bug):** (1) the classic-run test expected the HUD chunk label `Backwoods Crossing` (the static HTML placeholder) but the opening chunk is named `Country Road`; (2) two tests pressed a dodge or swipe that could not score, because a dodge follows the last facing direction, a dodge blocked at the start edge does not start a cooldown by design, and forward progress only scores on a new highest row. After the fix, the classic-run test passed 2/2 repeat runs and the mobile touch test passed 3/3 repeat runs; the full suite then passed 9/9 run.
 
 ### Manual browser verification
 
-Because local Playwright could not launch, the production build was served with `vite preview` and exercised in the Freebuff cloud preview browser (Chromium) against the preview hostname. Detailed observations are in `docs/TESTING.md`; summary:
+The production build was served with `vite preview` and exercised in the Freebuff cloud preview browser (Chromium) against the preview hostname (the Playwright suite above covers the same build in headless Chromium). Detailed observations are in `docs/TESTING.md`; summary:
 
 - **Desktop 1365×820:** menu renders with full branding, hero buck and all buttons; How to Play and Unlockable Bucks layouts are correct (equal-height top cards, warning note block, five buck cards in one row, no horizontal overflow); classic run works via keyboard (one up = 8 points, three ups = 88 points, chunk label changes to Clover Meadow, First Crossing unlocked); dodge cooldown reflected in the HUD (59% after a Shift dodge); pause freezes the score; resume, restart (3 hearts, score 0) and quit work; Daily Challenge shows `Dec 19, 2026` in the HUD and `Daily Challenge · Dec 19, 2026 (UTC)` in the pause panel; standing in traffic ended a run naturally after ~19 s (score 83, 3 near misses), game-over overlay showed 8 stats, Retry produced a fresh run, pause and quit worked. No page errors or uncaught exceptions were seen.
 - **Mobile/touch (emulated via CDP in the same Chromium):** at 390×844 the menu fits without horizontal overflow and How to Play fits; touch controls render with the D-pad and FEVER/DODGE buttons; D-pad up scored 8; a real canvas-originated touch swipe up scored 8; DODGE entered cooldown (55%); pause hides touch controls and resume restores them; a touch-mode traffic death and fresh Retry were also observed.
@@ -77,7 +82,7 @@ node scripts/check-internal-links.mjs -> exit 0, 8326 internal links across 73 p
 
 ### Not tested / not verified
 
-- Playwright e2e suite was not run to completion (environment limitation above).
+- The Playwright e2e suite ran only in Chromium (desktop and emulated Pixel 7); it has not yet run on a normal workstation/CI runner, in Firefox, or in WebKit.
 - No physical mobile devices; no Safari, Firefox or Edge testing (only Chromium was available).
 - Audio was not listened to; synthesis initialised without errors and mute/volume settings persisted, but audible output is unverified.
 - No FPS, frame-time, long-session memory or leak profiling was performed.
@@ -93,8 +98,8 @@ node scripts/check-internal-links.mjs -> exit 0, 8326 internal links across 73 p
 | `npm run build` (game) | **Pass**, exit 0, built in 4.4–5.6 s; `dist/` ≈ 2.8 MB; main JS 164.05 kB (52.37 kB gzip), CSS 58.18 kB (15.48 kB gzip), Phaser 1,208.05 kB (332.16 kB gzip) |
 | `npx vitest run` | **Pass**: 3 files, 81 tests, 0 failed (~1.6 s); core 34, world 12, engine 35 |
 | `npx playwright test --list` | **Pass**: 18 tests discovered |
-| `npx playwright test --project=chromium-desktop -g "loads the branded menu"` | **Fail at browser launch**: missing `libglib-2.0.so.0`; no test assertion ran |
-| `npm run art` (local) | **Fails at Chromium launch** for the same missing-library reason; HTML templates written; PNGs were rendered from them in the cloud preview browser |
+| `npx playwright test` (headless Chromium, with the VM library workaround described in `docs/TESTING.md`) | **Pass**, exit 0: 9 ran (7 desktop, 2 mobile), **9 passed, 0 failed**, 9 skipped by project design (~2.1 min) |
+| `npm run art` (local) | Was **failing at Chromium launch** before the library workaround; not rerun after it. HTML templates are written; PNGs were rendered from them in the cloud preview browser |
 | Root `npm ci --ignore-scripts` | **Pass**, exit 0 |
 | Root `npm run build` | **Pass**, exit 0, 71 pages |
 | Root `node scripts/check-internal-links.mjs` | **Pass**, 8,326 links, 0 broken |
@@ -109,7 +114,7 @@ Screenshots captured from the built game are in `arcade/buck-run/screenshots/`: 
 
 ## 4. What remains incomplete or unverified
 
-1. **Playwright e2e execution** — written and discoverable, but not run in a working browser here. Must be run on a workstation/CI with Playwright browsers installed (`npx playwright install chromium && npm run test:e2e`).
+1. **Playwright e2e in a standard environment** — the suite passed 9/9 run in headless Chromium here using a local library workaround. It should still be run once on a normal workstation/CI runner (`npx playwright install --with-deps chromium && npm run test:e2e`), where no workaround is needed.
 2. **Cross-browser and real-device testing** — Safari/iOS, Firefox, Edge and physical Android/iOS hardware were not exercised.
 3. **Audible audio review** — no listening test.
 4. **Performance profiling** — no FPS/memory measurements; only bundle sizes and design-level performance notes exist.
@@ -126,7 +131,7 @@ Screenshots captured from the built game are in `arcade/buck-run/screenshots/`: 
 - **Preview-only manifest 403:** the cloud preview proxy returns 403 for the browser's `site.webmanifest` fetch; the file exists and returns 200 from the local preview server. Not a build defect, but verify on the real host.
 - **Mobile tall-screen spacing:** on 390×844 the canvas sits directly below the HUD and the touch controls at the bottom, leaving a large blank band between them. Works, but the composition should be reviewed on real phones.
 - **Small-phone HUD density:** the single-row HUD fits at 390 px but labels are small; check readability on real devices.
-- **E2E traffic-death timing:** the "ends the run when the buck stands in traffic" spec allows 60 s; the manual run took ~19 s. If it is flaky in CI, increase the timeout or seed the run.
+- **E2E traffic-death timing:** the "ends the run when the buck stands in traffic" spec allows 60 s; the manual run took ~19 s and the test took up to 52.5 s in one run of the suite (it passed). If it is flaky in CI, increase the timeout or seed the run.
 - **No critical gameplay bugs were observed** in unit tests, the production build, or the manual browser sessions.
 
 ---
@@ -162,15 +167,15 @@ Proposed URL once deployed: `https://forgerdigitalsolutions.com/arcade/buck-run/
 3. **Site entry point** — whether to add a link/card to Buck Run from the main FDS site (navigation, arcade section, or project page). None was added to avoid touching existing pages.
 4. **Press page indexing** — whether `/arcade/buck-run/press/` should be indexed and kept as a public sponsor/press page.
 5. **Cross-browser sign-off** — run the prepared Playwright suite and a manual pass on real iOS/Android/Safari/Firefox hardware before or immediately after a staged release.
-6. **Repository workflow** — commit the new files on the dedicated branch and open a pull request for review. No commit has been made yet.
+6. **Repository workflow** — commit `1facfea` was made on `freebuff/62a65436d2b0e4c40481f378` and the branch was pushed to GitHub for review. Opening a pull request and merging are still owner decisions; no deployment has been done.
 
 ---
 
 ## 8. Is the game ready for public release?
 
-**Not yet — it is release-prepared, not release-approved.** The core game is complete and the production build passes type-check, build, 81 unit tests, root Astro integration build and a broad manual Chromium pass on desktop and emulated touch layouts. Before calling it publicly launched:
+**Not yet — it is release-prepared, not release-approved.** The core game is complete and the production build passes type-check, build, 81 unit tests, the Playwright e2e suite in headless Chromium (9/9 ran, desktop + emulated mobile), the root Astro integration build and a broad manual Chromium pass on desktop and emulated touch layouts. Before calling it publicly launched:
 
-- run the Playwright e2e suite in a normal browser environment;
+- run the Playwright e2e suite once on a normal workstation or CI runner (in this VM it needed a local library workaround);
 - do a real-device / cross-browser pass (especially Safari/iOS audio unlock and touch);
 - obtain owner approval for deployment and the open decisions above;
 - deploy and re-verify on the real HTTPS URL (manifest, icons, OG preview, console).
@@ -188,7 +193,7 @@ No critical gameplay defects are currently known. Acceptance criteria status:
 | Scoring works | Verified in tests and manual play (8 after one up, 88 after three ups) |
 | Buck Fever works | Verified in engine tests; HUD/meter behaviour observed |
 | Procedural progression works | Verified in world/engine tests (80-chunk continuity) |
-| Game over and restart work | Verified in manual play and engine tests; e2e spec written |
+| Game over and restart work | Verified in manual play, engine tests and the Playwright e2e suite |
 | Desktop and mobile controls work | Verified in Chromium / emulated touch; physical devices unverified |
 | No critical gameplay bugs remain | None known |
 | Production build succeeds | Verified (game and root Astro build) |
