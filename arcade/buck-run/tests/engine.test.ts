@@ -553,6 +553,29 @@ describe('water and traps', () => {
     expect(events.some((event) => event.type === 'respawn')).toBe(true);
   });
 
+  it('can move after dodging over the creek bank and sinking', () => {
+    const engine = new GameEngine({ mode: 'daily', dailyDate: '2026-01-12' });
+    engine.cameraY = 700;
+    engine.ensureGenerated();
+    const stream = engine.chunks.filter((chunk) => chunk.kind === 'stream')[1];
+    expect(engine.rows.get(stream.startRow)?.y).toBe(1272);
+    clearField(engine);
+    engine.supports = [];
+    engine.lastSafe = { x: START_X, y: START_Y };
+    const bankApproach = engine.rows.get(stream.startRow - 2)!;
+    placePlayer(engine, START_X, bankApproach.y);
+    engine.drainEvents();
+    engine.queueDodge('up');
+    run(engine, 1);
+    expect(engine.drainEvents().some(event => event.type === 'respawn')).toBe(true);
+    expect(engine.status).toBe('playing');
+    expect(engine.rowAtY(engine.player.y)?.type).toBe('rest');
+    expect(engine.player.y).toBeGreaterThanOrEqual(engine.cameraY + 28);
+    const before = engine.player.y;
+    hop(engine, 'up');
+    expect(engine.player.y).toBeGreaterThan(before);
+  });
+
   it('keeps a buck dry while it stands on a log or stepping stone', () => {
     const engine = new GameEngine({ seed: 'engine-water' });
     clearField(engine);

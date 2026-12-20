@@ -136,7 +136,6 @@ let hudRaf = 0;
 let launchToken = 0;
 let bootComplete = false;
 let errorReported = false;
-let resetArmed = false;
 let resetTimer: number | null = null;
 let swipeStart: { id: number; x: number; y: number } | null = null;
 let touchDir: Direction | null = null;
@@ -416,6 +415,19 @@ function showGameLoading(visible: boolean): void {
   gameLoading.hidden = !visible;
 }
 
+function latestSave(): SaveData {
+  if (!persistent) return save;
+  const current = loadSave(storage);
+  if (current.persistent) return current.save;
+  persistent = false;
+  return save;
+}
+
+function commitSave(next: SaveData): void {
+  save = next;
+  if (persistent && !persistSave(storage, save)) persistent = false;
+}
+
 function recordCurrentRun(force: boolean): { result: RunRecordResult; stats: RunStats } | null {
   if (!currentEngine || currentRunRecorded) return null;
   const engine = currentEngine;
@@ -432,9 +444,8 @@ function recordCurrentRun(force: boolean): { result: RunRecordResult; stats: Run
     durationSec: engine.elapsed,
   };
   const unlocked = Array.from(new Set([...evaluateAchievements(stats), ...currentRunAchievements]));
-  const result = recordRun(save, stats, unlocked, engine.dailyDate);
-  save = result.save;
-  if (persistent && !persistSave(storage, save)) persistent = false;
+  const result = recordRun(latestSave(), stats, unlocked, engine.dailyDate);
+  commitSave(result.save);
   analytics.track('session_complete', {
     mode: engine.mode,
     duration_ms: Math.round(stats.durationSec * 1000),
@@ -570,10 +581,10 @@ function quitToMenu(): void {
 }
 
 function toggleMute(): void {
-  save = updateSettings(save, { muted: !save.settings.muted });
+  const current = latestSave();
+  commitSave(updateSettings(current, { muted: !current.settings.muted }));
   audio.unlock();
   audio.setMuted(save.settings.muted);
-  if (persistent && !persistSave(storage, save)) persistent = false;
   updateMuteButton();
   audio.play('ui_click');
   if (state === 'paused') {
@@ -615,6 +626,8 @@ function screenTitle(screen: MenuScreen): string {
 }
 
 function showMenu(screen: MenuScreen = 'menu', moveFocus = true): void {
+  if (resetTimer !== null) window.clearTimeout(resetTimer);
+  resetTimer = null;
   launchToken++;
   stopHudLoop();
   stopScene();
@@ -966,9 +979,9 @@ function onUiClick(event: MouseEvent): void {
       break;
     case 'select-buck': {
       const buckId = element.dataset.buck as BuckId | undefined;
-      if (!buckId || !save.unlockedBucks.includes(buckId) || save.selectedBuck === buckId) return;
-      save = selectBuck(save, buckId);
-      if (persistent && !persistSave(storage, save)) persistent = false;
+      const current = latestSave();
+      if (!buckId || !current.unlockedBucks.includes(buckId) || current.selectedBuck === buckId) return;
+      commitSave(selectBuck(current, buckId));
       audio.play('ui_click');
       uiRoot.innerHTML = renderBucks(save, portrait);
       uiRoot.scrollTop = 0;
@@ -1008,25 +1021,22 @@ function onUiInput(event: Event): void {
   switch (target.id) {
     case 'opt-volume': {
       const value = Math.max(0, Math.min(100, Number(target.value)));
-      save = updateSettings(save, { volume: value / 100 });
+      commitSave(updateSettings(latestSave(), { volume: value / 100 }));
       audio.unlock();
       audio.setVolume(save.settings.volume);
       const output = document.getElementById('volume-out');
       if (output) output.textContent = `${Math.round(value)}%`;
-      if (persistent && !persistSave(storage, save)) persistent = false;
       break;
     }
     case 'opt-mute': {
-      save = updateSettings(save, { muted: target.checked });
+      commitSave(updateSettings(latestSave(), { muted: target.checked }));
       audio.unlock();
       audio.setMuted(save.settings.muted);
-      if (persistent && !persistSave(storage, save)) persistent = false;
       updateMuteButton();
       break;
     }
     case 'opt-motion': {
-      save = updateSettings(save, { reduceMotion: target.checked });
-      if (persistent && !persistSave(storage, save)) persistent = false;
+      commitSave(updateSettings(latestSave(), { reduceMotion: target.checked }));
       syncBodyClasses();
       break;
     }
@@ -1036,32 +1046,23 @@ function onUiInput(event: Event): void {
 }
 
 function handleResetProgress(button: HTMLElement): void {
-  if (!resetArmed) {
-    resetArmed = true;
+  if (!button.classList.contains('is-armed')) {
     button.classList.add('is-armed');
     button.innerHTML = `${icon('retry', 17)} Click again to erase all progress`;
     if (resetTimer !== null) window.clearTimeout(resetTimer);
     resetTimer = window.setTimeout(() => {
-      resetArmed = false;
       resetTimer = null;
-      const fresh = document.getElementById('reset-progress-btn');
-      if (fresh) {
-        fresh.classList.remove('is-armed');
-        fresh.innerHTML = `${icon('retry', 17)} Reset progress…`;
-      }
+      button.classList.remove('is-armed');
+      button.innerHTML = `${icon('retry', 17)} Reset progress…`;
     }, 4500);
     return;
   }
-  resetArmed = false;
   if (resetTimer !== null) window.clearTimeout(resetTimer);
   resetTimer = null;
 
-  const previousSettings = { ...save.settings };
-  save = createDefaultSave(previousSettings.reduceMotion);
-  save = updateSettings(save, previousSettings);
-  audio.setMuted(save.settings.muted);
-  audio.setVolume(save.settings.volume);
-  updateMuteButton();
+  const previousSettings = { ...latestSave().settings };
+  let next = createDefaultSave(previousSettings.reduceMotion);
+  next = updateSettings(next, previousSettings);
   if (storage) {
     clearSave(storage);
     try {
@@ -1070,7 +1071,10 @@ function handleResetProgress(button: HTMLElement): void {
       // Ignore unavailable storage.
     }
   }
-  persistSave(storage, save);
+  commitSave(next);
+  audio.setMuted(save.settings.muted);
+  audio.setVolume(save.settings.volume);
+  updateMuteButton();
   analytics = new AnalyticsClient(storage, externalAdapter);
   toastedAchievements = new Set();
   syncBodyClasses();

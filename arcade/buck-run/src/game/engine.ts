@@ -474,6 +474,11 @@ export class GameEngine {
       player.x = player.targetX;
       player.y = player.targetY;
       player.moving = false;
+      // A two-row dodge can cross the only safe bank before a stream.
+      if (player.hopKind === 'dodge' && player.targetY - player.startY > ROW_H) {
+        const bank = this.rowAtY(player.startY + ROW_H);
+        if (bank?.type === 'rest') this.lastSafe = { x: player.x, y: bank.y };
+      }
       player.hopKind = null;
       player.hopDir = null;
       const row = this.rowAtY(player.y);

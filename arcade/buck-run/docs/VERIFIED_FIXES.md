@@ -77,3 +77,9 @@ This file records defects that were reproduced, fixed, and covered by regression
 ## Evidence index
 
 Final local evidence is summarized in `docs/TESTING.md` and `docs/FINAL_RELEASE_REPORT.md`. Machine/browser evidence generated during this pass is under the local, untracked `validation-logs/` directory; screenshots are committed under `screenshots/` and press copies under `public/press/screenshots/`.
+
+## PR #13 release checks - 2026-12-20 - Devin
+
+- Verified: the tall stacked promotion exceeded the mobile homepage budget in Actions run 50603882015. The compact phone layout passes the unchanged 390x844 height and overflow test in `test/e2e/perf-animation-lifecycle.spec.ts`.
+- Verified: a forward dodge could skip the creek checkpoint and strand the buck below the movement floor. The crossed rest row now becomes the checkpoint. `tests/engine.test.ts` checks movement after a sink.
+- Verified: stale tab snapshots could overwrite progress and the reset flag outlived the Settings button. Writes now use the latest available save, and confirmation belongs to the visible button. `tests/e2e/game.spec.ts` covers sequential writes in two tabs and leaving and reopening Settings.

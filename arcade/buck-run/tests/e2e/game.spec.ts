@@ -122,6 +122,16 @@ test.describe('Buck Run desktop', () => {
 
   test('saves settings changes locally and confirms a two-step progress reset', async ({ page }) => {
     await openGame(page);
+    const other = await page.context().newPage();
+    await openGame(other);
+    await startMode(other, 'play');
+    await other.keyboard.press('ArrowUp');
+    await expectScoreAtLeast(other, 8);
+    await pauseWithButton(other);
+    await other.locator('#ui-root [data-action="quit"]').click();
+    await expect(app(other)).toHaveAttribute('data-state', 'menu');
+    await other.close();
+    await page.bringToFront();
     await page.locator('#ui-root [data-action="settings"]').click();
 
     const volume = page.locator('#opt-volume');
@@ -139,6 +149,13 @@ test.describe('Buck Run desktop', () => {
     await page.locator('#reset-progress-btn').click();
     await expect(page.locator('#reset-progress-btn')).toContainText('Click again');
     await expect(page.locator('#reset-progress-btn')).toHaveClass(/is-armed/);
+    await page.locator('#ui-root .btn-back').click();
+    await page.locator('#ui-root [data-action="settings"]').click();
+    await page.locator('#reset-progress-btn').click();
+    await expect(page.locator('#reset-progress-btn')).toContainText('Click again');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('buck-run:save:v1')!));
+    expect(saved.career.runs).toBe(1);
+    expect(saved.classic.bestScore).toBeGreaterThanOrEqual(8);
     await page.locator('#reset-progress-btn').click();
     await expect(page.locator('.toast')).toContainText('Progress reset');
     // Audio preferences survive the reset; progress counters return to zero.
