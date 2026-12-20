@@ -203,7 +203,7 @@ describe('road and highway chunks', () => {
             const current = entries[i];
             const next = entries[(i + 1) % entries.length];
             const nextPos = i === entries.length - 1 ? next.pos + VEHICLE_TRACK : next.pos;
-            expect(nextPos - current.pos - current.width).toBeGreaterThanOrEqual(MIN_VEHICLE_GAP - 1e-6);
+            expect(nextPos - current.pos - (current.width + next.width) / 2).toBeGreaterThanOrEqual(MIN_VEHICLE_GAP - 1e-6);
             expect(current.pos).toBeGreaterThanOrEqual(0);
             expect(current.pos).toBeLessThan(VEHICLE_TRACK);
           }

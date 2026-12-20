@@ -11,6 +11,8 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:visual": "node scripts/visual-qa.mjs",
+    "profile": "node scripts/profile-release.mjs",
     "art": "node scripts/generate-static-assets.mjs"
   },
   "dependencies": {

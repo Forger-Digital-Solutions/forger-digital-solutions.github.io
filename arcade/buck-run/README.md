@@ -15,7 +15,7 @@ cd arcade/buck-run
 npm ci                 # install from the lockfile
 npm run dev            # http://localhost:5173/arcade/buck-run/
 npm run check          # TypeScript strict type-check (src + tests)
-npm test               # Vitest unit tests (81 tests)
+npm test               # Vitest unit tests (90 tests)
 npm run build          # type-check + production build to dist/
 npm run preview        # serve dist/ at http://localhost:4173/arcade/buck-run/
 npm run test:e2e       # Playwright browser tests (see docs/TESTING.md)
@@ -71,12 +71,15 @@ arcade/buck-run/
 
 ## Documentation
 
-- [docs/TESTING.md](docs/TESTING.md) — automated tests, actual results, manual browser verification, performance notes, known limitations
+- [docs/FINAL_RELEASE_REPORT.md](docs/FINAL_RELEASE_REPORT.md) — release decision, build/deploy/rollback procedure and owner decisions
+- [docs/TESTING.md](docs/TESTING.md) — automated tests, actual results, performance evidence, accessibility evidence, known limitations
 - [docs/WEBSITE_INTEGRATION.md](docs/WEBSITE_INTEGRATION.md) — production build, Astro integration path, deployment checklist
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — final woodland arcade visual system
 - [docs/ASSET_LICENSES.md](docs/ASSET_LICENSES.md) — original asset manifest and third-party licenses
 - [docs/SPONSOR_PACKAGE.md](docs/SPONSOR_PACKAGE.md) — sponsor/press summary and analytics status
-- [docs/FINAL_DEVELOPMENT_REPORT.md](docs/FINAL_DEVELOPMENT_REPORT.md) — what was built, tested, what remains, owner decisions
+- [docs/VERIFIED_FIXES.md](docs/VERIFIED_FIXES.md) — reproduced defects, root causes and regression evidence
+- [docs/FINAL_DEVELOPMENT_REPORT.md](docs/FINAL_DEVELOPMENT_REPORT.md) — implementation history, architecture, acceptance criteria and credits
 
 ## Status
 
-Version 1.0.0 is feature-complete and builds cleanly. It has **not** been deployed to the public domain. See the final development report for the exact verification status and owner decisions required before release.
+Version 1.0.0 is feature-complete and builds cleanly. It has **not** been deployed to the public domain. See the final release report for the exact verification status and owner decisions required before release.

@@ -1,130 +1,216 @@
 # Testing and quality assurance
 
-All commands below were run from `arcade/buck-run/` on 2026-12-19 in the development VM (Linux, Node.js, no display server).
+Verification date: 2026-12-20
+Release branch: `devin/buck-run-final-release`
+Host: Windows (`win32 10.0.26300 x64`), Intel Core i7-9850H, Node.js 24.19.0, npm 11.17.0
+Browser versions: Chromium 161.0.8219.4, Firefox 162.0.1, WebKit 27.2 (Playwright-managed builds)
 
-## 1. Automated checks that ran
+All game commands were run from `arcade/buck-run/`. Unless noted otherwise, browser checks ran against the production `dist/` build served locally at `http://127.0.0.1:4283/arcade/buck-run/`.
 
-| Check | Command | Result |
+## 1. Static checks, unit tests and production build
+
+| Check | Command | Final result |
 | --- | --- | --- |
-| TypeScript strict type-check (src, tests, configs) | `npm run check` | **Passed**, exit 0 |
-| Production build | `npm run build` | **Passed**, exit 0, built in ~4.4 s |
-| Unit tests | `npx vitest run` | **Passed**: 3 files, **81 tests**, 0 failed (~1.6 s) |
-| Playwright test discovery | `npx playwright test --list` | **Passed**: 18 tests (9 per project) in `tests/e2e/game.spec.ts` |
-| Playwright browser run | `npx playwright test` (with local library workaround, see below) | **Passed**: 9 scenarios ran in headless Chromium (7 desktop, 2 mobile), **9 passed, 0 failed**, 9 skipped by project design (~2.1 min) |
+| TypeScript strict type-check | `npm run check` | **Pass**, exit 0 |
+| Unit/fairness tests | `npm test -- --reporter=dot` | **Pass**: 4 files, **90 tests**, 0 failed |
+| Production build | `npm run build` | **Pass**, exit 0; `index-BNRLe8e1.js` 168.50 kB / 54.04 kB gzip, `index-maLyhkib.css` 67.57 kB / 17.69 kB gzip, Phaser chunk 1,208.05 kB / 332.16 kB gzip |
+| Dependency audit | `npm audit --json` | **0 vulnerabilities** in the game package (102 total dependencies) |
 
-### Unit test coverage (81 tests)
+The exact final build log is in local `validation-logs/final-build.log`; unit output is in `validation-logs/final-vitest.log`. Those logs are intentionally untracked working evidence.
 
-- `tests/core.test.ts` (34 tests): seeded RNG determinism and ranges, daily seed/UTC date helpers, difficulty tiers, traffic specs and lane motion, hunter archetype selection/aim/reload/range/fairness helpers, Buck Fever energy and activation rules, scoring values and milestones, achievement unlocking, cosmetic buck unlocks, save normalization/recording/settings/reset, storage fallback, analytics allowlist/sanitisation/GPC-DNT handling.
-- `tests/world.test.ts` (12 tests): deterministic generation for the same seed, different worlds for different seeds, safe opening sequence, 80-chunk continuity (row indices, y positions, chunk kinds, no impossible transitions), heavy chunks separated by rest rows, lane counts and alternating directions, every lane has traffic with a gap of at least 96 px, streams always provide logs and stones with a middle support at every moment and full corridor reachability over a drift cycle, traps and acorns clear of blockers and inside the playfield, hunters only in hunting chunks with valid archetypes, decoration placement.
-- `tests/engine.test.ts` (35 tests): movement per input, hop duration, buffered input, forward scoring and metres, boundary clamping and blocked hops, camera never moves backwards, dodge distance/cooldown/facing, Fever dodge cooldown, pause/resume freezing time and input, pause ignored after game over, dt clamping, fresh restart, acorn scoring, road crossing bonus and achievement, 100 m milestone, vehicle near miss (once per vehicle), vehicle collision/invulnerability/game over, water soak and respawn, standing on a support stays dry, trap snap and re-arm, hunter detect → aim → lock → fire → reload, aim cancel on a rest row, no aiming at a safe buck, at most two simultaneous aimers, bullet dodge/far miss/expiry, bullet hit and invulnerability, Fever activation/slowdown/double points/energy pause/expiry/no re-activation, daily seed equality and classic/daily seed handling.
+### Unit-test coverage
 
-### Playwright end-to-end tests (executed in this VM, headless Chromium)
+- `tests/core.test.ts`: seeded RNG, daily helpers, difficulty, traffic specs and spacing, hunter archetypes/timing/fairness helpers, Buck Fever, scoring, achievements, cosmetics, save normalization/fallback, analytics privacy/sanitisation and software-WebGL renderer-name detection.
+- `tests/world.test.ts`: deterministic generation, different seeds, safe opening, long chunk continuity, heavy/rest separation, lane direction, physical vehicle spacing, stream support reachability, item/trap/hunter/decoration placement.
+- `tests/engine.test.ts`: movement, hop buffering, boundaries, blocked hops, dodge travel/cooldown, pause/resume, restart state, frame-delta clamping, scoring, acorns, road bonuses, milestones, near misses, vehicle collision/invulnerability/game over, water/traps, hunter aim/lock/fire/reload/cancel, simultaneous aimers, bullet expiry/hit/dodge, swept fast-projectile collision, blocked intermediate dodge cells, Buck Fever behavior and Daily Challenge seeds.
+- `tests/fairness.test.ts`: deterministic sweep and daily reproducibility described below.
 
-`tests/e2e/game.spec.ts` contains 9 scenarios, each listed for the `chromium-desktop` (1365×820) and `chromium-mobile` (Pixel 7) projects:
+## 2. Procedural fairness sweep
 
-1. Branded menu loads with metadata, OG image, canonical URL, artwork and no page errors.
-2. Every menu screen opens and returns with Back or Escape (How to Play, Achievements, Bucks, Settings).
-3. Settings persist locally; two-step progress reset works.
-4. Classic run with keyboard, dodge cooldown, pause/resume, restart and quit.
-5. Daily Challenge mode label, pause subtitle and same-daily restart.
-6. Standing in traffic ends the run; game-over summary and clean retry.
-7. Storage-blocked fallback (localStorage throws) still boots and plays.
-8. Mobile: touch controls visible, D-pad tap, real CDP swipe, dodge button, touch pause/resume.
-9. Mobile: menu and How to Play fit a phone viewport without horizontal scrolling.
+`tests/fairness.test.ts` evaluates **10,000 deterministic seeds** and 32 generated chunks per seed. It passed as part of the 90-test Vitest run.
 
-Desktop scenarios are skipped in the mobile project and mobile scenarios are skipped in the desktop project.
+Properties actually checked:
 
-**Result of the full run on 2026-12-19:** 18 tests listed; 9 ran (7 in `chromium-desktop`, 2 in `chromium-mobile`) and **9 passed, 0 failed**; 9 were skipped by project design (desktop scenarios in the mobile project and the reverse). Time: ~2.1 min.
+- fixed safe spawn row with no traffic or obstacles;
+- chunk/row continuity and legal terrain transitions;
+- rest rows after heavy chunks and before streams;
+- nondecreasing bounded difficulty tier in the sampled portion;
+- hunter placement, minimum 1.2 s warning and positive reload timing;
+- valid road direction/speed and alternating adjacent lanes;
+- at least two vehicles per lane and at least 96 px of physical edge-to-edge spacing, including wraparound;
+- five stream supports per water row and a centre-corridor landing at sampled drift times;
+- a nonzero static forward landing route through obstacle/trap grids when lateral movement is allowed;
+- identical UTC daily generation at the start and end of the same date, and a different seed after midnight.
 
-**Two test bugs were found on the first real run and fixed (no game bug):**
+Important boundary: this is not a mathematical proof that every timed crossing is subjectively fair or always possible. The static-route model does not simultaneously solve moving traffic, drifting supports, bullets and camera pressure. The sweep verifies the implemented structural invariants listed above; subjective fairness still depends on playtesting.
 
-- "plays a classic run" expected the HUD chunk label `Backwoods Crossing` (the static HTML placeholder); the opening chunk is actually named `Country Road`. The test now expects `Country Road`.
-- The same test and the mobile touch test pressed a direction that could not score: a dodge follows the last facing direction, a dodge blocked at the start edge does not start a cooldown (by design), and forward progress only scores on a new highest row. The tests now dodge while the buck faces up the road and swipe to a new row. After the fix the classic-run test passed 2/2 repeat runs and the mobile touch test passed 3/3 repeat runs.
+## 3. Playwright cross-browser end-to-end matrix
 
-**Running Playwright in this VM (no root):** the VM image lacks the desktop libraries Chromium needs (`libglib-2.0.so.0` and 23 others), has no fonts, and `sudo` is blocked (`no_new_privileges`). The missing Ubuntu 24.04 packages were unpacked into `/tmp/pwlibs/sysroot` without root and pointed to with environment variables:
+Configuration: `playwright.config.ts`
+Final command:
 
 ```bash
-# 1. Download the packages Chromium needs, without root
-R=/tmp/pwapt; mkdir -p $R/etc/apt $R/var/lib/apt/lists/partial $R/var/cache/apt/archives/partial $R/var/lib/dpkg
-mkdir -p $R/etc/apt/sources.list.d $R/etc/apt/preferences.d $R/var/lib/apt/lists/partial $R/var/cache/apt/archives/partial
-touch $R/var/lib/dpkg/status
-printf 'deb [trusted=yes] http://archive.ubuntu.com/ubuntu noble main universe\n' > $R/etc/apt/sources.list
-APT_OPTS="-o Dir=$R -o Dir::State::status=$R/var/lib/dpkg/status -o APT::Sandbox::User=$(whoami) -o Acquire::Languages=none -o Acquire::Check-Valid-Until=false -o Debug::NoLocking=1"
-apt-get $APT_OPTS update
-apt-get $APT_OPTS --download-only --assume-yes install libglib2.0-0t64 libnss3 libnspr4 libgbm1 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libcups2t64 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libxfixes3 libxext6 libx11-6 libxcb1 libpango-1.0-0 libcairo2 libasound2t64 libdbus-1-3 fonts-dejavu-core fontconfig
-
-# 2. Unpack them into a local sysroot
-S=/tmp/pwlibs/sysroot; mkdir -p $S
-for f in $R/var/cache/apt/archives/*.deb; do dpkg-deb -x "$f" "$S"; done
-
-# 3. Minimal font config (the VM has no fonts)
-mkdir -p /tmp/pwlibs/fontcache
-cat > /tmp/pwlibs/fonts.conf <<'EOF'
-<?xml version="1.0"?>
-<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-<fontconfig>
-  <dir>/tmp/pwlibs/sysroot/usr/share/fonts</dir>
-  <cachedir>/tmp/pwlibs/fontcache</cachedir>
-</fontconfig>
-EOF
-
-# 4. Run the suite against the built game (vite preview serves dist at /arcade/buck-run/)
-export LD_LIBRARY_PATH=$S/usr/lib/x86_64-linux-gnu:$S/lib/x86_64-linux-gnu
-export FONTCONFIG_FILE=/tmp/pwlibs/fonts.conf
-npm run preview &
-npm run test:e2e
+BUCK_RUN_TEST_URL=http://127.0.0.1:4283/arcade/buck-run/ \
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.pw-browsers" \
+npx playwright test --reporter=json
 ```
 
-This is a VM-only workaround; the project itself has no dependency on it. On a normal workstation or CI runner, `npx playwright install --with-deps chromium && npm run test:e2e` is enough. The workaround also unblocks `npm run art` (not rerun; the PNGs are already committed).
+Final machine report: `validation-logs/final-e2e-report.json` and exit code 0.
 
-## 2. Manual browser verification (cloud preview browser)
+| Project | Passed | Failed | Skipped by project design |
+| --- | ---: | ---: | ---: |
+| Chromium desktop, 1365×820 | 7 | 0 | 4 |
+| Chromium mobile, Pixel 7 emulation | 4 | 0 | 7 |
+| Firefox desktop, 1365×820 | 7 | 0 | 4 |
+| WebKit desktop, 1365×820 | 7 | 0 | 4 |
+| WebKit mobile, iPhone 13 emulation | 4 | 0 | 7 |
+| **Total** | **29** | **0** | **26** |
 
-The production build was served with `vite preview` and exercised in the Freebuff cloud preview browser (Chromium) against the preview hostname (the Playwright suite above covers the same build in headless Chromium). The following was observed directly:
+Discovery/execution accounting: **11 scenarios × 5 projects = 55 discovered entries; 29 executed and passed, 0 failed, 0 flaky, 26 skipped intentionally** because desktop-only and mobile-only scenarios do not apply to every project. Duration: 247.6 s.
 
-### Desktop (1365×820)
+Covered behavior includes:
 
-- Menu loads after the branded loading screen; title, tagline, hero buck, Play, Daily Challenge, How to Play, Achievements, Bucks, Settings and the Press & Sponsor Kit link are visible. Screenshot: `screenshots/menu-desktop.png`.
-- How to Play: the two top cards are equal height (473 px), the warning note renders as a block, no horizontal overflow. Screenshot: `screenshots/howto.png`.
-- Unlockable Bucks: five cards in one row (197 px each), Classic equipped, four locked, no horizontal overflow. Screenshot: `screenshots/bucks.png`.
-- Classic run: HUD shows `Classic`; one `ArrowUp` gives score 8; three `ArrowUp` presses give score 88 (28 progress + 60 road crossing), chunk label changes to `Clover Meadow`, Fever meter shows 8%, and the First Crossing toast appears. Screenshot: `screenshots/gameplay-desktop.png`.
-- Dodge via `Shift`: dodge meter drops from 100% to 59% shortly after the dash, confirming the cooldown started.
-- `P` pauses (`PAUSED`, score frozen for 450 ms), `P` resumes. HUD pause button pauses; Restart Run returns to a fresh run (3 hearts, score 0); Quit to Menu returns to the menu.
-- Daily Challenge: HUD mode label shows `Dec 19, 2026`; `ArrowUp` scores 8; `Esc` pause subtitle reads `Daily Challenge · Dec 19, 2026 (UTC)`; Quit returns to menu.
-- Natural game over: standing on the first traffic lane after one `ArrowUp` ended the run after about 19 s with score 83, 3 near misses, 0 roads crossed, 8 stat tiles, headline `THE FOREST WINS THIS ROUND`, personal best line. Screenshot: `screenshots/gameover.png`. Retry started a fresh run (3 hearts, score 0 → 8 after `ArrowUp`); pause and quit worked.
-- Console: no page errors or uncaught exceptions were observed. The only console errors were `site.webmanifest` 403s from the preview proxy's manifest fetch; the same file returns HTTP 200 from the local preview server (`curl` check) and exists in `dist/`.
+- branded menu metadata, artwork, canonical URL and absence of page errors;
+- all menu screens, Back/Escape behavior, settings persistence and two-step reset;
+- keyboard gameplay, scoring, dodge cooldown, pause/resume, restart and quit;
+- Daily Challenge labeling and deterministic same-daily restart;
+- deterministic traffic defeat, results actions and clean retry;
+- storage-blocked fallback;
+- primary-input-aware touch controls (hidden on fine-pointer desktop, visible on coarse-pointer mobile);
+- real CDP touch swipe in Chromium and D-pad input in all mobile projects;
+- touch dodge/pause/resume;
+- 360×800, 390×844, 430×932, 768×1024 and 844×390 viewport checks;
+- no horizontal overflow and visible touch controls/action buttons;
+- landscape results actions fully inside the 844×390 viewport;
+- keyboard-focusable results scrolling and immediate retry;
+- production mobile woodland-backdrop URL returning HTTP 200;
+- deterministic WebKit-safe game-over reproduction using fixed UTC daily seed `2026-07-15`.
 
-### Mobile / touch
+The deterministic daily course is a test fixture chosen because the real engine reaches vehicle game over after one hop in about 7.12 simulated seconds. This avoids wall-clock flakiness in slow headless WebKit without weakening the gameplay assertions.
 
-Touch was emulated in the same preview browser through Chrome DevTools Protocol (`Emulation.setTouchEmulationEnabled`, mobile metrics, mobile user agent), because a fresh browser context without the preview auth cookie receives 403 from the preview proxy.
+## 4. Performance profiling
 
-- At 390×844: menu fits exactly (scroll width 390, no horizontal overflow); `touch-enabled` class applied. Screenshot: `screenshots/menu-mobile.png`. How to Play has no horizontal overflow. Screenshot: `screenshots/howto-mobile.png`.
-- At 390×844 gameplay: touch controls are visible, desktop hint hidden, D-pad up tap scores 8. Screenshot: `screenshots/gameplay-mobile.png`. Pause overlay fits the phone viewport. Screenshot: `screenshots/pause-mobile.png`.
-- D-pad pointer input moves the buck and scores (8 after one up hop).
-- Swipe: a touch swipe starting on the game canvas and ending 80 px higher moved the buck up and scored 8 (hearts unchanged). An earlier synthetic swipe dispatched directly on `#phaser-root` also scored.
-- DODGE button: dodge meter dropped to 55%, confirming a two-cell dodge and cooldown.
-- Pause button pauses and hides touch controls; Resume restores them.
-- Touch-mode traffic death was also observed (game over overlay), and Retry returned to a fresh run with 3 hearts.
+Final command:
 
-### Not verified
+```bash
+node scripts/profile-release.mjs http://127.0.0.1:4283/arcade/buck-run/
+```
 
-- **Real devices and other engines:** no testing on physical iOS/Android phones, Safari (macOS/iOS), Firefox or Edge. Only Chromium was available.
-- **Audible audio:** the Web Audio engine initialised and no audio errors appeared, but sound output could not be listened to in the VM. Mute/volume persistence was verified through storage, not by ear.
-- **Frame rate / performance profiling:** no FPS meter or long-session memory profile was run. See performance notes below for what is known.
-- **Playwright e2e in other engines:** the suite ran only in Chromium (desktop 1365×820 and emulated Pixel 7). Firefox and WebKit projects are not configured, and the suite has not yet run in a normal workstation/CI environment.
-- **Root Astro site build:** see `docs/WEBSITE_INTEGRATION.md` for the status of the parent site build.
+Final output: `validation-logs/final-performance-profile.log`.
 
-## 3. Performance notes
+| Measurement | Final result |
+| --- | --- |
+| Blank-page rAF baseline | 59.67 FPS |
+| Menu rAF after adaptive low-power styling | 60.00 FPS |
+| 20 s gameplay mean rAF | **59.95 FPS** |
+| Gameplay frame time | p50 16.7 ms, p95 16.8 ms, p99 16.8 ms, max 33.4 ms |
+| Long tasks during gameplay | **0** |
+| Initial same-origin resources | 8 resources, ~470,022 transfer bytes / ~467,622 encoded bytes |
+| Navigation load event | 281 ms after cache-disabled local navigation |
+| LCP before input | 944 ms |
+| Menu ready with fonts | 1,674 ms (includes procedural art/boot preparation) |
+| Renderer selected in this environment | Canvas (`rendererType: "canvas"`) |
+| JS heap before restarts / after 5 / after 30 | 7.16 MB / 8.18 MB / 8.63 MB |
+| DOM/CDP nodes before / after 30 restarts | 665 / 788 (document element count separately observed stable) |
+| JS event listeners before / after 30 restarts | 109 / 109 |
+| Console errors, failed requests or page errors during profile | 0 |
 
-- Production build (`dist/`): **2.8 MB total**. Main app JS 164.05 kB (52.37 kB gzip), CSS 58.18 kB (15.48 kB gzip), Phaser 3.90 vendor chunk 1,208.05 kB (332.16 kB gzip), plus bundled font subsets and static images. Phaser is the dominant cost and is cached separately.
-- All sprites, tiles, UI icons and audio are generated at boot; there are no sprite sheets or audio files to download.
-- The game loop uses a fixed logical 960×640 canvas scaled with `Phaser.Scale.FIT`; the pure engine clamps delta time to 50 ms, so slow frames do not teleport hazards. Buck Fever slows the hazard clock, not the real-time clock.
-- The world is generated in chunks ahead of the camera and rows behind the camera are pruned (rows, vehicles, hunters, obstacles, supports, traps, acorns), which bounds live object counts.
-- No memory-leak measurement was performed. No FPS measurement was performed.
+### Renderer finding and fix
 
-## 4. Known limitations and observations
+Before the fix, headless Chromium exposed WebGL only through SwiftShader. A blank page ran at 60 FPS but gameplay ran at about 20 FPS with 162 long tasks in 20 seconds. Forcing Phaser Canvas produced exactly 60 FPS with zero long tasks and visually equivalent output for this sprite-based game.
 
-- **Preview proxy manifest 403:** `site.webmanifest` is present and served with 200 by the static preview server, but the cloud preview proxy returned 403 for the browser's manifest fetch. This is an artefact of the preview environment, not the build; verify on the real host.
-- **Mobile tall-screen layout:** on a 390×844 phone the 16:9-ish canvas sits at the top under the HUD and the D-pad/action buttons sit at the bottom, leaving a large empty band between them. This is intentional (the canvas is width-limited and the controls stay in thumb reach) but is a design trade-off worth reviewing on real hardware.
-- **HUD density on small phones:** score, hearts, Fever meter, Fever button, mute and pause all fit in one row at 390 px, but labels are small. Check readability on real devices.
-- **E2E timing:** the "ends the run when the buck stands in traffic" test depends on traffic arriving while the buck idles on the first lane; the manual run took ~19 s, and the test took 52.5 s in one run against a 60 s test timeout (it passed). If it proves flaky in CI, increase the timeout or seed the run.
-- **`npm run art`:** the generator writes HTML renders to `scripts/out/` and then needs Playwright Chromium to rasterise them. It exited 1 at the Chromium launch step before the library workaround above; it was not rerun after the workaround. The shipped PNGs were rendered from those HTML files in the cloud preview browser.
+The production game now probes the WebGL renderer name. Known software rasterizers (`SwiftShader`, `llvmpipe`, `softpipe`, `software`, Microsoft Basic Render Driver) use Phaser Canvas; other browsers continue through Phaser AUTO and can use hardware WebGL. The same probe also disables the decorative leaf animation and backdrop-blur effects in the low-power Canvas path. After that change, both menu and gameplay measured 60 FPS in the software-rendered test environment.
+
+Restart memory interpretation: heap rises sharply after the first few restarts and then much more slowly (8.18 MB after 5 to 8.63 MB after 30), while event listeners stay constant and document element counts remain stable. This looks like one-time warm-up/allocator retention rather than an unbounded listener or DOM leak. It is not proof of the absence of all memory leaks over hours of play.
+
+Performance limitations: these are local headless-browser measurements on one Windows host. They do not prove 60 FPS on every physical phone, GPU or browser. Hardware WebGL devices follow a different renderer path than the software-WebGL path measured here.
+
+## 5. Accessibility verification
+
+Final command: local `buck-run-accessibility-final.mjs` harness using `@axe-core/playwright` 4.11.0 against the production build.
+
+Result: **12 states scanned, 0 axe-core violations**:
+
+1. desktop menu
+2. desktop How to Play
+3. desktop Achievements
+4. desktop Bucks
+5. desktop Settings
+6. desktop gameplay HUD
+7. desktop pause overlay
+8. desktop game over
+9. desktop game-over manual share fallback
+10. mobile portrait menu
+11. mobile portrait gameplay
+12. mobile landscape game over
+
+Additional browser assertions cover visible focus, keyboard focus containment in overlays, Shift+Tab movement into the manual share field and results scroll region, accessible names for icon buttons, live status text, non-color hunter warning text, reduced-motion settings and keyboard/touch reachability.
+
+Accessibility limitations: axe-core and keyboard/browser emulation do not replace screen-reader or physical-device testing. No NVDA, JAWS, VoiceOver or TalkBack pass was available in this environment.
+
+## 6. Audio verification
+
+Implementation review confirms that all music/effects are synthesized with Web Audio, unlocked from a user gesture, master volume/mute are persisted, pause ducks ambience, and short-lived oscillator/noise nodes are stopped after use. The long-lived singleton uses one noise buffer and one ambience timer for the page lifetime; restarting a run does not create a new `SoundEngine` or AudioContext.
+
+Automated browser tests exercise mute/settings controls without page errors. Physical audible listening and audio-quality review were **not available** in this headless environment, so sound quality is implementation-reviewed but not subjectively approved.
+
+## 7. Security and privacy checks
+
+- Game package `npm audit --json`: **0 vulnerabilities**.
+- Root site `npm audit --json`: **5 moderate advisories** in the build-time Astro/SVGO chain (`astro`, `@astrojs/node`, `svgo`, `css-select`, `css-what`). They are not shipped game runtime code; the static site has no Astro server runtime in the published artifact. The suggested npm fix would downgrade `astro`/`@astrojs/node` across major versions and was not applied. The prior `semver` vulnerability was fixed with a lockfile override.
+- No secrets, API keys, access tokens or private credentials were found in the Buck Run source/static payload by targeted scanning.
+- No external scripts, fonts, images, trackers, CDNs or analytics providers are loaded at runtime.
+- Local storage contains save data and aggregate local analytics only; no account, name, email, precise score identity or user-generated content is collected.
+- `window.fdsBuckRunAnalytics` is an optional hand-off only. No adapter is installed by the site, Global Privacy Control/Do Not Track suppress forwarding, and external properties are allowlisted/coarse.
+- HTML rendering uses constant game-controlled labels. The manual share fallback assigns text through `textarea.value`, not HTML injection.
+
+## 8. Visual evidence
+
+Final captures are committed in `screenshots/`; press copies are in `public/press/screenshots/`. They were captured from the final local production build after the renderer and layout fixes. Key files:
+
+- `menu-desktop.png`, `menu-mobile.png`
+- `gameplay-desktop.png`, `gameplay-mobile.png`, `gameplay-landscape.png`
+- `hunter-targeting.png`, `buck-fever.png`
+- `gameover.png`, `gameover-mobile.png`, `gameover-landscape.png`, `gameover-new-best.png`, `gameover-share-fallback.png`
+- `howto.png`, `howto-mobile.png`, `achievements.png`, `bucks.png`, `settings.png`, `pause-desktop.png`, `pause-mobile.png`
+- `website-home-feature.png`, `website-arcade-page.png`, `website-arcade-mobile.png`, `website-press-page.png`
+- `press.png`, `press-full.png` — final press-kit renders captured from the integrated Astro build
+
+Capture output: `validation-logs/final-screenshot-capture.log`. Website captures are refreshed by `scripts/buck-run-site-qa.mjs` after the Astro integration build. Legacy aliases `pause.png` and `gameplay-start.png` were refreshed from final-build captures so no stale pre-fix screenshot remains in the evidence directory.
+
+## 9. Website validation
+
+Final results after synchronizing the production game payload into `public/arcade/buck-run/`:
+
+| Root-site check | Result |
+| --- | --- |
+| `npm run validate` | **Pass**, exit 0 |
+| `astro check` inside validation | 0 errors, 0 warnings, 3 pre-existing unrelated hints |
+| Astro production build | **Pass**, 72 pages built |
+| `node scripts/check-internal-links.mjs` | **Pass**, 8,582 internal links across 74 pages, 0 broken |
+| Validation-live Vitest target inside `npm run validate` | 1 file / 5 tests passed |
+| Full root `npm test -- --reporter=dot` | **68 files / 1,091 tests passed**, 0 failed |
+| `node scripts/buck-run-site-qa.mjs` | **Pass**, exit 0: homepage spotlight/navigation, `/arcade/` desktop/mobile, static game refresh/assets/metadata and press images/layout/report link all verified with no page errors |
+
+The relevant commands are:
+
+```bash
+# repository root
+npm run validate
+npm test -- --reporter=dot
+npm run build
+node scripts/check-internal-links.mjs
+node scripts/buck-run-site-qa.mjs
+```
+
+Local command evidence is in the untracked repository-root logs `validation-logs-root-final-validate.log`, `validation-logs-root-final-vitest.log`, `validation-logs-root-final-build-after-sync.log`, `validation-logs-root-final-links-after-sync.log` and `validation-logs-root-final-site-qa.log`.
+
+## 10. Known verification limitations
+
+- Browser mobile results are emulation, not physical-device testing.
+- No real Safari on iOS/macOS was available; WebKit is the closest local proxy.
+- No audible sound evaluation was available.
+- No screen-reader pass was available.
+- Hardware-GPU WebGL performance was not measurable in this headless software-rendered host; the hardware path is preserved but not benchmarked here.
+- Extended multi-hour memory behavior was not tested.
+- The static fairness sweep does not prove every dynamic crossing is fair.

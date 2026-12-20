@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS, BUCKS, type BuckId } from '../game/achievements';
 import type { GameMode } from '../game/constants';
+import type { DamageSource } from '../game/engine';
 import { formatDailyLabel, utcDateString } from '../game/daily';
 import { HUNTER_PROFILES } from '../game/hunters';
 import type { RunStats } from '../game/stats';
@@ -20,6 +21,8 @@ export interface PauseView {
 
 export interface GameOverView {
   stats: RunStats;
+  cause: DamageSource;
+  portrait: string;
   newBest: boolean;
   newDailyBest: boolean;
   bestScore: number;
@@ -454,45 +457,70 @@ export function renderGameOverOverlay(view: GameOverView): string {
     .map((id) => ACHIEVEMENTS.find((achievement) => achievement.id === id))
     .filter((achievement): achievement is (typeof ACHIEVEMENTS)[number] => Boolean(achievement));
   const newBucks = view.newBucks.map((id) => BUCKS.find((buck) => buck.id === id)).filter((buck) => Boolean(buck));
-  const headline = view.newBest || view.newDailyBest ? 'NEW BEST RUN!' : 'THE FOREST WINS THIS ROUND';
+  const headlines: Record<DamageSource, string> = {
+    vehicle: 'ROAD WINS THIS ROUND',
+    bullet: "YOU'VE BEEN SPOTTED!",
+    trap: 'THE TRAIL BIT BACK!',
+    water: 'SPLASH LANDING!',
+  };
+  const causeLabels: Record<DamageSource, string> = {
+    vehicle: 'TRAFFIC STOP',
+    bullet: 'HUNTER SPOTTED',
+    trap: 'TRAIL TROUBLE',
+    water: 'RIVER CROSSING',
+  };
   const timeLabel = `${Math.floor(stats.durationSec / 60)}:${String(Math.floor(stats.durationSec % 60)).padStart(2, '0')}`;
 
-  return `<div class="overlay gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="go-title">
+  return `<div class="overlay gameover-overlay" data-cause="${view.cause}" role="dialog" aria-modal="true" aria-labelledby="go-title">
     <div class="overlay-panel gameover-panel">
-      <div class="go-head">
-        <div class="go-badge ${view.newBest || view.newDailyBest ? 'is-best' : ''}">${icon(view.newBest || view.newDailyBest ? 'trophy' : 'deer', 30)}</div>
-        <div>
-          <p class="kicker">${view.mode === 'daily' ? `Daily Challenge · ${view.dailyLabel ?? 'Today'} (UTC)` : 'Run complete'}</p>
-          <h2 id="go-title">${headline}</h2>
+      <div class="go-scroll" tabindex="0">
+      <div class="go-poster" data-cause="${view.cause}">
+        <div class="go-portrait-side">
+          <span class="go-cause-stamp">${icon(view.cause === 'water' ? 'water' : view.cause === 'vehicle' ? 'truck' : view.cause === 'bullet' ? 'target' : 'warning', 17)} ${causeLabels[view.cause]}</span>
+          <img class="go-portrait" src="${view.portrait}" alt="Your buck after the run" />
+          <span class="go-poster-caption">BACKWOODS CROSSING · RUN REPORT</span>
+        </div>
+        <div class="go-results">
+          <div class="go-head">
+            <div>
+              <p class="kicker">${view.newBest || view.newDailyBest ? 'NEW PERSONAL BEST' : view.mode === 'daily' ? `DAILY RUN · ${view.dailyLabel ?? 'TODAY'} UTC` : 'RUN REPORT'}</p>
+              <h2 id="go-title">${headlines[view.cause]}</h2>
+            </div>
+          </div>
+          <div class="go-score">
+            <span class="go-score-label">FINAL SCORE</span>
+            <strong id="go-score-value">${fmt(stats.score)}</strong>
+            <span class="go-best">${view.newBest || view.newDailyBest ? 'Personal best saved — run it back.' : `Personal best ${fmt(view.bestScore)}`}</span>
+          </div>
+          <div class="go-primary-stats" aria-label="Run distance and roads crossed">
+            <div><span>Distance</span><strong>${fmt(stats.distanceM)}<small>m</small></strong></div>
+            <div><span>Roads crossed</span><strong>${stats.roadsCrossed + stats.highwaysCrossed}</strong></div>
+          </div>
         </div>
       </div>
-      <div class="go-score">
-        <span class="go-score-label">FINAL SCORE</span>
-        <strong id="go-score-value">${fmt(stats.score)}</strong>
-        <span class="go-best">${view.newBest || view.newDailyBest ? 'Saved as your new personal best' : `Personal best ${fmt(view.bestScore)}`}</span>
-      </div>
-      <div class="go-stats">
-        <div><span>Distance</span><strong>${fmt(stats.distanceM)} m</strong></div>
-        <div><span>Roads crossed</span><strong>${stats.roadsCrossed + stats.highwaysCrossed}</strong></div>
-        <div><span>Near misses</span><strong>${stats.nearMisses}</strong></div>
-        <div><span>Bullets dodged</span><strong>${stats.bulletsDodged}</strong></div>
-        <div><span>Acorns</span><strong>${stats.acorns}</strong></div>
-        <div><span>Buck Fever</span><strong>${stats.feverActivations}×</strong></div>
-        <div><span>Clean streams</span><strong>${stats.streamsClean}/${stats.streamsCrossed}</strong></div>
-        <div><span>Run time</span><strong>${timeLabel}</strong></div>
-      </div>
+      <dl class="go-secondary-stats" aria-label="More run results">
+        <div><dt>Near misses</dt><dd>${stats.nearMisses}</dd></div>
+        <div><dt>Bullets dodged</dt><dd>${stats.bulletsDodged}</dd></div>
+        <div><dt>Acorns</dt><dd>${stats.acorns}</dd></div>
+        <div><dt>Run time</dt><dd>${timeLabel}</dd></div>
+        <div><dt>Buck Fever</dt><dd>${stats.feverActivations}×</dd></div>
+        <div><dt>Clean streams</dt><dd>${stats.streamsClean}/${stats.streamsCrossed}</dd></div>
+      </dl>
       ${
         newAchievements.length > 0 || newBucks.length > 0
           ? `<div class="go-unlocks">
-          ${newAchievements.length > 0 ? `<div><span class="unlock-label">${icon('trophy', 15)} Achievements unlocked</span><div class="unlock-list">${newAchievements.map((achievement) => `<span class="unlock-chip">${icon(achievement.icon, 14)} ${achievement.name}</span>`).join('')}</div></div>` : ''}
-          ${newBucks.length > 0 ? `<div><span class="unlock-label">${icon('deer', 15)} New buck${newBucks.length > 1 ? 's' : ''} unlocked</span><div class="unlock-list">${newBucks.map((buck) => `<span class="unlock-chip is-buck">${icon('sparkles', 14)} ${buck?.name ?? ''}</span>`).join('')}</div></div>` : ''}
+          ${newAchievements.length > 0 ? `<div><span class="unlock-label">${icon('trophy', 15)} New trail badges</span><div class="unlock-list" role="list">${newAchievements.map((achievement) => `<div class="unlock-token" role="listitem"><span class="unlock-token__seal">${icon(achievement.icon, 20)}</span><span>${achievement.name}</span></div>`).join('')}</div></div>` : ''}
+          ${newBucks.length > 0 ? `<div><span class="unlock-label">${icon('deer', 15)} New buck${newBucks.length > 1 ? 's' : ''} unlocked</span><div class="unlock-list" role="list">${newBucks.map((buck) => `<div class="unlock-token is-buck" role="listitem"><span class="unlock-token__seal">${icon('sparkles', 20)}</span><span>${buck?.name ?? ''}</span></div>`).join('')}</div></div>` : ''}
         </div>`
           : ''
       }
       ${view.mode === 'daily' ? `<p class="daily-note">${icon('calendar', 15)} Everyone gets the same course on this UTC date. Come back tomorrow for a new one.</p>` : ''}
+      <div class="go-share-copy" hidden><label for="go-share-text">Copy your score</label><textarea id="go-share-text" readonly rows="3"></textarea></div>
+      </div>
       <div class="overlay-actions">
-        <button class="btn btn-primary" type="button" data-action="retry" data-autofocus><span class="btn-icon">${icon('retry', 22)}</span><span>${view.mode === 'daily' ? 'TRY DAILY AGAIN' : 'RUN IT BACK'}</span></button>
-        <button class="btn btn-soft" type="button" data-action="quit">${icon('home', 18)} Main Menu</button>
+        <button class="btn btn-primary" type="button" data-action="retry" data-autofocus><span class="btn-icon">${icon('retry', 22)}</span><span>${view.mode === 'daily' ? 'RUN THE DAILY AGAIN' : 'RUN AGAIN'}</span></button>
+        <button class="btn btn-soft" type="button" data-action="share-score">${icon('share', 18)} Share Score</button>
+        <button class="btn btn-quiet" type="button" data-action="quit">${icon('home', 18)} Main Menu</button>
       </div>
     </div>
   </div>`;

@@ -11,7 +11,9 @@ import { SoundEngine } from './game/audio';
 import { DODGE_COOLDOWN, VIEW_H, VIEW_W, type Direction, type GameMode } from './game/constants';
 import { formatDailyLabel, utcDateString } from './game/daily';
 import { GameEngine } from './game/engine';
+import { shouldPreferCanvasRenderer } from './game/renderer';
 import { BootScene, GameScene, type GameSceneLaunch } from './game/scene';
+import { shareRunScore } from './game/share';
 import type { RunStats } from './game/stats';
 import {
   clearSave,
@@ -55,6 +57,14 @@ function must<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
+function hasCoarsePrimaryPointer(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
+
 // ---------------------------------------------------------------- DOM
 
 const app = must<HTMLDivElement>('app');
@@ -93,12 +103,12 @@ const audio = new SoundEngine(save.settings.muted, save.settings.volume);
 const externalAdapter: AnalyticsAdapter | null = typeof window !== 'undefined' ? window.fdsBuckRunAnalytics ?? null : null;
 let analytics = new AnalyticsClient(storage, externalAdapter);
 const deviceCategory = detectDeviceCategory();
-const touchEnabled =
-  typeof window !== 'undefined' && ('ontouchstart' in window || (navigator.maxTouchPoints ?? 0) > 0);
+const touchEnabled = hasCoarsePrimaryPointer();
 const reducedBySystem =
   typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
+const preferCanvasRenderer = shouldPreferCanvasRenderer();
 
 const fmt = (value: number): string => Math.round(value).toLocaleString('en-US');
 
@@ -183,6 +193,7 @@ function syncBodyClasses(): void {
   app.classList.toggle('reduce-motion', save.settings.reduceMotion);
   app.classList.toggle('touch-enabled', touchEnabled);
   app.classList.toggle('persistent-storage', persistent);
+  app.classList.toggle('canvas-renderer', preferCanvasRenderer);
 }
 
 function updateMuteButton(): void {
@@ -203,6 +214,29 @@ function showToast(input: ToastInput): void {
     toast.classList.add('is-leaving');
     window.setTimeout(() => toast.remove(), 320);
   }, 3800);
+}
+
+async function shareScore(): Promise<void> {
+  const engine = currentEngine;
+  if (state !== 'gameover' || !engine) return;
+  const result = await shareRunScore(engine.stats.score, engine.stats.distanceM, navigator);
+  if (state !== 'gameover' || currentEngine !== engine || result.kind === 'cancelled') return;
+  if (result.kind === 'select') {
+    const field = must<HTMLTextAreaElement>('go-share-text');
+    field.value = result.text;
+    field.closest<HTMLElement>('.go-share-copy')!.hidden = false;
+    field.focus();
+    field.select();
+    announce('Score text selected. Copy it using your browser controls.');
+    return;
+  }
+  if (result.kind === 'shared') {
+    showToast({ icon: 'check', title: 'Score shared', message: 'Your run is out in the woods.' });
+    announce('Score shared.');
+  } else {
+    showToast({ icon: 'check', title: 'Score copied', message: 'Score and game link copied to your clipboard.' });
+    announce('Score and game link copied.');
+  }
 }
 
 function focusInitial(root: HTMLElement, selector?: string): void {
@@ -235,8 +269,10 @@ function resetHeldInput(): void {
 function ensurePhaser(): Promise<Phaser.Game> {
   if (phaserReady) return phaserReady;
   phaserReady = new Promise<Phaser.Game>((resolve) => {
+    const rendererType = preferCanvasRenderer ? Phaser.CANVAS : Phaser.AUTO;
+    phaserRoot.dataset.renderer = rendererType === Phaser.CANVAS ? 'canvas' : 'auto';
     const game = new Phaser.Game({
-      type: Phaser.AUTO,
+      type: rendererType,
       parent: 'phaser-root',
       width: VIEW_W,
       height: VIEW_H,
@@ -449,6 +485,8 @@ function handleGameOver(engine: GameEngine): void {
   const bestScore = isDaily && engine.dailyDate ? save.daily[engine.dailyDate]?.bestScore ?? stats.score : save.classic.bestScore;
   const view: GameOverView = {
     stats,
+    cause: engine.deathCause ?? 'vehicle',
+    portrait: portrait(save.selectedBuck, true),
     newBest: result.newBest,
     newDailyBest: result.newDailyBest,
     bestScore,
@@ -612,6 +650,7 @@ function showMenu(screen: MenuScreen = 'menu', moveFocus = true): void {
 function showOverlay(html: string, kind: 'pause' | 'gameover', focusSelector?: string): void {
   uiRoot.hidden = false;
   uiRoot.className = 'ui-root is-overlay';
+  gameScreen.inert = true;
   uiRoot.innerHTML = html;
   uiRoot.scrollTop = 0;
   app.dataset.overlay = kind;
@@ -622,6 +661,7 @@ function showOverlay(html: string, kind: 'pause' | 'gameover', focusSelector?: s
 }
 
 function hideOverlay(): void {
+  gameScreen.inert = false;
   if (uiRoot.classList.contains('is-overlay') || uiRoot.hidden) {
     uiRoot.hidden = true;
     uiRoot.innerHTML = '';
@@ -830,6 +870,7 @@ function onKeyDown(event: KeyboardEvent): void {
       }
       return;
     }
+    if (event.code === 'Space' && target?.closest('button, a, input, textarea, select')) return;
     if (event.code === 'ShiftLeft' || event.code === 'ShiftRight' || event.code === 'Space') {
       event.preventDefault();
       if (!event.repeat) currentEngine.queueDodge(heldDirs[heldDirs.length - 1]);
@@ -848,6 +889,17 @@ function onKeyDown(event: KeyboardEvent): void {
     return;
   }
 
+  if ((state === 'paused' || state === 'gameover') && event.code === 'Tab') {
+    const controls = [...uiRoot.querySelectorAll<HTMLElement>('button:not(:disabled), textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter((element) => element.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (first && last && (!uiRoot.contains(target) || target === (event.shiftKey ? first : last))) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+    return;
+  }
+
   if (state === 'paused') {
     if (event.code === 'KeyP' || event.code === 'Escape') {
       event.preventDefault();
@@ -857,9 +909,9 @@ function onKeyDown(event: KeyboardEvent): void {
   }
 
   if (state === 'gameover') {
-    if (event.code === 'Enter' && !event.repeat) {
+    if (event.code === 'Enter' && !event.repeat && !inField) {
       const active = document.activeElement as HTMLElement | null;
-      if (!active || active.tagName !== 'BUTTON') {
+      if (!active?.closest('button, a[href]')) {
         event.preventDefault();
         uiRoot.querySelector<HTMLButtonElement>('[data-action="retry"]')?.click();
       }
@@ -938,6 +990,9 @@ function onUiClick(event: MouseEvent): void {
       break;
     case 'retry':
       if (state === 'gameover') restartRun();
+      break;
+    case 'share-score':
+      void shareScore();
       break;
     case 'toggle-mute':
       if (state === 'paused') toggleMute();

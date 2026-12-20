@@ -34,6 +34,7 @@ import {
   reloadDuration,
   rollAimError,
 } from '../src/game/hunters';
+import { isSoftwareWebGLRendererName } from '../src/game/renderer';
 import { Rng, forkSeed, hashString, mulberry32, type RandomSource } from '../src/game/rng';
 import {
   CHUNK_BASE_POINTS,
@@ -296,7 +297,7 @@ describe('traffic generation', () => {
             const current = entries[i];
             const next = entries[(i + 1) % entries.length];
             const nextPos = i === entries.length - 1 ? next.pos + VEHICLE_TRACK : next.pos;
-            expect(nextPos - current.pos - current.width).toBeGreaterThanOrEqual(MIN_VEHICLE_GAP - 1e-6);
+            expect(nextPos - current.pos - (current.width + next.width) / 2).toBeGreaterThanOrEqual(MIN_VEHICLE_GAP - 1e-6);
             expect(current.pos).toBeGreaterThanOrEqual(0);
             expect(current.pos).toBeLessThan(VEHICLE_TRACK);
           }
@@ -645,5 +646,16 @@ describe('privacy-conscious analytics', () => {
     expect(START_X).toBe(VIEW_W / 2);
     expect(START_Y).toBe(ROW_H * 1.5);
     expect(FEVER_DURATION).toBeCloseTo(5.5, 5);
+  });
+});
+
+describe('renderer selection', () => {
+  it('detects known software WebGL rasterizers without rejecting hardware names', () => {
+    expect(isSoftwareWebGLRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)')).toBe(true);
+    expect(isSoftwareWebGLRendererName('llvmpipe (LLVM 17.0.6, 256 bits)')).toBe(true);
+    expect(isSoftwareWebGLRendererName('Microsoft Basic Render Driver')).toBe(true);
+    expect(isSoftwareWebGLRendererName('WebKit WebGL')).toBe(false);
+    expect(isSoftwareWebGLRendererName('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)')).toBe(false);
+    expect(isSoftwareWebGLRendererName('Apple M4')).toBe(false);
   });
 });

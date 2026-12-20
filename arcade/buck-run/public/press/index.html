@@ -6,15 +6,19 @@
     <title>Buck Run: Open Season — Press &amp; Sponsor Kit | Forger Digital Solutions</title>
     <meta
       name="description"
-      content="Press and sponsor information for Buck Run: Open Season, an original browser arcade game by Forger Digital Solutions. Fact sheet, screenshots, technology, accessibility notes and roadmap."
+      content="Press details, screenshots, game features, accessibility notes and sponsor information for Buck Run: Open Season by Forger Digital Solutions."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b1f17" />
+    <link rel="canonical" href="https://forgerdigitalsolutions.com/arcade/buck-run/press/" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Buck Run: Open Season — Press &amp; Sponsor Kit" />
     <meta property="og:description" content="Fact sheet, screenshots, technology, accessibility notes and roadmap for the free FDS browser arcade game." />
-    <meta property="og:image" content="../og-image.png" />
+    <meta property="og:url" content="https://forgerdigitalsolutions.com/arcade/buck-run/press/" />
+    <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/buck-run/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <style>
       :root {
         --ink: #fff4dc;
@@ -27,6 +31,10 @@
         --line: rgba(255, 244, 220, 0.14);
       }
       * { box-sizing: border-box; }
+      @font-face { font-family: 'Lilita One'; src: url('fonts/lilita-one-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Nunito'; src: url('fonts/nunito-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Nunito'; src: url('fonts/nunito-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Nunito'; src: url('fonts/nunito-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
       html { scroll-behavior: smooth; }
       body {
         margin: 0;
@@ -81,6 +89,7 @@
       .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
       figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
       figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; background: #0b1f17; }
+      figure.portrait-shot img { aspect-ratio: 9 / 14; object-fit: contain; object-position: center; background: linear-gradient(180deg, #0d241c, #07140f); }
       figcaption { padding: 10px 13px; font-size: 0.86rem; color: var(--muted); }
       .note { border-left: 4px solid var(--amber); background: rgba(255, 190, 69, 0.08); border-radius: 0 12px 12px 0; padding: 12px 16px; color: #f3e6c8; }
       .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255, 190, 69, 0.14); border: 1px solid rgba(255, 190, 69, 0.35); color: var(--amber); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; margin: 0 6px 6px 0; }
@@ -134,7 +143,7 @@
             </p>
             <div class="cta-row">
               <a class="btn" href="../">Play the browser build</a>
-              <a class="btn soft" href="../docs/FINAL_DEVELOPMENT_REPORT.md">Read the development report</a>
+              <a class="btn soft" href="../docs/FINAL_RELEASE_REPORT.md">Read the release report</a>
             </div>
           </div>
           <div class="hero-art">
@@ -150,7 +159,7 @@
                 <dt>Title</dt><dd>Buck Run: Open Season</dd>
                 <dt>Publisher</dt><dd>Forger Digital Solutions</dd>
                 <dt>Genre</dt><dd>2D arcade · endless survival · road crossing</dd>
-                <dt>Platforms</dt><dd>Desktop and mobile web browsers (Chrome, Edge, Firefox, Safari)</dd>
+                <dt>Platforms</dt><dd>Desktop and mobile web browsers. Release automation covers Chromium desktop/mobile, Firefox desktop and WebKit desktop/mobile emulation; no physical-device or real-Safari pass is claimed.</dd>
                 <dt>Release</dt><dd>Version 1.0.0 — production build prepared, not yet deployed to the public domain</dd>
                 <dt>Price</dt><dd>Free. No purchases, loot boxes or pay-to-win cosmetics.</dd>
                 <dt>Proposed URL</dt><dd>forgerdigitalsolutions.com/arcade/buck-run/</dd>
@@ -179,10 +188,13 @@
           <div class="shots">
             <figure><img src="screenshots/menu-desktop.png" width="1365" height="820" loading="lazy" alt="Buck Run main menu on desktop: the title, Play and Daily Challenge buttons, and the Classic Buck portrait over an autumn forest backdrop." /><figcaption>Main menu (desktop, 1365 × 820)</figcaption></figure>
             <figure><img src="screenshots/gameplay-desktop.png" width="1365" height="820" loading="lazy" alt="Buck Run gameplay on desktop: a buck on the road, traffic lanes, forest and the HUD with score, hearts, Buck Fever meter and dodge cooldown." /><figcaption>Gameplay — Backwoods Crossing (desktop)</figcaption></figure>
-            <figure><img src="screenshots/gameover.png" width="1365" height="820" loading="lazy" alt="Game over overlay showing final score, distance, near misses, bullets dodged and a new best run message." /><figcaption>Game over summary</figcaption></figure>
+            <figure><img src="screenshots/hunter-targeting.png" width="1365" height="820" loading="lazy" alt="A sniper warning banner and visible targeting line while the buck crosses a busy interstate." /><figcaption>Readable hunter targeting</figcaption></figure>
+            <figure><img src="screenshots/buck-fever.png" width="1365" height="820" loading="lazy" alt="Buck Fever active during a stream crossing, with the fever banner, doubled points and slowed hazards." /><figcaption>Buck Fever in action</figcaption></figure>
+            <figure><img src="screenshots/gameover.png" width="1365" height="820" loading="lazy" alt="Game over overlay showing final score, distance, near misses, bullets dodged and a new personal best message." /><figcaption>Game over summary</figcaption></figure>
             <figure><img src="screenshots/howto.png" width="1365" height="820" loading="lazy" alt="How to Play screen with controls, Buck Fever rules and the three hunter archetypes." /><figcaption>How to Play field guide</figcaption></figure>
             <figure><img src="screenshots/achievements.png" width="1365" height="820" loading="lazy" alt="Achievements screen with twelve achievement cards and a completion progress bar." /><figcaption>Achievements (12 badges)</figcaption></figure>
-            <figure><img src="screenshots/menu-mobile.png" width="390" height="844" loading="lazy" alt="Buck Run main menu on a phone-sized viewport." /><figcaption>Main menu (mobile, 390 × 844)</figcaption></figure>
+            <figure class="portrait-shot"><img src="screenshots/menu-mobile.png" width="390" height="844" loading="lazy" alt="Buck Run main menu on a phone-sized viewport." /><figcaption>Main menu (mobile, 390 × 844)</figcaption></figure>
+            <figure class="portrait-shot"><img src="screenshots/gameplay-mobile.png" width="390" height="844" loading="lazy" alt="Buck Run gameplay on a phone-sized viewport with touch D-pad, Fever and Dodge controls." /><figcaption>Gameplay with touch controls</figcaption></figure>
           </div>
           <p class="note" style="margin-top: 14px">
             The screenshot files are part of the press kit and may be reused in editorial coverage of Buck Run: Open Season with credit to
@@ -228,7 +240,7 @@
           <div class="grid two">
             <div class="card">
               <h3>Built with</h3>
-              <p>Phaser 3 (rendering and input), TypeScript in strict mode, Vite (build and local preview), HTML5 Canvas/WebGL and CSS3. A pure game engine module (`GameEngine`) owns all rules, collisions, AI and seeded world generation and is covered by unit tests; the Phaser scene only draws and animates.</p>
+              <p>Phaser 3 (rendering and input), TypeScript in strict mode, Vite (build and local preview), HTML5 Canvas/WebGL and CSS3. A pure game engine module (<code>GameEngine</code>) owns all rules, collisions, AI and seeded world generation and is covered by unit tests; the Phaser scene only draws and animates.</p>
               <p>No backend, no database, no paid APIs, no AI inference at runtime, no external network calls to play, and no third-party game assets.</p>
               <p><span class="tag">Phaser 3.90</span><span class="tag">TypeScript 5.9</span><span class="tag">Vite 7</span><span class="tag">Vitest 4</span><span class="tag">Playwright</span></p>
             </div>
@@ -237,6 +249,31 @@
               <p>Every sprite, vehicle, environment tile, UI icon, particle and the Open Graph artwork is original and produced for this project. All music and sound effects are synthesized live with the Web Audio API — there are no audio downloads.</p>
               <p>Fonts are Lilita One and Nunito, bundled from Fontsource under the SIL Open Font License 1.1. The full manifest is in the engineering documentation.</p>
               <p><a href="../docs/ASSET_LICENSES.md">Asset attribution &amp; license manifest</a></p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="verify-title">
+          <h2 id="verify-title">Verified release testing</h2>
+          <div class="grid two">
+            <div class="card">
+              <h3>Automated checks</h3>
+              <ul class="clean">
+                <li>TypeScript strict check passes with zero errors.</li>
+                <li>90 Vitest unit and deterministic fairness tests pass, including a 10,000-seed world-generation sweep.</li>
+                <li>Playwright release matrix: 29 browser tests passed, 0 failed, across Chromium desktop/mobile, Firefox desktop and WebKit desktop/mobile emulation; 26 entries are intentionally skipped by desktop/mobile project design.</li>
+                <li>axe-core scans of 12 menu, gameplay, settings, pause and results states reported zero violations.</li>
+                <li>Game package dependency audit reported zero vulnerabilities.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Measured production build</h3>
+              <ul class="clean">
+                <li>Local production profiling measured 59.95 FPS during 20 seconds of gameplay, with a 16.8 ms p95 frame time and zero long tasks.</li>
+                <li>Initial same-origin transfer measured about 470 kB; the runtime has no backend or required network service.</li>
+                <li>Thirty repeated restarts showed stable event-listener counts and no runaway DOM growth in the local browser harness.</li>
+                <li>Environment and method limitations are documented in the engineering report; these measurements are not a universal device guarantee.</li>
+              </ul>
             </div>
           </div>
         </section>

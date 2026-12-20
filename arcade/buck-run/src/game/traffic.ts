@@ -61,8 +61,8 @@ export interface LaneVehicleSeed {
 
 /**
  * Build one lane of traffic. All vehicles share the lane speed, so the gaps
- * between them stay constant. Every gap is at least MIN_VEHICLE_GAP, which
- * guarantees crossing opportunities for the whole run.
+ * between them stay constant. Physical edge-to-edge clearance is at least
+ * MIN_VEHICLE_GAP; fairness tests assert that spacing invariant.
  */
 export function buildLaneTraffic(
   rng: RandomSource,
@@ -96,7 +96,7 @@ export function buildLaneTraffic(
   const seeds: LaneVehicleSeed[] = [];
   for (let i = 0; i < count; i++) {
     seeds.push({ type: types[i], pos: ((cursor % VEHICLE_TRACK) + VEHICLE_TRACK) % VEHICLE_TRACK });
-    cursor += VEHICLE_SPECS[types[i]].width + gaps[i];
+    cursor += VEHICLE_SPECS[types[i]].width / 2 + gaps[i] + VEHICLE_SPECS[types[(i + 1) % count]].width / 2;
   }
   return seeds;
 }

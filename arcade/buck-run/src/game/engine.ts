@@ -182,6 +182,17 @@ export interface GameEngineOptions {
 
 const TAU = Math.PI * 2;
 
+function sweptBulletHit(x: number, y: number, dx: number, dy: number): boolean {
+  const halfW = PLAYER_HALF_W + BULLET_HALF + 1;
+  const halfH = PLAYER_HALF_H + BULLET_HALF + 1;
+  if ((!dx && Math.abs(x) >= halfW) || (!dy && Math.abs(y) >= halfH)) return false;
+  const x1 = dx ? (-halfW - x) / dx : -Infinity;
+  const x2 = dx ? (halfW - x) / dx : Infinity;
+  const y1 = dy ? (-halfH - y) / dy : -Infinity;
+  const y2 = dy ? (halfH - y) / dy : Infinity;
+  return Math.max(0, Math.min(x1, x2), Math.min(y1, y2)) < Math.min(1, Math.max(x1, x2), Math.max(y1, y2));
+}
+
 export class GameEngine {
   readonly seed: string;
   readonly mode: GameMode;
@@ -189,6 +200,8 @@ export class GameEngine {
 
   status: 'playing' | 'gameover' = 'playing';
   paused = false;
+  /** Fatal hit source for the results presentation; does not affect simulation. */
+  deathCause: DamageSource | null = null;
 
   /** Real seconds since the run began (excluding pause). */
   time = 0;
@@ -354,6 +367,8 @@ export class GameEngine {
     const hzDt = dt * (feverNow ? FEVER_TIME_SCALE : 1);
     this.hazardTime += hzDt;
     if (this.shotLockout > 0) this.shotLockout = Math.max(0, this.shotLockout - hzDt);
+    const playerPrevX = this.player.x;
+    const playerPrevY = this.player.y;
 
     // Hazard movement: logs, then vehicles.
     this.updateSupports(hzDt);
@@ -401,7 +416,7 @@ export class GameEngine {
     }
 
     // Water support and sink handling.
-    this.updateWaterState(dt);
+    const respawned = this.updateWaterState(dt);
     if (this.status !== 'playing') {
       this.finishTick();
       return;
@@ -422,7 +437,7 @@ export class GameEngine {
     }
 
     // Existing bullets move and resolve before hunters can fire new ones.
-    this.updateBullets(hzDt);
+    this.updateBullets(hzDt, respawned ? this.player.x : playerPrevX, respawned ? this.player.y : playerPrevY);
     if (this.status !== 'playing') {
       this.finishTick();
       return;
@@ -524,9 +539,8 @@ export class GameEngine {
       const midX = player.x + vec.x * ROW_H;
       const midY = player.y + vec.y * ROW_H;
       if (this.findBlockingObstacle(midX, midY)) {
-        usedSteps = 1;
-        tx = midX;
-        ty = midY;
+        this.events.push({ type: 'blocked', x: player.x, y: player.y });
+        return false;
       }
     }
 
@@ -719,25 +733,25 @@ export class GameEngine {
     return null;
   }
 
-  private updateWaterState(dt: number): void {
+  private updateWaterState(dt: number): boolean {
     const player = this.player;
     const row = this.rowAtY(player.y);
     if (!row || row.type !== 'water') {
       player.standingSupportId = null;
       player.sinkTimer = 0;
-      return;
+      return false;
     }
 
     if (player.moving) {
       player.standingSupportId = null;
-      return;
+      return false;
     }
 
     const support = this.supportUnderPlayer(row.index);
     if (support) {
       player.standingSupportId = support.id;
       player.sinkTimer = 0;
-      return;
+      return false;
     }
 
     player.standingSupportId = null;
@@ -745,7 +759,9 @@ export class GameEngine {
     if (player.sinkTimer >= WATER_GRACE) {
       player.sinkTimer = 0;
       this.handleSink();
+      return true;
     }
+    return false;
   }
 
   private handleSink(): void {
@@ -789,6 +805,7 @@ export class GameEngine {
     this.player.celebrate = 0;
     this.events.push({ type: 'hit', x, y, source, hearts: this.hearts });
     if (this.hearts <= 0) {
+      this.deathCause = source;
       this.finishRun();
     }
   }
@@ -817,21 +834,25 @@ export class GameEngine {
 
   // ---------------------------------------------------------------- hunters & bullets
 
-  private updateBullets(hzDt: number): void {
+  private updateBullets(hzDt: number, playerPrevX: number, playerPrevY: number): void {
     const player = this.player;
     for (const bullet of this.bullets) {
       if (bullet.dead) continue;
-      const prevDy = bullet.y - player.y;
+      const prevX = bullet.x - playerPrevX;
+      const prevY = bullet.y - playerPrevY;
       bullet.x += bullet.vx * hzDt;
       bullet.y += bullet.vy * hzDt;
       bullet.life += hzDt;
-      const dx = Math.abs(bullet.x - player.x);
-      const dyNow = bullet.y - player.y;
-      bullet.minDist = Math.min(bullet.minDist, Math.hypot(dx, dyNow));
+      const nextX = bullet.x - player.x;
+      const nextY = bullet.y - player.y;
+      const dx = nextX - prevX;
+      const dy = nextY - prevY;
+      const lengthSq = dx * dx + dy * dy;
+      const nearest = lengthSq ? Math.max(0, Math.min(1, -(prevX * dx + prevY * dy) / lengthSq)) : 0;
+      bullet.minDist = Math.min(bullet.minDist, Math.hypot(prevX + dx * nearest, prevY + dy * nearest));
 
       if (!bullet.resolved) {
-        const hit = Math.abs(dx) < PLAYER_HALF_W + BULLET_HALF + 1 && Math.abs(dyNow) < PLAYER_HALF_H + BULLET_HALF + 1;
-        if (hit) {
+        if (sweptBulletHit(prevX, prevY, dx, dy)) {
           bullet.resolved = true;
           bullet.scored = true;
           bullet.dead = true;
@@ -839,9 +860,9 @@ export class GameEngine {
             this.applyDamage('bullet', player.x, player.y);
             if (this.status !== 'playing') return;
           }
-        } else if (!bullet.scored && ((prevDy > 0 && dyNow <= 0) || (prevDy < 0 && dyNow >= 0))) {
+        } else if (!bullet.scored && ((prevY > 0 && nextY <= 0) || (prevY < 0 && nextY >= 0))) {
           bullet.scored = true;
-          if (dx <= BULLET_DODGE_RADIUS) this.awardBulletDodge(bullet.x, bullet.y);
+          if (Math.abs(prevX - dx * prevY / dy) <= BULLET_DODGE_RADIUS) this.awardBulletDodge(bullet.x, bullet.y);
         }
       }
 

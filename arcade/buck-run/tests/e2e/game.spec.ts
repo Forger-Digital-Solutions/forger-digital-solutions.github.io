@@ -62,7 +62,7 @@ function dodgeFillPercent(page: Page): Promise<number> {
 test.describe('Buck Run desktop', () => {
   // Keyboard and desktop HUD checks belong to the desktop viewport project;
   // the mobile project enables touch controls, so those assertions do not apply there.
-  test.skip(({ isMobile }) => isMobile, 'Desktop layout and keyboard flow are verified in the chromium-desktop project.');
+  test.skip(({ isMobile }) => isMobile, 'Desktop keyboard and HUD flow requires a desktop project.');
 
   test('loads the branded menu with metadata, artwork and no page errors', async ({ page }) => {
     const errors = trackErrors(page);
@@ -233,10 +233,14 @@ test.describe('Buck Run desktop', () => {
     await expect(app(page)).toHaveAttribute('data-state', 'menu');
   });
 
-  test('ends the run when the buck stands in traffic and offers a clean retry', async ({ page }) => {
+  test('uses the deterministic daily traffic course for vehicle gameover and a clean retry', async ({ page }) => {
     test.setTimeout(90_000);
+    await page.clock.setFixedTime('2026-07-15T12:00:00Z');
     await openGame(page);
-    await startMode(page, 'play');
+    await startMode(page, 'daily');
+    // The fixed clock must reach the engine seed: the HUD mode label is
+    // formatted from the same UTC date that builds the daily seed.
+    await expect(page.locator('#hud-mode')).toHaveText('Jul 15, 2026');
 
     // One hop puts the buck on the first traffic lane. Standing there is
     // eventually punished by passing vehicles until all three hearts are gone.
@@ -244,11 +248,76 @@ test.describe('Buck Run desktop', () => {
     await expectScoreAtLeast(page, 8);
     await expect(app(page)).toHaveAttribute('data-state', 'gameover', { timeout: 60_000 });
     await expect(page.locator('#ui-root .gameover-overlay')).toBeVisible();
-    await expect(page.locator('#go-title')).toContainText(/NEW BEST RUN|THE FOREST WINS/);
+    await expect(page.locator('#ui-root .gameover-overlay')).toHaveAttribute('data-cause', 'vehicle');
+    await expect(page.locator('#go-title')).toHaveText('ROAD WINS THIS ROUND');
     await expect(page.locator('#go-score-value')).not.toHaveText('0');
     const finalScore = Number(((await page.locator('#go-score-value').textContent()) ?? '0').replace(/[^0-9]/g, ''));
+    const finalDistance = Number(((await page.locator('.go-primary-stats strong').first().textContent()) ?? '0').replace(/[^0-9]/g, ''));
     expect(finalScore).toBeGreaterThanOrEqual(8);
-    await expect(page.locator('.go-stats > div')).toHaveCount(8);
+    await expect(page.locator('.go-primary-stats > div')).toHaveCount(2);
+    await expect(page.locator('.go-secondary-stats > div')).toHaveCount(6);
+    await expect(page.locator('#ui-root [data-action="share-score"]')).toBeVisible();
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (value: string) => { document.body.dataset.sharedScore = value; } },
+      });
+    });
+    await page.locator('#ui-root [data-action="share-score"]').click();
+    await expect.poll(() => page.locator('body').getAttribute('data-shared-score')).toContain('Buck Run: Open Season');
+    await expect.poll(() => page.locator('body').getAttribute('data-shared-score')).toContain('/arcade/buck-run/');
+    await expect.poll(() => page.locator('body').getAttribute('data-shared-score')).toContain(finalScore.toLocaleString('en-US'));
+    await expect.poll(() => page.locator('body').getAttribute('data-shared-score')).toContain('https://forgerdigitalsolutions.com/arcade/buck-run/');
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: ShareData) => {
+          document.body.dataset.nativeScore = JSON.stringify(data);
+        },
+      });
+    });
+    await page.locator('#ui-root [data-action="share-score"]').click();
+    await expect.poll(() => page.locator('body').getAttribute('data-native-score')).not.toBeNull();
+    const nativeScore = JSON.parse((await page.locator('body').getAttribute('data-native-score')) ?? '{}') as ShareData;
+    expect(nativeScore.title).toBe('Buck Run: Open Season');
+    expect(nativeScore.text).toContain(finalScore.toLocaleString('en-US'));
+    expect(nativeScore.text).toContain(`${finalDistance} m`);
+    expect(nativeScore.url).toBe('https://forgerdigitalsolutions.com/arcade/buck-run/');
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async () => {
+            throw new DOMException('Clipboard write denied', 'NotAllowedError');
+          },
+        },
+      });
+    });
+    await page.locator('#ui-root [data-action="share-score"]').click();
+    const shareText = page.locator('#go-share-text');
+    await expect(shareText).toBeVisible();
+    await expect(shareText).toBeFocused();
+    await expect(shareText).toHaveValue(/Buck Run: Open Season.*https:\/\/forgerdigitalsolutions\.com\/arcade\/buck-run\//);
+    const selection = await shareText.evaluate((element) => {
+      const field = element as HTMLTextAreaElement;
+      return { start: field.selectionStart, end: field.selectionEnd, length: field.value.length };
+    });
+    expect(selection.start).toBe(0);
+    expect(selection.end).toBe(selection.length);
+    const scrollRegion = page.locator('.go-scroll');
+    await expect(scrollRegion).toHaveAttribute('tabindex', '0');
+    await page.keyboard.press('Shift+Tab');
+    await expect(scrollRegion).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(shareText).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(app(page)).toHaveAttribute('data-state', 'gameover');
 
     await page.locator('#ui-root [data-action="retry"]').click();
     await expect(app(page)).toHaveAttribute('data-state', 'playing', { timeout: 20_000 });
@@ -279,11 +348,20 @@ test.describe('Buck Run desktop', () => {
 });
 
 test.describe('Buck Run mobile', () => {
-  test('shows touch controls and accepts D-pad, swipe, dodge and touch pause', async ({ page, isMobile }) => {
+  test('shows touch controls and accepts D-pad, swipe, dodge and touch pause', async ({ page, isMobile, browserName }) => {
     test.skip(!isMobile, 'Touch controls are verified in the mobile project.');
     const errors = trackErrors(page);
     await openGame(page);
     await startMode(page, 'play');
+
+    const backdrop = await page.evaluate(async () => {
+      const declaration = getComputedStyle(document.querySelector('#game-screen') as HTMLElement).getPropertyValue('--roadside-backdrop');
+      const match = declaration.match(/url\(['"]?([^')"]+)/);
+      if (!match) return { declaration, status: 0 };
+      const response = await fetch(new URL(match[1], window.location.href));
+      return { declaration, status: response.status };
+    });
+    expect(backdrop.status, `roadside backdrop ${backdrop.declaration}`).toBe(200);
 
     const touch = page.locator('#touch-controls');
     await expect(touch).toBeVisible();
@@ -296,20 +374,26 @@ test.describe('Buck Run mobile', () => {
     await page.locator('.dpad-up').tap();
     const afterUp = await expectScoreAtLeast(page, 8);
 
-    // Swipe up on the play field with real CDP touch events, so the touch
-    // starts on the canvas and bubbles to the #phaser-root swipe listener.
-    // The buck is on the first road row; the swipe climbs to a new row, so it
-    // adds forward progress. (Returning to an already reached row scores 0.)
-    const canvasBox = await page.locator('#game-screen canvas').boundingBox();
-    expect(canvasBox).not.toBeNull();
-    const sx = canvasBox!.x + canvasBox!.width * 0.5;
-    const sy = canvasBox!.y + canvasBox!.height * 0.68;
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sx, y: sy, id: 1 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sx, y: sy - 45, id: 1 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sx, y: sy - 90, id: 1 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect.poll(async () => scoreNumber(page), { timeout: 4_500 }).toBeGreaterThan(afterUp);
+    if (browserName === 'chromium') {
+      // Swipe up on the play field with real CDP touch events, so the touch
+      // starts on the canvas and bubbles to the #phaser-root swipe listener.
+      // The buck is on the first road row; the swipe climbs to a new row, so it
+      // adds forward progress. (Returning to an already reached row scores 0.)
+      const canvasBox = await page.locator('#game-screen canvas').boundingBox();
+      expect(canvasBox).not.toBeNull();
+      const sx = canvasBox!.x + canvasBox!.width * 0.5;
+      const sy = canvasBox!.y + canvasBox!.height * 0.68;
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sx, y: sy, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sx, y: sy - 45, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sx, y: sy - 90, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect.poll(async () => scoreNumber(page), { timeout: 4_500 }).toBeGreaterThan(afterUp);
+    } else {
+      await page.waitForTimeout(400);
+      await page.locator('.dpad-up').tap();
+      await expect.poll(() => scoreNumber(page)).toBeGreaterThan(afterUp);
+    }
 
     // D-pad back down (also checks the pressed state clears), hop left so the
     // dodge has a clear lane, then dodge.
@@ -343,4 +427,90 @@ test.describe('Buck Run mobile', () => {
     const subOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(subOverflow).toBeLessThanOrEqual(1);
   });
+
+  test('keeps every results action visible and can immediately retry in phone landscape', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Uses phone touch emulation.');
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.clock.setFixedTime('2026-07-15T12:00:00Z');
+    await openGame(page);
+    await startMode(page, 'daily');
+    await expect(page.locator('#hud-mode')).toHaveText('Jul 15, 2026');
+    await page.locator('.dpad-up').tap();
+    await expectScoreAtLeast(page, 8);
+    await expect(app(page)).toHaveAttribute('data-state', 'gameover', { timeout: 60_000 });
+    const actions = page.locator('.gameover-panel .overlay-actions button');
+    await expect(actions).toHaveCount(3);
+    for (const action of await actions.all()) await expect(action).toBeInViewport({ ratio: 1 });
+    const scrollRegion = page.locator('.go-scroll');
+    await expect(scrollRegion).toHaveAttribute('tabindex', '0');
+    await scrollRegion.focus();
+    await expect(scrollRegion).toBeFocused();
+    const scrollMetrics = await scrollRegion.evaluate((element) => ({ client: element.clientHeight, scroll: element.scrollHeight }));
+    expect(scrollMetrics.scroll).toBeGreaterThan(scrollMetrics.client);
+    await actions.first().tap();
+    await expect(app(page)).toHaveAttribute('data-state', 'playing');
+    await expect(page.locator('#hud-score')).toHaveText('0');
+    await expect(page.locator('#hud-hearts .heart.is-full')).toHaveCount(3);
+  });
+
+  test('adapts menu and touch controls across the required phone and tablet viewports', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Viewport adaptation is verified in the mobile project.');
+    const portraitSizes = [
+      { width: 360, height: 800 },
+      { width: 390, height: 844 },
+      { width: 430, height: 932 },
+      { width: 768, height: 1024 },
+    ];
+    const horizontalOverflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+    // Menu: no horizontal scrolling and the primary action stays reachable on
+    // every required phone and tablet portrait width.
+    await openGame(page);
+    for (const size of portraitSizes) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(150);
+      expect(await horizontalOverflow(), `menu horizontal overflow at ${size.width}x${size.height}`).toBeLessThanOrEqual(1);
+      await expect(page.locator('#ui-root [data-action="play"]').first()).toBeInViewport();
+    }
+
+    // Gameplay: the touch controls must stay fully inside the viewport and big
+    // enough to hit (44 CSS px minimum) in portrait and phone landscape.
+    await startMode(page, 'play');
+    const controlSelectors = ['.dpad-up', '.dpad-left', '.dpad-down', '.dpad-right', '#touch-dodge', '#touch-fever'];
+    for (const size of [...portraitSizes, { width: 844, height: 390 }]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(150);
+      expect(await horizontalOverflow(), `gameplay horizontal overflow at ${size.width}x${size.height}`).toBeLessThanOrEqual(1);
+      await expect(page.locator('#touch-controls')).toBeVisible();
+      await expect(page.locator('#hud-score')).toBeVisible();
+      const viewport = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+      const problems: string[] = [];
+      for (const selector of controlSelectors) {
+        const box = await page.locator(selector).boundingBox();
+        if (!box) {
+          problems.push(`${selector}: no bounding box`);
+          continue;
+        }
+        const inside = box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1;
+        if (!inside) {
+          problems.push(
+            `${selector}: box x=${box.x.toFixed(1)} y=${box.y.toFixed(1)} w=${box.width.toFixed(1)} h=${box.height.toFixed(1)} ` +
+              `not entirely inside viewport ${viewport.width}x${viewport.height} (allowing 1px)`,
+          );
+        }
+        if (box.width < 44 || box.height < 44) {
+          problems.push(`${selector}: box ${box.width.toFixed(1)}x${box.height.toFixed(1)} CSS px is below the 44px touch minimum`);
+        }
+      }
+      expect(problems, `touch control layout at ${size.width}x${size.height}`).toEqual([]);
+    }
+
+    // Leave the run cleanly; the point of this test is layout, not gameover.
+    await page.locator('#btn-pause').tap();
+    await expect(app(page)).toHaveAttribute('data-state', 'paused');
+    await page.locator('#ui-root [data-action="quit"]').tap();
+    await expect(app(page)).toHaveAttribute('data-state', 'menu');
+  });
+
 });

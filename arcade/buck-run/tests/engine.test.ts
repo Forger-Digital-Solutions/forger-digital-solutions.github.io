@@ -260,6 +260,19 @@ describe('dodge and cooldown', () => {
     expect(engine.stats.dodges).toBe(2);
   });
 
+  it.each([{ cell: 1, dodges: 0, travel: 0 }, { cell: 2, dodges: 1, travel: 1 }])(
+    'does not land on an obstacle at dodge cell $cell', ({ cell, dodges, travel }) => {
+      const engine = new GameEngine({ seed: 'engine-dodge-obstacle' });
+      clearField(engine);
+      engine.obstacles.push({ id: 'dodge-wall', rowIndex: 1, x: START_X - 48 * cell, y: START_Y, halfW: 16, halfH: 13, sprite: 'none', scale: 1 });
+      engine.queueDodge('left');
+      run(engine, 0.3);
+      expect(engine.player.x).toBe(START_X - 48 * travel);
+      expect(engine.stats.dodges).toBe(dodges);
+      if (!dodges) expect(engine.dodgeCooldown).toBe(0);
+    },
+  );
+
   it('uses the facing direction when no direction is supplied', () => {
     const engine = new GameEngine({ seed: 'engine-dodge' });
     clearField(engine);
@@ -496,6 +509,7 @@ describe('vehicle hazards', () => {
     engine.update(DT);
     expect(engine.hearts).toBe(0);
     expect(engine.status).toBe('gameover');
+    expect(engine.deathCause).toBe('vehicle');
     expect(engine.player.dead).toBe(true);
     const events = engine.drainEvents();
     expect(events.some((event) => event.type === 'death' && event.score === engine.score)).toBe(true);
@@ -730,6 +744,16 @@ describe('hunters and projectiles', () => {
     run(engine, 3);
     expect(engine.bullets.length).toBe(0);
     expect(engine.stats.bulletsDodged).toBe(0);
+  });
+
+  it.each([1 / 120, 1 / 60, 1 / 30, 0.05])('hits a fast crossing projectile at dt=%s without scoring a dodge', (dt) => {
+    const engine = new GameEngine({ seed: 'engine-swept-projectile' });
+    clearField(engine);
+    engine.bullets = [makeBullet(engine, 0, -19.5, 780)];
+    for (let time = 0; time < 0.1; time += dt) engine.update(dt);
+    expect(engine.hearts).toBe(MAX_HEARTS - 1);
+    expect(engine.stats.bulletsDodged).toBe(0);
+    expect(engine.bullets).toHaveLength(0);
   });
 
   it('damages the buck on a direct bullet hit, but not while invulnerable', () => {

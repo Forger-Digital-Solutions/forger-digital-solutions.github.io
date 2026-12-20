@@ -14,6 +14,8 @@ All game art, icons, UI graphics, audio and screenshots in this project were cre
 | UI icons | `src/ui/icons.ts` | Hand-written inline SVG paths | FDS original work |
 | Brand mark (FDS leaf/compass mark in loader, UI and icons) | `index.html`, `src/ui/icons.ts`, `public/*.png`, `public/favicon.svg` | Original inline SVG and derived raster icons | FDS original work |
 | Menu backdrop, leaf decorations, overlays, buttons | `src/ui/templates.ts`, `src/styles.css` | Original HTML/CSS/SVG | FDS original work |
+| Portrait woodland-road underlay | `public/roadside-backdrop.svg` | Hand-authored original vector scene used behind the width-fitted mobile game canvas | FDS original work |
+| Results portrait and collectible award seals | `src/ui/templates.ts`, generated buck art in `src/game/art/buck.ts`, `src/ui/icons.ts`, `src/styles.css` | Original generated sprite art, SVG icons and CSS medallion treatment | FDS original work |
 | Music and sound effects (menu music, forest ambience, footsteps, vehicle sounds, gunshots, bullet near-miss, acorn pickup, Buck Fever, impacts, game-over jingle, UI clicks) | `src/game/audio.ts` | Synthesized live with the Web Audio API; no audio files | FDS original work |
 | Favicon and app icons (`favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) | `public/` | `public/favicon.svg` hand-authored; PNGs rendered from the HTML template in `scripts/generate-static-assets.mjs` | FDS original work |
 | Open Graph / key art image (`og-image.png`, 1200×630) | `public/` | Rendered from the HTML/CSS/SVG template in `scripts/generate-static-assets.mjs` (uses the procedural buck art and inline SVG) | FDS original work |
@@ -33,7 +35,7 @@ All game art, icons, UI graphics, audio and screenshots in this project were cre
 | `vitest` | 4.1.12 | MIT | Unit test runner (dev dependency) |
 | `@playwright/test` | 1.66.1 | Apache-2.0 | End-to-end browser tests (dev dependency; not shipped) |
 
-Exact resolved versions are pinned in `package-lock.json`. Font files are bundled into `dist/assets/` (latin and latin-ext subsets, WOFF2/WOFF) with their OFL license metadata as shipped by Fontsource. The SIL Open Font License permits bundling and redistribution; the fonts are not sold on their own.
+Exact resolved versions are pinned in `package-lock.json`. Font files are bundled into `dist/assets/` with their OFL license metadata as shipped by Fontsource. The current Fontsource weight imports emit all available subset files for those weights (Lilita One latin; Nunito cyrillic, cyrillic-ext, latin, latin-ext and vietnamese, WOFF2/WOFF). The `unicode-range` declarations mean browsers download only the subsets needed by the rendered text; unused subset files simply increase static artifact size. The standalone press kit carries only the Latin WOFF2 files it uses, with their OFL license texts, under `public/press/fonts/` so `/arcade/buck-run/press/` remains self-contained and does not load a CDN. The SIL Open Font License permits bundling and redistribution; the fonts are not sold on their own.
 
 ## Third-party assets deliberately not used
 
