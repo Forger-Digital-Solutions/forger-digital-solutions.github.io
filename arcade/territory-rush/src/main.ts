@@ -19,15 +19,19 @@ import {
 } from '@fds/arcade-sdk';
 import { GAME_SLUG, GAME_TITLE, VIEW_HEIGHT, WORLD_WIDTH } from './game/constants';
 import { createTerritoryAchievements, TERRITORY_ACHIEVEMENTS } from './game/achievements';
-import { TerritoryRushEngine, type EngineEvent, type SteerInput } from './game/engine';
+import {
+  TerritoryGridEngine,
+  type CardinalDir,
+  type GridEvent,
+  type GridSteerInput,
+} from './game/gridEngine';
 import { TerritoryRushScene } from './game/scene';
 import { TerritoryAudio } from './game/sound';
 import { applyRunToSave, createTerritorySaveManager, type TerritorySaveData } from './game/storage';
 import './styles.css';
 
 const saveManager = createTerritorySaveManager();
-const loaded = saveManager.load();
-let saveData: TerritorySaveData = loaded.data;
+let saveData: TerritorySaveData = saveManager.load().data;
 
 const a11y = new AccessibilityManager(saveData.settings);
 a11y.applyDomClasses();
@@ -37,7 +41,7 @@ audioBus.setMuted(saveData.settings.muted);
 audioBus.setVolume(saveData.settings.volume);
 const sound = new TerritoryAudio(audioBus);
 
-const dailySvc = new DailyChallengeService(GAME_SLUG, '1.0');
+const dailySvc = new DailyChallengeService(GAME_SLUG, '2.0');
 const achievements = createTerritoryAchievements();
 const leaderboard = new LeaderboardClient(GAME_SLUG);
 const integration = new ArcadeIntegration(GAME_SLUG, GAME_TITLE);
@@ -46,7 +50,7 @@ const lifecycle = new GameLifecycle(60);
 const input = new InputManager();
 input.attach(window);
 
-let engine: TerritoryRushEngine | null = null;
+let engine: TerritoryGridEngine | null = null;
 let sceneRef: TerritoryRushScene | null = null;
 let currentMode: 'endless' | 'daily' = 'endless';
 let activeModal: 'menu' | 'tutorial' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
@@ -54,32 +58,34 @@ let lastRunNewBest = false;
 let lastRunUnlocks: string[] = [];
 let settingsMessage = '';
 
+// Crisp cardinal direction tracking + swipe support
+let queuedTapDir: CardinalDir | null = null;
+let lastHeldDir: CardinalDir | null = null;
+let swipeDir: CardinalDir | null = null;
+let touchBoost = false;
 let touchId: number | null = null;
 let touchOriginX = 0;
 let touchOriginY = 0;
-let mousePointerActive = false;
-let mouseViewX = WORLD_WIDTH * 0.5;
-let mouseViewY = VIEW_HEIGHT * 0.5;
 
 const appEl = document.getElementById('app')!;
 const uiRoot = document.getElementById('ui-root')!;
 const phaserRoot = document.getElementById('phaser-root')!;
 const hudScore = document.getElementById('hud-score')!;
-const hudChain = document.getElementById('hud-chain')!;
-const hudChainBar = document.getElementById('hud-chain-bar')!;
+const hudClaim = document.getElementById('hud-chain')!;
+const hudClaimBar = document.getElementById('hud-chain-bar')!;
 const hudTier = document.getElementById('hud-tier')!;
 const captionBanner = document.getElementById('caption-banner')!;
 const thumbEl = document.getElementById('thumbstick')!;
 const thumbKnob = document.getElementById('thumbstick-knob')!;
 const loadingScreen = document.getElementById('loading-screen');
 
-let captionTimeout: number | null = null;
+let captionTimer: number | null = null;
 function showCaption(text: string): void {
   if (!a11y.get().visualCaptions) return;
   captionBanner.textContent = text;
   captionBanner.classList.add('visible');
-  if (captionTimeout !== null) window.clearTimeout(captionTimeout);
-  captionTimeout = window.setTimeout(() => captionBanner.classList.remove('visible'), 1600);
+  if (captionTimer !== null) window.clearTimeout(captionTimer);
+  captionTimer = window.setTimeout(() => captionBanner.classList.remove('visible'), 1700);
 }
 
 function setAppState(state: string): void {
@@ -97,13 +103,23 @@ function syncHubSummary(): void {
 }
 syncHubSummary();
 
+function syncMuteButton(): void {
+  const btn = document.getElementById('btn-mute');
+  if (btn) btn.textContent = a11y.get().muted ? 'SFX: OFF' : 'SFX: ON';
+}
+syncMuteButton();
+
 function startRun(mode: 'endless' | 'daily'): void {
   audioBus.unlock();
   sound.playClick();
   currentMode = mode;
-  const seed = mode === 'daily' ? dailySvc.getSeed() : `tr-endless-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
-  engine = new TerritoryRushEngine({ mode, seed });
+  const seed = mode === 'daily' ? dailySvc.getSeed() : `tr-grid-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  engine = new TerritoryGridEngine({ mode, seed });
   sceneRef?.clearEffects();
+  queuedTapDir = null;
+  lastHeldDir = null;
+  swipeDir = null;
+  touchBoost = false;
   activeModal = null;
   lastRunNewBest = false;
   lastRunUnlocks = [];
@@ -112,6 +128,7 @@ function startRun(mode: 'endless' | 'daily'): void {
   sound.startCorridorHum();
   updateHud(engine);
   renderOverlay();
+  showCaption('CARVE FROM THE CYAN BORDER · CLAIM 75% TO CLEAR SECTOR 1');
 }
 
 function pauseRun(): void {
@@ -148,7 +165,7 @@ function finishRun(): void {
   applied.next.unlockedAchievements = evalAch.allUnlocked;
   saveData = applied.next;
   saveManager.save(saveData);
-  leaderboard.recordLocalScore(summary.mode, summary.score, `Tier ${summary.highestTier} · ${summary.captures} locks`);
+  leaderboard.recordLocalScore(summary.mode, summary.score, `Sector ${summary.highestTier} · ${summary.captures} claims`);
   syncHubSummary();
   lastRunNewBest = applied.isNewBest;
   lastRunUnlocks = evalAch.newlyUnlocked.map((a) => a.title);
@@ -156,34 +173,62 @@ function finishRun(): void {
   renderOverlay();
 }
 
-function handleEngineEvents(events: EngineEvent[]): void {
+function handleEngineEvents(events: GridEvent[]): void {
   for (const ev of events) {
-    if (ev.type === 'capture') {
-      sound.playCapture(ev.chain ?? 1, Boolean(ev.isSquare));
-      if (ev.isSquare) showCaption(`SQUARE LOCK ×2.5 // +${ev.points ?? 0}`);
-      else if ((ev.chain ?? 0) >= 2) showCaption(`CHAIN ×${engine?.getChainMultiplier() ?? 1} // +${ev.points ?? 0}`);
-    } else if (ev.type === 'blast') {
-      sound.playBlast(ev.hazardsDestroyed ?? 1);
-      showCaption(`BLAST CAPTURE ×${ev.hazardsDestroyed ?? 1} // SHIELD ACTIVE`);
-    } else if (ev.type === 'tier-up' && ev.tier) {
+    if (ev.type === 'claim') {
+      sound.playCapture(ev.chain ?? 1, Boolean(ev.isSquare || ev.isMega));
+      if (ev.isMega) showCaption(`MEGA SLICE +${ev.deltaPercent}% // +${ev.points}`);
+    } else if (ev.type === 'trap-kill') {
+      sound.playBlast(1);
+      showCaption('ENEMY TRAPPED & SHATTERED! +500');
+    } else if (ev.type === 'freeze') {
       sound.playTierUp();
-      showCaption(`SECTOR ${ev.tier.level} // ${ev.tier.name}`);
+      showCaption('FREEZE CORE CAPTURED — 4.5s OVERDRIVE!');
+    } else if (ev.type === 'sector-clear' && ev.sector) {
+      sound.playTierUp();
+      showCaption(`SECTOR ${ev.sector.level} CLEARED! +1 SHIELD`);
+    } else if (ev.type === 'hit') {
+      sound.playDeath();
+      showCaption(`SHIELD BREACHED (${ev.reason ?? 'IMPACT'}) — SNAPPED TO SAFE BORDER`);
     } else if (ev.type === 'death') {
       sound.playDeath();
-      showCaption(`SIGNAL LOST // ${ev.reason ?? 'IMPACT'}`);
+      showCaption(`RUN OVER // ${ev.reason ?? 'IMPACT'}`);
       finishRun();
     }
   }
 }
 
-function updateHud(eng: TerritoryRushEngine): void {
-  hudScore.textContent = eng.score.toLocaleString();
-  hudChain.textContent = eng.chainCount > 0 ? `×${eng.getChainMultiplier()}` : '×1';
-  hudChainBar.style.width = `${Math.max(0, Math.min(100, (eng.chainTimer / 4.5) * 100)).toFixed(1)}%`;
-  hudTier.textContent = `T${eng.tier.level} ${eng.tier.name}`;
+function updateHud(eng: TerritoryGridEngine): void {
+  const shieldIcons = '◆'.repeat(eng.shields) + '◇'.repeat(Math.max(0, 3 - eng.shields));
+  hudScore.textContent = `${eng.score.toLocaleString()}  ${shieldIcons}`;
+  const pct = Math.min(100, eng.claimedPercent);
+  hudClaim.textContent = `${pct.toFixed(1)}% / ${eng.sector.targetPercent}%`;
+  hudClaimBar.style.width = `${Math.min(100, (pct / eng.sector.targetPercent) * 100).toFixed(1)}%`;
+  const status = eng.freezeTimer > 0 ? `FROZEN ${eng.freezeTimer.toFixed(1)}s` : eng.chainCount >= 2 ? `CHAIN ×${eng.getChainMultiplier()}` : `S${eng.sector.level} ${eng.sector.name}`;
+  hudTier.textContent = status;
 }
 
-function pollSteerInput(): SteerInput {
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && (activeModal === 'tutorial' || activeModal === 'achievements' || activeModal === 'settings')) {
+    activeModal = 'menu';
+    renderOverlay();
+    return;
+  }
+  if (lifecycle.getState() !== 'playing') return;
+  const map: Record<string, CardinalDir> = {
+    ArrowUp: 'up', KeyW: 'up',
+    ArrowDown: 'down', KeyS: 'down',
+    ArrowLeft: 'left', KeyA: 'left',
+    ArrowRight: 'right', KeyD: 'right',
+  };
+  const d = map[e.code];
+  if (d) {
+    queuedTapDir = d;
+    lastHeldDir = d;
+  }
+});
+
+function pollGridInput(): GridSteerInput {
   const snap = input.poll();
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') pauseRun();
@@ -192,13 +237,27 @@ function pollSteerInput(): SteerInput {
   if (snap.retryPressed && (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover')) {
     startRun(currentMode);
   }
-  return {
-    moveX: snap.move.x,
-    moveY: snap.move.y,
-    pointerActive: mousePointerActive && snap.move.x === 0 && snap.move.y === 0,
-    pointerViewX: mouseViewX,
-    pointerViewY: mouseViewY,
-  };
+
+  let held: CardinalDir | null = null;
+  const up = input.isKeyDown('ArrowUp') || input.isKeyDown('KeyW');
+  const down = input.isKeyDown('ArrowDown') || input.isKeyDown('KeyS');
+  const left = input.isKeyDown('ArrowLeft') || input.isKeyDown('KeyA');
+  const right = input.isKeyDown('ArrowRight') || input.isKeyDown('KeyD');
+
+  if (lastHeldDir === 'up' && up) held = 'up';
+  else if (lastHeldDir === 'down' && down) held = 'down';
+  else if (lastHeldDir === 'left' && left) held = 'left';
+  else if (lastHeldDir === 'right' && right) held = 'right';
+  else if (up) held = 'up';
+  else if (down) held = 'down';
+  else if (left) held = 'left';
+  else if (right) held = 'right';
+  else if (swipeDir) held = swipeDir;
+
+  const tap = queuedTapDir;
+  queuedTapDir = null;
+  const boost = input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight') || input.isKeyDown('Space') || touchBoost;
+  return { dir: held, tapDir: tap, boost };
 }
 
 function renderOverlay(): void {
@@ -214,14 +273,14 @@ function renderOverlay(): void {
       <section class="tr-title-stage menu-screen" aria-label="Territory Rush main menu">
         <div class="tr-title-col">
           <img class="tr-logo-img" src="./logo.svg" alt="Territory Rush" width="440" height="110" />
-          <p class="tr-hook">Slice loops down an accelerating corridor. Lock clean Squares (×2.5), detonate enclosed hazards for a shield, and chain before your trail snaps.</p>
+          <p class="tr-hook">Rebuilt Conquest Prototype: Leave your glowing cyan safe rail, carve clean flood-fill territory, trap enemies &amp; Freeze Cores inside your cuts, and claim 75% to clear each sector.</p>
           <div class="tr-telemetry">
-            <div class="tr-telemetry-item"><span>ENDLESS BEST</span><strong class="gold">${saveData.endlessBest.toLocaleString()}</strong></div>
+            <div class="tr-telemetry-item"><span>BEST SCORE</span><strong class="gold">${saveData.endlessBest.toLocaleString()}</strong></div>
             <div class="tr-telemetry-item"><span>DAILY (${today})</span><strong class="cyan">${dailyBest.toLocaleString()}</strong></div>
             <div class="tr-telemetry-item"><span>RECORDS</span><strong>${saveData.unlockedAchievements.length}/${TERRITORY_ACHIEVEMENTS.length}</strong></div>
           </div>
           <div class="tr-cta-stack">
-            <button class="tr-btn tr-btn--primary" data-action="play-endless">Play Endless Rush</button>
+            <button class="tr-btn tr-btn--primary" data-action="play-endless">Play Sector Run</button>
             <button class="tr-btn tr-btn--gold" data-action="play-daily">Daily Seed</button>
           </div>
           <div class="tr-cta-stack">
@@ -229,54 +288,53 @@ function renderOverlay(): void {
             <button class="tr-btn tr-btn--sub" data-action="achievements">Achievements</button>
             <button class="tr-btn tr-btn--sub" data-action="settings">Accessibility &amp; Save</button>
           </div>
-          <p class="tr-note">Mouse · WASD · Arrows · Drag touch thumbstick · R instant retry. ${LOCAL_STORAGE_WARNING}</p>
+          <p class="tr-note">WASD / Arrows steer · Shift / Space Boost · Swipe on touch · 3 Shields · R instant retry.</p>
         </div>
       </section>
     `;
   } else if (activeModal === 'tutorial') {
     uiRoot.innerHTML = `
       <section class="tr-sheet" aria-label="How to play Territory Rush">
-        <h2>Pilot <span>Briefing</span></h2>
+        <h2>Conquest <span>Briefing</span></h2>
         <div class="tr-list">
-          <div class="tr-row unlocked"><div><strong>1. Loop &amp; Bank</strong><br><span style="color:var(--muted)">Cross back over your glowing trail to seal territory immediately.</span></div><span class="tr-badge">CORE</span></div>
-          <div class="tr-row unlocked"><div><strong>2. Stack All 3 Combos</strong><br><span style="color:var(--muted)">Tight rectangles lock <b>Square ×2.5</b>. Enclosing hazards triggers <b>Blast + Shield</b>. Chain within 4.5s up to <b>×5</b>.</span></div><span class="tr-badge">COMBO</span></div>
-          <div class="tr-row unlocked"><div><strong>3. Guard Exposed Trails</strong><br><span style="color:var(--muted)">Patrol Drones slice open trails; amber dashed Laser Gates charge before firing hot crimson beams.</span></div><span class="tr-badge">THREAT</span></div>
+          <div class="tr-list-item"><strong>Safe Cyan Territory:</strong> You are safe on your glowing cyan territory and stop cleanly when releasing keys.</div>
+          <div class="tr-list-item"><strong>Gold Carving Trail:</strong> Step into dark unclaimed space to cut a gold trail. Re-enter ANY cyan edge to flood-fill the smaller side!</div>
+          <div class="tr-list-item"><strong>Trap Shatter &amp; Freeze Cores:</strong> Enclose enemies inside your claimed cut to shatter them (+500), or enclose Golden Cores for 4.5s Time Freeze!</div>
+          <div class="tr-list-item"><strong>Boost &amp; 3 Shields:</strong> Hold Shift/Space for burst speed during risky deep slices. You start with 3 Shields and earn +1 on Sector Clear.</div>
         </div>
         <div class="tr-cta-stack">
-          <button class="tr-btn tr-btn--primary" data-action="play-endless">Launch Run</button>
-          <button class="tr-btn" data-action="menu">Back</button>
+          <button class="tr-btn tr-btn--primary" data-action="play-endless">Launch Sector 1</button>
+          <button class="tr-btn tr-btn--sub" data-action="menu">Back</button>
         </div>
       </section>
     `;
-    saveData.tutorialSeen = true;
-    saveManager.save(saveData);
   } else if (activeModal === 'achievements') {
-    const items = TERRITORY_ACHIEVEMENTS.map((a) => {
+    const rows = TERRITORY_ACHIEVEMENTS.map((a) => {
       const ok = saveData.unlockedAchievements.includes(a.id);
-      return `<div class="tr-row ${ok ? 'unlocked' : ''}"><div><strong>${a.title}</strong><br><span style="color:var(--muted);font-size:0.78rem">${a.description}</span></div><span class="tr-badge">${ok ? 'UNLOCKED' : a.tier}</span></div>`;
+      return `<div class="tr-list-item ${ok ? 'unlocked' : ''}"><strong>${a.title}</strong> (${ok ? 'UNLOCKED' : a.tier.toUpperCase()}) — ${a.description}</div>`;
     }).join('');
     uiRoot.innerHTML = `
-      <section class="tr-sheet" aria-label="Territory Rush achievements">
-        <h2>Pilot <span>Records</span></h2>
-        <div class="tr-list">${items}</div>
+      <section class="tr-sheet" aria-label="Achievements">
+        <h2>Pilot <span>Records</span> (${saveData.unlockedAchievements.length}/${TERRITORY_ACHIEVEMENTS.length})</h2>
+        <div class="tr-list">${rows}</div>
         <div class="tr-cta-stack"><button class="tr-btn tr-btn--primary" data-action="menu">Back</button></div>
       </section>
     `;
   } else if (activeModal === 'settings') {
     const s = a11y.get();
     uiRoot.innerHTML = `
-      <section class="tr-sheet" aria-label="Settings and Accessibility">
-        <h2>System <span>Config</span></h2>
-        <label class="tr-setting"><span>Mute Audio</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
-        <label class="tr-setting"><span>Master Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
-        <label class="tr-setting"><span>High Contrast Mode</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
-        <label class="tr-setting"><span>Reduced Motion</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
-        <label class="tr-setting"><span>Visual Event Captions</span><input type="checkbox" id="set-cap" ${s.visualCaptions ? 'checked' : ''}></label>
-        <div class="tr-cta-stack" style="margin-top:1rem">
+      <section class="tr-sheet" aria-label="Accessibility and save settings">
+        <h2>Accessibility <span>&amp; Save</span></h2>
+        <label class="tr-setting-row"><span>Mute Audio</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''} /></label>
+        <label class="tr-setting-row"><span>Master Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}" /></label>
+        <label class="tr-setting-row"><span>High Contrast Mode</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''} /></label>
+        <label class="tr-setting-row"><span>Reduced Motion</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''} /></label>
+        <label class="tr-setting-row"><span>Visual Event Captions</span><input type="checkbox" id="set-cap" ${s.visualCaptions ? 'checked' : ''} /></label>
+        <div class="tr-cta-stack" style="margin-top:0.9rem">
           <button class="tr-btn tr-btn--sub" data-action="export-save">Export Save</button>
           <button class="tr-btn tr-btn--sub" data-action="import-save">Import Save</button>
           <input type="file" id="import-save-file" accept=".json,application/json" hidden />
-          <button class="tr-btn tr-btn--sub" data-action="reset-save">Reset Save</button>
+          <button class="tr-btn tr-btn--sub" data-action="reset-save">Reset Local Save</button>
           <button class="tr-btn tr-btn--primary" data-action="menu">Done</button>
         </div>
         ${settingsMessage ? `<p class="tr-note" style="color:var(--emerald)">${settingsMessage}</p>` : ''}
@@ -298,12 +356,12 @@ function renderOverlay(): void {
     const sum = engine.getSummary();
     uiRoot.innerHTML = `
       <section class="tr-sheet gameover-panel" aria-label="Run complete">
-        <span class="tr-tag">${lastRunNewBest ? 'NEW PERSONAL BEST' : 'CORRIDOR TERMINATED'} // ${engine.deathReason}</span>
+        <span class="tr-tag">${lastRunNewBest ? 'NEW PERSONAL BEST' : 'SECTOR LOST'} // ${engine.deathReason}</span>
         <h2 style="margin-top:0.35rem">${sum.score.toLocaleString()} <span>PTS</span></h2>
         <div class="tr-stats-row">
-          <div class="tr-stat"><span class="tr-tag">CAPTURES</span><span class="tr-num">${sum.captures}</span></div>
-          <div class="tr-stat gold"><span class="tr-tag">SQUARES</span><span class="tr-num tr-num--gold">${sum.squareCaptures}</span></div>
-          <div class="tr-stat emerald"><span class="tr-tag">BLASTS</span><span class="tr-num">${sum.blastCaptures}</span></div>
+          <div class="tr-stat"><span class="tr-tag">SECTOR</span><span class="tr-num">S${sum.highestTier}</span></div>
+          <div class="tr-stat gold"><span class="tr-tag">BIG SLICE</span><span class="tr-num tr-num--gold">${engine.bestSlicePercent.toFixed(1)}%</span></div>
+          <div class="tr-stat emerald"><span class="tr-tag">TRAPPED</span><span class="tr-num">${sum.hazardsDestroyed}</span></div>
           <div class="tr-stat"><span class="tr-tag">MAX CHAIN</span><span class="tr-num">×${sum.maxChain || 1}</span></div>
         </div>
         ${lastRunUnlocks.length ? `<p class="tr-note" style="color:var(--emerald);margin:0 0 0.85rem">Unlocked: ${lastRunUnlocks.join(' · ')}</p>` : ''}
@@ -389,39 +447,30 @@ uiRoot.addEventListener('change', (ev) => {
   renderOverlay();
 });
 
-function syncMuteButton(): void {
-  const btn = document.getElementById('btn-mute');
-  if (btn) btn.textContent = a11y.get().muted ? 'SFX: OFF' : 'SFX: ON';
-}
-syncMuteButton();
-
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && (activeModal === 'tutorial' || activeModal === 'achievements' || activeModal === 'settings')) {
-    activeModal = 'menu';
-    renderOverlay();
-  }
-});
-
-document.getElementById('btn-pause')?.addEventListener('click', () => {
+document.getElementById('btn-pause')?.addEventListener('click', (e) => {
+  (e.currentTarget as HTMLElement).blur();
   if (lifecycle.getState() === 'playing') pauseRun();
   else if (lifecycle.getState() === 'paused') resumeRun();
 });
-document.getElementById('btn-mute')?.addEventListener('click', () => {
+document.getElementById('btn-mute')?.addEventListener('click', (e) => {
+  (e.currentTarget as HTMLElement).blur();
   const next = a11y.update({ muted: !a11y.get().muted });
   audioBus.setMuted(next.muted);
   syncMuteButton();
   saveData.settings = next;
   saveManager.save(saveData);
 });
-document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
+document.getElementById('btn-fullscreen')?.addEventListener('click', (e) => {
+  (e.currentTarget as HTMLElement).blur();
   void integration.toggleFullscreen(appEl);
 });
 const backLink = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;
 if (backLink) backLink.href = FDS_ARCADE_HUB_URL;
 
+// Crisp touch swipe / floating cardinal stick steering
 const stageWrap = document.getElementById('stage-wrap')!;
 stageWrap.addEventListener('pointerdown', (e) => {
-  if (lifecycle.getState() !== 'playing') return;
+  if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
   audioBus.unlock();
   if (e.pointerType === 'touch') {
     touchId = e.pointerId;
@@ -432,10 +481,6 @@ stageWrap.addEventListener('pointerdown', (e) => {
     thumbEl.style.top = `${touchOriginY}px`;
     thumbKnob.style.transform = 'translate(-50%, -50%)';
     thumbEl.classList.add('active');
-    input.setTouchVector(0, 0);
-  } else {
-    mousePointerActive = true;
-    updateMouseWorldCoords(e);
   }
 });
 
@@ -445,38 +490,31 @@ stageWrap.addEventListener('pointermove', (e) => {
     const rect = stageWrap.getBoundingClientRect();
     const dx = e.clientX - rect.left - touchOriginX;
     const dy = e.clientY - rect.top - touchOriginY;
-    const maxR = 46;
+    const maxR = 44;
     const dist = Math.hypot(dx, dy);
-    const clampedDist = Math.min(maxR, dist);
+    const clamped = Math.min(maxR, dist);
     const nx = dist > 1 ? dx / dist : 0;
     const ny = dist > 1 ? dy / dist : 0;
-    thumbKnob.style.transform = `translate(calc(-50% + ${nx * clampedDist}px), calc(-50% + ${ny * clampedDist}px))`;
-    input.setTouchVector((nx * clampedDist) / maxR, (ny * clampedDist) / maxR);
-  } else if (e.pointerType === 'mouse') {
-    mousePointerActive = true;
-    updateMouseWorldCoords(e);
+    thumbKnob.style.transform = `translate(calc(-50% + ${nx * clamped}px), calc(-50% + ${ny * clamped}px))`;
+    if (dist > 14) {
+      const nextDir: CardinalDir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      if (nextDir !== swipeDir) queuedTapDir = nextDir;
+      swipeDir = nextDir;
+      touchBoost = dist > 56;
+    }
   }
 });
 
 const releaseTouch = (e: PointerEvent) => {
   if (e.pointerId === touchId) {
     touchId = null;
+    swipeDir = null;
+    touchBoost = false;
     thumbEl.classList.remove('active');
-    input.setTouchVector(0, 0);
   }
 };
 stageWrap.addEventListener('pointerup', releaseTouch);
 stageWrap.addEventListener('pointercancel', releaseTouch);
-stageWrap.addEventListener('pointerleave', () => { mousePointerActive = false; });
-
-function updateMouseWorldCoords(e: PointerEvent): void {
-  const canvas = phaserRoot.querySelector('canvas');
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  if (rect.width <= 0 || rect.height <= 0) return;
-  mouseViewX = ((e.clientX - rect.left) / rect.width) * WORLD_WIDTH;
-  mouseViewY = ((e.clientY - rect.top) / rect.height) * VIEW_HEIGHT;
-}
 
 lifecycle.bindVisibilityAutoPause(
   () => {
@@ -493,7 +531,7 @@ lifecycle.bindVisibilityAutoPause(
 
 const scene = new TerritoryRushScene({
   getEngine: () => engine,
-  getInput: pollSteerInput,
+  getInput: pollGridInput,
   getAccessibility: () => a11y.get(),
   lifecycle,
   perf,
@@ -522,6 +560,8 @@ loadingScreen?.remove();
 (window as unknown as Record<string, unknown>).__FDS_TERRITORY_RUSH__ = {
   getState: () => lifecycle.getState(),
   getScore: () => engine?.score ?? 0,
+  getClaimedPercent: () => engine?.claimedPercent ?? 0,
+  getSector: () => engine?.sectorLevel ?? 1,
   getPerf: () => perf.snapshot(),
   getRenderer: () => phaserRoot.dataset.renderer,
 };

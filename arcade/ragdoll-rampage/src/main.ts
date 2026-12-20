@@ -24,7 +24,7 @@ import {
   type FightingStyleId,
 } from './game/constants';
 import { createRagdollAchievements, RAGDOLL_ACHIEVEMENTS } from './game/achievements';
-import { RagdollCombatEngine, type CombatEvent, type CombatInput } from './game/physics';
+import { RagdollBrawlEngine, type CombatEvent, type CombatInput } from './game/brawlEngine';
 import { RagdollRampageScene } from './game/scene';
 import { RagdollAudio } from './game/sound';
 import { applyRagdollRunToSave, createRagdollSaveManager, type RagdollSaveData } from './game/storage';
@@ -48,7 +48,7 @@ const lifecycle = new GameLifecycle(60);
 const input = new InputManager();
 input.attach(window);
 
-let engine: RagdollCombatEngine | null = null;
+let engine: RagdollBrawlEngine | null = null;
 let sceneRef: RagdollRampageScene | null = null;
 let activeModal: 'menu' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
 let lastNewBest = false;
@@ -58,13 +58,13 @@ let settingsMessage = '';
 let aimAngle = 0;
 let attackQueued = false;
 let secondaryQueued = false;
+let touchJumpQueued = false;
 let leftTouchId: number | null = null;
 let leftOriginX = 0;
 let leftOriginY = 0;
 let rightTouchId: number | null = null;
 let rightOriginX = 0;
 let rightOriginY = 0;
-let touchJump = false;
 
 const appEl = document.getElementById('app')!;
 const uiRoot = document.getElementById('ui-root')!;
@@ -80,7 +80,7 @@ const loadingScreen = document.getElementById('loading-screen');
 function syncHubSummary(): void {
   integration.publishHubSummary({
     bestScore: saveData.bestScore,
-    bestLabel: `${saveData.bestScore.toLocaleString()} pts · Wave ${saveData.career.bestWave}`,
+    bestLabel: `${saveData.bestScore.toLocaleString()} pts · Stage ${saveData.career.bestWave}`,
     runs: saveData.career.runs,
     achievementsUnlocked: saveData.unlockedAchievements.length,
     achievementsTotal: RAGDOLL_ACHIEVEMENTS.length,
@@ -91,8 +91,9 @@ syncHubSummary();
 function startArena(): void {
   audioBus.unlock();
   sound.playClick();
-  const seed = `rr-${saveData.selectedArena}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
-  engine = new RagdollCombatEngine({
+  (document.activeElement as HTMLElement | null)?.blur?.();
+  const seed = `rr2-${saveData.selectedArena}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  engine = new RagdollBrawlEngine({
     style: saveData.selectedStyle,
     arenaId: saveData.selectedArena,
     seed,
@@ -119,7 +120,7 @@ function finishRun(): void {
   res.next.unlockedAchievements = ach.allUnlocked;
   saveData = res.next;
   saveManager.save(saveData);
-  leaderboard.recordLocalScore('survival', sum.score, `Wave ${sum.wave} · ${sum.style}`);
+  leaderboard.recordLocalScore('survival', sum.score, `Stage ${sum.wave} · ${sum.style}`);
   syncHubSummary();
   lastNewBest = res.isNewBest;
   lastUnlocks = ach.newlyUnlocked.map((a) => a.title);
@@ -129,11 +130,16 @@ function finishRun(): void {
 
 function handleEvents(events: CombatEvent[]): void {
   for (const ev of events) {
-    if (ev.type === 'hit') sound.playHit(ev.intensity ?? 0.7);
+    if (ev.type === 'swing') sound.playSwing();
+    else if (ev.type === 'hit') sound.playHit(ev.intensity ?? 0.7);
     else if (ev.type === 'arrow') sound.playArrow();
+    else if (ev.type === 'shotgun') sound.playShotgun();
     else if (ev.type === 'explosion') sound.playExplosion();
     else if (ev.type === 'collapse') sound.playCollapse();
-    else if (ev.type === 'ko') sound.playKo();
+    else if (ev.type === 'bounce') sound.playBounce();
+    else if (ev.type === 'pickup') sound.playPickup();
+    else if (ev.type === 'ko' || ev.type === 'wave-clear') sound.playKo();
+    else if (ev.type === 'ringout') sound.playRingOut();
     else if (ev.type === 'mount') sound.playMount();
     else if (ev.type === 'player-ko') {
       sound.playExplosion();
@@ -142,11 +148,11 @@ function handleEvents(events: CombatEvent[]): void {
   }
 }
 
-function updateHud(eng: RagdollCombatEngine): void {
+function updateHud(eng: RagdollBrawlEngine): void {
   const hp = Math.max(0, Math.round(eng.player.hp));
   hudHp.textContent = `${hp}/${eng.player.maxHp}`;
   hudHpBar.style.width = `${Math.max(0, Math.min(100, (hp / eng.player.maxHp) * 100)).toFixed(1)}%`;
-  hudWave.textContent = `W${eng.wave} · ${eng.enemies.filter((e) => e.alive).length} LEFT`;
+  hudWave.textContent = `S${eng.wave} · ${eng.enemies.filter((e) => e.alive).length} LEFT`;
   hudScore.textContent = eng.score.toLocaleString();
   if (eng.contextualPrompt) {
     contextPill.textContent = eng.contextualPrompt;
@@ -160,6 +166,7 @@ function pollCombatInput(): CombatInput {
   const snap = input.poll();
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') {
+      sound.stopFoundryAmbience();
       lifecycle.transition('paused');
       appEl.setAttribute('data-state', 'paused');
       activeModal = 'paused';
@@ -168,23 +175,33 @@ function pollCombatInput(): CombatInput {
       activeModal = null;
       lifecycle.transition('playing');
       appEl.setAttribute('data-state', 'playing');
+      sound.startFoundryAmbience();
       renderOverlay();
     }
   }
   if (snap.retryPressed && lifecycle.getState() !== 'menu') {
     startArena();
   }
+
+  const jumpPressed =
+    input.consumeKeyPress('KeyW') ||
+    input.consumeKeyPress('ArrowUp') ||
+    input.consumeKeyPress('Space') ||
+    touchJumpQueued;
+  const jumpHeld = input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp') || input.isKeyDown('Space');
+
   const ci: CombatInput = {
     moveX: snap.move.x,
-    jump: snap.move.y < -0.45 || input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp') || touchJump,
+    jumpPressed,
+    jumpHeld,
     aimAngle,
-    attackPressed: attackQueued || input.consumeKeyPress('Space') || input.consumeKeyPress('KeyJ'),
-    secondaryPressed: secondaryQueued || snap.actionSecondary,
+    attackPressed: attackQueued || input.consumeKeyPress('KeyJ'),
+    secondaryPressed: secondaryQueued || input.consumeKeyPress('KeyK'),
     contextualPressed: snap.contextualPressed,
   };
   attackQueued = false;
   secondaryQueued = false;
-  touchJump = false;
+  touchJumpQueued = false;
   return ci;
 }
 
@@ -208,14 +225,14 @@ function renderOverlay(): void {
           <img class="rr-logo-img" src="./logo.svg" alt="Ragdoll Rampage" width="410" height="122" />
           <div class="rr-section-lbl">1. Fighting Style</div>
           <div class="rr-pick-row">${styleCards}</div>
-          <div class="rr-section-lbl">2. Scrapyard Arena</div>
+          <div class="rr-section-lbl">2. Arena Stage</div>
           <div class="rr-pick-row">${arenaCards}</div>
           <div class="rr-actions">
             <button class="rr-btn rr-btn--fight" data-action="play-arena">Enter Arena</button>
             <button class="rr-btn rr-btn--sm" data-action="achievements">Trophies (${saveData.unlockedAchievements.length}/${RAGDOLL_ACHIEVEMENTS.length})</button>
             <button class="rr-btn rr-btn--sm" data-action="settings">Config &amp; Save</button>
           </div>
-          <p class="rr-note">A/D move · W jump · Click attack · E enter Iron Hog or hurl crates · Mobile: Left move, Right aim/hit. ${LOCAL_STORAGE_WARNING}</p>
+          <p class="rr-note">A/D Run · W/Space Jump (+Double Hop!) · Click/J Swing or Shoot · Right-Click/K Power Slam · E Drive Iron Hog or Grab Barrels · Launch foes into RING-OUT pits! ${LOCAL_STORAGE_WARNING}</p>
         </div>
       </section>
     `;
@@ -255,12 +272,12 @@ function renderOverlay(): void {
     const sum = engine.getSummary();
     uiRoot.innerHTML = `
       <section class="rr-plate-modal gameover-panel">
-        <div class="rr-section-lbl" style="margin-top:0">${lastNewBest ? 'NEW SCRAPYARD RECORD!' : 'KNOCKED OUT'} · WAVE ${sum.wave}</div>
+        <div class="rr-section-lbl" style="margin-top:0">${lastNewBest ? 'NEW SCRAPYARD RECORD!' : 'KNOCKED OUT'} · STAGE ${sum.wave}</div>
         <h2>${sum.score.toLocaleString()} PTS</h2>
         <div class="rr-stats-grid">
           <div class="rr-stat-box"><span class="rr-lbl">KOs</span><strong style="color:var(--emerald)">${sum.kos}</strong></div>
-          <div class="rr-stat-box"><span class="rr-lbl">BUGGY KOs</span><strong class="rr-amber">${sum.vehicleKos}</strong></div>
-          <div class="rr-stat-box"><span class="rr-lbl">HAZARD KOs</span><strong>${sum.hazardKos}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">RING OUTS</span><strong class="rr-amber">${engine.ringOutKos}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">BUGGY KOs</span><strong>${sum.vehicleKos}</strong></div>
           <div class="rr-stat-box"><span class="rr-lbl">WRECKED</span><strong>${sum.propsSmashed}</strong></div>
         </div>
         ${lastUnlocks.length ? `<p class="rr-note" style="color:var(--emerald)">Unlocked: ${lastUnlocks.join(' · ')}</p>` : ''}
@@ -290,6 +307,7 @@ uiRoot.addEventListener('click', (ev) => {
   const act = btn.dataset.action;
   if (act === 'play-arena' || act === 'restart') startArena();
   else if (act === 'resume') {
+    btn.blur();
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');
@@ -365,8 +383,12 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-contextPill.addEventListener('click', () => input.triggerContextual());
-document.getElementById('btn-pause')?.addEventListener('click', () => {
+contextPill.addEventListener('click', (e) => {
+  (e.currentTarget as HTMLElement).blur();
+  input.triggerContextual();
+});
+document.getElementById('btn-pause')?.addEventListener('click', (e) => {
+  (e.currentTarget as HTMLElement).blur();
   if (lifecycle.getState() === 'playing') {
     sound.stopFoundryAmbience();
     lifecycle.transition('paused');
@@ -381,14 +403,18 @@ document.getElementById('btn-pause')?.addEventListener('click', () => {
     renderOverlay();
   }
 });
-document.getElementById('btn-mute')?.addEventListener('click', () => {
+document.getElementById('btn-mute')?.addEventListener('click', (e) => {
+  (e.currentTarget as HTMLElement).blur();
   const next = a11y.update({ muted: !a11y.get().muted });
   audioBus.setMuted(next.muted);
   syncMuteButton();
   saveData.settings = next;
   saveManager.save(saveData);
 });
-document.getElementById('btn-fullscreen')?.addEventListener('click', () => void integration.toggleFullscreen(appEl));
+document.getElementById('btn-fullscreen')?.addEventListener('click', (e) => {
+  (e.currentTarget as HTMLElement).blur();
+  void integration.toggleFullscreen(appEl);
+});
 const backEl = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;
 if (backEl) backEl.href = FDS_ARCADE_HUB_URL;
 
@@ -418,10 +444,10 @@ stageWrap.addEventListener('pointermove', (e) => {
   if (lifecycle.getState() !== 'playing') return;
   if (e.pointerType === 'touch') {
     if (e.pointerId === leftTouchId) {
-      const dx = (e.clientX - leftOriginX) / 48;
-      const dy = (e.clientY - leftOriginY) / 48;
+      const dx = (e.clientX - leftOriginX) / 44;
+      const dy = (e.clientY - leftOriginY) / 44;
       input.setTouchVector(Math.max(-1, Math.min(1, dx)), Math.max(-1, Math.min(1, dy)));
-      if (dy < -0.55) touchJump = true;
+      if (dy < -0.58) touchJumpQueued = true;
     } else if (e.pointerId === rightTouchId) {
       const dx = e.clientX - rightOriginX;
       const dy = e.clientY - rightOriginY;

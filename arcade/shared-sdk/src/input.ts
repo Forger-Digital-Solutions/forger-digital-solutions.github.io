@@ -35,21 +35,30 @@ export class InputManager {
   attach(target: Window | HTMLElement = typeof window !== 'undefined' ? window : (null as unknown as Window)): void {
     if (!target || typeof target.addEventListener !== 'function') return;
 
-    const isInteractiveFocus = (): boolean => {
+    const isTextFieldFocus = (): boolean => {
       if (typeof document === 'undefined') return false;
       const el = document.activeElement;
       if (!el) return false;
       const tag = el.tagName;
-      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A';
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    };
+
+    const isModalButtonFocus = (): boolean => {
+      if (typeof document === 'undefined') return false;
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = el.tagName;
+      if (tag !== 'BUTTON' && tag !== 'A') return false;
+      return Boolean(el.closest('#ui-root'));
     };
 
     const onKeyDown = (e: Event) => {
       const ke = e as KeyboardEvent;
       const code = ke.code || ke.key;
-      const inControl = isInteractiveFocus();
 
-      // Never swallow Space/Arrows/Enter while a user operates an accessible form control or menu button.
-      if (inControl && code !== 'Escape') return;
+      // Never hijack typing inside form inputs/sliders, and allow Space/Enter on focused modal buttons.
+      if (isTextFieldFocus() && code !== 'Escape') return;
+      if ((code === 'Space' || code === 'Enter') && isModalButtonFocus()) return;
 
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
         ke.preventDefault();

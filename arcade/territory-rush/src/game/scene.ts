@@ -1,15 +1,22 @@
 import Phaser from 'phaser';
 import {
-  CORRIDOR_MARGIN_X,
+  CELL_SIZE,
   FIXED_DT,
-  PLAYER_RADIUS,
+  GRID_COLS,
+  GRID_ROWS,
   VIEW_HEIGHT,
   WORLD_WIDTH,
 } from './constants';
-import type { EngineEvent, SteerInput, TerritoryRushEngine } from './engine';
+import {
+  CELL_CLAIMED,
+  CELL_TRAIL,
+  type GridEvent,
+  type GridSteerInput,
+  type TerritoryGridEngine,
+} from './gridEngine';
 import type { AccessibilitySettings, GameLifecycle, PerfMonitor } from '@fds/arcade-sdk';
 
-interface Particle {
+interface Shard {
   x: number;
   y: number;
   vx: number;
@@ -18,12 +25,11 @@ interface Particle {
   maxLife: number;
   size: number;
   color: number;
-  shard: boolean;
   rot: number;
   vrot: number;
 }
 
-interface ShockRing {
+interface PulseRing {
   x: number;
   y: number;
   r: number;
@@ -33,16 +39,7 @@ interface ShockRing {
   color: number;
 }
 
-interface SquareFlash {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-  age: number;
-  ttl: number;
-}
-
-interface FloatingCallout {
+interface Callout {
   text: Phaser.GameObjects.Text;
   vy: number;
   age: number;
@@ -50,32 +47,31 @@ interface FloatingCallout {
 }
 
 export interface TerritorySceneCallbacks {
-  getEngine: () => TerritoryRushEngine | null;
-  getInput: () => SteerInput;
+  getEngine: () => TerritoryGridEngine | null;
+  getInput: () => GridSteerInput;
   getAccessibility: () => AccessibilitySettings;
   lifecycle: GameLifecycle;
   perf: PerfMonitor;
-  onEngineEvents: (events: EngineEvent[]) => void;
-  onHudTick: (engine: TerritoryRushEngine) => void;
+  onEngineEvents: (events: GridEvent[]) => void;
+  onHudTick: (engine: TerritoryGridEngine) => void;
 }
-
-const MAX_PARTICLES = 160;
 
 export class TerritoryRushScene extends Phaser.Scene {
   private readonly cb: TerritorySceneCallbacks;
-  private bgGfx!: Phaser.GameObjects.Graphics;
+  private gridCanvasTex!: Phaser.Textures.CanvasTexture;
+  private gridImage!: Phaser.GameObjects.Image;
   private fxGfx!: Phaser.GameObjects.Graphics;
   private entityGfx!: Phaser.GameObjects.Graphics;
-  private particles: Particle[] = [];
-  private rings: ShockRing[] = [];
-  private squareFlashes: SquareFlash[] = [];
-  private callouts: FloatingCallout[] = [];
-  private speedLines: Array<{ x: number; y: number; len: number; speed: number }> = [];
+
+  private lastGridRevision = -1;
+  private lastHighContrast: boolean | null = null;
+  private shards: Shard[] = [];
+  private rings: PulseRing[] = [];
+  private callouts: Callout[] = [];
   private shakeTimer = 0;
   private shakeAmp = 0;
-  private camLeadX = 0;
   private pulseTime = 0;
-  private hudSyncCounter = 0;
+  private hudTicks = 0;
 
   constructor(cb: TerritorySceneCallbacks) {
     super('TerritoryRushScene');
@@ -84,512 +80,425 @@ export class TerritoryRushScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(0x040710);
-    this.bgGfx = this.add.graphics();
-    this.fxGfx = this.add.graphics();
-    this.entityGfx = this.add.graphics();
-
-    // Parallax speed streaks inside corridor gutters & deep layer
-    for (let i = 0; i < 24; i++) {
-      const side = i % 2 === 0 ? Math.random() * (CORRIDOR_MARGIN_X - 18) : WORLD_WIDTH - CORRIDOR_MARGIN_X + 14 + Math.random() * (CORRIDOR_MARGIN_X - 24);
-      this.speedLines.push({
-        x: side,
-        y: Math.random() * VIEW_HEIGHT,
-        len: 26 + Math.random() * 58,
-        speed: 220 + Math.random() * 260,
-      });
-    }
+    if (this.textures.exists('tr_grid_board')) this.textures.remove('tr_grid_board');
+    this.gridCanvasTex = this.textures.createCanvas('tr_grid_board', WORLD_WIDTH, VIEW_HEIGHT)!;
+    this.gridImage = this.add.image(0, 0, 'tr_grid_board').setOrigin(0, 0).setDepth(0);
+    this.fxGfx = this.add.graphics().setDepth(10);
+    this.entityGfx = this.add.graphics().setDepth(20);
   }
 
   clearEffects(): void {
-    this.particles.length = 0;
+    this.shards.length = 0;
     this.rings.length = 0;
-    this.squareFlashes.length = 0;
     for (const c of this.callouts) c.text.destroy();
     this.callouts.length = 0;
     this.shakeTimer = 0;
-    this.shakeAmp = 0;
-    this.camLeadX = 0;
+    this.lastGridRevision = -1;
   }
 
-  private spawnBurst(vx: number, vy: number, color: number, count: number, speed = 190, shard = false): void {
-    const scaled = Math.max(5, Math.round(count * this.cb.perf.getParticleScale()));
-    for (let i = 0; i < scaled; i++) {
-      if (this.particles.length >= MAX_PARTICLES) this.particles.shift();
-      const angle = (Math.PI * 2 * i) / scaled + Math.random() * 0.4;
+  private spawnBurst(x: number, y: number, color: number, count: number, speed = 220): void {
+    const n = Math.max(6, Math.round(count * this.cb.perf.getParticleScale()));
+    for (let i = 0; i < n; i++) {
+      if (this.shards.length > 180) this.shards.shift();
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.4;
       const spd = speed * (0.45 + Math.random() * 0.85);
-      this.particles.push({
-        x: vx,
-        y: vy,
-        vx: Math.cos(angle) * spd,
-        vy: Math.sin(angle) * spd,
+      this.shards.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
         life: 0,
-        maxLife: 0.34 + Math.random() * 0.36,
-        size: shard ? 4.5 + Math.random() * 4.5 : 2.2 + Math.random() * 2.8,
+        maxLife: 0.35 + Math.random() * 0.35,
+        size: 3.5 + Math.random() * 4.5,
         color,
-        shard,
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 14,
       });
     }
   }
 
-  private spawnCallout(x: number, y: number, label: string, hexColor: string): void {
-    const cx = Math.max(108, Math.min(WORLD_WIDTH - 108, x));
-    const cy = Math.max(54, Math.min(VIEW_HEIGHT - 54, y));
+  private spawnCallout(x: number, y: number, label: string, color: string, size = '21px'): void {
+    const cx = Math.max(120, Math.min(WORLD_WIDTH - 120, x));
+    const cy = Math.max(58, Math.min(VIEW_HEIGHT - 44, y));
     const text = this.add
       .text(cx, cy, label, {
         fontFamily: '"Chakra Petch", sans-serif',
-        fontSize: '20px',
+        fontSize: size,
         fontStyle: 'bold italic',
-        color: hexColor,
+        color,
         stroke: '#03060f',
-        strokeThickness: 5,
+        strokeThickness: 6,
         align: 'center',
       })
-      .setOrigin(0.5);
-    this.callouts.push({ text, vy: -56, age: 0, ttl: 1.0 });
+      .setOrigin(0.5)
+      .setDepth(35);
+    this.callouts.push({ text, vy: -48, age: 0, ttl: 1.05 });
   }
 
   update(_time: number, deltaMs: number): void {
     this.cb.perf.recordFrame(deltaMs);
-    const dtSec = Math.min(0.1, deltaMs / 1000);
-    this.pulseTime += dtSec;
+    const dt = Math.min(0.1, deltaMs / 1000);
+    this.pulseTime += dt;
 
-    const engine = this.cb.getEngine();
+    const eng = this.cb.getEngine();
     const a11y = this.cb.getAccessibility();
 
-    if (engine && this.cb.lifecycle.getState() === 'playing') {
-      const steer = this.cb.getInput();
-      this.cb.lifecycle.stepFrame(dtSec, () => {
-        engine.step(FIXED_DT, steer);
-        const events = engine.consumeEvents();
-        if (events.length > 0) {
-          this.handleVisualEvents(engine, events, a11y);
-          this.cb.onEngineEvents(events);
+    if (eng && this.cb.lifecycle.getState() === 'playing') {
+      const inp = this.cb.getInput();
+      this.cb.lifecycle.stepFrame(dt, () => {
+        eng.step(FIXED_DT, inp);
+        const evs = eng.consumeEvents();
+        if (evs.length > 0) {
+          this.handleVisualEvents(eng, evs, a11y);
+          this.cb.onEngineEvents(evs);
         }
       });
-
-      // Subtle engine-wake spark motes
-      if (!a11y.reduceMotion && Math.random() < 0.45 && this.particles.length < MAX_PARTICLES) {
-        const px = engine.playerX - Math.cos(engine.playerAngle) * 12;
-        const py = engine.worldToViewY(engine.playerY) - Math.sin(engine.playerAngle) * 12;
-        this.particles.push({
-          x: px + (Math.random() - 0.5) * 4,
-          y: py + (Math.random() - 0.5) * 4,
-          vx: -Math.cos(engine.playerAngle) * 45 + (Math.random() - 0.5) * 28,
-          vy: 50 - Math.sin(engine.playerAngle) * 45,
-          life: 0,
-          maxLife: 0.22,
-          size: 2.2,
-          color: engine.chainCount >= 3 ? 0xffb830 : engine.tier.accentHex,
-          shard: false,
-          rot: 0,
-          vrot: 0,
-        });
-      }
-
-      this.hudSyncCounter++;
-      if (this.hudSyncCounter >= 2) {
-        this.hudSyncCounter = 0;
-        this.cb.onHudTick(engine);
+      this.hudTicks++;
+      if (this.hudTicks >= 2) {
+        this.hudTicks = 0;
+        this.cb.onHudTick(eng);
       }
     }
 
-    // Update speed streaks
-    if (!a11y.reduceMotion) {
-      const mul = engine ? 1 + (engine.tier.level - 1) * 0.32 : 0.75;
-      for (const s of this.speedLines) {
-        s.y += s.speed * mul * dtSec;
-        if (s.y - s.len > VIEW_HEIGHT) s.y = -s.len;
-      }
-    }
-
-    // Update particles, shock rings, square calipers & callouts
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const p = this.particles[i]!;
-      p.life += dtSec;
-      if (p.life >= p.maxLife) { this.particles.splice(i, 1); continue; }
-      p.x += p.vx * dtSec;
-      p.y += p.vy * dtSec;
-      p.vx *= 0.93;
-      p.vy *= 0.93;
-      p.rot += p.vrot * dtSec;
+    for (let i = this.shards.length - 1; i >= 0; i--) {
+      const s = this.shards[i]!;
+      s.life += dt;
+      if (s.life >= s.maxLife) { this.shards.splice(i, 1); continue; }
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vx *= 0.92;
+      s.vy *= 0.92;
+      s.rot += s.vrot * dt;
     }
 
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i]!;
-      r.age += dtSec;
+      r.age += dt;
       if (r.age >= r.ttl) { this.rings.splice(i, 1); continue; }
       const p = r.age / r.ttl;
       r.r = r.maxR * (1 - Math.pow(1 - p, 3));
     }
 
-    for (let i = this.squareFlashes.length - 1; i >= 0; i--) {
-      const sf = this.squareFlashes[i]!;
-      sf.age += dtSec;
-      if (sf.age >= sf.ttl) this.squareFlashes.splice(i, 1);
-    }
-
     for (let i = this.callouts.length - 1; i >= 0; i--) {
       const c = this.callouts[i]!;
-      c.age += dtSec;
+      c.age += dt;
       if (c.age >= c.ttl) { c.text.destroy(); this.callouts.splice(i, 1); continue; }
-      c.text.y += c.vy * dtSec;
+      c.text.y += c.vy * dt;
       c.text.setAlpha(Math.max(0, 1 - c.age / c.ttl));
     }
 
-    // Smooth camera micro-lead & impact recoil
-    const targetLead = engine && !a11y.reduceMotion ? ((engine.playerX - WORLD_WIDTH * 0.5) / WORLD_WIDTH) * 10 : 0;
-    this.camLeadX += (targetLead - this.camLeadX) * Math.min(1, dtSec * 6);
-
     if (this.shakeTimer > 0 && !a11y.reduceMotion) {
-      this.shakeTimer = Math.max(0, this.shakeTimer - dtSec);
-      const decay = this.shakeTimer * 4;
+      this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      const decay = this.shakeTimer * 4.5;
       this.cameras.main.setScroll(
-        this.camLeadX + (Math.random() - 0.5) * this.shakeAmp * decay,
+        (Math.random() - 0.5) * this.shakeAmp * decay,
         (Math.random() - 0.5) * this.shakeAmp * decay,
       );
     } else {
-      this.cameras.main.setScroll(this.camLeadX, 0);
+      this.cameras.main.setScroll(0, 0);
     }
 
-    this.renderFrame(engine, a11y);
+    if (eng && (eng.gridRevision !== this.lastGridRevision || this.lastHighContrast !== a11y.highContrast)) {
+      this.redrawTerritoryBoard(eng, a11y.highContrast);
+      this.lastGridRevision = eng.gridRevision;
+      this.lastHighContrast = a11y.highContrast;
+    }
+
+    this.renderEntities(eng, a11y);
   }
 
-  private handleVisualEvents(engine: TerritoryRushEngine, events: EngineEvent[], a11y: AccessibilitySettings): void {
+  private handleVisualEvents(eng: TerritoryGridEngine, events: GridEvent[], a11y: AccessibilitySettings): void {
     for (const ev of events) {
-      if (ev.type === 'capture' || ev.type === 'blast') {
-        const vx = ev.x ?? engine.playerX;
-        const vy = ev.y !== undefined ? engine.worldToViewY(ev.y) : engine.worldToViewY(engine.playerY);
-        const color = ev.isBlast ? 0x28f5a0 : ev.isSquare ? 0xffb830 : 0x24f0ff;
-        this.spawnBurst(vx, vy, color, ev.isBlast ? 36 : ev.isSquare ? 24 : 16, ev.isBlast ? 270 : 185, Boolean(ev.isBlast));
-
-        // Signature Shockwave Rings for Blast Capture
-        if (ev.isBlast) {
-          this.rings.push({ x: vx, y: vy, r: 10, maxR: 155, age: 0, ttl: 0.48, color: 0x28f5a0 });
-          this.rings.push({ x: vx, y: vy, r: 6, maxR: 96, age: 0, ttl: 0.36, color: 0xffffff });
-        } else {
-          this.rings.push({ x: vx, y: vy, r: 8, maxR: ev.isSquare ? 115 : 74, age: 0, ttl: 0.34, color });
-        }
-
-        // Signature Gold Caliper Lock-In for Square Capture
-        if (ev.isSquare && engine.capturedZones.length > 0) {
-          const z = engine.capturedZones[engine.capturedZones.length - 1]!;
-          let minX = Infinity;
-          let maxX = -Infinity;
-          let minY = Infinity;
-          let maxY = -Infinity;
-          for (const pt of z.polygon) {
-            const py = engine.worldToViewY(pt.y);
-            if (pt.x < minX) minX = pt.x;
-            if (pt.x > maxX) maxX = pt.x;
-            if (py < minY) minY = py;
-            if (py > maxY) maxY = py;
-          }
-          this.squareFlashes.push({ minX: minX - 8, minY: minY - 8, maxX: maxX + 8, maxY: maxY + 8, age: 0, ttl: 0.65 });
-        }
-
+      if (ev.type === 'claim') {
+        const col = ev.trappedCount ? 0x28f5a0 : ev.isMega ? 0xffb830 : eng.sector.accentHex;
+        this.spawnBurst(ev.x, ev.y, col, ev.isMega ? 28 : 16, ev.isMega ? 260 : 180);
+        this.rings.push({ x: ev.x, y: ev.y, r: 10, maxR: ev.isMega ? 150 : 88, age: 0, ttl: 0.42, color: col });
         const tags: string[] = [];
-        if (ev.isSquare) tags.push('SQUARE ×2.5');
-        if (ev.isBlast) tags.push(`BLAST ×${ev.hazardsDestroyed ?? 1}`);
-        if ((ev.chain ?? 0) >= 2) tags.push(`CHAIN ×${engine.getChainMultiplier()}`);
-        const header = tags.length > 0 ? `${tags.join(' // ')}\n+${ev.points ?? 0}` : `+${ev.points ?? 0}`;
-        this.spawnCallout(vx, vy, header, ev.isBlast ? '#5bffba' : ev.isSquare ? '#ffd452' : '#7ef9ff');
-
-        if (!a11y.reduceMotion) {
-          this.shakeTimer = ev.isBlast ? 0.26 : ev.isSquare ? 0.16 : 0.1;
-          this.shakeAmp = ev.isBlast ? 8.5 : ev.isSquare ? 4.5 : 2.8;
+        if (ev.isMega) tags.push('MEGA SLICE!');
+        else if (ev.isSquare) tags.push('PRECISION BOX ×1.5');
+        if ((ev.chain ?? 0) >= 2) tags.push(`CHAIN ×${eng.getChainMultiplier()}`);
+        const pct = `+${(ev.deltaPercent ?? 0).toFixed(1)}%`;
+        const txt = tags.length > 0 ? `${tags.join(' // ')}\n${pct}  +${ev.points ?? 0}` : `${pct}  +${ev.points ?? 0}`;
+        this.spawnCallout(ev.x, ev.y, txt, ev.isMega ? '#ffd452' : '#7ef9ff', ev.isMega ? '23px' : '19px');
+        if (!a11y.reduceMotion && (ev.isMega || ev.trappedCount)) {
+          this.shakeTimer = 0.22;
+          this.shakeAmp = ev.trappedCount ? 9 : 6;
         }
-      } else if (ev.type === 'tier-up' && ev.tier) {
-        this.rings.push({ x: WORLD_WIDTH * 0.5, y: VIEW_HEIGHT * 0.5, r: 20, maxR: 380, age: 0, ttl: 0.6, color: ev.tier.accentHex });
-        this.spawnCallout(WORLD_WIDTH * 0.5, 118, `SECTOR ${ev.tier.level} // ${ev.tier.name}`, '#ffb830');
-      } else if (ev.type === 'death') {
-        const vx = ev.x ?? engine.playerX;
-        const vy = ev.y !== undefined ? engine.worldToViewY(ev.y) : engine.worldToViewY(engine.playerY);
-        this.spawnBurst(vx, vy, 0xff2e63, 44, 290, true);
-        this.rings.push({ x: vx, y: vy, r: 8, maxR: 170, age: 0, ttl: 0.52, color: 0xff2e63 });
+      } else if (ev.type === 'trap-kill') {
+        this.spawnBurst(ev.x, ev.y, 0x28f5a0, 38, 300);
+        this.rings.push({ x: ev.x, y: ev.y, r: 12, maxR: 160, age: 0, ttl: 0.5, color: 0x28f5a0 });
+        this.rings.push({ x: ev.x, y: ev.y, r: 8, maxR: 98, age: 0, ttl: 0.36, color: 0xffffff });
+        this.spawnCallout(ev.x, ev.y - 18, 'TRAP SHATTER!\n+500', '#5bffba', '24px');
+      } else if (ev.type === 'freeze') {
+        this.spawnBurst(ev.x, ev.y, 0x7ef9ff, 34, 240);
+        this.rings.push({ x: ev.x, y: ev.y, r: 14, maxR: 240, age: 0, ttl: 0.55, color: 0x7ef9ff });
+        this.spawnCallout(ev.x, ev.y, 'FREEZE OVERDRIVE!\n4.5s', '#8cf6ff', '24px');
+      } else if (ev.type === 'sector-clear' && ev.sector) {
+        this.spawnBurst(WORLD_WIDTH * 0.5, VIEW_HEIGHT * 0.5, 0xffd452, 54, 340);
+        this.rings.push({ x: WORLD_WIDTH * 0.5, y: VIEW_HEIGHT * 0.5, r: 20, maxR: 460, age: 0, ttl: 0.8, color: 0xffd452 });
+        this.spawnCallout(
+          WORLD_WIDTH * 0.5,
+          VIEW_HEIGHT * 0.45,
+          `SECTOR ${ev.sector.level} CLEARED!\n+${ev.points ?? 0}`,
+          '#ffe066',
+          '30px',
+        );
+      } else if (ev.type === 'hit' || ev.type === 'death') {
+        this.spawnBurst(ev.x, ev.y, 0xff2e63, 36, 280);
+        this.rings.push({ x: ev.x, y: ev.y, r: 8, maxR: 150, age: 0, ttl: 0.45, color: 0xff2e63 });
+        this.spawnCallout(ev.x, ev.y, ev.type === 'death' ? 'SHIELD DEPLETED' : `SHIELD HIT! (${eng.shields} LEFT)`, '#ff6b8b', '22px');
         if (!a11y.reduceMotion) {
-          this.shakeTimer = 0.36;
-          this.shakeAmp = 11;
+          this.shakeTimer = 0.3;
+          this.shakeAmp = 10;
         }
       }
     }
   }
 
-  private renderFrame(engine: TerritoryRushEngine | null, a11y: AccessibilitySettings): void {
-    this.bgGfx.clear();
+  /** Redraws cached territory floor ONLY when tiles change — super fast 60 FPS on WebGL and Canvas2D! */
+  private redrawTerritoryBoard(eng: TerritoryGridEngine, hc: boolean): void {
+    const ctx = this.gridCanvasTex.getContext();
+    ctx.fillStyle = hc ? '#000000' : '#050914';
+    ctx.fillRect(0, 0, WORLD_WIDTH, VIEW_HEIGHT);
+
+    // Subtle crisp dark grid inside unclaimed territory
+    ctx.strokeStyle = hc ? 'rgba(90, 145, 220, 0.32)' : 'rgba(24, 58, 98, 0.42)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= GRID_COLS; x += 2) {
+      ctx.moveTo(x * CELL_SIZE + 0.5, 0);
+      ctx.lineTo(x * CELL_SIZE + 0.5, VIEW_HEIGHT);
+    }
+    for (let y = 0; y <= GRID_ROWS; y += 2) {
+      ctx.moveTo(0, y * CELL_SIZE + 0.5);
+      ctx.lineTo(WORLD_WIDTH, y * CELL_SIZE + 0.5);
+    }
+    ctx.stroke();
+
+    // Paint permanently CLAIMED safe territory with architectural circuit hatch + crisp neon inner frontier!
+    const fillCol = hc ? '#0b3e5c' : eng.sector.claimFillHex;
+    const borderCol = hc ? '#ffffff' : eng.sector.claimBorderHex;
+
+    ctx.fillStyle = fillCol;
+    for (let y = 0; y < GRID_ROWS; y++) {
+      for (let x = 0; x < GRID_COLS; x++) {
+        if (eng.grid[y * GRID_COLS + x] === CELL_CLAIMED) {
+          ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+        }
+      }
+    }
+
+    // Subtle technical grid sheen on claimed floor + luminous frontier edge facing unclaimed space
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    for (let y = 0; y < GRID_ROWS; y += 2) {
+      for (let x = 0; x < GRID_COLS; x += 2) {
+        if (eng.grid[y * GRID_COLS + x] === CELL_CLAIMED) {
+          ctx.fillRect(x * CELL_SIZE + 2, y * CELL_SIZE + 2, 3, 3);
+        }
+      }
+    }
+
+    ctx.fillStyle = borderCol;
+    for (let y = 0; y < GRID_ROWS; y++) {
+      for (let x = 0; x < GRID_COLS; x++) {
+        const i = y * GRID_COLS + x;
+        if (eng.grid[i] !== CELL_CLAIMED) continue;
+        const leftOpen = x > 0 && eng.grid[i - 1] !== CELL_CLAIMED;
+        const rightOpen = x < GRID_COLS - 1 && eng.grid[i + 1] !== CELL_CLAIMED;
+        const upOpen = y > 0 && eng.grid[i - GRID_COLS] !== CELL_CLAIMED;
+        const downOpen = y < GRID_ROWS - 1 && eng.grid[i + GRID_COLS] !== CELL_CLAIMED;
+        const px = x * CELL_SIZE;
+        const py = y * CELL_SIZE;
+        if (leftOpen) ctx.fillRect(px, py, 2.5, CELL_SIZE);
+        if (rightOpen) ctx.fillRect(px + CELL_SIZE - 2.5, py, 2.5, CELL_SIZE);
+        if (upOpen) ctx.fillRect(px, py, CELL_SIZE, 2.5);
+        if (downOpen) ctx.fillRect(px, py + CELL_SIZE - 2.5, CELL_SIZE, 2.5);
+      }
+    }
+
+    this.gridCanvasTex.refresh();
+  }
+
+  private renderEntities(eng: TerritoryGridEngine | null, a11y: AccessibilitySettings): void {
     this.fxGfx.clear();
     this.entityGfx.clear();
+    if (!eng) return;
 
-    const scrollOffset = engine ? -engine.scrollY : this.pulseTime * 52;
-    const accent = engine ? engine.tier.accentHex : 0x24f0ff;
-    const gridColor = a11y.highContrast ? 0x2d588f : engine ? engine.tier.gridHex : 0x10294a;
-    const chainPulse = engine && engine.chainCount > 0 ? 0.14 + 0.06 * Math.sin(this.pulseTime * 10) : 0;
-
-    // 1. Deep obsidian space + dual-depth parallax corridor grid
-    this.bgGfx.fillStyle(a11y.highContrast ? 0x010308 : 0x040710, 1);
-    this.bgGfx.fillRect(0, 0, WORLD_WIDTH, VIEW_HEIGHT);
-
-    // Outer technical margins with parallax speed lines
-    this.bgGfx.fillStyle(0x070d1d, 0.86);
-    this.bgGfx.fillRect(0, 0, CORRIDOR_MARGIN_X - 8, VIEW_HEIGHT);
-    this.bgGfx.fillRect(WORLD_WIDTH - CORRIDOR_MARGIN_X + 8, 0, CORRIDOR_MARGIN_X - 8, VIEW_HEIGHT);
-
-    this.bgGfx.lineStyle(1.4, accent, 0.24);
-    for (const s of this.speedLines) {
-      this.bgGfx.lineBetween(s.x, s.y, s.x, s.y + s.len);
+    // 1. Cascading tile capture flash wave
+    for (const cf of eng.claimFlashes) {
+      const t = 1 - cf.age / cf.ttl;
+      const col = cf.isTrap ? 0x28f5a0 : cf.isMega ? 0xffd452 : 0x7ef9ff;
+      this.fxGfx.fillStyle(col, t * 0.55);
+      for (const idx of cf.cells) {
+        const cx = idx % GRID_COLS;
+        const cy = (idx - cx) / GRID_COLS;
+        this.fxGfx.fillRect(cx * CELL_SIZE, cy * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+      }
     }
 
-    // Far subtle parallax sub-grid (0.45x speed)
-    const farCell = 96;
-    const farY = (((scrollOffset * 0.45) % farCell) + farCell) % farCell;
-    this.bgGfx.lineStyle(1, gridColor, 0.24);
-    for (let y = farY; y <= VIEW_HEIGHT; y += farCell) {
-      this.bgGfx.lineBetween(CORRIDOR_MARGIN_X - 8, y, WORLD_WIDTH - CORRIDOR_MARGIN_X + 8, y);
+    // 2. Freeze overdrive frost vignette
+    if (eng.freezeTimer > 0) {
+      const a = 0.08 + Math.sin(this.pulseTime * 8) * 0.03;
+      this.fxGfx.lineStyle(10, 0x7ef9ff, Math.min(0.6, a * 4));
+      this.fxGfx.strokeRect(5, 5, WORLD_WIDTH - 10, VIEW_HEIGHT - 10);
     }
 
-    // Primary sharp sector grid (1.0x speed) with node crosses
-    const cell = 48;
-    const yOff = ((scrollOffset % cell) + cell) % cell;
-    this.bgGfx.lineStyle(1, gridColor, 0.56 + chainPulse);
-    for (let x = CORRIDOR_MARGIN_X; x <= WORLD_WIDTH - CORRIDOR_MARGIN_X; x += cell) {
-      this.bgGfx.lineBetween(x, 0, x, VIEW_HEIGHT);
-    }
-    for (let y = yOff; y <= VIEW_HEIGHT; y += cell) {
-      this.bgGfx.lineBetween(CORRIDOR_MARGIN_X - 8, y, WORLD_WIDTH - CORRIDOR_MARGIN_X + 8, y);
-    }
+    // 3. Active exposed gold energy trail!
+    if (eng.carving && eng.trailCells.length > 0) {
+      const trailCol = eng.boosting ? 0x28f5a0 : 0xffb830;
+      const pts: Array<{ x: number; y: number }> = [
+        { x: (eng.anchorGx + 0.5) * CELL_SIZE, y: (eng.anchorGy + 0.5) * CELL_SIZE },
+      ];
+      for (const idx of eng.trailCells) {
+        const cx = idx % GRID_COLS;
+        const cy = (idx - cx) / GRID_COLS;
+        pts.push({ x: (cx + 0.5) * CELL_SIZE, y: (cy + 0.5) * CELL_SIZE });
+      }
+      pts.push({ x: (eng.px + 0.5) * CELL_SIZE, y: (eng.py + 0.5) * CELL_SIZE });
 
-    // Illuminated corridor rails + scrolling velocity chevrons
-    const leftRail = CORRIDOR_MARGIN_X - 8;
-    const rightRail = WORLD_WIDTH - CORRIDOR_MARGIN_X + 8;
-    this.bgGfx.lineStyle(6, accent, 0.16);
-    this.bgGfx.lineBetween(leftRail, 0, leftRail, VIEW_HEIGHT);
-    this.bgGfx.lineBetween(rightRail, 0, rightRail, VIEW_HEIGHT);
-    this.bgGfx.lineStyle(2, accent, 0.92);
-    this.bgGfx.lineBetween(leftRail, 0, leftRail, VIEW_HEIGHT);
-    this.bgGfx.lineBetween(rightRail, 0, rightRail, VIEW_HEIGHT);
+      // Wide outer glow + razor white core
+      this.fxGfx.lineStyle(a11y.highContrast ? 12 : 9, trailCol, 0.32);
+      this.strokePointsList(pts);
+      this.fxGfx.lineStyle(4.5, trailCol, 0.95);
+      this.strokePointsList(pts);
+      this.fxGfx.lineStyle(2, 0xffffff, 0.98);
+      this.strokePointsList(pts);
 
-    // Rail mileage tick pips
-    this.bgGfx.fillStyle(accent, 0.65);
-    for (let y = yOff; y <= VIEW_HEIGHT; y += cell) {
-      this.bgGfx.fillRect(leftRail - 6, y - 1, 5, 2);
-      this.bgGfx.fillRect(rightRail + 1, y - 1, 5, 2);
+      // Safe departure anchor beacon
+      this.fxGfx.lineStyle(2, 0x24f0ff, 0.85);
+      this.fxGfx.strokeCircle(pts[0]!.x, pts[0]!.y, 7 + Math.sin(this.pulseTime * 9) * 2);
     }
 
-    if (!engine) return;
-
-    // 2. Captured territory flash polygons + geometric hatch lines
-    for (const z of engine.capturedZones) {
-      const t = 1 - z.age / z.ttl;
-      const fillColor = z.isBlast ? 0x28f5a0 : z.isSquare ? 0xffb830 : 0x24f0ff;
-      const pts = z.polygon.map((p) => new Phaser.Geom.Point(p.x, engine.worldToViewY(p.y)));
-      this.fxGfx.fillStyle(fillColor, t * 0.42);
-      this.fxGfx.fillPoints(pts, true);
-      this.fxGfx.lineStyle(4, 0xffffff, t * 0.55);
-      this.fxGfx.strokePoints(pts, true);
-      this.fxGfx.lineStyle(2.4, fillColor, t * 0.98);
-      this.fxGfx.strokePoints(pts, true);
+    // 4. Golden Freeze Cores (high-value enclosure targets inside unclaimed space!)
+    for (const core of eng.freezeCores) {
+      if (core.collected) continue;
+      const cx = (core.gx + 0.5) * CELL_SIZE;
+      const cy = (core.gy + 0.5) * CELL_SIZE;
+      const r = 10 + Math.sin(core.pulse) * 2;
+      this.entityGfx.lineStyle(1.8, 0x7ef9ff, 0.55);
+      this.entityGfx.strokeCircle(cx, cy, r + 6);
+      this.entityGfx.fillStyle(0xffd452, 0.95);
+      this.entityGfx.lineStyle(2, 0xffffff, 0.95);
+      this.drawPoly(cx, cy, r, 4, core.pulse * 0.45);
+      this.entityGfx.fillStyle(0x7ef9ff, 1);
+      this.entityGfx.fillCircle(cx, cy, 3.5);
     }
 
-    // Gold architectural caliper brackets for Square Captures
-    for (const sf of this.squareFlashes) {
-      const t = 1 - sf.age / sf.ttl;
-      const expand = (1 - t) * 14;
-      const x1 = sf.minX - expand;
-      const y1 = sf.minY - expand;
-      const x2 = sf.maxX + expand;
-      const y2 = sf.maxY + expand;
-      const leg = 18;
-      this.fxGfx.lineStyle(3.2, 0xffd24d, t);
-      this.fxGfx.lineBetween(x1, y1 + leg, x1, y1); this.fxGfx.lineBetween(x1, y1, x1 + leg, y1);
-      this.fxGfx.lineBetween(x2 - leg, y1, x2, y1); this.fxGfx.lineBetween(x2, y1, x2, y1 + leg);
-      this.fxGfx.lineBetween(x1, y2 - leg, x1, y2); this.fxGfx.lineBetween(x1, y2, x1 + leg, y2);
-      this.fxGfx.lineBetween(x2 - leg, y2, x2, y2); this.fxGfx.lineBetween(x2, y2, x2, y2 - leg);
+    // 5. Enemies (distinct silhouettes + crystal-clear threat telegraphing!)
+    const frozen = eng.freezeTimer > 0;
+    for (const e of eng.enemies) {
+      const ex = e.x * CELL_SIZE;
+      const ey = e.y * CELL_SIZE;
+      const r = e.radiusCells * CELL_SIZE;
+
+      // Seeker dashed crimson lock laser when actively hunting your exposed trail!
+      if (e.kind === 'seeker' && e.lockTarget && !frozen) {
+        this.fxGfx.lineStyle(2, 0xff2e63, 0.65);
+        this.fxGfx.lineBetween(ex, ey, e.lockTarget.x * CELL_SIZE, e.lockTarget.y * CELL_SIZE);
+        this.fxGfx.strokeCircle(e.lockTarget.x * CELL_SIZE, e.lockTarget.y * CELL_SIZE, 8);
+      }
+
+      // Pulser telegraph charge halo before lunge!
+      if (e.kind === 'pulser' && !frozen && e.chargeTimer > 0 && e.chargeTimer < 0.85) {
+        const frac = 1 - e.chargeTimer / 0.85;
+        this.fxGfx.lineStyle(3, 0xd875ff, 0.85);
+        this.fxGfx.strokeCircle(ex, ey, r + 4 + (1 - frac) * 28);
+      }
+
+      const mainCol = frozen
+        ? 0x7ef9ff
+        : e.kind === 'sentinel'
+          ? 0xffb830
+          : e.kind === 'seeker'
+            ? 0xff2e63
+            : e.kind === 'pulser'
+              ? 0xc864ff
+              : 0xff3b78;
+
+      if (e.kind === 'spark') {
+        this.entityGfx.lineStyle(2.4, mainCol, 0.95);
+        for (let k = 0; k < 4; k++) {
+          const a = e.phase + (k * Math.PI) / 2;
+          this.entityGfx.lineBetween(ex + Math.cos(a) * (r * 0.35), ey + Math.sin(a) * (r * 0.35), ex + Math.cos(a) * (r + 5), ey + Math.sin(a) * (r + 5));
+        }
+        this.entityGfx.fillStyle(0x160a1e, 1);
+        this.entityGfx.lineStyle(2.2, 0xffffff, 0.9);
+        this.drawPoly(ex, ey, r * 0.78, 4, -e.phase * 0.6);
+        this.entityGfx.fillStyle(mainCol, 1);
+        this.entityGfx.fillCircle(ex, ey, 4);
+      } else if (e.kind === 'sentinel') {
+        this.entityGfx.fillStyle(0x211408, 1);
+        this.entityGfx.lineStyle(2.8, mainCol, 1);
+        this.drawPoly(ex, ey, r + 2, 6, e.phase * 0.5);
+        this.entityGfx.fillStyle(mainCol, 1);
+        this.entityGfx.fillCircle(ex, ey, 4.5);
+      } else if (e.kind === 'seeker') {
+        this.entityGfx.fillStyle(0x240812, 1);
+        this.entityGfx.lineStyle(2.6, mainCol, 1);
+        this.drawPoly(ex, ey, r + 2, 3, Math.atan2(e.vy, e.vx));
+        this.entityGfx.fillStyle(0xffffff, 0.95);
+        this.entityGfx.fillCircle(ex, ey, 3.5);
+      } else {
+        this.entityGfx.fillStyle(0x1e0b2e, 1);
+        this.entityGfx.lineStyle(3, mainCol, 1);
+        this.drawPoly(ex, ey, r + 2, 8, e.phase * 0.4);
+        this.entityGfx.fillStyle(0xffffff, 0.9);
+        this.entityGfx.fillCircle(ex, ey, 5);
+      }
     }
 
-    // Expanding shockwave rings
+    // 6. Player Craft (high-contrast crisp directional dart with safe/exposed status halo!)
+    if (eng.alive) {
+      const px = (eng.px + 0.5) * CELL_SIZE;
+      const py = (eng.py + 0.5) * CELL_SIZE;
+      const ang =
+        eng.moveDir === 'right' ? 0 : eng.moveDir === 'down' ? Math.PI / 2 : eng.moveDir === 'left' ? Math.PI : -Math.PI / 2;
+      const blink = eng.invulnTimer > 0 && Math.floor(this.pulseTime * 18) % 2 === 0;
+      if (!blink) {
+        if (eng.invulnTimer > 0) {
+          this.entityGfx.lineStyle(2.5, 0x28f5a0, 0.85);
+          this.entityGfx.strokeCircle(px, py, 16);
+        }
+        const shipCol = eng.carving ? (eng.boosting ? 0x28f5a0 : 0xffd452) : 0x24f0ff;
+        const cos = Math.cos(ang);
+        const sin = Math.sin(ang);
+        const pt = (lx: number, ly: number) => new Phaser.Geom.Point(px + lx * cos - ly * sin, py + lx * sin + ly * cos);
+        this.entityGfx.fillStyle(0xf0fcff, 1);
+        this.entityGfx.lineStyle(2.4, shipCol, 1);
+        this.entityGfx.fillPoints([pt(13, 0), pt(-8, -9), pt(-4, 0), pt(-8, 9)], true);
+        this.entityGfx.strokePoints([pt(13, 0), pt(-8, -9), pt(-4, 0), pt(-8, 9)], true);
+      }
+    }
+
+    // 7. Shockwave rings & shards
     for (const r of this.rings) {
       const t = 1 - r.age / r.ttl;
-      this.fxGfx.lineStyle(3.5 * t + 0.8, r.color, t * 0.9);
+      this.fxGfx.lineStyle(3.2 * t + 0.8, r.color, t * 0.9);
       this.fxGfx.strokeCircle(r.x, r.y, r.r);
     }
-
-    // 3. Multi-pass luminous energy trail ribbon
-    if (engine.trail.length >= 2) {
-      const trailColor = engine.chainCount >= 3 ? 0xffb830 : engine.shieldTimer > 0 ? 0x28f5a0 : accent;
-      this.fxGfx.lineStyle(a11y.highContrast ? 12 : 10, trailColor, 0.22);
-      this.strokeTrail(engine);
-      this.fxGfx.lineStyle(5, trailColor, 0.58);
-      this.strokeTrail(engine);
-      this.fxGfx.lineStyle(2.4, 0xf5feff, 0.98);
-      this.strokeTrail(engine);
-
-      // Subtle closure-anchor beacon on oldest trail node once loop is closeable (improves first-run clarity)
-      if (engine.trail.length >= 8) {
-        const anchor = engine.trail[0]!;
-        const ay = engine.worldToViewY(anchor.y);
-        if (ay > 16 && ay < VIEW_HEIGHT - 16) {
-          const pulseR = 6 + Math.sin(this.pulseTime * 8) * 2.5;
-          this.fxGfx.lineStyle(1.8, trailColor, 0.72);
-          this.fxGfx.strokeCircle(anchor.x, ay, pulseR);
-        }
-      }
-    }
-
-    // 4. Hazards
-    for (const h of engine.hazards) {
-      const vy = engine.worldToViewY(h.y);
-      if (vy < -55 || vy > VIEW_HEIGHT + 55) continue;
-      if (h.kind === 'static') this.drawHexObstacle(h.x, vy, h.radius, h.rot, a11y.highContrast);
-      else if (h.kind === 'laser') this.drawLaserGate(h.x1, h.x2, vy, h.radius, h.phase, h.phaseTimer, a11y.highContrast);
-      else if (h.kind === 'drone') this.drawPatrolDrone(h.x, vy, h.radius, h.pulse, h.hunter, a11y.highContrast);
-    }
-
-    // 5. Player Craft + Chain Arc + Hex Blast Shield
-    const px = engine.playerX;
-    const py = engine.worldToViewY(engine.playerY);
-    if (engine.alive) {
-      if (engine.chainTimer > 0) {
-        const frac = engine.chainTimer / 4.5;
-        this.entityGfx.lineStyle(2.8, 0xffb830, 0.9);
-        this.entityGfx.beginPath();
-        this.entityGfx.arc(px, py, PLAYER_RADIUS + 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-        this.entityGfx.strokePath();
-      }
-      if (engine.shieldTimer > 0) {
-        const pulse = 0.6 + 0.35 * Math.sin(this.pulseTime * 20);
-        this.entityGfx.lineStyle(3, 0x28f5a0, pulse);
-        this.entityGfx.fillStyle(0x28f5a0, 0.14);
-        this.drawRegularPolygon(this.entityGfx, px, py, PLAYER_RADIUS + 18, 6, this.pulseTime * 2.4);
-      }
-      this.drawPlayerShip(px, py, engine.playerAngle, accent);
-    }
-
-    // 6. Crisp geometric shard & spark particles
-    for (const p of this.particles) {
-      const alpha = Math.max(0, 1 - p.life / p.maxLife);
-      this.fxGfx.fillStyle(p.color, alpha);
-      if (p.shard) {
-        const sz = p.size * (0.45 + 0.55 * alpha);
-        const c = Math.cos(p.rot);
-        const s = Math.sin(p.rot);
-        this.fxGfx.fillPoints([
-          new Phaser.Geom.Point(p.x + sz * c, p.y + sz * s),
-          new Phaser.Geom.Point(p.x - sz * 0.7 * c - sz * 0.6 * s, p.y - sz * 0.7 * s + sz * 0.6 * c),
-          new Phaser.Geom.Point(p.x - sz * 0.7 * c + sz * 0.6 * s, p.y - sz * 0.7 * s - sz * 0.6 * c),
-        ], true);
-      } else {
-        this.fxGfx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
-      }
+    for (const s of this.shards) {
+      const a = Math.max(0, 1 - s.life / s.maxLife);
+      this.fxGfx.fillStyle(s.color, a);
+      const sz = s.size * (0.4 + 0.6 * a);
+      this.fxGfx.fillRect(s.x - sz * 0.5, s.y - sz * 0.5, sz, sz);
     }
   }
 
-  private strokeTrail(engine: TerritoryRushEngine): void {
+  private strokePointsList(pts: Array<{ x: number; y: number }>): void {
+    if (pts.length < 2) return;
     this.fxGfx.beginPath();
-    this.fxGfx.moveTo(engine.trail[0]!.x, engine.worldToViewY(engine.trail[0]!.y));
-    for (let i = 1; i < engine.trail.length; i++) {
-      this.fxGfx.lineTo(engine.trail[i]!.x, engine.worldToViewY(engine.trail[i]!.y));
-    }
+    this.fxGfx.moveTo(pts[0]!.x, pts[0]!.y);
+    for (let i = 1; i < pts.length; i++) this.fxGfx.lineTo(pts[i]!.x, pts[i]!.y);
     this.fxGfx.strokePath();
   }
 
-  private drawRegularPolygon(gfx: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number, sides: number, rot: number): void {
+  private drawPoly(cx: number, cy: number, r: number, sides: number, rot: number): void {
     const pts: Phaser.Geom.Point[] = [];
     for (let i = 0; i < sides; i++) {
       const a = rot + (Math.PI * 2 * i) / sides;
       pts.push(new Phaser.Geom.Point(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
     }
-    gfx.fillPoints(pts, true);
-    gfx.strokePoints(pts, true);
-  }
-
-  private drawHexObstacle(x: number, y: number, r: number, rot: number, hc: boolean): void {
-    this.entityGfx.fillStyle(0x140d20, 0.96);
-    this.entityGfx.lineStyle(hc ? 3.5 : 2.6, 0xff2e63, 0.95);
-    this.drawRegularPolygon(this.entityGfx, x, y, r, 6, rot);
-    this.entityGfx.fillStyle(0xff2e63, 0.72);
-    this.entityGfx.lineStyle(1.4, 0xffc4d4, 0.95);
-    this.drawRegularPolygon(this.entityGfx, x, y, r * 0.44, 3, -rot * 1.6);
-  }
-
-  private drawPatrolDrone(x: number, y: number, r: number, pulse: number, hunter: boolean, hc: boolean): void {
-    const mainColor = hunter ? 0xff7b29 : 0xff2e63;
-    // Outer rotating target caliper ring
-    this.entityGfx.lineStyle(1.4, mainColor, 0.45);
-    this.entityGfx.strokeCircle(x, y, r + 8);
-    // Four swept razor blades
-    this.entityGfx.lineStyle(hc ? 3.2 : 2.5, mainColor, 0.98);
-    for (let i = 0; i < 4; i++) {
-      const a = pulse * 0.9 + (Math.PI / 2) * i;
-      this.entityGfx.lineBetween(x + Math.cos(a) * (r * 0.4), y + Math.sin(a) * (r * 0.4), x + Math.cos(a) * (r + 5), y + Math.sin(a) * (r + 5));
-    }
-    // Faceted diamond hull
-    this.entityGfx.fillStyle(0x130b1c, 1);
-    this.entityGfx.lineStyle(2.2, 0xffd1e0, 0.95);
-    this.drawRegularPolygon(this.entityGfx, x, y, r * 0.76, 4, -pulse * 0.5);
-    this.entityGfx.fillStyle(mainColor, 1);
-    this.entityGfx.fillCircle(x, y, r * 0.28);
-  }
-
-  private drawLaserGate(
-    x1: number,
-    x2: number,
-    y: number,
-    r: number,
-    phase: 'idle' | 'charge' | 'active',
-    phaseTimer: number,
-    hc: boolean,
-  ): void {
-    if (phase === 'charge') {
-      const blink = Math.sin(phaseTimer * 28) > 0 ? 0.95 : 0.3;
-      this.entityGfx.lineStyle(2.8, 0xffb830, blink);
-      for (let sx = x1 + r; sx < x2 - r; sx += 16) {
-        this.entityGfx.lineBetween(sx, y, Math.min(x2 - r, sx + 9), y);
-      }
-    } else if (phase === 'active') {
-      this.entityGfx.lineStyle(hc ? 16 : 13, 0xff2e63, 0.32);
-      this.entityGfx.lineBetween(x1, y, x2, y);
-      this.entityGfx.lineStyle(4.5, 0xffe0ec, 0.98);
-      this.entityGfx.lineBetween(x1, y, x2, y);
-    } else {
-      this.entityGfx.lineStyle(1, 0x3b527a, 0.35);
-      this.entityGfx.lineBetween(x1 + r, y, x2 - r, y);
-    }
-
-    const pylonColor = phase === 'active' ? 0xff2e63 : phase === 'charge' ? 0xffb830 : 0x5c7aa8;
-    for (const px of [x1, x2]) {
-      if (phase === 'charge') {
-        const ringR = r + 5 + Math.abs(Math.sin(phaseTimer * 18)) * 7;
-        this.entityGfx.lineStyle(2, 0xffb830, 0.85);
-        this.entityGfx.strokeCircle(px, y, ringR);
-      }
-      this.entityGfx.fillStyle(0x0d1424, 1);
-      this.entityGfx.lineStyle(2.6, pylonColor, 0.95);
-      this.drawRegularPolygon(this.entityGfx, px, y, r, 4, Math.PI / 4);
-      this.entityGfx.fillStyle(pylonColor, 0.95);
-      this.entityGfx.fillCircle(px, y, 4.5);
-    }
-  }
-
-  private drawPlayerShip(x: number, y: number, angle: number, accent: number): void {
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const tx = (lx: number, ly: number) => new Phaser.Geom.Point(x + lx * cos - ly * sin, y + lx * sin + ly * cos);
-
-    // Twin afterburner plumes
-    const flame = 15 + Math.sin(this.pulseTime * 44) * 4.5;
-    this.entityGfx.fillStyle(accent, 0.85);
-    this.entityGfx.fillPoints([tx(-9, -6), tx(-9 - flame, -2), tx(-9, -1)], true);
-    this.entityGfx.fillPoints([tx(-9, 1), tx(-9 - flame, 2), tx(-9, 6)], true);
-
-    // Swept architectural dart silhouette
-    this.entityGfx.fillStyle(0xd9f7ff, 1);
-    this.entityGfx.lineStyle(2.2, accent, 1);
-    this.entityGfx.fillPoints([tx(19, 0), tx(-10, -14), tx(-5, -4), tx(-11, 0), tx(-5, 4), tx(-10, 14)], true);
-    this.entityGfx.strokePoints([tx(19, 0), tx(-10, -14), tx(-5, -4), tx(-11, 0), tx(-5, 4), tx(-10, 14)], true);
-
-    // Dark recessed cockpit canopy
-    this.entityGfx.fillStyle(0x0b1a30, 1);
-    this.entityGfx.fillPoints([tx(10, 0), tx(-1, -4.5), tx(-4, 0), tx(-1, 4.5)], true);
+    this.entityGfx.fillPoints(pts, true);
+    this.entityGfx.strokePoints(pts, true);
   }
 }

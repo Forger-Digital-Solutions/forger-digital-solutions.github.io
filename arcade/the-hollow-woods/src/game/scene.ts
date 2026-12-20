@@ -1,555 +1,561 @@
 import Phaser from 'phaser';
+import type { AccessibilitySettings, GameLifecycle, PerfMonitor } from '@fds/arcade-sdk';
 import {
-  CAMP_X,
-  CAMP_Y,
+  CABIN_X,
+  CABIN_Y,
   FIXED_DT,
-  MAP_SIZE,
   THREAT_SPECS,
   VIEW_HEIGHT,
   VIEW_WIDTH,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
 } from './constants';
-import type { HollowEvent, HollowInput, HollowWoodsEngine } from './mystery';
-import { generateHollowTextures } from './textures';
-import type { AccessibilitySettings, GameLifecycle, PerfMonitor } from '@fds/arcade-sdk';
+import { HollowSurvivalEngine, type HollowEvent, type HollowInput } from './survivalEngine';
 
-export interface HollowSceneCallbacks {
-  getEngine: () => HollowWoodsEngine | null;
+export interface HollowSceneDeps {
+  getEngine: () => HollowSurvivalEngine | null;
   getInput: () => HollowInput;
   getAccessibility: () => AccessibilitySettings;
   lifecycle: GameLifecycle;
   perf: PerfMonitor;
   onEvents: (events: HollowEvent[]) => void;
-  onHudTick: (engine: HollowWoodsEngine) => void;
+  onHudTick: (engine: HollowSurvivalEngine) => void;
 }
 
-const LM_SCALE = 4;
-const LM_W = Math.ceil(VIEW_WIDTH / LM_SCALE);
-const LM_H = Math.ceil(VIEW_HEIGHT / LM_SCALE);
+const LIGHT_W = 480;
+const LIGHT_H = 300;
+const LIGHT_SCALE_X = LIGHT_W / VIEW_WIDTH;
+const LIGHT_SCALE_Y = LIGHT_H / VIEW_HEIGHT;
 
 export class HollowWoodsScene extends Phaser.Scene {
-  private readonly cb: HollowSceneCallbacks;
-
-  private floorTile!: Phaser.GameObjects.TileSprite;
-  private clearingImg!: Phaser.GameObjects.Image;
-  private groundGfx!: Phaser.GameObjects.Graphics;
-  private entityGfx!: Phaser.GameObjects.Graphics;
-  private fxGfx!: Phaser.GameObjects.Graphics;
-  private lightFrameSkip = 0;
-  private lightAccum = 1;
-  private lastLightPlx = -999;
-  private lastLightPly = -999;
-  private lastLightAng = -999;
-  private lastLightKey = '';
-
-  private cabinSprites: Phaser.GameObjects.Image[] = [];
-  private treeSprites: Array<{ img: Phaser.GameObjects.Image; idx: number }> = [];
-  private pickupSprites: Phaser.GameObjects.Image[] = [];
-  private clueSprites: Phaser.GameObjects.Image[] = [];
-  private playerSprite!: Phaser.GameObjects.Image;
-  private mistWisps: Array<{ img: Phaser.GameObjects.Image; vx: number; vy: number; baseA: number }> = [];
-
+  private readonly deps: HollowSceneDeps;
+  private worldGfx!: Phaser.GameObjects.Graphics;
+  private overlayGfx!: Phaser.GameObjects.Graphics;
   private lightCanvasTex!: Phaser.Textures.CanvasTexture;
   private lightImage!: Phaser.GameObjects.Image;
+  private promptText!: Phaser.GameObjects.Text;
+  private toastPool: Phaser.GameObjects.Text[] = [];
+  private signTexts: Phaser.GameObjects.Text[] = [];
+  private camX = CABIN_X - VIEW_WIDTH * 0.5;
+  private camY = CABIN_Y - VIEW_HEIGHT * 0.5;
+  private pulseT = 0;
 
-  private boundEngineRef: HollowWoodsEngine | null = null;
-  private lastNightVisual: boolean | null = null;
-  private windTime = 0;
-  private hudTicks = 0;
-  private lightningAlpha = 0;
-  private nextLightning = 11;
-  private rainDrops: Array<{ x: number; y: number; len: number }> = [];
-
-  constructor(cb: HollowSceneCallbacks) {
-    super('HollowWoodsScene');
-    this.cb = cb;
+  constructor(deps: HollowSceneDeps) {
+    super({ key: 'HollowWoodsScene' });
+    this.deps = deps;
   }
 
   create(): void {
-    generateHollowTextures(this);
-    this.cameras.main.setBackgroundColor(0x060a09);
+    this.worldGfx = this.add.graphics().setDepth(10);
 
-    this.floorTile = this.add.tileSprite(0, 0, VIEW_WIDTH, VIEW_HEIGHT, 'hw_floor_night').setOrigin(0, 0).setDepth(0);
-    this.clearingImg = this.add.image(VIEW_WIDTH * 0.5, VIEW_HEIGHT * 0.5, 'hw_clearing').setDepth(4);
-    this.groundGfx = this.add.graphics().setDepth(5);
-    this.playerSprite = this.add.image(VIEW_WIDTH * 0.5, VIEW_HEIGHT * 0.5, 'hw_explorer_stand').setDepth(24);
-    this.entityGfx = this.add.graphics().setDepth(28);
-
-    // Drifting mist wisps (lean count & tighter scale for smooth mobile/Canvas2D fill-rate)
-    for (let i = 0; i < 5; i++) {
-      const img = this.add
-        .image(Math.random() * VIEW_WIDTH, Math.random() * VIEW_HEIGHT, 'hw_mist')
-        .setScale(0.95 + Math.random() * 0.55)
-        .setAlpha(0.16)
-        .setDepth(42);
-      this.mistWisps.push({
-        img,
-        vx: 7 + Math.random() * 10,
-        vy: -3 + Math.random() * 6,
-        baseA: 0.13 + Math.random() * 0.12,
-      });
-    }
-
-    // Offscreen Chiaroscuro Darkness + Volumetric Lightmap (1/3 scale, smooth GPU upscale)
-    if (this.textures.exists('hw_lightmap')) this.textures.remove('hw_lightmap');
-    this.lightCanvasTex = this.textures.createCanvas('hw_lightmap', LM_W, LM_H)!;
+    // Offscreen half-res wall-occluded lightmap (60 FPS WebGL & Canvas2D!)
+    if (this.textures.exists('hw-lightmap')) this.textures.remove('hw-lightmap');
+    this.lightCanvasTex = this.textures.createCanvas('hw-lightmap', LIGHT_W, LIGHT_H)!;
     this.lightImage = this.add
-      .image(0, 0, 'hw_lightmap')
-      .setOrigin(0, 0)
+      .image(VIEW_WIDTH / 2, VIEW_HEIGHT / 2, 'hw-lightmap')
       .setDisplaySize(VIEW_WIDTH, VIEW_HEIGHT)
-      .setDepth(60);
+      .setDepth(25);
 
-    // Ripples, weather rain, threat eye-glints & subtle vignette above darkness
-    this.fxGfx = this.add.graphics().setDepth(75);
+    this.overlayGfx = this.add.graphics().setDepth(30);
 
-    for (let i = 0; i < 42; i++) {
-      this.rainDrops.push({ x: Math.random() * VIEW_WIDTH, y: Math.random() * VIEW_HEIGHT, len: 12 + Math.random() * 14 });
+    this.promptText = this.add
+      .text(0, 0, '', {
+        fontFamily: "'Special Elite', monospace",
+        fontSize: '14px',
+        color: '#f6e7c8',
+        backgroundColor: 'rgba(10, 14, 12, 0.88)',
+        padding: { left: 8, right: 8, top: 4, bottom: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(40)
+      .setVisible(false);
+
+    for (let i = 0; i < 8; i++) {
+      this.toastPool.push(
+        this.add
+          .text(0, 0, '', {
+            fontFamily: "'Special Elite', monospace",
+            fontSize: '15px',
+            color: '#f0c97e',
+            stroke: '#060908',
+            strokeThickness: 4,
+          })
+          .setOrigin(0.5)
+          .setDepth(42)
+          .setVisible(false),
+      );
+    }
+
+    // Landmark sign labels positioned in screen-space each frame (cleanly spaced clear of pickups & HUD!)
+    const labels = ['← SAWMILL', '↑ WATCHTOWER', '→ ROOT CHAPEL'];
+    for (const lbl of labels) {
+      this.signTexts.push(
+        this.add
+          .text(0, 0, lbl, {
+            fontFamily: "'Special Elite', monospace",
+            fontSize: '12px',
+            color: '#d4c3a2',
+            stroke: '#060908',
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5)
+          .setDepth(20)
+          .setVisible(false),
+      );
     }
   }
 
-  private bindWorldSprites(eng: HollowWoodsEngine): void {
-    this.boundEngineRef = eng;
-    this.lastNightVisual = null;
+  override update(_time: number, deltaMs: number): void {
+    this.deps.perf.recordFrame(deltaMs);
+    this.pulseT += Math.min(0.05, deltaMs / 1000);
 
-    // Pool and reuse existing sprites on instant restart (zero destroy/create stutter!)
-    while (this.cabinSprites.length < eng.structures.length) {
-      this.cabinSprites.push(this.add.image(0, 0, 'hw_cabin').setDepth(16));
-    }
-    for (let i = 0; i < this.cabinSprites.length; i++) {
-      const img = this.cabinSprites[i]!;
-      const st = eng.structures[i];
-      if (st) img.setDisplaySize(st.w + 18, st.h + 18).setVisible(true);
-      else img.setVisible(false);
-    }
-
-    while (this.pickupSprites.length < eng.pickups.length) {
-      this.pickupSprites.push(this.add.image(0, 0, 'hw_pickup_wood').setDepth(18));
-    }
-    for (let i = 0; i < this.pickupSprites.length; i++) {
-      const img = this.pickupSprites[i]!;
-      const p = eng.pickups[i];
-      if (p) {
-        const key = p.kind === 'wood' ? 'hw_pickup_wood' : p.kind === 'oil' ? 'hw_pickup_oil' : 'hw_pickup_rations';
-        img.setTexture(key).setVisible(!p.collected);
-      } else {
-        img.setVisible(false);
-      }
-    }
-
-    while (this.clueSprites.length < eng.clues.length) {
-      this.clueSprites.push(this.add.image(0, 0, 'hw_clue').setDepth(19));
-    }
-    for (let i = 0; i < this.clueSprites.length; i++) {
-      this.clueSprites[i]!.setVisible(i < eng.clues.length);
-    }
-
-    while (this.treeSprites.length < eng.trees.length) {
-      const idx = this.treeSprites.length;
-      this.treeSprites.push({ img: this.add.image(0, 0, 'hw_pine_day_0').setDepth(35), idx });
-    }
-    for (let i = 0; i < this.treeSprites.length; i++) {
-      const item = this.treeSprites[i]!;
-      const t = eng.trees[i];
-      if (t) {
-        const key = t.kind === 'birch' ? 'hw_birch_day' : i % 2 === 0 ? 'hw_pine_day_0' : 'hw_pine_day_1';
-        item.img.setTexture(key).setScale((t.canopyR * 2.35) / 148).setVisible(true);
-      } else {
-        item.img.setVisible(false);
-      }
-    }
-  }
-
-  update(_time: number, deltaMs: number): void {
-    this.cb.perf.recordFrame(deltaMs);
-    const dtSec = Math.min(0.1, deltaMs / 1000);
-    this.windTime += dtSec;
-
-    const eng = this.cb.getEngine();
-    const a11y = this.cb.getAccessibility();
-
-    if (eng && eng !== this.boundEngineRef) {
-      this.bindWorldSprites(eng);
-    }
-
-    if (eng && this.cb.lifecycle.getState() === 'playing') {
-      const inp = this.cb.getInput();
-      this.cb.lifecycle.stepFrame(dtSec, () => {
-        eng.step(FIXED_DT, inp);
-        const evs = eng.consumeEvents();
-        if (evs.length > 0) this.cb.onEvents(evs);
-      });
-      this.hudTicks++;
-      if (this.hudTicks >= 3) {
-        this.hudTicks = 0;
-        this.cb.onHudTick(eng);
-      }
-    }
-
-    this.renderWorld(eng, a11y, dtSec);
-  }
-
-  private renderWorld(eng: HollowWoodsEngine | null, a11y: AccessibilitySettings, dtSec: number): void {
-    this.groundGfx.clear();
-    this.entityGfx.clear();
-    this.fxGfx.clear();
-
-    const isNight = eng ? eng.phase === 'night' : true;
-    const camX = eng ? Math.max(0, Math.min(MAP_SIZE - VIEW_WIDTH, eng.playerX - VIEW_WIDTH * 0.5)) : CAMP_X - VIEW_WIDTH * 0.5;
-    const camY = eng ? Math.max(0, Math.min(MAP_SIZE - VIEW_HEIGHT, eng.playerY - VIEW_HEIGHT * 0.5)) : CAMP_Y - VIEW_HEIGHT * 0.5;
-    const sx = (wx: number) => wx - camX;
-    const sy = (wy: number) => wy - camY;
-
-    // Swap day/night foliage textures only when phase changes (zero per-frame texture thrash)
-    if (this.lastNightVisual !== isNight) {
-      this.lastNightVisual = isNight;
-      this.floorTile.setTexture(isNight ? 'hw_floor_night' : 'hw_floor_day');
-      if (eng) {
-        for (const item of this.treeSprites) {
-          const t = eng.trees[item.idx];
-          if (!t) continue;
-          const key = t.kind === 'birch'
-            ? (isNight ? 'hw_birch_night' : 'hw_birch_day')
-            : item.idx % 2 === 0
-              ? (isNight ? 'hw_pine_night_0' : 'hw_pine_day_0')
-              : (isNight ? 'hw_pine_night_1' : 'hw_pine_day_1');
-          item.img.setTexture(key);
-        }
-      }
-    }
-
-    this.floorTile.tilePositionX = camX;
-    this.floorTile.tilePositionY = camY;
-
-    // 1. Soft organic dirt clearing & worn trails to abandoned structures
-    const cx = sx(CAMP_X);
-    const cy = sy(CAMP_Y);
-    this.clearingImg.setPosition(cx, cy).setAlpha(isNight ? 0.72 : 0.92);
-
-    if (eng) {
-      this.groundGfx.lineStyle(22, isNight ? 0x181916 : 0x2e2a20, 0.44);
-      for (const st of eng.structures) {
-        this.groundGfx.lineBetween(cx, cy, sx(st.doorX), sy(st.doorY));
-      }
-    }
-
+    const eng = this.deps.getEngine();
     if (!eng) {
-      this.playerSprite.setVisible(false);
-      this.updateLightmap(null, a11y, cx, cy, VIEW_WIDTH * 0.5, VIEW_HEIGHT * 0.5, true);
+      this.worldGfx.clear();
+      this.worldGfx.fillStyle(0x060908, 1).fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+      this.lightImage.setVisible(false);
+      this.promptText.setVisible(false);
       return;
     }
 
-    // 2. Campfire fieldstones, charred timber & flickering volumetric fire core
-    this.groundGfx.fillStyle(0x2d302f, 1);
-    for (let i = 0; i < 9; i++) {
-      const a = (Math.PI * 2 * i) / 9;
-      this.groundGfx.fillCircle(cx + Math.cos(a) * 20, cy + Math.sin(a) * 20, 6);
-    }
-    // Crossed charred logs
-    this.groundGfx.lineStyle(5, 0x241913, 1);
-    this.groundGfx.lineBetween(cx - 12, cy - 8, cx + 12, cy + 8);
-    this.groundGfx.lineBetween(cx + 12, cy - 8, cx - 12, cy + 8);
-
-    if (eng.fireState !== 'extinguished' && eng.fireFuel > 0) {
-      const flick = Math.sin(this.windTime * 21) * 2.5 + Math.cos(this.windTime * 13) * 1.4;
-      const flameR = (eng.fireState === 'stoked' ? 16 : 9) + flick * 0.4;
-      this.groundGfx.fillStyle(0xd9581a, 0.9);
-      this.groundGfx.fillCircle(cx, cy, flameR);
-      this.groundGfx.fillStyle(0xf5a83b, 0.95);
-      this.groundGfx.fillCircle(cx + flick * 0.25, cy - 2, flameR * 0.62);
-      this.groundGfx.fillStyle(0xfff1c4, 0.95);
-      this.groundGfx.fillCircle(cx, cy - 3, flameR * 0.28);
-    } else {
-      // Cold ash bed
-      this.groundGfx.fillStyle(0x1a1919, 0.95);
-      this.groundGfx.fillCircle(cx, cy, 11);
+    const a11y = this.deps.getAccessibility();
+    if (this.deps.lifecycle.getState() === 'playing') {
+      this.deps.lifecycle.stepFrame(deltaMs / 1000, () => {
+        const inp = this.deps.getInput();
+        const evs = eng.step(inp, FIXED_DT);
+        if (evs.length > 0) this.deps.onEvents(evs);
+      });
+      this.deps.onHudTick(eng);
     }
 
-    // 3. Position cabins, pickups, clues, trees
-    for (let i = 0; i < eng.structures.length; i++) {
-      const st = eng.structures[i]!;
-      const img = this.cabinSprites[i];
-      if (!img) continue;
-      const x = sx(st.x);
-      const y = sy(st.y);
-      const vis = x > -160 && x < VIEW_WIDTH + 160 && y > -160 && y < VIEW_HEIGHT + 160;
-      img.setVisible(vis);
-      if (vis) img.setPosition(x, y);
-    }
+    // Smooth camera follow clamped cleanly to valley bounds
+    const targetCamX = Math.max(0, Math.min(WORLD_WIDTH - VIEW_WIDTH, eng.playerX - VIEW_WIDTH * 0.5));
+    const targetCamY = Math.max(0, Math.min(WORLD_HEIGHT - VIEW_HEIGHT, eng.playerY - VIEW_HEIGHT * 0.5));
+    this.camX += (targetCamX - this.camX) * 0.22;
+    this.camY += (targetCamY - this.camY) * 0.22;
 
-    for (let i = 0; i < eng.pickups.length; i++) {
-      const p = eng.pickups[i]!;
-      const img = this.pickupSprites[i];
-      if (!img) continue;
-      const px = sx(p.x);
-      const py = sy(p.y);
-      const vis = !p.collected && px > -40 && px < VIEW_WIDTH + 40 && py > -40 && py < VIEW_HEIGHT + 40;
-      img.setVisible(vis);
-      if (vis) img.setPosition(px, py);
-    }
-
-    for (let i = 0; i < eng.clues.length; i++) {
-      const c = eng.clues[i]!;
-      const img = this.clueSprites[i];
-      if (!img) continue;
-      const clx = sx(c.x);
-      const cly = sy(c.y);
-      const vis = !c.discovered && clx > -50 && clx < VIEW_WIDTH + 50 && cly > -50 && cly < VIEW_HEIGHT + 50;
-      img.setVisible(vis);
-      if (vis) {
-        img.setPosition(clx, cly);
-        const pulse = 13 + Math.sin(this.windTime * 3.4 + i) * 3;
-        this.groundGfx.lineStyle(1.4, 0xd9cbb0, 0.55);
-        this.groundGfx.strokeCircle(clx, cly, pulse);
-      }
-    }
-
-    // 4. Player sprite (coated explorer with felt hat & lantern hand)
-    const plx = sx(eng.playerX);
-    const ply = sy(eng.playerY);
-    this.playerSprite.setVisible(true);
-    this.playerSprite.setTexture(eng.crouching ? 'hw_explorer_crouch' : 'hw_explorer_stand');
-    this.playerSprite.setPosition(plx, ply);
-    this.playerSprite.setRotation(eng.playerAngle);
-
-    // 5. Swaying woodland canopy sprites
-    const swayScale = a11y.reduceMotion ? 0 : eng.weather === 'rain' ? 0.036 : 0.015;
-    for (const item of this.treeSprites) {
-      const t = eng.trees[item.idx];
-      if (!t) { item.img.setVisible(false); continue; }
-      const tx = sx(t.x);
-      const ty = sy(t.y);
-      const vis = tx > -90 && tx < VIEW_WIDTH + 90 && ty > -90 && ty < VIEW_HEIGHT + 90;
-      item.img.setVisible(vis);
-      if (vis) {
-        item.img.setPosition(tx, ty);
-        item.img.setRotation(Math.sin(this.windTime * 1.45 + t.swayPhase) * swayScale);
-      }
-    }
-
-    // 6. Drifting mist wisps (heavier during mist & night)
-    const mistMul = eng.weather === 'mist' ? 1.55 : isNight ? 1.0 : 0.42;
-    for (const m of this.mistWisps) {
-      if (!a11y.reduceMotion) {
-        m.img.x += m.vx * dtSec;
-        m.img.y += m.vy * dtSec;
-        if (m.img.x > VIEW_WIDTH + 120) m.img.x = -120;
-        if (m.img.y > VIEW_HEIGHT + 120) m.img.y = -120;
-        if (m.img.y < -120) m.img.y = VIEW_HEIGHT + 120;
-      }
-      m.img.setAlpha(Math.min(0.45, m.baseA * mistMul));
-    }
-
-    // 7. Supernatural Threat Visual Presence (Restrained, Unsettling, Distinct per Creature)
-    const ex = sx(eng.entityX);
-    const ey = sy(eng.entityY);
-    const distE = Math.hypot(eng.entityX - eng.playerX, eng.entityY - eng.playerY);
-    if (eng.phase === 'night' && distE < 430 && ex > -70 && ex < VIEW_WIDTH + 70 && ey > -70 && ey < VIEW_HEIGHT + 70) {
-      const spec = THREAT_SPECS[eng.threat];
-      const dreadAlpha = Math.max(0.18, Math.min(0.88, 1 - distE / 440));
-      if (eng.threat === 'watcher') {
-        // Tall gaunt antlered silhouette looming in the pines — eyes glint THROUGH the darkness on fxGfx
-        this.entityGfx.fillStyle(0x050809, dreadAlpha * 0.92);
-        this.entityGfx.fillEllipse(ex, ey, 26, 38);
-        this.entityGfx.lineStyle(2.6, 0x0a1012, dreadAlpha);
-        this.entityGfx.lineBetween(ex - 6, ey - 14, ex - 22, ey - 38);
-        this.entityGfx.lineBetween(ex - 14, ey - 26, ex - 10, ey - 37);
-        this.entityGfx.lineBetween(ex + 6, ey - 14, ex + 22, ey - 38);
-        this.entityGfx.lineBetween(ex + 14, ey - 26, ex + 10, ey - 37);
-        // Pale reflected moonlight pinpricks visible at the perimeter of shadow
-        this.fxGfx.fillStyle(spec.eyeColor, dreadAlpha * 0.95);
-        this.fxGfx.fillCircle(ex - 5, ey - 5, 2.3);
-        this.fxGfx.fillCircle(ex + 5, ey - 5, 2.3);
-      } else if (eng.threat === 'mimic') {
-        // Uncanny split silhouette & deceptive flickering amber mirage glow
-        const jitter = Math.sin(this.windTime * 15) * 4;
-        this.entityGfx.fillStyle(0x110d12, dreadAlpha * 0.78);
-        this.entityGfx.fillCircle(ex, ey, 17);
-        this.entityGfx.lineStyle(1.6, 0xd9943b, dreadAlpha * 0.45);
-        this.entityGfx.strokeCircle(ex + jitter, ey, 22);
-        this.fxGfx.fillStyle(0xf2b55a, dreadAlpha * 0.55);
-        this.fxGfx.fillCircle(ex + jitter * 0.6, ey, 3.2);
-      } else {
-        // The Hollow One: creeping mossy shadow almost invisible until close; pulses shuddering distortion rings
-        this.entityGfx.fillStyle(0x09110d, dreadAlpha * 0.62);
-        this.entityGfx.fillCircle(ex, ey, 20);
-        const pulseR = 20 + ((this.windTime * 34) % 28);
-        this.fxGfx.lineStyle(1.4, 0x7aa38a, Math.max(0, 1 - (pulseR - 20) / 28) * dreadAlpha * 0.65);
-        this.fxGfx.strokeCircle(ex, ey, pulseR);
-      }
-    }
-
-    // 8. Storm lightning subtle flicker
-    if (eng.weather === 'rain' && isNight && !a11y.reduceMotion) {
-      this.nextLightning -= dtSec;
-      if (this.nextLightning <= 0) {
-        this.lightningAlpha = 0.28;
-        this.nextLightning = 9 + Math.random() * 14;
-      }
-    }
-    this.lightningAlpha = Math.max(0, this.lightningAlpha - dtSec * 1.4);
-
-    // 9. Update chiaroscuro lightmap immediately whenever player moves/aims/toggles light (zero lantern lag!)
-    //    while throttling idle campfire flicker updates to ~18 Hz for fast Canvas2D fallback.
-    this.lightAccum += dtSec;
-    this.lightFrameSkip++;
-    const stateKey = `${isNight ? 1 : 0}:${eng.lanternOn && eng.lanternOil > 0 ? 1 : 0}:${eng.fireState}:${eng.weather}:${a11y.highContrast ? 1 : 0}`;
-    const movedOrTurned =
-      Math.abs(plx - this.lastLightPlx) > 0.5 ||
-      Math.abs(ply - this.lastLightPly) > 0.5 ||
-      Math.abs(eng.playerAngle - this.lastLightAng) > 0.02 ||
-      stateKey !== this.lastLightKey ||
-      this.lightningAlpha > 0.01;
-    if (movedOrTurned || this.lightAccum >= 0.055 || this.lightFrameSkip <= 2) {
-      this.lightAccum = 0;
-      this.lastLightPlx = plx;
-      this.lastLightPly = ply;
-      this.lastLightAng = eng.playerAngle;
-      this.lastLightKey = stateKey;
-      this.updateLightmap(eng, a11y, cx, cy, plx, ply, isNight);
-    }
-
-    // 10. Diegetic visual acoustic ripples (100% muted-play guarantee)
-    for (const r of eng.ripples) {
-      const alpha = Math.max(0, 1 - r.age / r.ttl);
-      const col = r.isDecoy ? 0xe5b265 : 0xc9d9d2;
-      this.fxGfx.lineStyle(r.isDecoy ? 2 : 2.2, col, alpha * 0.8);
-      this.fxGfx.strokeCircle(sx(r.x), sy(r.y), r.radius);
-      // Directional compass tick at screen edge if off-screen
-      const rx = sx(r.x);
-      const ry = sy(r.y);
-      if (rx < 18 || rx > VIEW_WIDTH - 18 || ry < 18 || ry > VIEW_HEIGHT - 18) {
-        const ang = Math.atan2(ry - VIEW_HEIGHT * 0.5, rx - VIEW_WIDTH * 0.5);
-        const exEdge = VIEW_WIDTH * 0.5 + Math.cos(ang) * (VIEW_WIDTH * 0.45);
-        const eyEdge = VIEW_HEIGHT * 0.5 + Math.sin(ang) * (VIEW_HEIGHT * 0.43);
-        this.fxGfx.fillStyle(col, alpha * 0.85);
-        this.fxGfx.fillCircle(exEdge, eyEdge, 4.5);
-      }
-    }
-
-    // 11. Slanted atmospheric rain streaks
-    if (eng.weather === 'rain' && !a11y.reduceMotion) {
-      this.fxGfx.lineStyle(1.1, 0xa8bcc4, 0.28);
-      for (const drop of this.rainDrops) {
-        drop.x -= 105 * dtSec;
-        drop.y += 440 * dtSec;
-        if (drop.y > VIEW_HEIGHT) {
-          drop.y = -14;
-          drop.x = Math.random() * (VIEW_WIDTH + 90);
-        }
-        this.fxGfx.lineBetween(drop.x, drop.y, drop.x - 4.5, drop.y + drop.len);
-      }
-    }
-
-    // 12. Subtle dread / low-health crimson edge pulse
-    if (eng.hp < 55 || (isNight && distE < 190)) {
-      const pulse = 0.08 + Math.sin(this.windTime * 6) * 0.04;
-      this.fxGfx.lineStyle(18, 0x6e1818, pulse);
-      this.fxGfx.strokeRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-    }
+    this.renderWorld(eng, a11y);
+    this.renderRaycastLightmap(eng, a11y);
+    this.renderOverlayAndPrompts(eng);
   }
 
-  private updateLightmap(
-    eng: HollowWoodsEngine | null,
-    a11y: AccessibilitySettings,
-    cx: number,
-    cy: number,
-    plx: number,
-    ply: number,
-    isNight: boolean,
-  ): void {
-    const ctx = this.lightCanvasTex.getContext();
-    ctx.clearRect(0, 0, LM_W, LM_H);
+  private sx(wx: number): number {
+    return wx - this.camX;
+  }
 
-    // Base darkness veil (heavier oppressive chiaroscuro at night; lighter in high-contrast mode)
-    let darkAlpha = isNight
-      ? (a11y.highContrast ? 0.58 : eng?.weather === 'mist' ? 0.92 : 0.88)
-      : (eng?.weather === 'mist' ? 0.32 : 0.16);
-    darkAlpha = Math.max(0.08, darkAlpha - this.lightningAlpha);
+  private sy(wy: number): number {
+    return wy - this.camY;
+  }
 
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = isNight ? `rgba(3, 6, 8, ${darkAlpha.toFixed(3)})` : `rgba(10, 18, 16, ${darkAlpha.toFixed(3)})`;
-    ctx.fillRect(0, 0, LM_W, LM_H);
+  private renderWorld(eng: HollowSurvivalEngine, a11y: AccessibilitySettings): void {
+    const g = this.worldGfx;
+    g.clear();
 
-    // Carve real volumetric light pools out of darkness
-    ctx.globalCompositeOperation = 'destination-out';
+    // Forest floor moss base
+    g.fillStyle(eng.phase === 'day' ? 0x16221b : 0x0c1410, 1);
+    g.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-    // Subtle personal moonlight vision radius around the player
-    const px = plx / LM_SCALE;
-    const py = ply / LM_SCALE;
-    const selfR = (isNight ? 78 : 140) / LM_SCALE;
-    const gSelf = ctx.createRadialGradient(px, py, 2, px, py, selfR);
-    gSelf.addColorStop(0, 'rgba(0,0,0,0.92)');
-    gSelf.addColorStop(0.6, 'rgba(0,0,0,0.45)');
-    gSelf.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = gSelf;
-    ctx.beginPath();
-    ctx.arc(px, py, selfR, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (eng) {
-      // Flickering campfire light clearing
-      const campR = eng.getCampfireLightRadius();
-      if (campR > 0) {
-        const flick = Math.sin(this.windTime * 15) * 7 + Math.cos(this.windTime * 9) * 4;
-        const r = (campR + 28 + flick) / LM_SCALE;
-        const fx = cx / LM_SCALE;
-        const fy = cy / LM_SCALE;
-        const gCamp = ctx.createRadialGradient(fx, fy, 4, fx, fy, r);
-        gCamp.addColorStop(0, 'rgba(0,0,0,1)');
-        gCamp.addColorStop(0.55, 'rgba(0,0,0,0.82)');
-        gCamp.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = gCamp;
-        ctx.beginPath();
-        ctx.arc(fx, fy, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Directional brass lantern beam carving through pitch shadow
-      if (eng.lanternOn && eng.lanternOil > 0) {
-        const coneR = (isNight ? 285 : 170) / LM_SCALE;
-        const spread = 0.42;
-        const ang = eng.playerAngle;
-        const gBeam = ctx.createRadialGradient(px, py, 2, px, py, coneR);
-        gBeam.addColorStop(0, 'rgba(0,0,0,0.98)');
-        gBeam.addColorStop(0.68, 'rgba(0,0,0,0.72)');
-        gBeam.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = gBeam;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.arc(px, py, coneR, ang - spread, ang + spread);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Warm burnt-amber color wash inside campfire & lantern pools
-      ctx.globalCompositeOperation = 'source-over';
-      if (campR > 0) {
-        const r = (campR * 0.95) / LM_SCALE;
-        const fx = cx / LM_SCALE;
-        const fy = cy / LM_SCALE;
-        const gWarm = ctx.createRadialGradient(fx, fy, 2, fx, fy, r);
-        gWarm.addColorStop(0, 'rgba(235, 132, 46, 0.22)');
-        gWarm.addColorStop(0.6, 'rgba(186, 86, 26, 0.09)');
-        gWarm.addColorStop(1, 'rgba(186, 86, 26, 0)');
-        ctx.fillStyle = gWarm;
-        ctx.beginPath();
-        ctx.arc(fx, fy, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (eng.lanternOn && eng.lanternOil > 0 && isNight) {
-        const coneR = 230 / LM_SCALE;
-        const ang = eng.playerAngle;
-        const gLantern = ctx.createRadialGradient(px, py, 2, px, py, coneR);
-        gLantern.addColorStop(0, 'rgba(246, 208, 128, 0.16)');
-        gLantern.addColorStop(1, 'rgba(246, 208, 128, 0)');
-        ctx.fillStyle = gLantern;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.arc(px, py, coneR, ang - 0.36, ang + 0.36);
-        ctx.closePath();
-        ctx.fill();
+    // Subtle mossy grass grid flecks
+    g.fillStyle(0x1f3026, 0.45);
+    const gx0 = Math.floor(this.camX / 80) * 80;
+    const gy0 = Math.floor(this.camY / 80) * 80;
+    for (let x = gx0; x <= this.camX + VIEW_WIDTH + 80; x += 80) {
+      for (let y = gy0; y <= this.camY + VIEW_HEIGHT + 80; y += 80) {
+        g.fillCircle(this.sx(x + ((y * 13) % 35)), this.sy(y + ((x * 7) % 35)), 3);
       }
     }
 
+    // Winding Dirt Footpaths connecting Homestead to all 3 Landmarks!
+    g.lineStyle(32, 0x2b251c, 0.92);
+    for (const path of eng.trails) {
+      g.beginPath();
+      g.moveTo(this.sx(path[0]!.x), this.sy(path[0]!.y));
+      for (let i = 1; i < path.length; i++) g.lineTo(this.sx(path[i]!.x), this.sy(path[i]!.y));
+      g.strokePath();
+    }
+    g.lineStyle(18, 0x3b3225, 0.65);
+    for (const path of eng.trails) {
+      g.beginPath();
+      g.moveTo(this.sx(path[0]!.x), this.sy(path[0]!.y));
+      for (let i = 1; i < path.length; i++) g.lineTo(this.sx(path[i]!.x), this.sy(path[i]!.y));
+      g.strokePath();
+    }
+
+    // Landmark Clearings (stone / sawdust / ruin floors)
+    for (const lm of eng.landmarks) {
+      const lx = this.sx(lm.x);
+      const ly = this.sy(lm.y);
+      g.fillStyle(lm.id === 'sawmill' ? 0x362b1f : lm.id === 'watchtower' ? 0x2a2f2b : 0x2b2b31, 0.85);
+      g.fillCircle(lx, ly, lm.radius * 0.72);
+      g.lineStyle(2, 0x5c5346, 0.4);
+      g.strokeCircle(lx, ly, lm.radius * 0.72);
+    }
+
+    // ENTERABLE WATCHMAN'S HOMESTEAD CABIN FLOOR (Planked Timber Interior!)
+    const cab = eng.cabinRect;
+    g.fillStyle(0x3a2a1e, 1);
+    g.fillRect(this.sx(cab.x), this.sy(cab.y), cab.w, cab.h);
+    g.lineStyle(1, 0x261a12, 0.65);
+    for (let py = cab.y + 18; py < cab.y + cab.h; py += 16) {
+      g.lineBetween(this.sx(cab.x), this.sy(py), this.sx(cab.x + cab.w), this.sy(py));
+    }
+
+    // Cabin Interior Wood Stove (flickering amber ember!)
+    const stx = this.sx(eng.stovePos.x);
+    const sty = this.sy(eng.stovePos.y);
+    g.fillStyle(0x222021, 1);
+    g.fillRoundedRect(stx - 18, sty - 16, 36, 32, 4);
+    g.lineStyle(2, 0x5a5049, 1);
+    g.strokeRoundedRect(stx - 18, sty - 16, 36, 32, 4);
+    if (eng.stoveFuel > 2) {
+      const flick = 0.75 + Math.sin(this.pulseT * 11) * 0.2;
+      g.fillStyle(0xe87b2e, flick);
+      g.fillCircle(stx, sty, 8 + (eng.stoveFuel / 100) * 4);
+    }
+
+    // Cabin Interior Radio Console (3 Fuse LEDs!)
+    const rx = this.sx(eng.radioPos.x);
+    const ry = this.sy(eng.radioPos.y);
+    g.fillStyle(0x24302c, 1);
+    g.fillRoundedRect(rx - 22, ry - 15, 44, 30, 3);
+    g.lineStyle(2, eng.phase === 'broadcast' ? 0x7ef0a8 : 0x5f736b, 1);
+    g.strokeRoundedRect(rx - 22, ry - 15, 44, 30, 3);
+    for (let i = 0; i < 3; i++) {
+      const lit = i < eng.fusesInstalled;
+      g.fillStyle(lit ? 0x7ef0a8 : 0x3b2525, 1);
+      g.fillCircle(rx - 10 + i * 10, ry, 3.5);
+    }
+
+    // Solid Cabin & Ruin Walls
+    for (const w of eng.staticWalls) {
+      g.fillStyle(0x1f1712, 1);
+      g.fillRect(this.sx(w.x), this.sy(w.y), w.w, w.h);
+      g.lineStyle(2, a11y.highContrast ? 0xe7dbc2 : 0x5c4738, 0.9);
+      g.strokeRect(this.sx(w.x), this.sy(w.y), w.w, w.h);
+    }
+
+    // Closeable Timber Doors
+    for (const d of eng.doors) {
+      const dx = this.sx(d.x);
+      const dy = this.sy(d.y);
+      if (d.closed) {
+        g.fillStyle(0x6e472b, 1);
+        g.fillRect(dx, dy, d.w, d.h);
+        g.lineStyle(2, 0xd4a373, 1);
+        g.strokeRect(dx, dy, d.w, d.h);
+      } else {
+        // Swung-open door leaf!
+        g.fillStyle(0x5c3b22, 0.9);
+        g.fillRect(dx, dy - 38, 10, 42);
+      }
+    }
+
+    // Boardable Cabin Windows (visibly shows 0..3 nailed planks + rattles when clawed!)
+    for (const w of eng.windows) {
+      const shake = w.rattleTimer > 0 ? Math.sin(this.pulseT * 50) * 3 : 0;
+      const wx = this.sx(w.x) + shake;
+      const wy = this.sy(w.y);
+      g.fillStyle(w.boards > 0 ? 0x1b2628 : 0x090d0e, 0.9);
+      g.fillRect(wx, wy, w.w, w.h);
+      for (let b = 0; b < w.boards; b++) {
+        g.fillStyle(0xb58454, 1);
+        g.fillRect(wx - 2, wy + 8 + b * 17, w.w + 4, 8);
+        g.lineStyle(1, 0x2b1d12, 1);
+        g.strokeRect(wx - 2, wy + 8 + b * 17, w.w + 4, 8);
+      }
+      if (w.boards === 0) {
+        g.lineStyle(2, 0xbf3b3b, 0.85);
+        g.strokeRect(wx, wy, w.w, w.h);
+      }
+    }
+
+    // Placed Bear Traps
+    for (const tr of eng.bearTraps) {
+      const tx = this.sx(tr.x);
+      const ty = this.sy(tr.y);
+      g.lineStyle(3, tr.armed ? 0xcbd5e1 : 0x6b7280, 1);
+      g.strokeCircle(tx, ty, tr.armed ? 13 : 8);
+      if (tr.armed) {
+        g.fillStyle(0xf0c97e, 0.9);
+        g.fillCircle(tx, ty, 3.5);
+      }
+    }
+
+    // Pickups (Auto-pickup Wood/Oil/Flare/Medkit + Glowing Emerald Signal Fuses!)
+    for (const p of eng.pickups) {
+      if (p.collected) continue;
+      const px = this.sx(p.x);
+      const py = this.sy(p.y);
+      if (p.kind === 'fuse') {
+        const pulse = 13 + Math.sin(this.pulseT * 6) * 3;
+        g.fillStyle(0x7ef0a8, 0.25);
+        g.fillCircle(px, py, pulse);
+        g.fillStyle(0x7ef0a8, 1);
+        g.fillRoundedRect(px - 6, py - 10, 12, 20, 3);
+        g.lineStyle(2, 0x060908, 1);
+        g.strokeRoundedRect(px - 6, py - 10, 12, 20, 3);
+      } else if (p.kind === 'wood') {
+        g.fillStyle(0xb58454, 1);
+        g.fillRect(px - 10, py - 4, 20, 8);
+        g.lineStyle(1.5, 0x3b2615, 1);
+        g.strokeRect(px - 10, py - 4, 20, 8);
+      } else if (p.kind === 'oil') {
+        g.fillStyle(0xf0c97e, 1);
+        g.fillRoundedRect(px - 7, py - 9, 14, 18, 2);
+      } else if (p.kind === 'flare') {
+        g.fillStyle(0xff595e, 1);
+        g.fillRect(px - 4, py - 10, 8, 20);
+      } else if (p.kind === 'medkit') {
+        g.fillStyle(0xf8fafc, 1);
+        g.fillRoundedRect(px - 9, py - 8, 18, 16, 2);
+        g.fillStyle(0xd93829, 1);
+        g.fillRect(px - 2, py - 5, 4, 10);
+        g.fillRect(px - 5, py - 2, 10, 4);
+      }
+    }
+
+    // Physical Clues (aged parchment papers with soft glow)
+    for (const c of eng.clues) {
+      const cx = this.sx(c.x);
+      const cy = this.sy(c.y);
+      g.fillStyle(c.discovered ? 0x6c685e : 0xe7dbc2, 0.95);
+      g.fillRect(cx - 8, cy - 10, 16, 20);
+      if (!c.discovered) {
+        g.lineStyle(2, 0xf0c97e, 0.65 + Math.sin(this.pulseT * 5) * 0.25);
+        g.strokeCircle(cx, cy, 16);
+      }
+    }
+
+    // Active Burning Flares
+    for (const fl of eng.flares) {
+      const fx = this.sx(fl.x);
+      const fy = this.sy(fl.y);
+      g.fillStyle(0xff4d4d, 0.32);
+      g.fillCircle(fx, fy, 42 + Math.sin(this.pulseT * 18) * 6);
+      g.fillStyle(0xffc2b4, 1);
+      g.fillCircle(fx, fy, 6);
+    }
+
+    // The Pale Stalker (rendered beneath lightmap so shadows conceal it cleanly!)
+    const st = eng.stalker;
+    if (eng.phase !== 'day' && st.visibleAlpha > 0.04) {
+      const ex = this.sx(st.x);
+      const ey = this.sy(st.y);
+      const spec = THREAT_SPECS[eng.threat];
+      g.fillStyle(spec.silhouetteColor, st.visibleAlpha * 0.95);
+      g.fillEllipse(ex, ey, 32, 46);
+      // Long spidery arms
+      g.lineStyle(4, spec.silhouetteColor, st.visibleAlpha);
+      g.lineBetween(ex - 12, ey - 4, ex - 26, ey + 14);
+      g.lineBetween(ex + 12, ey - 4, ex + 26, ey + 14);
+      // Glowing eyes
+      g.fillStyle(st.stunTimer > 0 ? 0xffd166 : spec.eyeColor, st.visibleAlpha);
+      g.fillCircle(ex - 5, ey - 8, 3);
+      g.fillCircle(ex + 5, ey - 8, 3);
+      // Sear meter arc when hit by player's flashlight!
+      if (st.searMeter > 0.05) {
+        g.lineStyle(3, 0xd8f8ff, 0.9);
+        g.beginPath();
+        g.arc(ex, ey, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * st.searMeter, false);
+        g.strokePath();
+      }
+    }
+
+    // Player Watchman Character
+    const px = this.sx(eng.playerX);
+    const py = this.sy(eng.playerY);
+    g.fillStyle(0x2a3b34, 1);
+    g.fillCircle(px, py, 14);
+    g.lineStyle(2.5, eng.dashTimer > 0 ? 0x7ef0a8 : 0xe7dbc2, 1);
+    g.strokeCircle(px, py, 14);
+    // Flashlight barrel pointing along aimAngle
+    g.lineStyle(4, 0xf0c97e, 1);
+    g.lineBetween(px, py, px + Math.cos(eng.aimAngle) * 18, py + Math.sin(eng.aimAngle) * 18);
+
+    // Dense Atmospheric Pine Trees (trunks + dark layered canopies)
+    for (const tr of eng.trees) {
+      const tx = this.sx(tr.x);
+      const ty = this.sy(tr.y);
+      if (tx < -60 || tx > VIEW_WIDTH + 60 || ty < -60 || ty > VIEW_HEIGHT + 60) continue;
+      g.fillStyle(0x241912, 1);
+      g.fillCircle(tx, ty, tr.r * 0.62);
+      g.fillStyle(tr.shade, 0.94);
+      g.fillCircle(tx, ty - 6, tr.canopyR);
+      g.lineStyle(1.5, 0x1d3328, 0.45);
+      g.strokeCircle(tx, ty - 6, tr.canopyR * 0.72);
+    }
+
+    // Subtle wooden directional signposts outside the Homestead (spaced cleanly off trails & oil cans)
+    const signCoords = [
+      { x: 618, y: 634 },
+      { x: 846, y: 472 },
+      { x: 985, y: 582 },
+    ];
+    signCoords.forEach((sc, idx) => {
+      const t = this.signTexts[idx]!;
+      const sx = this.sx(sc.x);
+      const sy = this.sy(sc.y);
+      const inView = sx > -60 && sx < VIEW_WIDTH + 60 && sy > -40 && sy < VIEW_HEIGHT + 40;
+      t.setVisible(inView);
+      if (inView) t.setPosition(sx, sy);
+    });
+  }
+
+  /** TRUE 2D RAYCAST WALL-OCCLUDED DARKNESS LIGHTMAP! */
+  private renderRaycastLightmap(eng: HollowSurvivalEngine, a11y: AccessibilitySettings): void {
+    this.lightImage.setVisible(true);
+    const ctx = this.lightCanvasTex.getContext();
+    ctx.clearRect(0, 0, LIGHT_W, LIGHT_H);
+
+    // Ambient darkness: atmospheric overcast twilight by day, pitch dread by night / broadcast!
+    let darkness = eng.phase === 'day' ? 0.24 : eng.phase === 'broadcast' ? 0.93 : 0.91;
+    if (a11y.highContrast) darkness *= 0.78;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = `rgba(3, 6, 6, ${darkness.toFixed(2)})`;
+    ctx.fillRect(0, 0, LIGHT_W, LIGHT_H);
+
+    // Punch light holes cleanly using destination-out!
+    ctx.globalCompositeOperation = 'destination-out';
+
+    const px = this.sx(eng.playerX) * LIGHT_SCALE_X;
+    const py = this.sy(eng.playerY) * LIGHT_SCALE_Y;
+
+    // 1. Subtle close personal awareness aura
+    const auraR = (eng.flashlightOn && eng.battery > 0 ? 78 : 54) * LIGHT_SCALE_X;
+    const auraGrad = ctx.createRadialGradient(px, py, 4, px, py, auraR);
+    auraGrad.addColorStop(0, 'rgba(0,0,0,0.88)');
+    auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = auraGrad;
+    ctx.beginPath();
+    ctx.arc(px, py, auraR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. TRUE WALL-OCCLUDED RAYCAST FLASHLIGHT BEAM!
+    if (eng.flashlightOn && eng.battery > 0) {
+      const range = eng.battery > 15 ? 360 : 210;
+      const poly = eng.computeFlashlightPolygon(eng.playerX, eng.playerY, eng.aimAngle, 0.56, range, 44);
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < poly.length; i++) {
+        const lx = this.sx(poly[i]!.x) * LIGHT_SCALE_X;
+        const ly = this.sy(poly[i]!.y) * LIGHT_SCALE_Y;
+        if (i === 0) ctx.moveTo(lx, ly);
+        else ctx.lineTo(lx, ly);
+      }
+      ctx.closePath();
+      ctx.clip();
+
+      const beamGrad = ctx.createRadialGradient(px, py, 8, px, py, range * LIGHT_SCALE_X);
+      beamGrad.addColorStop(0, 'rgba(0,0,0,0.98)');
+      beamGrad.addColorStop(0.65, 'rgba(0,0,0,0.84)');
+      beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(0, 0, LIGHT_W, LIGHT_H);
+      ctx.restore();
+    }
+
+    // 3. Warm Interior Cabin Stove Glow (clipped cleanly to cabin walls!)
+    if (eng.stoveFuel > 2) {
+      const stx = this.sx(eng.stovePos.x) * LIGHT_SCALE_X;
+      const sty = this.sy(eng.stovePos.y) * LIGHT_SCALE_Y;
+      const cab = eng.cabinRect;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(this.sx(cab.x) * LIGHT_SCALE_X, this.sy(cab.y) * LIGHT_SCALE_Y, cab.w * LIGHT_SCALE_X, cab.h * LIGHT_SCALE_Y);
+      ctx.clip();
+      const rad = (95 + (eng.stoveFuel / 100) * 90 + Math.sin(this.pulseT * 10) * 6) * LIGHT_SCALE_X;
+      const stoveGrad = ctx.createRadialGradient(stx, sty, 5, stx, sty, rad);
+      stoveGrad.addColorStop(0, 'rgba(0,0,0,0.92)');
+      stoveGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = stoveGrad;
+      ctx.beginPath();
+      ctx.arc(stx, sty, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 4. Burning Crimson Flares
+    for (const fl of eng.flares) {
+      const fx = this.sx(fl.x) * LIGHT_SCALE_X;
+      const fy = this.sy(fl.y) * LIGHT_SCALE_Y;
+      const fr = 195 * LIGHT_SCALE_X;
+      const fg = ctx.createRadialGradient(fx, fy, 6, fx, fy, fr);
+      fg.addColorStop(0, 'rgba(0,0,0,0.98)');
+      fg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
     this.lightCanvasTex.refresh();
+  }
+
+  private renderOverlayAndPrompts(eng: HollowSurvivalEngine): void {
+    const g = this.overlayGfx;
+    g.clear();
+
+    // Eerie Acoustic Ripples visible ABOVE darkness (muted-play accessible!)
+    for (const r of eng.ripples) {
+      const alpha = (r.life / r.maxLife) * 0.72;
+      g.lineStyle(2, r.color, alpha);
+      g.strokeCircle(this.sx(r.x), this.sy(r.y), r.radius);
+    }
+
+    // Subtle directional edge compass ticks toward remaining Signal Fuses (by day) OR Homestead Cabin (at night!)
+    const showCabinArrow = (eng.phase !== 'day' || eng.fusesCarried > 0) && !eng.isInsideCabin(eng.playerX, eng.playerY);
+    if (showCabinArrow) {
+      this.drawCompassPip(g, eng.playerX, eng.playerY, CABIN_X, CABIN_Y, 0xf0c97e);
+    } else {
+      for (const p of eng.pickups) {
+        if (!p.collected && p.kind === 'fuse') {
+          this.drawCompassPip(g, eng.playerX, eng.playerY, p.x, p.y, 0x7ef0a8);
+        }
+      }
+    }
+
+    // In-World Floating [E] Interaction Prompt!
+    if (eng.contextualPrompt && eng.contextualPos) {
+      this.promptText.setVisible(true);
+      this.promptText.setText(eng.contextualPrompt);
+      this.promptText.setPosition(
+        Math.max(100, Math.min(VIEW_WIDTH - 100, this.sx(eng.contextualPos.x))),
+        Math.max(85, Math.min(VIEW_HEIGHT - 85, this.sy(eng.contextualPos.y))),
+      );
+    } else {
+      this.promptText.setVisible(false);
+    }
+
+    // World Toasts
+    this.toastPool.forEach((t, idx) => {
+      const item = eng.toasts[idx];
+      if (!item) {
+        t.setVisible(false);
+        return;
+      }
+      t.setVisible(true);
+      t.setText(item.text);
+      t.setColor(item.color);
+      t.setPosition(this.sx(item.x), this.sy(item.y));
+      t.setAlpha(Math.min(1, item.life));
+    });
+  }
+
+  private drawCompassPip(g: Phaser.GameObjects.Graphics, px: number, py: number, tx: number, ty: number, color: number): void {
+    const dx = tx - px;
+    const dy = ty - py;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 220) return;
+    const ang = Math.atan2(dy, dx);
+    const ox = this.sx(px) + Math.cos(ang) * 74;
+    const oy = this.sy(py) + Math.sin(ang) * 74;
+    g.fillStyle(color, 0.78);
+    g.beginPath();
+    g.moveTo(ox + Math.cos(ang) * 9, oy + Math.sin(ang) * 9);
+    g.lineTo(ox + Math.cos(ang + 2.3) * 7, oy + Math.sin(ang + 2.3) * 7);
+    g.lineTo(ox + Math.cos(ang - 2.3) * 7, oy + Math.sin(ang - 2.3) * 7);
+    g.closePath();
+    g.fillPath();
   }
 }

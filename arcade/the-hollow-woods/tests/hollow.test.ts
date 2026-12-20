@@ -1,84 +1,99 @@
 import { describe, expect, it } from 'vitest';
-import { computeAttenuatedSound, HollowWoodsEngine } from '../src/game/mystery';
-import { ALL_THREAT_IDS, FIXED_DT } from '../src/game/constants';
+import { HollowSurvivalEngine, type HollowInput } from '../src/game/survivalEngine';
+import { createHollowSaveManager } from '../src/game/storage';
 
-const idle = {
+const idle = (): HollowInput => ({
   moveX: 0,
   moveY: 0,
   sprint: false,
-  crouch: false,
   aimAngle: 0,
   interactPressed: false,
-  toggleLanternPressed: false,
-  throwDecoyPressed: false,
-};
+  toggleFlashlightPressed: false,
+  trapOrFlarePressed: false,
+  throwFlarePressed: false,
+  dashPressed: false,
+});
 
-describe('The Hollow Woods — Procedural Mystery, Sound Propagation & 3-Threat AI', () => {
-  it('guarantees non-contradictory clues across 30 deterministic seeds for all 3 threats', () => {
-    const seen = new Set<string>();
-    for (let i = 0; i < 30; i++) {
-      const eng = new HollowWoodsEngine({ seed: `hw-seed-${i}` });
-      eng.validateMysteryConsistency();
-      expect(eng.clues.length).toBe(3);
-      expect(eng.clues.every((c) => c.threat === eng.threat)).toBe(true);
-      seen.add(eng.threat);
-    }
-    expect(seen.size).toBe(3);
+describe('The Hollow Woods v2 — Enterable Cabin & Siege Prototype', () => {
+  it('starts inside a real enterable cabin with solid walls and closeable doors', () => {
+    const eng = new HollowSurvivalEngine({ seed: 'cabin-test', threatOverride: 'watcher' });
+    expect(eng.isInsideCabin(eng.playerX, eng.playerY)).toBe(true);
+
+    // Move south to front door and close it
+    const door = eng.doors.find((d) => d.id === 'door-south')!;
+    expect(door.closed).toBe(false);
+    eng.playerX = door.x + door.w / 2;
+    eng.playerY = door.y - 26;
+    eng.step({ ...idle(), interactPressed: true });
+    expect(door.closed).toBe(true);
+
+    // Verify closed door blocks raycast line-of-sight!
+    expect(eng.hasLineOfSight(door.x + door.w / 2, door.y - 24, door.x + door.w / 2, door.y + 80)).toBe(false);
   });
 
-  it('attenuates acoustic loudness through abandoned structures (ALG-0015)', () => {
-    const eng = new HollowWoodsEngine({ seed: 'sound-test', forcedThreat: 'hollow-one' });
-    const s = eng.structures[0]!;
-    const clearSound = computeAttenuatedSound(s.x - 120, s.y - 160, s.x + 120, s.y - 160, 1.0, eng.structures, []);
-    const blockedSound = computeAttenuatedSound(s.x - 120, s.y, s.x + 120, s.y, 1.0, eng.structures, []);
-    expect(clearSound).toBeGreaterThan(blockedSound + 0.25);
+  it('auto-picks up wood/oil on walk-over and reinforces cabin windows up to 3 planks', () => {
+    const eng = new HollowSurvivalEngine({ seed: 'board-test', threatOverride: 'watcher' });
+    const woodLoot = eng.pickups.find((p) => p.kind === 'wood')!;
+    const startWood = eng.wood;
+    eng.playerX = woodLoot.x;
+    eng.playerY = woodLoot.y;
+    eng.step(idle());
+    expect(woodLoot.collected).toBe(true);
+    expect(eng.wood).toBe(startWood + 1);
+
+    const win = eng.windows[0]!;
+    expect(win.boards).toBe(1);
+    eng.playerX = win.x + 28;
+    eng.playerY = win.y + win.h / 2;
+    eng.step({ ...idle(), interactPressed: true });
+    expect(win.boards).toBe(2);
   });
 
-  it('Watcher recoils from direct lantern beam at night while Hollow One responds to Noise Decoy', () => {
-    // 1. Watcher light recoil
-    const watcherEng = new HollowWoodsEngine({ seed: 'w-test', forcedThreat: 'watcher' });
-    watcherEng.phase = 'night';
-    watcherEng.entityX = watcherEng.playerX + 120;
-    watcherEng.entityY = watcherEng.playerY;
-    watcherEng.lanternOn = true;
-    watcherEng.step(FIXED_DT, { ...idle, aimAngle: 0 });
-    expect(watcherEng.entityRecoilTimer).toBeGreaterThan(1.0);
-
-    // 2. Hollow One acoustic lure via Noise Decoy
-    const hollowEng = new HollowWoodsEngine({ seed: 'h-test', forcedThreat: 'hollow-one' });
-    hollowEng.phase = 'night';
-    hollowEng.step(FIXED_DT, { ...idle, aimAngle: 0, throwDecoyPressed: true });
-    expect(hollowEng.decoyTarget).not.toBeNull();
-    expect(hollowEng.ripples.length).toBeGreaterThanOrEqual(1);
-  });
-
-  it('produces accessible visual cues for muted play and resolves victory with correct deduction', () => {
-    for (const threat of ALL_THREAT_IDS) {
-      const eng = new HollowWoodsEngine({ seed: `deduce-${threat}`, forcedThreat: threat });
-      // Discover 2 clues and mark correct deduction
-      eng.clues[0]!.discovered = true;
-      eng.clues[1]!.discovered = true;
-      eng.setDeduction(threat);
-      eng.phase = 'night';
-      eng.phaseTimer = 0.01;
-      eng.step(FIXED_DT, idle);
-      expect(eng.victory).toBe(true);
-      expect(eng.getSummary(true).correctDeduction).toBe(true);
-      expect(eng.getSummary(true).mutedPlay).toBe(true);
-    }
-  });
-
-  it('keeps Mimic drawn to a stoked campfire instead of omnisciently tracking a relocated player (AUD-02)', () => {
-    const eng = new HollowWoodsEngine({ seed: 'mimic-lure-test', forcedThreat: 'mimic' });
+  it('clamps and stuns The Pale Stalker for 4.5s when lured into an armed Bear Trap', () => {
+    const eng = new HollowSurvivalEngine({ seed: 'trap-test', threatOverride: 'watcher' });
     eng.phase = 'night';
-    eng.fireState = 'stoked';
-    eng.fireFuel = 80;
-    eng.lanternOn = false;
-    // Relocate player far away from camp in the dark
-    eng.playerX = 240;
-    eng.playerY = 240;
-    eng.step(FIXED_DT, { ...idle, crouch: true });
-    expect(eng.entityLastKnownX).toBe(720);
-    expect(eng.entityLastKnownY).toBe(720);
+    eng.playerX = 500;
+    eng.playerY = 500;
+    expect(eng.placeBearTrap()).toBe(true);
+    const trap = eng.bearTraps[0]!;
+    eng.stalker.x = trap.x;
+    eng.stalker.y = trap.y;
+    const evs = eng.step(idle());
+    expect(trap.armed).toBe(false);
+    expect(eng.stalker.stunTimer).toBeGreaterThan(4);
+    expect(evs.some((e) => e.type === 'trap')).toBe(true);
+  });
+
+  it('sears the Stalker back when held directly in the flashlight beam with clear LOS', () => {
+    const eng = new HollowSurvivalEngine({ seed: 'sear-test', threatOverride: 'watcher' });
+    eng.phase = 'night';
+    eng.playerX = 400;
+    eng.playerY = 400;
+    eng.stalker.x = 560;
+    eng.stalker.y = 400;
+    for (let i = 0; i < 80; i++) {
+      eng.step({ ...idle(), aimAngle: 0 });
+    }
+    expect(eng.stalker.recoilTimer).toBeGreaterThan(0);
+    expect(eng.stalker.x).toBeGreaterThan(560);
+  });
+
+  it('triggers the 35-second Radio Broadcast Finale and reaches Victory once all 3 Fuses are installed', () => {
+    const eng = new HollowSurvivalEngine({ seed: 'finale-test', threatOverride: 'watcher' });
+    eng.fusesCarried = 3;
+    eng.playerX = eng.radioPos.x;
+    eng.playerY = eng.radioPos.y + 24;
+    const startEvs = eng.step({ ...idle(), interactPressed: true });
+    expect(eng.phase).toBe('broadcast');
+    expect(startEvs.some((e) => e.type === 'broadcast-start')).toBe(true);
+
+    // Keep player safe until broadcast finishes
+    eng.phaseTimer = 0.01;
+    const endEvs = eng.step(idle());
+    expect(eng.victory).toBe(true);
+    expect(endEvs.some((e) => e.type === 'victory')).toBe(true);
+
+    const mgr = createHollowSaveManager(null);
+    expect(mgr.load().data.schemaVersion).toBe(1);
   });
 });

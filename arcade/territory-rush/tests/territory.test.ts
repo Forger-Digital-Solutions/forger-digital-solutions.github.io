@@ -1,160 +1,139 @@
 import { describe, expect, it } from 'vitest';
 import {
-  computePolygonMetrics,
-  detectTrailClosure,
-  pointInPolygon,
-  pointToSegmentDistanceSq,
-  polygonArea,
-  segmentsIntersect,
-} from '../src/game/geometry';
-import { TerritoryRushEngine } from '../src/game/engine';
-import { FIXED_DT } from '../src/game/constants';
+  CELL_CLAIMED,
+  CELL_TRAIL,
+  CELL_UNCLAIMED,
+  TerritoryGridEngine,
+  type CardinalDir,
+} from '../src/game/gridEngine';
+import { BORDER_THICKNESS, FIXED_DT, GRID_COLS, GRID_ROWS } from '../src/game/constants';
 
-describe('Territory Rush — Deterministic Geometry', () => {
-  it('detects exact segment intersections and rejects parallel segments', () => {
-    const hit = segmentsIntersect({ x: 0, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }, { x: 100, y: 0 });
-    expect(hit).not.toBeNull();
-    expect(hit!.x).toBeCloseTo(50, 4);
-    expect(hit!.y).toBeCloseTo(50, 4);
+function drive(eng: TerritoryGridEngine, dir: CardinalDir | null, steps: number, boost = false) {
+  for (let i = 0; i < steps; i++) {
+    eng.step(FIXED_DT, { dir, tapDir: i === 0 ? dir : null, boost });
+  }
+}
 
-    expect(segmentsIntersect({ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 10 }, { x: 100, y: 10 })).toBeNull();
+describe('Territory Rush v2 Prototype — Flood-Fill Territory Conquest', () => {
+  it('starts on a fortified safe cyan border with 0% interior claimed and stops cleanly when neutral', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-init' });
+    expect(eng.claimedPercent).toBe(0);
+    expect(eng.carving).toBe(false);
+    expect(eng.cellAt(eng.gx, eng.gy)).toBe(CELL_CLAIMED);
+    expect(eng.cellAt(BORDER_THICKNESS + 5, BORDER_THICKNESS + 5)).toBe(CELL_UNCLAIMED);
+
+    const startX = eng.px;
+    const startY = eng.py;
+    drive(eng, null, 30);
+    expect(eng.px).toBe(startX);
+    expect(eng.py).toBe(startY);
   });
 
-  it('computes exact Shoelace area, bounding efficiency, and point-in-polygon', () => {
-    const square = [
-      { x: 0, y: 0 },
-      { x: 100, y: 0 },
-      { x: 100, y: 100 },
-      { x: 0, y: 100 },
-    ];
-    expect(polygonArea(square)).toBeCloseTo(10000, 3);
-    const m = computePolygonMetrics(square);
-    expect(m.efficiency).toBeCloseTo(1, 3);
-    expect(m.aspectRatio).toBeCloseTo(1, 3);
-    expect(pointInPolygon({ x: 50, y: 50 }, square)).toBe(true);
-    expect(pointInPolygon({ x: 150, y: 50 }, square)).toBe(false);
+  it('prevents accidental 180-degree reverse suicide while carving an active trail', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-noreverse' });
+    eng.enemies = []; // isolate player movement
+    drive(eng, 'up', 20);
+    expect(eng.carving).toBe(true);
+    expect(eng.moveDir).toBe('up');
+    // Tap opposite ('down') — must be ignored so player never self-kills!
+    drive(eng, 'down', 6);
+    expect(eng.moveDir).toBe('up');
+    expect(eng.alive).toBe(true);
+    expect(eng.shields).toBe(3);
   });
 
-  it('detects valid Square Capture loops while rejecting microscopic phantom loops', () => {
-    const goodSquareTrail = [
-      { x: 200, y: 200 },
-      { x: 250, y: 200 },
-      { x: 300, y: 200 },
-      { x: 300, y: 250 },
-      { x: 300, y: 300 },
-      { x: 250, y: 300 },
-      { x: 200, y: 300 },
-      { x: 200, y: 250 },
-    ];
-    const closure = detectTrailClosure(goodSquareTrail, { x: 200, y: 192 });
-    expect(closure).not.toBeNull();
-    expect(closure!.isSquareCapture).toBe(true);
-    expect(closure!.metrics.area).toBeGreaterThan(9000);
+  it('executes exact flood-fill conquest upon returning to safe territory and awards score & claimed %', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-capture' });
+    eng.enemies = [];
+    // Carve an 8x8 rectangle out of the bottom border and snap back to bottom safe edge
+    drive(eng, 'up', 35);
+    expect(eng.carving).toBe(true);
+    expect(eng.trailCells.length).toBeGreaterThan(4);
+    drive(eng, 'right', 35);
+    drive(eng, 'down', 55);
 
-    // Tiny accidental micro-loop must be rejected
-    const tiny = [
-      { x: 100, y: 100 },
-      { x: 105, y: 100 },
-      { x: 105, y: 105 },
-      { x: 100, y: 105 },
-      { x: 100, y: 102 },
-    ];
-    expect(detectTrailClosure(tiny, { x: 102, y: 98 })).toBeNull();
-  });
-
-  it('prevents high-speed collision tunneling via swept segment distance', () => {
-    const dSq = pointToSegmentDistanceSq({ x: 50, y: 50 }, { x: 0, y: 50 }, { x: 100, y: 50 });
-    expect(dSq).toBeCloseTo(0, 6);
-  });
-});
-
-describe('Territory Rush — Fixed-Timestep Simulation & Combos', () => {
-  it('produces bit-identical replay scores and trajectories for equal seeds and inputs', () => {
-    const runReplay = () => {
-      const eng = new TerritoryRushEngine({ mode: 'daily', seed: 'fds:territory-rush:daily:v1.0:2026-12-20' });
-      for (let i = 0; i < 360; i++) {
-        const phase = Math.floor(i / 30) % 4;
-        const moveX = phase === 0 ? 1 : phase === 2 ? -1 : 0;
-        const moveY = phase === 1 ? -1 : phase === 3 ? 1 : 0;
-        eng.step(FIXED_DT, { moveX, moveY });
-      }
-      return {
-        score: eng.score,
-        x: eng.playerX,
-        y: eng.playerY,
-        captures: eng.captures,
-        alive: eng.alive,
-      };
-    };
-    expect(runReplay()).toEqual(runReplay());
-  });
-
-  it('awards Square Capture, Blast Capture (destroying enclosed hazards + shield), and Chain Capture multipliers', () => {
-    const eng = new TerritoryRushEngine({ mode: 'endless', seed: 'combo-test' });
-    eng.hazards = [
-      { id: 901, kind: 'static', x: 480, y: 310, radius: 18, rot: 0, rotSpeed: 0 },
-    ];
-    eng.shieldTimer = 0;
-    // Construct a clean square around (480, 310)
-    eng.trail = [
-      { x: 420, y: 250 },
-      { x: 480, y: 250 },
-      { x: 540, y: 250 },
-      { x: 540, y: 310 },
-      { x: 540, y: 370 },
-      { x: 480, y: 370 },
-      { x: 420, y: 370 },
-      { x: 420, y: 310 },
-    ];
-    eng.playerX = 420;
-    eng.playerY = 262;
-    eng.step(FIXED_DT, { moveX: 0, moveY: -1 });
-    // Advance upward across y=250 to close the square
-    for (let i = 0; i < 6 && eng.captures === 0; i++) {
-      eng.step(FIXED_DT, { moveX: 0, moveY: -1 });
-    }
+    expect(eng.carving).toBe(false);
     expect(eng.captures).toBe(1);
-    expect(eng.squareCaptures).toBe(1);
-    expect(eng.blastCaptures).toBe(1);
+    expect(eng.claimedPercent).toBeGreaterThan(2);
+    expect(eng.score).toBeGreaterThan(0);
+    // Verify interior pocket is permanently CLAIMED (not just a transient visual flash!)
+    expect(eng.cellAt(Math.floor(GRID_COLS / 2) + 3, GRID_ROWS - BORDER_THICKNESS - 3)).toBe(CELL_CLAIMED);
+  });
+
+  it('traps and shatters enemies + Golden Freeze Cores enclosed inside a conquered pocket', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-trap' });
+    // Place one spark and one freeze core right inside the bottom-right slice we are about to carve
+    const cx = Math.floor(GRID_COLS / 2) + 4;
+    const cy = GRID_ROWS - BORDER_THICKNESS - 4;
+    eng.enemies = [
+      {
+        id: 99, kind: 'spark', x: cx + 0.5, y: cy + 0.5, vx: 0, vy: 0,
+        radiusCells: 0.7, phase: 0, chargeTimer: 0, lungeTimer: 0, lockTarget: null, perimeterDir: 1,
+      },
+      {
+        id: 100, kind: 'spark', x: 10, y: 10, vx: 0, vy: 0,
+        radiusCells: 0.7, phase: 0, chargeTimer: 0, lungeTimer: 0, lockTarget: null, perimeterDir: 1,
+      },
+    ];
+    eng.freezeCores = [{ id: 101, gx: cx + 1, gy: cy, pulse: 0, collected: false }];
+
+    drive(eng, 'up', 38);
+    drive(eng, 'right', 42);
+    drive(eng, 'down', 60);
+
     expect(eng.hazardsDestroyed).toBe(1);
-    expect(eng.hazards.length).toBe(0);
-    expect(eng.shieldTimer).toBeGreaterThan(1.5);
-    expect(eng.chainCount).toBe(1);
-    expect(eng.score).toBeGreaterThan(1000);
+    expect(eng.enemies.length).toBe(1); // Only the far enemy at (10,10) survives!
+    expect(eng.freezeTimer).toBeGreaterThan(3);
   });
 
-  it('kills player fairly when Patrol Drone severs an exposed trail', () => {
-    const eng = new TerritoryRushEngine({ mode: 'endless', seed: 'trail-cut-test' });
-    eng.shieldTimer = 0;
-    eng.trail = [
-      { x: 300, y: 350 },
-      { x: 340, y: 350 },
-      { x: 380, y: 350 },
-      { x: 420, y: 350 },
-      { x: 460, y: 350 },
-      { x: 500, y: 350 },
-    ];
-    eng.playerX = 500;
-    eng.playerY = 350;
-    eng.hazards = [
-      { id: 99, kind: 'drone', x: 340, y: 350, vx: 0, vy: 0, radius: 16, patrolMinX: 300, patrolMaxX: 400, hunter: false, pulse: 0 },
-    ];
-    eng.step(FIXED_DT, { moveX: 1, moveY: 0 });
-    expect(eng.alive).toBe(false);
-    expect(eng.deathReason).toContain('Trail Severed');
+  it('deducts 1 shield and snaps player safely back to departure anchor when an enemy severs the trail', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-shield' });
+    eng.invulnTimer = 0;
+    eng.enemies = [];
+    drive(eng, 'up', 26);
+    expect(eng.carving).toBe(true);
+    const trailIdx = eng.trailCells[Math.floor(eng.trailCells.length / 2)]!;
+    const tx = trailIdx % GRID_COLS;
+    const ty = Math.floor(trailIdx / GRID_COLS);
+    expect(eng.cellAt(tx, ty)).toBe(CELL_TRAIL);
+
+    // Drop a spark directly on the exposed trail cell
+    eng.enemies.push({
+      id: 77, kind: 'spark', x: tx + 0.5, y: ty + 0.5, vx: 0, vy: 0,
+      radiusCells: 0.7, phase: 0, chargeTimer: 0, lungeTimer: 0, lockTarget: null, perimeterDir: 1,
+    });
+    eng.step(FIXED_DT, { dir: 'up', tapDir: null, boost: false });
+
+    expect(eng.alive).toBe(true);
+    expect(eng.shields).toBe(2);
+    expect(eng.carving).toBe(false);
+    expect(eng.gx).toBe(eng.anchorGx);
+    expect(eng.gy).toBe(eng.anchorGy);
+    expect(eng.cellAt(tx, ty)).toBe(CELL_UNCLAIMED);
   });
 
-  it('prevents high-speed tunneling across active Laser Gates via swept segment check (AUD-05)', () => {
-    const eng = new TerritoryRushEngine({ mode: 'endless', seed: 'swept-laser-test' });
-    eng.shieldTimer = 0;
-    eng.playerX = 480;
-    eng.playerY = 340;
-    eng.playerVy = -2600; // extreme burst velocity across beam in 1 tick
-    eng.hazards = [
-      { id: 77, kind: 'laser', x1: 300, x2: 660, y: 318, phase: 'active', phaseTimer: 1.0, radius: 14 },
-    ];
-    eng.step(FIXED_DT, { moveX: 0, moveY: -1 });
-    expect(eng.alive).toBe(false);
-    expect(eng.deathReason).toBe('Laser Gate');
+  it('advances cleanly from Sector 1 to Sector 2 (with Border Sentinel & Trail Seeker) on clearing 75%', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-sector' });
+    eng.enemies = [];
+    // Claim > 75% by filling left three-quarters of interior then closing a small cut
+    for (let y = BORDER_THICKNESS; y < GRID_ROWS - BORDER_THICKNESS; y++) {
+      for (let x = BORDER_THICKNESS; x < GRID_COLS - BORDER_THICKNESS - 12; x++) {
+        eng.grid[eng.idx(x, y)] = CELL_CLAIMED;
+      }
+    }
+    eng.gx = GRID_COLS - BORDER_THICKNESS - 13;
+    eng.gy = GRID_ROWS - BORDER_THICKNESS;
+    eng.px = eng.gx;
+    eng.py = eng.gy;
+    drive(eng, 'right', 14);
+    drive(eng, 'up', 22);
+    drive(eng, 'left', 22);
+
+    expect(eng.sectorClearTimer).toBeGreaterThan(0);
+    // Advance past 1.45s celebration fanfare
+    drive(eng, null, 100);
+    expect(eng.sectorLevel).toBe(2);
+    expect(eng.enemies.some((e) => e.kind === 'sentinel')).toBe(true);
+    expect(eng.enemies.some((e) => e.kind === 'seeker')).toBe(true);
   });
 });
