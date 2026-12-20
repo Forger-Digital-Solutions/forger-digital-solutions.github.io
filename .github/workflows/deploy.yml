@@ -46,6 +46,13 @@ jobs:
           npm audit --audit-level=high
           npm audit --omit=dev --audit-level=high
 
+      - name: Arcade dependency audit
+        run: |
+          npm --prefix arcade ci --ignore-scripts
+          npm --prefix arcade audit --audit-level=high
+          npm --prefix arcade/buck-run ci --ignore-scripts
+          npm --prefix arcade/buck-run audit --audit-level=high
+
       - name: Install Worker dependencies
         run: pnpm --dir worker install --frozen-lockfile
 
@@ -75,6 +82,17 @@ jobs:
         run: npm ci
       - name: Install Worker dependencies
         run: pnpm --dir worker install --frozen-lockfile
+      - name: Install Arcade dependencies
+        run: |
+          npm --prefix arcade ci --ignore-scripts
+          npm --prefix arcade/buck-run ci --ignore-scripts
+      - name: Arcade TypeScript, unit tests & production bundle build
+        run: |
+          npm --prefix arcade run check:sdk
+          npm --prefix arcade run test:all
+          npm --prefix arcade/buck-run test
+          npm --prefix arcade run build:all
+          npm --prefix arcade/buck-run run build
       - name: Kayla production gates
         run: npm test && npm run kayla:deploy:check && npm run worker:build
 
@@ -82,8 +100,29 @@ jobs:
         run: npm run validate
         env:
           PUBLIC_KAYLA_API_URL: ${{ vars.PUBLIC_KAYLA_API_URL }}
-      - name: Scan generated assets for secrets
-        run: npm run kayla:secret-scan
+      - name: Scan source and generated assets for secrets
+        run: |
+          npm run kayla:secret-scan
+          npm run codeforge:secret-scan
+      - name: Verify Arcade production artifacts in dist/
+        run: |
+          for f in \
+            dist/arcade/index.html \
+            dist/arcade/buck-run/index.html \
+            dist/arcade/buck-run/press/index.html \
+            dist/arcade/territory-rush/index.html \
+            dist/arcade/territory-rush/keyart.webp \
+            dist/arcade/territory-rush/logo.svg \
+            dist/arcade/ragdoll-rampage/index.html \
+            dist/arcade/ragdoll-rampage/keyart.webp \
+            dist/arcade/ragdoll-rampage/logo.svg \
+            dist/arcade/the-hollow-woods/index.html \
+            dist/arcade/the-hollow-woods/keyart.webp \
+            dist/arcade/the-hollow-woods/logo.svg \
+            dist/images/arcade/buck-run-hero.webp \
+            dist/images/arcade/buck-run-logo.svg; do
+            test -s "$f" || { echo "Missing or empty Arcade artifact: $f"; exit 1; }
+          done
 
       - name: Upload built site for browser certification
         uses: actions/upload-artifact@v4
@@ -126,6 +165,15 @@ jobs:
 
       - name: Run browser certification suite
         run: npm run test:e2e
+
+      - name: Download built site for static Arcade smoke QA
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Run static dist/ Arcade multi-title smoke QA
+        run: node scripts/arcade-site-qa.mjs
 
       - name: Upload Playwright failure evidence
         if: failure()

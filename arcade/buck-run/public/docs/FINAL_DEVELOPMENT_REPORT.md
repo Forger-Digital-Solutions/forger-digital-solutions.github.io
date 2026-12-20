@@ -3,7 +3,7 @@
 Date: 2026-12-20
 Project version: 1.0.0 release candidate
 Release branch: `devin/buck-run-final-release`
-Working copy used for this pass: `C:\Users\Daddy_FDS\Desktop\buck-run-final-release`
+Working copy used for this pass: `<isolated-release-worktree>`
 
 This is the development-history and engineering completion report. The concise release decision, deployment procedure, rollback procedure and final A–H handoff evidence are in `docs/FINAL_RELEASE_REPORT.md`; exact command results are in `docs/TESTING.md`.
 

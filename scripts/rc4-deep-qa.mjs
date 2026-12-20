@@ -10,16 +10,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+import { preview } from 'vite';
 
 const siteRoot = fileURLToPath(new URL('../', import.meta.url));
 const arcadeRoot = path.join(siteRoot, 'arcade');
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= 'C:\\Users\\Daddy_FDS\\Desktop\\buck-run-final-release\\arcade\\buck-run\\.pw-browsers';
-
-const require = createRequire(import.meta.url);
-const { chromium } = require(path.join(arcadeRoot, 'node_modules', '@playwright', 'test'));
-const { preview } = await import(pathToFileURL(path.join(arcadeRoot, 'node_modules', 'vite', 'dist', 'node', 'index.js')).href);
 
 const phaseTag = process.argv[2] ?? 'baseline';
 const evidenceDir = path.join(arcadeRoot, 'docs', 'RC4_Final_QA', 'screenshots', phaseTag);

@@ -5,7 +5,9 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
@@ -13,7 +15,10 @@ import { preview } from 'vite';
 const scriptsDir = fileURLToPath(new URL('.', import.meta.url));
 const arcadeRoot = path.resolve(scriptsDir, '..');
 
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= 'C:\\Users\\Daddy_FDS\\Desktop\\buck-run-final-release\\arcade\\buck-run\\.pw-browsers';
+const localPwCache = path.join(os.homedir(), 'Desktop', 'buck-run-final-release', 'arcade', 'buck-run', '.pw-browsers');
+if (!process.env.CI && !process.env.PLAYWRIGHT_BROWSERS_PATH && fs.existsSync(localPwCache)) {
+  process.env.PLAYWRIGHT_BROWSERS_PATH = localPwCache;
+}
 const { chromium, firefox } = await import('@playwright/test');
 
 const slug = process.argv[2];

@@ -92,6 +92,7 @@ describe('Operation Digital Forge — Governance & Truthfulness Guards', () => {
       ...walkTextFiles(join(repoRoot, 'content')),
       ...walkTextFiles(join(repoRoot, 'src/pages')),
       ...walkTextFiles(join(repoRoot, 'src/components')),
+      ...walkTextFiles(join(repoRoot, 'public/arcade')),
     ];
     for (const file of files) {
       const content = readFileSync(file, 'utf8');

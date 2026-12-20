@@ -9,7 +9,7 @@
 ## 1. Repository & Build Topology
 
 ```text
-E:\FDS-Arcade-Production\
+<repo-root>/
 ├── arcade/
 │   ├── package.json                 # npm workspace (shared-sdk + 3 new games)
 │   ├── buck-run/                    # Preserved independent existing package
