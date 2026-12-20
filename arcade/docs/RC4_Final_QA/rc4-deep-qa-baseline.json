@@ -1,0 +1,117 @@
+{
+  "phase": "baseline",
+  "verifiedAt": "2026-12-20T21:38:50.685Z",
+  "gpuProbe": {
+    "webglAvailable": true,
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E9B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "hardware": true
+  },
+  "hardwareBenchmarks": {
+    "buck-run": {
+      "renderer": "auto",
+      "framesMeasured": 193,
+      "meanFps": 60,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "p99FrameMs": 16.8,
+      "inputLatencyMs": 11.8,
+      "maxRestartMs": null,
+      "heapDeltaMB": -0.11,
+      "issues": [
+        "pageerror: s?.closest is not a function"
+      ]
+    },
+    "territory-rush": {
+      "renderer": "webgl",
+      "framesMeasured": 193,
+      "meanFps": 60,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "p99FrameMs": 16.8,
+      "inputLatencyMs": 14.4,
+      "maxRestartMs": 46,
+      "heapDeltaMB": 7.09,
+      "issues": []
+    },
+    "ragdoll-rampage": {
+      "renderer": "webgl",
+      "framesMeasured": 193,
+      "meanFps": 60,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "p99FrameMs": 16.8,
+      "inputLatencyMs": 15.7,
+      "maxRestartMs": 52,
+      "heapDeltaMB": 6.19,
+      "issues": []
+    },
+    "the-hollow-woods": {
+      "renderer": "webgl",
+      "framesMeasured": 193,
+      "meanFps": 60,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "p99FrameMs": 16.8,
+      "inputLatencyMs": 14.7,
+      "maxRestartMs": 47,
+      "heapDeltaMB": 7.43,
+      "issues": []
+    }
+  },
+  "canvasParityBenchmarks": {
+    "the-hollow-woods": {
+      "renderer": "canvas",
+      "framesMeasured": 193,
+      "meanFps": 60,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "p99FrameMs": 16.8,
+      "inputLatencyMs": 8.1,
+      "maxRestartMs": 83,
+      "heapDeltaMB": 6.21,
+      "issues": []
+    }
+  },
+  "uxAndAudioChecks": {
+    "territory-rush": {
+      "settingsMuteSyncedToHud": false,
+      "observedHudMuteLabel": "SFX: ON",
+      "expected": "SFX: OFF"
+    },
+    "ragdoll-rampage": {
+      "settingsMuteSyncedToHud": false,
+      "observedHudMuteLabel": "SFX: ON",
+      "expected": "SFX: OFF"
+    },
+    "the-hollow-woods": {
+      "settingsMuteSyncedToHud": false,
+      "observedHudMuteLabel": "Sound: On",
+      "expected": "Sound: Off"
+    }
+  },
+  "hubCheck": {
+    "recordChips": [
+      {
+        "slug": "buck-run",
+        "text": "Best: 6,840 pts"
+      },
+      {
+        "slug": "the-hollow-woods",
+        "text": "Best: 3,400 pts (Dawn)"
+      },
+      {
+        "slug": "territory-rush",
+        "text": "Best: 14,250 pts"
+      },
+      {
+        "slug": "ragdoll-rampage",
+        "text": "Best: 8,900 pts (W5)"
+      }
+    ],
+    "allFourSynced": true
+  },
+  "errors": [
+    "gpu/buck-run: pageerror: s?.closest is not a function"
+  ]
+}

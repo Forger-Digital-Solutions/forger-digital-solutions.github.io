@@ -172,8 +172,10 @@ export class RagdollCombatEngine {
     this.buildCatwalksAndProps();
     this.buggy = this.spawnBuggy(this.arena.vehicleSpawn.x, this.arena.vehicleSpawn.y);
 
-    const spawnX = options.style === 'road-warrior' ? this.arena.vehicleSpawn.x - 10 : 185;
-    this.player = this.spawnFighter(spawnX, 465, options.style, true);
+    const spawnPos = options.style === 'road-warrior'
+      ? { x: this.arena.vehicleSpawn.x, y: this.arena.vehicleSpawn.y - 32 }
+      : this.arena.playerSpawn;
+    this.player = this.spawnFighter(spawnPos.x, spawnPos.y, options.style, true);
     if (options.style === 'road-warrior') {
       this.mountVehicle(this.player);
     }
@@ -357,8 +359,8 @@ export class RagdollCombatEngine {
     const count = Math.min(4, 1 + Math.ceil(waveNum * 0.75));
     const styles: FightingStyleId[] = ['brawler', 'marksman', 'road-warrior'];
     for (let i = 0; i < count; i++) {
-      const ex = Math.min(ARENA_WIDTH - 90, 680 + i * 105 + this.rng.range(-25, 25));
-      const ey = 260 + (i % 2) * 140;
+      const ex = Math.min(ARENA_WIDTH - 90, 680 + i * 105 + this.rng.range(-20, 20));
+      const ey = 210 + (i % 2) * 18;
       const st = styles[(waveNum + i) % styles.length]!;
       this.enemies.push(this.spawnFighter(ex, ey, st, false));
     }
@@ -413,8 +415,11 @@ export class RagdollCombatEngine {
     this.elapsedSec += dt;
     if (this.waveBannerTimer > 0) this.waveBannerTimer = Math.max(0, this.waveBannerTimer - dt);
 
-    // Hitstop freeze frames sell heavy ragdoll impacts cleanly!
+    // Hitstop freeze frames sell heavy ragdoll impacts cleanly without swallowing urgent player eject!
     if (this.hitstopTimer > 0) {
+      if (input.contextualPressed && this.player.alive && this.player.inVehicle) {
+        this.dismountVehicle(this.player);
+      }
       this.hitstopTimer = Math.max(0, this.hitstopTimer - dt);
       this.updateDebris(dt * 0.25);
       return;

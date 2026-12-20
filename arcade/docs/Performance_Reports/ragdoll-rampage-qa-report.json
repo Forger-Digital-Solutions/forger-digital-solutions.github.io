@@ -1,17 +1,17 @@
 {
   "slug": "ragdoll-rampage",
-  "url": "http://127.0.0.1:55386/arcade/ragdoll-rampage/",
-  "verifiedAt": "2026-12-20T20:51:46.035Z",
+  "url": "http://127.0.0.1:57958/arcade/ragdoll-rampage/",
+  "verifiedAt": "2026-12-20T21:44:49.215Z",
   "chromiumDesktop": {
     "pass": true,
-    "loadMs": 1358,
+    "loadMs": 1137,
     "renderer": "canvas",
-    "framesMeasured": 193,
+    "framesMeasured": 192,
     "meanFps": 60,
     "p50FrameMs": 16.7,
     "p95FrameMs": 16.8,
     "restartsVerified": 10,
-    "maxRestartMs": 66,
+    "maxRestartMs": 46,
     "issues": []
   },
   "chromiumMobile": {

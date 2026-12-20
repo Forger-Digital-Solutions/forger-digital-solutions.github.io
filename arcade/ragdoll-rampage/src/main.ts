@@ -293,9 +293,10 @@ uiRoot.addEventListener('click', (ev) => {
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');
+    sound.startFoundryAmbience();
     renderOverlay();
   } else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
-  else if (act === 'settings') { activeModal = 'settings'; renderOverlay(); }
+  else if (act === 'settings') { settingsMessage = ''; activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
     sound.stopFoundryAmbience();
     lifecycle.transition('menu');
@@ -326,6 +327,7 @@ uiRoot.addEventListener('change', (ev) => {
         a11y.update(saveData.settings);
         audioBus.setMuted(saveData.settings.muted);
         audioBus.setVolume(saveData.settings.volume);
+        syncMuteButton();
         syncHubSummary();
         settingsMessage = 'Backup restored successfully.';
       } else {
@@ -344,14 +346,29 @@ uiRoot.addEventListener('change', (ev) => {
   });
   audioBus.setMuted(next.muted);
   audioBus.setVolume(next.volume);
+  syncMuteButton();
   saveData.settings = next;
   saveManager.save(saveData);
   renderOverlay();
 });
 
+function syncMuteButton(): void {
+  const btn = document.getElementById('btn-mute');
+  if (btn) btn.textContent = a11y.get().muted ? 'SFX: OFF' : 'SFX: ON';
+}
+syncMuteButton();
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && (activeModal === 'settings' || activeModal === 'achievements')) {
+    activeModal = 'menu';
+    renderOverlay();
+  }
+});
+
 contextPill.addEventListener('click', () => input.triggerContextual());
 document.getElementById('btn-pause')?.addEventListener('click', () => {
   if (lifecycle.getState() === 'playing') {
+    sound.stopFoundryAmbience();
     lifecycle.transition('paused');
     appEl.setAttribute('data-state', 'paused');
     activeModal = 'paused';
@@ -360,15 +377,16 @@ document.getElementById('btn-pause')?.addEventListener('click', () => {
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');
+    sound.startFoundryAmbience();
     renderOverlay();
   }
 });
-document.getElementById('btn-mute')?.addEventListener('click', (e) => {
+document.getElementById('btn-mute')?.addEventListener('click', () => {
   const next = a11y.update({ muted: !a11y.get().muted });
   audioBus.setMuted(next.muted);
+  syncMuteButton();
   saveData.settings = next;
   saveManager.save(saveData);
-  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'SFX: OFF' : 'SFX: ON';
 });
 document.getElementById('btn-fullscreen')?.addEventListener('click', () => void integration.toggleFullscreen(appEl));
 const backEl = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;

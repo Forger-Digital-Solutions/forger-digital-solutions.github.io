@@ -133,6 +133,7 @@ function buildScrapyardBackdrop(scene: Phaser.Scene): void {
 export class RagdollRampageScene extends Phaser.Scene {
   private readonly cb: RagdollSceneCallbacks;
   private bgImage!: Phaser.GameObjects.Image;
+  private bgWashGfx!: Phaser.GameObjects.Graphics;
   private worldGfx!: Phaser.GameObjects.Graphics;
   private fxGfx!: Phaser.GameObjects.Graphics;
   private callouts: Callout[] = [];
@@ -154,6 +155,7 @@ export class RagdollRampageScene extends Phaser.Scene {
     buildScrapyardBackdrop(this);
     this.cameras.main.setBackgroundColor(0x140f0d);
     this.bgImage = this.add.image(0, 0, 'rr_scrap_bg').setOrigin(0, 0).setDepth(0);
+    this.bgWashGfx = this.add.graphics().setDepth(1);
     this.worldGfx = this.add.graphics().setDepth(10);
     this.fxGfx = this.add.graphics().setDepth(20);
   }
@@ -286,11 +288,18 @@ export class RagdollRampageScene extends Phaser.Scene {
   }
 
   private renderArena(eng: RagdollCombatEngine | null, a11y: AccessibilitySettings): void {
+    this.bgWashGfx.clear();
     this.worldGfx.clear();
     this.fxGfx.clear();
 
-    // Subtle arena atmospheric tint shift
-    this.bgImage.setTint(eng ? (eng.arena.id === 'pit-crucible' ? 0xf2c2a2 : eng.arena.id === 'foundry-bridge' ? 0xc8d4e0 : 0xffffff) : 0xffffff);
+    // Renderer-agnostic arena atmospheric wash (100% WebGL + Canvas2D parity, replacing WebGL-only setTint)
+    if (eng?.arena.id === 'foundry-bridge') {
+      this.bgWashGfx.fillStyle(0x13263d, 0.34);
+      this.bgWashGfx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT - 36);
+    } else if (eng?.arena.id === 'pit-crucible') {
+      this.bgWashGfx.fillStyle(0x4a160c, 0.28);
+      this.bgWashGfx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT - 36);
+    }
 
     if (!eng) return;
 
@@ -318,12 +327,14 @@ export class RagdollRampageScene extends Phaser.Scene {
       this.worldGfx.fillCircle(p.x, p.y, p.r);
     }
 
-    // 5. Iron Hog Armored Suspension Buggy (with flexing coil springs & roll cage)
-    this.drawBuggy(eng);
+    // 5. Iron Hog Armored Suspension Buggy (draw seated driver inside roll cage before chassis panel!)
+    this.drawBuggyBack(eng);
+    if (eng.player.inVehicle) this.drawFighter(eng.player, a11y.highContrast);
+    this.drawBuggyFront(eng);
 
     // 6. Expressive Articulated Scrapyard Fighters
     for (const e of eng.enemies) this.drawFighter(e, a11y.highContrast);
-    this.drawFighter(eng.player, a11y.highContrast);
+    if (!eng.player.inVehicle) this.drawFighter(eng.player, a11y.highContrast);
 
     // 7. Marksman parabolic arc & feathered arrows
     if (eng.player.alive && !eng.player.inVehicle && eng.player.style === 'marksman') {
@@ -485,7 +496,7 @@ export class RagdollRampageScene extends Phaser.Scene {
     this.worldGfx.strokePath();
   }
 
-  private drawBuggy(eng: RagdollCombatEngine): void {
+  private drawBuggyBack(eng: RagdollCombatEngine): void {
     const b = eng.buggy;
     const ch = b.chassis;
     const cos = Math.cos(ch.angle);
@@ -498,9 +509,23 @@ export class RagdollRampageScene extends Phaser.Scene {
     this.drawCoilSpring(mL.x, mL.y, b.wheelL.position.x, b.wheelL.position.y);
     this.drawCoilSpring(mR.x, mR.y, b.wheelR.position.x, b.wheelR.position.y);
 
-    // Welded tubular steel roll cage + cross bar
+    // Subtle seat backing inside roll cage
+    const seatA = pt(-12, -10);
+    const seatB = pt(-16, -28);
+    this.worldGfx.lineStyle(5, 0x261d18, 1);
+    this.worldGfx.lineBetween(seatA.x, seatA.y, seatB.x, seatB.y);
+  }
+
+  private drawBuggyFront(eng: RagdollCombatEngine): void {
+    const b = eng.buggy;
+    const ch = b.chassis;
+    const cos = Math.cos(ch.angle);
+    const sin = Math.sin(ch.angle);
+    const pt = (lx: number, ly: number) => new Phaser.Geom.Point(ch.position.x + lx * cos - ly * sin, ch.position.y + lx * sin + ly * cos);
+
+    // Welded tubular steel roll cage framed over seated driver
     this.worldGfx.lineStyle(5, 0x0e0a08, 1);
-    const cage = [pt(-38, -10), pt(-18, -36), pt(20, -36), pt(40, -10)];
+    const cage = [pt(-38, -10), pt(-18, -38), pt(20, -38), pt(40, -10)];
     this.worldGfx.beginPath();
     this.worldGfx.moveTo(cage[0]!.x, cage[0]!.y);
     for (let i = 1; i < cage.length; i++) this.worldGfx.lineTo(cage[i]!.x, cage[i]!.y);
@@ -516,10 +541,20 @@ export class RagdollRampageScene extends Phaser.Scene {
     const hoodA = pt(-48, -6), hoodB = pt(48, -6);
     this.worldGfx.lineStyle(4, 0xf5b82e, 0.95);
     this.worldGfx.lineBetween(hoodA.x, hoodA.y, hoodB.x, hoodB.y);
-    // Bright headlight glow
-    const lamp = pt(56, -4);
+
+    // Directional headlight beam + red rear taillight matching buggy.facing
+    const dir = b.facing >= 0 ? 1 : -1;
+    const lamp = pt(56 * dir, -4);
+    const beamFarA = pt(125 * dir, -24);
+    const beamFarB = pt(125 * dir, 14);
+    this.worldGfx.fillStyle(0xffe994, 0.14);
+    this.worldGfx.fillPoints([lamp, beamFarA, beamFarB], true);
     this.worldGfx.fillStyle(0xfff1a8, 1);
     this.worldGfx.fillCircle(lamp.x, lamp.y, 4.5);
+
+    const tail = pt(-56 * dir, -4);
+    this.worldGfx.fillStyle(0xff3b30, 0.95);
+    this.worldGfx.fillCircle(tail.x, tail.y, 3.6);
 
     // Heavy knobby desert tires with rotating steel spokes
     for (const w of [b.wheelL, b.wheelR]) {
@@ -537,50 +572,66 @@ export class RagdollRampageScene extends Phaser.Scene {
     }
   }
 
+  private drawRotatedPoly(cx: number, cy: number, ang: number, localPts: Array<[number, number]>, fill: number, stroke?: number, lineW = 2.5): void {
+    const cos = Math.cos(ang);
+    const sin = Math.sin(ang);
+    const pts = localPts.map(([lx, ly]) => new Phaser.Geom.Point(cx + lx * cos - ly * sin, cy + lx * sin + ly * cos));
+    this.worldGfx.fillStyle(fill, 1);
+    this.worldGfx.fillPoints(pts, true);
+    if (stroke !== undefined) {
+      this.worldGfx.lineStyle(lineW, stroke, 1);
+      this.worldGfx.strokePoints(pts, true);
+    }
+  }
+
   private drawFighter(f: ArticulatedFighter, hc: boolean): void {
     const ink = hc ? 0xffffff : 0x0b0706;
-    // Heavy boots, armored greaves, torso cuirass, articulated arms
-    this.drawBodyRect(this.worldGfx, f.legL, 12, 26, 0x2a2625, ink, 2.5);
-    this.drawBodyRect(this.worldGfx, f.legR, 12, 26, 0x36302d, ink, 2.5);
+    // Omit legs when seated inside the Iron Hog cockpit so boots don't clip through the chassis
+    if (!f.inVehicle) {
+      this.drawBodyRect(this.worldGfx, f.legL, 12, 26, 0x2a2625, ink, 2.5);
+      this.drawBodyRect(this.worldGfx, f.legR, 12, 26, 0x36302d, ink, 2.5);
+    }
     this.drawBodyRect(this.worldGfx, f.armL, 11, 24, f.primaryColor, ink, 2.4);
     this.drawBodyRect(this.worldGfx, f.torso, 25, 35, f.primaryColor, ink, 2.8);
     this.drawBodyRect(this.worldGfx, f.armR, 12, 24, f.primaryColor, ink, 2.6);
 
-    // Chest armor strap detail
+    // Rotated chest armor strap following torso physics angle
     const tx = f.torso.position.x;
     const ty = f.torso.position.y;
+    const tCos = Math.cos(f.torso.angle);
+    const tSin = Math.sin(f.torso.angle);
+    const tPt = (lx: number, ly: number) => ({ x: tx + lx * tCos - ly * tSin, y: ty + lx * tSin + ly * tCos });
+    const strapA = tPt(-9, -12);
+    const strapB = tPt(9, 12);
     this.worldGfx.lineStyle(3, 0x171210, 0.85);
-    this.worldGfx.lineBetween(tx - 9, ty - 12, tx + 9, ty + 12);
+    this.worldGfx.lineBetween(strapA.x, strapA.y, strapB.x, strapB.y);
 
-    // Distinct Style Headgear + Visor
+    // Distinct Style Headgear + Visor rotated smoothly with head physics body
     const hx = f.head.position.x;
     const hy = f.head.position.y;
+    const hAng = f.head.angle;
+    const vx1 = f.facing > 0 ? 1 : -10;
+    const vx2 = vx1 + 9;
     if (f.style === 'brawler') {
       // Heavy flat-top steel welding helmet
-      this.worldGfx.fillStyle(0x6b635e, 1);
-      this.worldGfx.lineStyle(2.8, ink, 1);
-      this.worldGfx.fillRect(hx - 12, hy - 13, 24, 24);
-      this.worldGfx.strokeRect(hx - 12, hy - 13, 24, 24);
-      this.worldGfx.fillStyle(f.alive ? 0xffd166 : 0x444444, 1);
-      this.worldGfx.fillRect(hx + (f.facing > 0 ? 1 : -10), hy - 5, 9, 5);
+      this.drawRotatedPoly(hx, hy, hAng, [[-12, -13], [12, -13], [12, 11], [-12, 11]], 0x6b635e, ink, 2.8);
+      this.drawRotatedPoly(hx, hy, hAng, [[vx1, -5], [vx2, -5], [vx2, 0], [vx1, 0]], f.alive ? 0xffd166 : 0x444444);
     } else if (f.style === 'marksman') {
       // Hooded scout visor
       this.worldGfx.fillStyle(0x28453a, 1);
       this.worldGfx.lineStyle(2.6, ink, 1);
       this.worldGfx.fillCircle(hx, hy, 12);
       this.worldGfx.strokeCircle(hx, hy, 12);
-      this.worldGfx.fillStyle(f.alive ? 0x6cf7ff : 0x444444, 1);
-      this.worldGfx.fillRect(hx + (f.facing > 0 ? 2 : -10), hy - 4, 8, 5);
+      const mv1 = f.facing > 0 ? 2 : -10;
+      this.drawRotatedPoly(hx, hy, hAng, [[mv1, -4], [mv1 + 8, -4], [mv1 + 8, 1], [mv1, 1]], f.alive ? 0x6cf7ff : 0x444444);
     } else {
       // Road Warrior spiked scrap helmet
       this.worldGfx.fillStyle(f.primaryColor, 1);
       this.worldGfx.lineStyle(2.6, ink, 1);
       this.worldGfx.fillCircle(hx, hy, 12);
       this.worldGfx.strokeCircle(hx, hy, 12);
-      this.worldGfx.fillStyle(0xf5b82e, 1);
-      this.worldGfx.fillTriangle(hx - 4, hy - 11, hx, hy - 21, hx + 4, hy - 11);
-      this.worldGfx.fillStyle(f.alive ? 0xffa630 : 0x444444, 1);
-      this.worldGfx.fillRect(hx + (f.facing > 0 ? 1 : -10), hy - 4, 9, 5);
+      this.drawRotatedPoly(hx, hy, hAng, [[-4, -11], [0, -21], [4, -11]], 0xf5b82e, ink, 1.8);
+      this.drawRotatedPoly(hx, hy, hAng, [[vx1, -4], [vx2, -4], [vx2, 1], [vx1, 1]], f.alive ? 0xffa630 : 0x444444);
     }
 
     // Distinct Signature Weapons held on right hand

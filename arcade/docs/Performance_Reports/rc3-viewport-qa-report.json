@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-20T20:59:40.068Z",
+  "verifiedAt": "2026-12-20T21:45:37.062Z",
   "viewports": {
     "mobile-320x568": {
       "hub": {
@@ -167,7 +167,7 @@
             "overflow": false,
             "scrollW": 390,
             "clientW": 390,
-            "minBtnHeight": 15
+            "minBtnHeight": 13
           },
           "play": {
             "overflow": false,
@@ -244,7 +244,7 @@
             "overflow": false,
             "scrollW": 430,
             "clientW": 430,
-            "minBtnHeight": 15
+            "minBtnHeight": 13
           },
           "play": {
             "overflow": false,
@@ -321,7 +321,7 @@
             "overflow": false,
             "scrollW": 1024,
             "clientW": 1024,
-            "minBtnHeight": 14
+            "minBtnHeight": 16
           },
           "play": {
             "overflow": false,

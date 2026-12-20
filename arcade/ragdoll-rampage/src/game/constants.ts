@@ -80,6 +80,7 @@ export interface ArenaSpec {
   sawPositions: Array<{ x: number; y: number; r: number }>;
   catwalkPlatforms: Array<{ x: number; y: number; w: number; h: number; collapsible: boolean }>;
   cratePositions: Array<{ x: number; y: number; explosive: boolean }>;
+  playerSpawn: { x: number; y: number };
   vehicleSpawn: { x: number; y: number };
 }
 
@@ -102,6 +103,7 @@ export const ARENAS: readonly ArenaSpec[] = [
       { x: 720, y: 530, explosive: false },
       { x: 760, y: 365, explosive: true },
     ],
+    playerSpawn: { x: 135, y: 500 },
     vehicleSpawn: { x: 220, y: 515 },
   },
   {
@@ -126,6 +128,7 @@ export const ARENAS: readonly ArenaSpec[] = [
       { x: 560, y: 530, explosive: false },
       { x: 860, y: 405, explosive: true },
     ],
+    playerSpawn: { x: 240, y: 382 },
     vehicleSpawn: { x: 340, y: 515 },
   },
   {
@@ -148,6 +151,7 @@ export const ARENAS: readonly ArenaSpec[] = [
       { x: 430, y: 530, explosive: false },
       { x: 690, y: 530, explosive: false },
     ],
+    playerSpawn: { x: 115, y: 500 },
     vehicleSpawn: { x: 210, y: 515 },
   },
 ];

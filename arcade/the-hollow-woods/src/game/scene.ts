@@ -36,6 +36,10 @@ export class HollowWoodsScene extends Phaser.Scene {
   private fxGfx!: Phaser.GameObjects.Graphics;
   private lightFrameSkip = 0;
   private lightAccum = 1;
+  private lastLightPlx = -999;
+  private lastLightPly = -999;
+  private lastLightAng = -999;
+  private lastLightKey = '';
 
   private cabinSprites: Phaser.GameObjects.Image[] = [];
   private treeSprites: Array<{ img: Phaser.GameObjects.Image; idx: number }> = [];
@@ -383,11 +387,23 @@ export class HollowWoodsScene extends Phaser.Scene {
     }
     this.lightningAlpha = Math.max(0, this.lightningAlpha - dtSec * 1.4);
 
-    // 9. Update real multiplicative chiaroscuro lightmap (~18Hz flicker throttle for high FPS & instant restarts)
+    // 9. Update chiaroscuro lightmap immediately whenever player moves/aims/toggles light (zero lantern lag!)
+    //    while throttling idle campfire flicker updates to ~18 Hz for fast Canvas2D fallback.
     this.lightAccum += dtSec;
     this.lightFrameSkip++;
-    if (this.lightAccum >= 0.055 || this.lightFrameSkip <= 2) {
+    const stateKey = `${isNight ? 1 : 0}:${eng.lanternOn && eng.lanternOil > 0 ? 1 : 0}:${eng.fireState}:${eng.weather}:${a11y.highContrast ? 1 : 0}`;
+    const movedOrTurned =
+      Math.abs(plx - this.lastLightPlx) > 0.5 ||
+      Math.abs(ply - this.lastLightPly) > 0.5 ||
+      Math.abs(eng.playerAngle - this.lastLightAng) > 0.02 ||
+      stateKey !== this.lastLightKey ||
+      this.lightningAlpha > 0.01;
+    if (movedOrTurned || this.lightAccum >= 0.055 || this.lightFrameSkip <= 2) {
       this.lightAccum = 0;
+      this.lastLightPlx = plx;
+      this.lastLightPly = ply;
+      this.lastLightAng = eng.playerAngle;
+      this.lastLightKey = stateKey;
       this.updateLightmap(eng, a11y, cx, cy, plx, ply, isNight);
     }
 

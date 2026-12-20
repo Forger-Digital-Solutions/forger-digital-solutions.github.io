@@ -423,6 +423,17 @@ export class TerritoryRushScene extends Phaser.Scene {
       this.strokeTrail(engine);
       this.fxGfx.lineStyle(2.4, 0xf5feff, 0.98);
       this.strokeTrail(engine);
+
+      // Subtle closure-anchor beacon on oldest trail node once loop is closeable (improves first-run clarity)
+      if (engine.trail.length >= 8) {
+        const anchor = engine.trail[0]!;
+        const ay = engine.worldToViewY(anchor.y);
+        if (ay > 16 && ay < VIEW_HEIGHT - 16) {
+          const pulseR = 6 + Math.sin(this.pulseTime * 8) * 2.5;
+          this.fxGfx.lineStyle(1.8, trailColor, 0.72);
+          this.fxGfx.strokeCircle(anchor.x, ay, pulseR);
+        }
+      }
     }
 
     // 4. Hazards
@@ -547,6 +558,11 @@ export class TerritoryRushScene extends Phaser.Scene {
 
     const pylonColor = phase === 'active' ? 0xff2e63 : phase === 'charge' ? 0xffb830 : 0x5c7aa8;
     for (const px of [x1, x2]) {
+      if (phase === 'charge') {
+        const ringR = r + 5 + Math.abs(Math.sin(phaseTimer * 18)) * 7;
+        this.entityGfx.lineStyle(2, 0xffb830, 0.85);
+        this.entityGfx.strokeCircle(px, y, ringR);
+      }
       this.entityGfx.fillStyle(0x0d1424, 1);
       this.entityGfx.lineStyle(2.6, pylonColor, 0.95);
       this.drawRegularPolygon(this.entityGfx, px, y, r, 4, Math.PI / 4);

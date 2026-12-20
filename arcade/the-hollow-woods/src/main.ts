@@ -18,6 +18,7 @@ import {
   ALL_THREAT_IDS,
   GAME_SLUG,
   GAME_TITLE,
+  MAP_SIZE,
   THREAT_SPECS,
   VIEW_HEIGHT,
   VIEW_WIDTH,
@@ -101,6 +102,8 @@ function startExpedition(mode: 'expedition' | 'daily'): void {
   activeModal = null;
   lastUnlocks = [];
   mobileCrouch = false;
+  const crouchBtn = document.getElementById('btn-crouch');
+  if (crouchBtn) crouchBtn.textContent = 'Crouch [C]';
   lifecycle.transition('playing');
   appEl.setAttribute('data-state', 'playing');
   sound.syncAmbience(engine.phase, engine.weather);
@@ -345,9 +348,10 @@ uiRoot.addEventListener('click', (ev) => {
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');
+    if (engine) sound.syncAmbience(engine.phase, engine.weather);
     renderOverlay();
   } else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
-  else if (act === 'settings') { activeModal = 'settings'; renderOverlay(); }
+  else if (act === 'settings') { settingsMessage = ''; activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
     sound.stopAmbience();
     lifecycle.transition('menu');
@@ -378,6 +382,7 @@ uiRoot.addEventListener('change', (ev) => {
         a11y.update(saveData.settings);
         audioBus.setMuted(saveData.settings.muted);
         audioBus.setVolume(saveData.settings.volume);
+        syncMuteButton();
         syncHubSummary();
         settingsMessage = 'Backup restored successfully.';
       } else {
@@ -396,9 +401,23 @@ uiRoot.addEventListener('change', (ev) => {
   });
   audioBus.setMuted(next.muted);
   audioBus.setVolume(next.volume);
+  syncMuteButton();
   saveData.settings = next;
   saveManager.save(saveData);
   renderOverlay();
+});
+
+function syncMuteButton(): void {
+  const btn = document.getElementById('btn-mute');
+  if (btn) btn.textContent = a11y.get().muted ? 'Sound: Off' : 'Sound: On';
+}
+syncMuteButton();
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && (activeModal === 'settings' || activeModal === 'achievements')) {
+    activeModal = 'menu';
+    renderOverlay();
+  }
 });
 
 btnInteract.addEventListener('click', () => input.triggerContextual());
@@ -417,6 +436,7 @@ document.getElementById('btn-journal')?.addEventListener('click', () => {
 });
 document.getElementById('btn-pause')?.addEventListener('click', () => {
   if (lifecycle.getState() === 'playing') {
+    sound.stopAmbience();
     lifecycle.transition('paused');
     appEl.setAttribute('data-state', 'paused');
     activeModal = 'paused';
@@ -425,15 +445,16 @@ document.getElementById('btn-pause')?.addEventListener('click', () => {
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');
+    if (engine) sound.syncAmbience(engine.phase, engine.weather);
     renderOverlay();
   }
 });
-document.getElementById('btn-mute')?.addEventListener('click', (e) => {
+document.getElementById('btn-mute')?.addEventListener('click', () => {
   const next = a11y.update({ muted: !a11y.get().muted });
   audioBus.setMuted(next.muted);
+  syncMuteButton();
   saveData.settings = next;
   saveManager.save(saveData);
-  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'Sound: Off' : 'Sound: On';
 });
 document.getElementById('btn-fullscreen')?.addEventListener('click', () => void integration.toggleFullscreen(appEl));
 const backLink = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;
@@ -455,8 +476,17 @@ stageWrap.addEventListener('pointermove', (e) => {
     const dy = (e.clientY - touchOriginY) / 48;
     input.setTouchVector(Math.max(-1, Math.min(1, dx)), Math.max(-1, Math.min(1, dy)));
   } else if (e.pointerType === 'mouse') {
-    const rect = stageWrap.getBoundingClientRect();
-    aimAngle = Math.atan2(e.clientY - (rect.top + rect.height * 0.5), e.clientX - (rect.left + rect.width * 0.5));
+    const canvas = phaserRoot.querySelector('canvas');
+    const rect = (canvas ?? stageWrap).getBoundingClientRect();
+    let originX = rect.left + rect.width * 0.5;
+    let originY = rect.top + rect.height * 0.5;
+    if (engine && rect.width > 0 && rect.height > 0) {
+      const camX = Math.max(0, Math.min(MAP_SIZE - VIEW_WIDTH, engine.playerX - VIEW_WIDTH * 0.5));
+      const camY = Math.max(0, Math.min(MAP_SIZE - VIEW_HEIGHT, engine.playerY - VIEW_HEIGHT * 0.5));
+      originX = rect.left + ((engine.playerX - camX) / VIEW_WIDTH) * rect.width;
+      originY = rect.top + ((engine.playerY - camY) / VIEW_HEIGHT) * rect.height;
+    }
+    aimAngle = Math.atan2(e.clientY - originY, e.clientX - originX);
   }
 });
 const endTouch = (e: PointerEvent) => {

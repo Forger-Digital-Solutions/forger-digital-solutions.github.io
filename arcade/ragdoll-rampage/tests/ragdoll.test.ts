@@ -1,6 +1,7 @@
+import Matter from 'matter-js';
 import { describe, expect, it } from 'vitest';
 import { RagdollCombatEngine } from '../src/game/physics';
-import { FIXED_DT } from '../src/game/constants';
+import { ARENAS, FIGHTING_STYLES, FIXED_DT } from '../src/game/constants';
 
 const idleInput = {
   moveX: 0,
@@ -82,5 +83,24 @@ describe('Ragdoll Rampage — Articulated Matter.js Physics & Combat', () => {
     const beforeAngle = Math.abs(eng.buggy.chassis.angle);
     for (let i = 0; i < 20; i++) eng.step(FIXED_DT, { ...idleInput, moveX: 1 });
     expect(Math.abs(eng.buggy.chassis.angle)).toBeLessThan(beforeAngle);
+  });
+
+  it('spawns player and wave-1 enemies clear of every static catwalk across all 3 arenas and 3 styles (RC4-02)', () => {
+    for (const arena of ARENAS) {
+      for (const style of FIGHTING_STYLES) {
+        const eng = new RagdollCombatEngine({ style: style.id, arenaId: arena.id, seed: `spawn-${arena.id}-${style.id}` });
+        const catwalkBodies = eng.catwalks.map((c) => c.body);
+        const fighters = [eng.player, ...eng.enemies];
+        for (const f of fighters) {
+          if (f.inVehicle) continue;
+          for (const part of [f.head, f.torso, f.legL, f.legR]) {
+            expect(
+              Matter.Query.collides(part, catwalkBodies).length,
+              `Fighter part ${part.label} overlapped catwalk in ${arena.id} (${style.id})`,
+            ).toBe(0);
+          }
+        }
+      }
+    }
   });
 });
