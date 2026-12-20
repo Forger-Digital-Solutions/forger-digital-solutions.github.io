@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Territory Rush — Free Browser Arcade Game | Forger Digital Solutions</title>
+  <meta name="description" content="Play Territory Rush free in your browser: carve neon energy loops, trigger Square and Blast captures, and outmaneuver laser gates and drones." />
+  <link rel="canonical" href="https://forgerdigitalsolutions.com/arcade/territory-rush/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Territory Rush — FDS Arcade" />
+  <meta property="og:description" content="Carve neon energy loops, enclose hazards for Blast Captures, and chain multipliers in this free browser arcade game." />
+  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/territory-rush/cover.svg" />
+  <meta name="theme-color" content="#050811" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Territory Rush",
+    "genre": ["Arcade", "Strategy", "Reflex Survival"],
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "publisher": { "@type": "Organization", "name": "Forger Digital Solutions" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="module" crossorigin src="/arcade/territory-rush/assets/index-DusHZ0tI.js"></script>
+  <link rel="modulepreload" crossorigin href="/arcade/territory-rush/assets/phaser-DXXWZowi.js">
+  <link rel="stylesheet" crossorigin href="/arcade/territory-rush/assets/index-BRNTN4FJ.css">
+</head>
+<body>
+  <div id="loading-screen">INITIALIZING TERRITORY RUSH…</div>
+  <div id="app" data-state="boot">
+    <header class="brand-bar">
+      <div class="brand-left">
+        <a id="back-to-arcade" class="back-link" href="/arcade/">← Arcade</a>
+        <div class="game-brand">TERRITORY <span>RUSH</span></div>
+      </div>
+      <div class="brand-actions">
+        <button id="btn-mute" class="icon-btn" type="button">Audio: ON</button>
+        <button id="btn-fullscreen" class="icon-btn" type="button">Fullscreen</button>
+        <button id="btn-pause" class="icon-btn" type="button">Pause</button>
+      </div>
+    </header>
+    <main id="stage-wrap" class="stage-wrap">
+      <div id="phaser-root"></div>
+      <div id="hud" aria-live="polite">
+        <div class="hud-group">
+          <div class="hud-pill"><div class="hud-label">Score</div><div id="hud-score" class="hud-val">0</div></div>
+          <div class="hud-pill"><div class="hud-label">Chain</div><div id="hud-chain" class="hud-val gold">×1</div></div>
+        </div>
+        <div class="hud-group">
+          <div class="hud-pill"><div class="hud-label">Sector</div><div id="hud-tier" class="hud-val emerald">T1 SECTOR GRID</div></div>
+        </div>
+      </div>
+      <div id="thumbstick" aria-hidden="true"><div id="thumbstick-knob"></div></div>
+      <div id="caption-banner" role="status" aria-live="polite"></div>
+      <div id="ui-root"></div>
+    </main>
+  </div>
+</body>
+</html>

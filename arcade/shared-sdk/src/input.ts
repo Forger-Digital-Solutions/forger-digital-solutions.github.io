@@ -1,0 +1,152 @@
+/**
+ * InputManager — Unified keyboard, mouse, and floating touch thumbstick state.
+ * Designed for deterministic polling inside a fixed-timestep game loop.
+ */
+
+export interface Vector2 {
+  x: number;
+  y: number;
+}
+
+export interface InputSnapshot {
+  move: Vector2;
+  pointerActive: boolean;
+  pointerPos: Vector2;
+  actionPrimary: boolean;
+  actionSecondary: boolean;
+  contextualPressed: boolean;
+  pausePressed: boolean;
+  retryPressed: boolean;
+}
+
+export class InputManager {
+  private readonly keysDown = new Set<string>();
+  private pauseQueued = false;
+  private retryQueued = false;
+  private contextualQueued = false;
+  private pointerActive = false;
+  private pointerPos: Vector2 = { x: 0, y: 0 };
+  private touchMove: Vector2 = { x: 0, y: 0 };
+  private touchPrimary = false;
+  private touchSecondary = false;
+  private readonly cleanups: Array<() => void> = [];
+
+  attach(target: Window | HTMLElement = typeof window !== 'undefined' ? window : (null as unknown as Window)): void {
+    if (!target || typeof target.addEventListener !== 'function') return;
+
+    const onKeyDown = (e: Event) => {
+      const ke = e as KeyboardEvent;
+      const code = ke.code || ke.key;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+        ke.preventDefault();
+      }
+      if (!this.keysDown.has(code)) {
+        if (code === 'Escape' || code === 'KeyP') this.pauseQueued = true;
+        if (code === 'KeyR') this.retryQueued = true;
+        if (code === 'KeyE' || code === 'KeyF') this.contextualQueued = true;
+      }
+      this.keysDown.add(code);
+    };
+
+    const onKeyUp = (e: Event) => {
+      const ke = e as KeyboardEvent;
+      this.keysDown.delete(ke.code || ke.key);
+    };
+
+    const onBlur = () => {
+      this.keysDown.clear();
+      this.pointerActive = false;
+      this.touchMove = { x: 0, y: 0 };
+      this.touchPrimary = false;
+      this.touchSecondary = false;
+    };
+
+    target.addEventListener('keydown', onKeyDown, { passive: false });
+    target.addEventListener('keyup', onKeyUp);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('blur', onBlur);
+      this.cleanups.push(() => window.removeEventListener('blur', onBlur));
+    }
+    this.cleanups.push(() => {
+      target.removeEventListener('keydown', onKeyDown);
+      target.removeEventListener('keyup', onKeyUp);
+    });
+  }
+
+  setPointer(x: number, y: number, active: boolean): void {
+    this.pointerPos = { x, y };
+    this.pointerActive = active;
+  }
+
+  setTouchVector(x: number, y: number): void {
+    const mag = Math.hypot(x, y);
+    if (mag > 1) {
+      this.touchMove = { x: x / mag, y: y / mag };
+    } else if (mag < 0.08) {
+      this.touchMove = { x: 0, y: 0 };
+    } else {
+      this.touchMove = { x, y };
+    }
+  }
+
+  setTouchActions(primary: boolean, secondary = false): void {
+    this.touchPrimary = primary;
+    this.touchSecondary = secondary;
+  }
+
+  triggerContextual(): void {
+    this.contextualQueued = true;
+  }
+
+  triggerPause(): void {
+    this.pauseQueued = true;
+  }
+
+  triggerRetry(): void {
+    this.retryQueued = true;
+  }
+
+  isKeyDown(code: string): boolean {
+    return this.keysDown.has(code);
+  }
+
+  /** Poll current input state and consume one-shot edge triggers. */
+  poll(): InputSnapshot {
+    let kx = 0;
+    let ky = 0;
+    if (this.keysDown.has('ArrowLeft') || this.keysDown.has('KeyA')) kx -= 1;
+    if (this.keysDown.has('ArrowRight') || this.keysDown.has('KeyD')) kx += 1;
+    if (this.keysDown.has('ArrowUp') || this.keysDown.has('KeyW')) ky -= 1;
+    if (this.keysDown.has('ArrowDown') || this.keysDown.has('KeyS')) ky += 1;
+
+    let mx = kx !== 0 || ky !== 0 ? kx : this.touchMove.x;
+    let my = kx !== 0 || ky !== 0 ? ky : this.touchMove.y;
+    const len = Math.hypot(mx, my);
+    if (len > 1) {
+      mx /= len;
+      my /= len;
+    }
+
+    const snap: InputSnapshot = {
+      move: { x: mx, y: my },
+      pointerActive: this.pointerActive,
+      pointerPos: { ...this.pointerPos },
+      actionPrimary: this.keysDown.has('Space') || this.keysDown.has('KeyJ') || this.touchPrimary,
+      actionSecondary: this.keysDown.has('ShiftLeft') || this.keysDown.has('ShiftRight') || this.keysDown.has('KeyK') || this.touchSecondary,
+      contextualPressed: this.contextualQueued,
+      pausePressed: this.pauseQueued,
+      retryPressed: this.retryQueued,
+    };
+
+    this.contextualQueued = false;
+    this.pauseQueued = false;
+    this.retryQueued = false;
+    return snap;
+  }
+
+  detach(): void {
+    for (const fn of this.cleanups) fn();
+    this.cleanups.length = 0;
+    this.keysDown.clear();
+  }
+}

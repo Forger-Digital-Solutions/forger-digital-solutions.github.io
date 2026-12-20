@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-20T19:55:34.043Z",
+  "checks": {
+    "homepageBuckRun": {
+      "passed": true,
+      "navLinks": 2
+    },
+    "arcadeHub": {
+      "passed": true,
+      "coverCount": 4,
+      "mobileOverflow": false
+    },
+    "buckRunRouteAndPress": {
+      "passed": true
+    },
+    "territory-rush": {
+      "passed": true,
+      "title": "Territory Rush — Free Browser Arcade Game | Forger Digital Solutions",
+      "backNavigation": true
+    },
+    "ragdoll-rampage": {
+      "passed": true,
+      "title": "Ragdoll Rampage — Physics Arena Combat | Forger Digital Solutions",
+      "backNavigation": true
+    },
+    "the-hollow-woods": {
+      "passed": true,
+      "title": "The Hollow Woods — Survival Horror Mystery | Forger Digital Solutions",
+      "backNavigation": true
+    }
+  },
+  "errors": []
+}

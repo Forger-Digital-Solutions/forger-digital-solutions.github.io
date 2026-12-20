@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="fireGlow" cx="76%" cy="68%" r="36%">
+      <stop offset="0%" stop-color="#ff9c3b" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#d95b26" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#060a0c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#060b0d"/>
+  <rect width="1200" height="630" fill="url(#fireGlow)"/>
+  <!-- Moonlit pine silhouettes -->
+  <circle cx="960" cy="115" r="46" fill="#d9f7ff" fill-opacity="0.18"/>
+  <circle cx="960" cy="115" r="34" fill="#d9f7ff" fill-opacity="0.72"/>
+  <g fill="#0c1816">
+    <polygon points="720,560 770,280 820,560"/>
+    <polygon points="820,560 885,220 950,560"/>
+    <polygon points="980,560 1045,250 1110,560"/>
+    <polygon points="1070,560 1135,300 1200,560"/>
+  </g>
+  <!-- Antlered Watcher Silhouette & Reflecting Eyes -->
+  <g stroke="#1b2c2a" stroke-width="5" fill="none">
+    <path d="M985 330 L962 290 M1015 330 L1038 290"/>
+  </g>
+  <circle cx="991" cy="346" r="5" fill="#d9f7ff"/>
+  <circle cx="1011" cy="346" r="5" fill="#d9f7ff"/>
+  <!-- Flickering Campfire -->
+  <circle cx="910" cy="495" r="24" fill="#ff9c3b"/>
+  <circle cx="910" cy="490" r="13" fill="#ffe082"/>
+  <!-- Acoustic Sound Ripples -->
+  <circle cx="910" cy="495" r="76" fill="none" stroke="#8ce8ff" stroke-width="2" opacity="0.45"/>
+  <circle cx="910" cy="495" r="126" fill="none" stroke="#7ef0a8" stroke-width="2" opacity="0.28"/>
+  <text x="80" y="178" fill="#ff9c3b" font-family="monospace" font-size="22" font-weight="700" letter-spacing="5">FORGER DIGITAL SOLUTIONS · FDS ARCADE</text>
+  <text x="76" y="286" fill="#eef2ee" font-family="sans-serif" font-size="84" font-weight="900" letter-spacing="-2">THE HOLLOW</text>
+  <text x="76" y="378" fill="#ff9c3b" font-family="sans-serif" font-size="92" font-weight="900" letter-spacing="-2">WOODS</text>
+  <text x="80" y="440" fill="#a8bcb6" font-family="sans-serif" font-size="25">Survive the Night · Deduce The Watcher, The Mimic &amp; The Hollow One</text>
+  <rect x="80" y="476" width="290" height="48" rx="8" fill="#ff9c3b" fill-opacity="0.16" stroke="#ff9c3b" stroke-width="2"/>
+  <text x="225" y="507" text-anchor="middle" fill="#ff9c3b" font-family="monospace" font-size="19" font-weight="700">PLAY FREE · MUTED-SAFE</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050814"/>
+      <stop offset="55%" stop-color="#0a162e"/>
+      <stop offset="100%" stop-color="#140924"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22f3ff"/>
+      <stop offset="100%" stop-color="#28f5a0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g stroke="#14325c" stroke-width="1.5" opacity="0.65">
+    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200"/>
+    <path d="M120 0V630M240 0V630M360 0V630M480 0V630M600 0V630M720 0V630M840 0V630M960 0V630M1080 0V630"/>
+  </g>
+  <polygon points="680,140 1040,140 1040,460 680,460" fill="#22f3ff" fill-opacity="0.12" stroke="#22f3ff" stroke-width="5"/>
+  <polygon points="725,185 995,185 995,415 725,415" fill="#ffcf33" fill-opacity="0.1" stroke="#ffcf33" stroke-width="3" stroke-dasharray="14 8"/>
+  <circle cx="860" cy="300" r="46" fill="#28f5a0" fill-opacity="0.2" stroke="#28f5a0" stroke-width="4"/>
+  <polygon points="860,266 888,283 888,317 860,334 832,317 832,283" fill="#ff2e88" stroke="#ffd1e6" stroke-width="3"/>
+  <line x1="650" y1="510" x2="1070" y2="510" stroke="#ff2e88" stroke-width="6"/>
+  <circle cx="650" cy="510" r="14" fill="#ff2e88"/>
+  <circle cx="1070" cy="510" r="14" fill="#ff2e88"/>
+  <polygon points="695,140 652,122 664,140 652,158" fill="#e8fdff" stroke="#22f3ff" stroke-width="3"/>
+  <text x="84" y="185" fill="#22f3ff" font-family="monospace" font-size="22" font-weight="700" letter-spacing="5">FORGER DIGITAL SOLUTIONS · FDS ARCADE</text>
+  <text x="80" y="295" fill="#eef6ff" font-family="sans-serif" font-size="88" font-weight="900" letter-spacing="-2">TERRITORY</text>
+  <text x="80" y="388" fill="url(#neon)" font-family="sans-serif" font-size="92" font-weight="900" letter-spacing="-2">RUSH</text>
+  <text x="84" y="452" fill="#9fb6d8" font-family="sans-serif" font-size="26">Carve glowing loops · Lock Square ×2.5 · Blast Hazards · Chain ×5</text>
+  <rect x="84" y="492" width="230" height="48" rx="8" fill="#22f3ff" fill-opacity="0.16" stroke="#22f3ff" stroke-width="2"/>
+  <text x="199" y="523" text-anchor="middle" fill="#22f3ff" font-family="monospace" font-size="20" font-weight="700">PLAY FREE · WEBGL</text>
+</svg>

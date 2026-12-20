@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ragdoll Rampage — Physics Arena Combat | Forger Digital Solutions</title>
+  <meta name="description" content="Play Ragdoll Rampage free in your browser: articulated Matter.js ragdoll combat, three fighting styles, destructible arenas, and the Iron Hog buggy." />
+  <link rel="canonical" href="https://forgerdigitalsolutions.com/arcade/ragdoll-rampage/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Ragdoll Rampage — FDS Arcade" />
+  <meta property="og:description" content="Articulated physics arena combat with Brawler, Marksman, Road Warrior styles, collapsible catwalks, and vehicle combat." />
+  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/ragdoll-rampage/cover.svg" />
+  <meta name="theme-color" content="#16100e" />
+</head>
+<body>
+  <div id="loading-screen">WARMING UP SCRAPYARD PHYSICS…</div>
+  <div id="app" data-state="boot">
+    <header class="brand-bar">
+      <div class="brand-left">
+        <a id="back-to-arcade" class="back-link" href="/arcade/">← Arcade</a>
+        <div class="game-brand">RAGDOLL <span>RAMPAGE</span></div>
+      </div>
+      <div class="brand-actions">
+        <button id="btn-mute" class="icon-btn" type="button">Audio: ON</button>
+        <button id="btn-fullscreen" class="icon-btn" type="button">Fullscreen</button>
+        <button id="btn-pause" class="icon-btn" type="button">Pause</button>
+      </div>
+    </header>
+    <main id="stage-wrap" class="stage-wrap">
+      <div id="phaser-root"></div>
+      <div id="hud" aria-live="polite">
+        <div class="hud-group">
+          <div class="hud-pill"><div class="hud-label">Health</div><div id="hud-hp" class="hud-val emerald">120/120</div></div>
+          <div class="hud-pill"><div class="hud-label">Wave</div><div id="hud-wave" class="hud-val amber">W1</div></div>
+        </div>
+        <div class="hud-group">
+          <div class="hud-pill"><div class="hud-label">Score</div><div id="hud-score" class="hud-val">0</div></div>
+        </div>
+      </div>
+      <div class="touch-zones" aria-hidden="true">
+        <div class="touch-hint">LEFT: MOVE / JUMP</div>
+        <div class="touch-hint">RIGHT: AIM &amp; ATTACK</div>
+      </div>
+      <button id="context-pill" type="button"></button>
+      <div id="ui-root"></div>
+    </main>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
