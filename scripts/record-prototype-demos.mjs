@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
-const DEMO_DIR = path.join(ROOT, 'arcade', 'docs', 'Gameplay_Reconstruction', 'demos');
+const DEMO_DIR = path.join(ROOT, 'arcade', 'docs', 'Gameplay_Reconstruction_V2', 'demos');
 fs.mkdirSync(DEMO_DIR, { recursive: true });
 
 const MIME = {
@@ -69,18 +69,17 @@ async function recordGame(browser, baseUrl, cfg) {
   await page.goto(`${baseUrl}${cfg.route}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(450);
 
-  const metrics = await cfg.play(page);
+  const metrics = await cfg.play(page, DEMO_DIR);
 
-  // Screenshot mid-gameplay
   const shotPath = path.join(DEMO_DIR, `${cfg.slug}-active.png`);
   await page.screenshot({ path: shotPath });
 
   // Rapid restart stress check (5× R)
   for (let i = 0; i < 5; i++) {
     await page.keyboard.press('KeyR');
-    await page.waitForTimeout(160);
+    await page.waitForTimeout(150);
   }
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(260);
 
   const video = page.video();
   await context.close();
@@ -103,132 +102,119 @@ async function main() {
   try {
     const results = [];
 
-    // 1. Territory Rush v2 — Flood-fill carving demo
+    // 1. JUNGLE SWING — Run, Jump Bananas, Slide under log, Bounce Frond, Real Vine Swinging!
+    results.push(await recordGame(browser, baseUrl, {
+      slug: 'jungle-swing',
+      route: '/arcade/jungle-swing/',
+      play: async (page, outDir) => {
+        await page.locator('[data-action="play-course"]').click();
+        await page.waitForTimeout(450);
+        // Jump banana arc #1
+        await page.keyboard.press('Space');
+        await page.waitForTimeout(760);
+        // Slide underneath mossy overhead branch!
+        await holdKey(page, 'KeyS', 720);
+        await page.waitForTimeout(600);
+        // Hit Bouncy Palm Frond -> launches onto upper canopy bananas & clears across to Waterfall Crossing!
+        await page.waitForTimeout(1600);
+        // Jump into First Waterfall Crossing Vine and SWING with real pendulum arc!
+        await page.keyboard.down('Space');
+        await page.waitForTimeout(540);
+        // Capture mid-swing action screenshot right while clutching & swinging over the canyon!
+        await page.screenshot({ path: path.join(outDir, 'jungle-swing-midswing.png') });
+        await page.keyboard.up('Space'); // Launch forward onto the Ruin Bridge!
+        await page.waitForTimeout(620);
+        const bananas = (await page.locator('#hud-bananas').textContent()) || '';
+        const chain = (await page.locator('#hud-chain').textContent()) || '';
+        const dist = (await page.locator('#hud-dist').textContent()) || '';
+        const score = (await page.locator('#hud-score').textContent()) || '';
+        return { bananas, chain, dist, score };
+      },
+    }));
+
+    // 2. RAGDOLL RAMPAGE V3 — Skill-Based Fighting Controls (A/D, Space, J Punch, K Kick, L Grab, Shift Block!)
+    results.push(await recordGame(browser, baseUrl, {
+      slug: 'ragdoll-rampage',
+      route: '/arcade/ragdoll-rampage/',
+      play: async (page, outDir) => {
+        await page.locator('[data-action="play-arena"]').click();
+        await page.waitForTimeout(1150); // Let ROUND 1 -> FIGHT! begin
+        // Step forward cleanly into boxing range
+        await holdKey(page, 'KeyD', 580);
+        // 3-Hit Punch Combo (J -> J -> J Uppercut!) + mid-duel action screenshot!
+        await page.keyboard.press('KeyJ');
+        await page.waitForTimeout(130);
+        await page.screenshot({ path: path.join(outDir, 'ragdoll-rampage-duel.png') });
+        await page.waitForTimeout(100);
+        await page.keyboard.press('KeyJ');
+        await page.waitForTimeout(220);
+        await page.keyboard.press('KeyJ');
+        await page.waitForTimeout(360);
+        // Block briefly (Shift) then close in for Grab/Throw (L)!
+        await holdKey(page, 'ShiftLeft', 280);
+        await holdKey(page, 'KeyD', 380);
+        await page.keyboard.press('KeyL');
+        await page.waitForTimeout(480);
+        // Close in and land a Launch Kick (K)!
+        await holdKey(page, 'KeyD', 340);
+        await page.keyboard.press('KeyK');
+        await page.waitForTimeout(150);
+        const p1Hp = (await page.locator('#hud-hp').textContent()) || '';
+        const foeHp = (await page.locator('#hud-foe-hp').textContent()) || '';
+        const round = (await page.locator('#hud-wave').textContent()) || '';
+        const score = (await page.locator('#hud-score').textContent()) || '';
+        return { p1Hp, foeHp, round, score };
+      },
+    }));
+
+    // 3. TERRITORY RUSH V2 — Luminous Flood-Fill Territory Conquest
     results.push(await recordGame(browser, baseUrl, {
       slug: 'territory-rush',
       route: '/arcade/territory-rush/',
       play: async (page) => {
         await page.locator('[data-action="play-endless"]').click();
         await page.waitForTimeout(350);
-        // Carve a crisp territory rectangle from top border: Down -> Right -> Up!
         await holdKey(page, 'KeyS', 550);
-        await holdKey(page, 'KeyD', 700);
+        await holdKey(page, 'KeyD', 680);
         await holdKey(page, 'KeyW', 650);
-        await page.waitForTimeout(300);
-        // Test HUD button click + immediate keyboard resume (proves zero focus-lockout!)
-        await page.locator('#btn-mute').click();
-        await page.locator('#btn-mute').click();
-        // Second bigger boosted carve: Down -> Left -> Up!
+        await page.waitForTimeout(280);
         await page.keyboard.down('ShiftLeft');
-        await holdKey(page, 'KeyS', 520);
-        await holdKey(page, 'KeyA', 650);
-        await holdKey(page, 'KeyW', 620);
+        await holdKey(page, 'KeyS', 480);
+        await holdKey(page, 'KeyA', 600);
+        await holdKey(page, 'KeyW', 580);
         await page.keyboard.up('ShiftLeft');
-        await page.waitForTimeout(350);
-        // Start a third carve mid-flight for active screenshot!
-        await holdKey(page, 'KeyS', 340);
-        await holdKey(page, 'KeyD', 260);
-        const claimed = (await page.locator('#hud-tier').textContent()) || '';
+        await page.waitForTimeout(300);
+        const claimed = (await page.locator('#hud-chain').textContent()) || '';
+        const sector = (await page.locator('#hud-tier').textContent()) || '';
         const score = (await page.locator('#hud-score').textContent()) || '';
-        return { claimed, score };
+        return { claimed, sector, score };
       },
     }));
 
-    // 2. Ragdoll Rampage v2 — Active-Ragdoll Combat + Bounce Pad + Attacks
-    results.push(await recordGame(browser, baseUrl, {
-      slug: 'ragdoll-rampage',
-      route: '/arcade/ragdoll-rampage/',
-      play: async (page) => {
-        await page.locator('[data-action="play-arena"]').click();
-        await page.waitForTimeout(450);
-        // Run left onto bounce pad -> launch sky-high!
-        await holdKey(page, 'KeyA', 420);
-        await page.waitForTimeout(350);
-        // Run right toward enemies & double-hop!
-        await page.keyboard.down('KeyD');
-        await page.waitForTimeout(260);
-        await page.keyboard.press('Space');
-        await page.waitForTimeout(240);
-        await page.keyboard.press('Space');
-        await page.waitForTimeout(320);
-        await page.keyboard.up('KeyD');
-        // Aim mouse & land comic swings + power slam!
-        await page.mouse.move(820, 420);
-        for (let i = 0; i < 4; i++) {
-          await page.mouse.click(820, 420);
-          await page.waitForTimeout(380);
-        }
-        await page.keyboard.press('KeyK'); // Power slam
-        await page.waitForTimeout(350);
-        // Hold right + attack for dynamic action screenshot!
-        await holdKey(page, 'KeyD', 380);
-        await page.mouse.click(860, 420);
-        await page.waitForTimeout(140);
-        const hp = (await page.locator('#hud-hp').textContent()) || '';
-        const wave = (await page.locator('#hud-wave').textContent()) || '';
-        const score = (await page.locator('#hud-score').textContent()) || '';
-        return { hp, wave, score };
-      },
-    }));
-
-    // 3. The Hollow Woods v2 — Enterable Cabin, Raycast Flashlight, Window Boarding, Bear Trap & Dash
-    results.push(await recordGame(browser, baseUrl, {
-      slug: 'the-hollow-woods',
-      route: '/arcade/the-hollow-woods/',
-      play: async (page) => {
-        await page.locator('[data-action="play-expedition"]').click();
-        await page.waitForTimeout(450);
-        // Sweep raycast flashlight inside the Homestead Cabin
-        await page.mouse.move(460, 360);
-        await page.waitForTimeout(250);
-        await page.mouse.move(860, 360);
-        await page.waitForTimeout(250);
-        // Walk left to West Cabin Window & board it up ([E] -> spends 1 Wood!)
-        await holdKey(page, 'KeyA', 620);
-        await page.keyboard.press('KeyE');
-        await page.waitForTimeout(300);
-        // Walk right + down out the South Front Door into the pine yard!
-        await holdKey(page, 'KeyD', 620);
-        await holdKey(page, 'KeyS', 720);
-        // Aim flashlight west along Sawmill footpath & arm a Bear Trap ([Q])!
-        await page.mouse.move(320, 420);
-        await page.waitForTimeout(240);
-        await page.keyboard.press('KeyQ');
-        await page.waitForTimeout(300);
-        // Dodge-dash west along Sawmill trail into the Derelict Sawmill clearing & pick up Signal Fuse #1!
-        await page.keyboard.press('Space');
-        await holdKey(page, 'KeyA', 1650);
-        await holdKey(page, 'KeyW', 320);
-        await page.keyboard.press('KeyE'); // Take Signal Fuse #1!
-        await page.waitForTimeout(300);
-        const phase = (await page.locator('#hud-phase').textContent()) || '';
-        const vitals = (await page.locator('#hud-vitals').textContent()) || '';
-        const supplies = (await page.locator('#hud-supplies').textContent()) || '';
-        return { phase, vitals, supplies };
-      },
-    }));
-
-    // 4. Verify Buck Run untouched smoke (loads cleanly with title & Play button / canvas, zero errors)
-    const brCtx = await browser.newContext({ viewport: { width: 1280, height: 760 } });
-    const brPage = await brCtx.newPage();
-    const brErrors = [];
-    brPage.on('console', (m) => { if (m.type() === 'error') brErrors.push(m.text()); });
-    brPage.on('pageerror', (e) => brErrors.push(e.message));
-    await brPage.goto(`${baseUrl}/arcade/buck-run/`, { waitUntil: 'networkidle' });
-    await brPage.waitForTimeout(500);
-    const brTitle = await brPage.title();
-    const brInteractiveCount = await brPage.locator('canvas, button').count();
-    await brCtx.close();
+    // 4. Arcade Hub Screenshot + Untouched Buck Run Smoke
+    const hubCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const hubPage = await hubCtx.newPage();
+    const hubErrors = [];
+    hubPage.on('console', (m) => { if (m.type() === 'error') hubErrors.push(m.text()); });
+    hubPage.on('pageerror', (e) => hubErrors.push(e.message));
+    await hubPage.goto(`${baseUrl}/arcade/`, { waitUntil: 'networkidle' });
+    await hubPage.waitForTimeout(450);
+    await hubPage.screenshot({ path: path.join(DEMO_DIR, 'arcade-hub-v2.png'), fullPage: true });
+    await hubPage.goto(`${baseUrl}/arcade/buck-run/`, { waitUntil: 'networkidle' });
+    await hubPage.waitForTimeout(450);
+    const brTitle = await hubPage.title();
+    const brInteractiveCount = await hubPage.locator('canvas, button').count();
+    await hubCtx.close();
 
     const summary = {
       generatedAt: new Date().toISOString(),
       results,
-      buckRunSmoke: { title: brTitle, interactiveCount: brInteractiveCount, errors: brErrors },
+      hubAndBuckRun: { title: brTitle, interactiveCount: brInteractiveCount, errors: hubErrors },
     };
     fs.writeFileSync(path.join(DEMO_DIR, 'demo-report.json'), JSON.stringify(summary, null, 2));
     console.log(JSON.stringify(summary, null, 2));
 
-    const totalErrors = results.reduce((acc, r) => acc + r.errors.length, 0) + brErrors.length;
+    const totalErrors = results.reduce((acc, r) => acc + r.errors.length, 0) + hubErrors.length;
     if (totalErrors > 0 || brInteractiveCount < 1) {
       process.exitCode = 1;
     }

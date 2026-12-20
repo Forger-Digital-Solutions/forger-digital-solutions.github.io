@@ -13,18 +13,9 @@ import {
   PerfMonitor,
   shouldPreferCanvasRenderer,
 } from '@fds/arcade-sdk';
-import {
-  ARENA_HEIGHT,
-  ARENA_WIDTH,
-  ARENAS,
-  FIGHTING_STYLES,
-  GAME_SLUG,
-  GAME_TITLE,
-  type ArenaId,
-  type FightingStyleId,
-} from './game/constants';
+import { GAME_SLUG, GAME_TITLE, VIEW_HEIGHT, VIEW_WIDTH } from './game/constants';
 import { createRagdollAchievements, RAGDOLL_ACHIEVEMENTS } from './game/achievements';
-import { RagdollBrawlEngine, type CombatEvent, type CombatInput } from './game/brawlEngine';
+import { RagdollFighterEngine, type FightEvent, type FightInput } from './game/fightingEngine';
 import { RagdollRampageScene } from './game/scene';
 import { RagdollAudio } from './game/sound';
 import { applyRagdollRunToSave, createRagdollSaveManager, type RagdollSaveData } from './game/storage';
@@ -48,23 +39,20 @@ const lifecycle = new GameLifecycle(60);
 const input = new InputManager();
 input.attach(window);
 
-let engine: RagdollBrawlEngine | null = null;
+let engine: RagdollFighterEngine | null = null;
 let sceneRef: RagdollRampageScene | null = null;
 let activeModal: 'menu' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
 let lastNewBest = false;
 let lastUnlocks: string[] = [];
 let settingsMessage = '';
 
-let aimAngle = 0;
-let attackQueued = false;
-let secondaryQueued = false;
-let touchJumpQueued = false;
-let leftTouchId: number | null = null;
-let leftOriginX = 0;
-let leftOriginY = 0;
-let rightTouchId: number | null = null;
-let rightOriginX = 0;
-let rightOriginY = 0;
+// Touch arcade pad flags
+let padMoveX = 0;
+let padJumpQueued = false;
+let padPunchQueued = false;
+let padKickQueued = false;
+let padGrabQueued = false;
+let padBlockHeld = false;
 
 const appEl = document.getElementById('app')!;
 const uiRoot = document.getElementById('ui-root')!;
@@ -72,15 +60,20 @@ const phaserRoot = document.getElementById('phaser-root')!;
 const stageWrap = document.getElementById('stage-wrap')!;
 const hudHp = document.getElementById('hud-hp')!;
 const hudHpBar = document.getElementById('hud-hp-bar')!;
+const hudGuardBar = document.getElementById('hud-guard-bar')!;
+const hudFoeName = document.getElementById('hud-foe-name')!;
+const hudFoeRole = document.getElementById('hud-foe-role')!;
+const hudFoeHp = document.getElementById('hud-foe-hp')!;
+const hudFoeBar = document.getElementById('hud-foe-bar')!;
 const hudWave = document.getElementById('hud-wave')!;
+const hudTimer = document.getElementById('hud-timer')!;
 const hudScore = document.getElementById('hud-score')!;
-const contextPill = document.getElementById('context-pill')!;
 const loadingScreen = document.getElementById('loading-screen');
 
 function syncHubSummary(): void {
   integration.publishHubSummary({
     bestScore: saveData.bestScore,
-    bestLabel: `${saveData.bestScore.toLocaleString()} pts · Stage ${saveData.career.bestWave}`,
+    bestLabel: `${saveData.bestScore.toLocaleString()} pts · Round ${saveData.career.bestWave}`,
     runs: saveData.career.runs,
     achievementsUnlocked: saveData.unlockedAchievements.length,
     achievementsTotal: RAGDOLL_ACHIEVEMENTS.length,
@@ -92,13 +85,15 @@ function startArena(): void {
   audioBus.unlock();
   sound.playClick();
   (document.activeElement as HTMLElement | null)?.blur?.();
-  const seed = `rr2-${saveData.selectedArena}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
-  engine = new RagdollBrawlEngine({
-    style: saveData.selectedStyle,
-    arenaId: saveData.selectedArena,
-    seed,
-  });
+  const seed = `rr3-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  engine = new RagdollFighterEngine({ seed });
   sceneRef?.clearEffects();
+  padMoveX = 0;
+  padJumpQueued = false;
+  padPunchQueued = false;
+  padKickQueued = false;
+  padGrabQueued = false;
+  padBlockHeld = false;
   activeModal = null;
   lastNewBest = false;
   lastUnlocks = [];
@@ -120,7 +115,7 @@ function finishRun(): void {
   res.next.unlockedAchievements = ach.allUnlocked;
   saveData = res.next;
   saveManager.save(saveData);
-  leaderboard.recordLocalScore('survival', sum.score, `Stage ${sum.wave} · ${sum.style}`);
+  leaderboard.recordLocalScore('tournament', sum.score, `Round ${sum.wave} · ${engine.victory ? 'CHAMPION' : 'K.O.'}`);
   syncHubSummary();
   lastNewBest = res.isNewBest;
   lastUnlocks = ach.newlyUnlocked.map((a) => a.title);
@@ -128,41 +123,45 @@ function finishRun(): void {
   renderOverlay();
 }
 
-function handleEvents(events: CombatEvent[]): void {
+function handleEvents(events: FightEvent[]): void {
   for (const ev of events) {
-    if (ev.type === 'swing') sound.playSwing();
-    else if (ev.type === 'hit') sound.playHit(ev.intensity ?? 0.7);
-    else if (ev.type === 'arrow') sound.playArrow();
-    else if (ev.type === 'shotgun') sound.playShotgun();
-    else if (ev.type === 'explosion') sound.playExplosion();
-    else if (ev.type === 'collapse') sound.playCollapse();
-    else if (ev.type === 'bounce') sound.playBounce();
-    else if (ev.type === 'pickup') sound.playPickup();
-    else if (ev.type === 'ko' || ev.type === 'wave-clear') sound.playKo();
-    else if (ev.type === 'ringout') sound.playRingOut();
-    else if (ev.type === 'mount') sound.playMount();
-    else if (ev.type === 'player-ko') {
-      sound.playExplosion();
+    if (ev.type === 'whoosh') sound.playWhoosh();
+    else if (ev.type === 'hit') sound.playHit(false);
+    else if (ev.type === 'heavy-hit') sound.playHit(true);
+    else if (ev.type === 'block') sound.playBlock();
+    else if (ev.type === 'parry') sound.playParry();
+    else if (ev.type === 'throw') sound.playThrow();
+    else if (ev.type === 'crate-break') sound.playCrateBreak();
+    else if (ev.type === 'bell') sound.playBell();
+    else if (ev.type === 'ko' || ev.type === 'ringout') sound.playKo();
+    else if (ev.type === 'victory') {
+      sound.playVictory();
+      finishRun();
+    } else if (ev.type === 'defeat') {
+      sound.playKo();
       finishRun();
     }
   }
 }
 
-function updateHud(eng: RagdollBrawlEngine): void {
-  const hp = Math.max(0, Math.round(eng.player.hp));
-  hudHp.textContent = `${hp}/${eng.player.maxHp}`;
-  hudHpBar.style.width = `${Math.max(0, Math.min(100, (hp / eng.player.maxHp) * 100)).toFixed(1)}%`;
-  hudWave.textContent = `S${eng.wave} · ${eng.enemies.filter((e) => e.alive).length} LEFT`;
-  hudScore.textContent = eng.score.toLocaleString();
-  if (eng.contextualPrompt) {
-    contextPill.textContent = eng.contextualPrompt;
-    contextPill.classList.add('visible');
-  } else {
-    contextPill.classList.remove('visible');
-  }
+function updateHud(eng: RagdollFighterEngine): void {
+  const pHp = Math.max(0, Math.round(eng.player.hp));
+  hudHp.textContent = `${pHp}/${eng.player.maxHp}`;
+  hudHpBar.style.width = `${Math.max(0, Math.min(100, (pHp / eng.player.maxHp) * 100)).toFixed(1)}%`;
+  hudGuardBar.style.width = `${Math.max(0, Math.min(100, eng.player.guard)).toFixed(1)}%`;
+
+  const fHp = Math.max(0, Math.round(eng.opponent.hp));
+  hudFoeName.textContent = eng.opponent.name;
+  hudFoeRole.textContent = eng.opponent.title;
+  hudFoeHp.textContent = `${fHp}/${eng.opponent.maxHp}`;
+  hudFoeBar.style.width = `${Math.max(0, Math.min(100, (fHp / eng.opponent.maxHp) * 100)).toFixed(1)}%`;
+
+  hudWave.textContent = `ROUND ${eng.round}`;
+  hudTimer.textContent = String(Math.ceil(eng.roundTimer));
+  hudScore.textContent = `${eng.score.toLocaleString()} PTS`;
 }
 
-function pollCombatInput(): CombatInput {
+function pollCombatInput(): FightInput {
   const snap = input.poll();
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') {
@@ -179,29 +178,24 @@ function pollCombatInput(): CombatInput {
       renderOverlay();
     }
   }
-  if (snap.retryPressed && lifecycle.getState() !== 'menu') {
-    startArena();
-  }
+  if (snap.retryPressed && lifecycle.getState() !== 'menu') startArena();
 
-  const jumpPressed =
-    input.consumeKeyPress('KeyW') ||
-    input.consumeKeyPress('ArrowUp') ||
-    input.consumeKeyPress('Space') ||
-    touchJumpQueued;
-  const jumpHeld = input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp') || input.isKeyDown('Space');
-
-  const ci: CombatInput = {
-    moveX: snap.move.x,
-    jumpPressed,
-    jumpHeld,
-    aimAngle,
-    attackPressed: attackQueued || input.consumeKeyPress('KeyJ'),
-    secondaryPressed: secondaryQueued || input.consumeKeyPress('KeyK'),
-    contextualPressed: snap.contextualPressed,
+  const ci: FightInput = {
+    moveX: padMoveX !== 0 ? padMoveX : snap.move.x,
+    jumpPressed:
+      input.consumeKeyPress('Space') ||
+      input.consumeKeyPress('KeyW') ||
+      input.consumeKeyPress('ArrowUp') ||
+      padJumpQueued,
+    punchPressed: input.consumeKeyPress('KeyJ') || padPunchQueued,
+    kickPressed: input.consumeKeyPress('KeyK') || padKickQueued,
+    grabPressed: input.consumeKeyPress('KeyL') || padGrabQueued,
+    blockHeld: input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight') || padBlockHeld,
   };
-  attackQueued = false;
-  secondaryQueued = false;
-  touchJumpQueued = false;
+  padJumpQueued = false;
+  padPunchQueued = false;
+  padKickQueued = false;
+  padGrabQueued = false;
   return ci;
 }
 
@@ -211,28 +205,22 @@ function renderOverlay(): void {
     return;
   }
   if (activeModal === 'menu') {
-    const styleCards = FIGHTING_STYLES.map(
-      (s) =>
-        `<button type="button" class="rr-tag-card ${saveData.selectedStyle === s.id ? 'selected' : ''}" data-pick-style="${s.id}"><strong>${s.name}</strong><span>${s.tagline}</span></button>`,
-    ).join('');
-    const arenaCards = ARENAS.map(
-      (a) =>
-        `<button type="button" class="rr-tag-card ${saveData.selectedArena === a.id ? 'selected' : ''}" data-pick-arena="${a.id}"><strong>${a.name}</strong><span>${a.subtitle}</span></button>`,
-    ).join('');
     uiRoot.innerHTML = `
       <section class="rr-title-stage menu-screen" aria-label="Ragdoll Rampage main menu">
         <div class="rr-title-col">
           <img class="rr-logo-img" src="./logo.svg" alt="Ragdoll Rampage" width="410" height="122" />
-          <div class="rr-section-lbl">1. Fighting Style</div>
-          <div class="rr-pick-row">${styleCards}</div>
-          <div class="rr-section-lbl">2. Arena Stage</div>
-          <div class="rr-pick-row">${arenaCards}</div>
+          <p class="rr-hook">Skill-based physics fighting tournament. Face four distinct rivals across structured combat rounds—chain 3-hit combos, time Perfect Parries, break blocks with Power Throws, and launch foes for Ring-Out K.O.s.</p>
+          <div class="rr-controls-card">
+            <div class="rr-ctrl-chip"><strong>A / D · SPACE</strong><span>Footwork &amp; Jump</span></div>
+            <div class="rr-ctrl-chip"><strong>J · K</strong><span>3-Hit Punch &amp; Launch Kick</span></div>
+            <div class="rr-ctrl-chip"><strong>L · SHIFT</strong><span>Grab/Throw &amp; Block/Parry</span></div>
+          </div>
           <div class="rr-actions">
-            <button class="rr-btn rr-btn--fight" data-action="play-arena">Enter Arena</button>
+            <button class="rr-btn rr-btn--fight" data-action="play-arena">Enter Ring</button>
             <button class="rr-btn rr-btn--sm" data-action="achievements">Trophies (${saveData.unlockedAchievements.length}/${RAGDOLL_ACHIEVEMENTS.length})</button>
             <button class="rr-btn rr-btn--sm" data-action="settings">Config &amp; Save</button>
           </div>
-          <p class="rr-note">A/D Run · W/Space Jump (+Double Hop!) · Click/J Swing or Shoot · Right-Click/K Power Slam · E Drive Iron Hog or Grab Barrels · Launch foes into RING-OUT pits! ${LOCAL_STORAGE_WARNING}</p>
+          <p class="rr-note">Tip: Left-Click also Punches &amp; Right-Click Kicks. Grab (L) beats Blocking rivals! Tap Shift right as an attack lands for a Perfect Parry stagger. ${LOCAL_STORAGE_WARNING}</p>
         </div>
       </section>
     `;
@@ -242,12 +230,12 @@ function renderOverlay(): void {
       return `<div class="rr-ach ${ok ? 'unlocked' : ''}"><div><strong>${a.title}</strong><br><span style="color:var(--ash);font-size:0.78rem">${a.description}</span></div><span style="color:var(--emerald);font-weight:700">${ok ? 'UNLOCKED' : a.tier}</span></div>`;
     }).join('');
     uiRoot.innerHTML = `
-      <section class="rr-plate-modal"><h2>SCRAPYARD TROPHIES</h2><div class="rr-list">${items}</div><div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="menu">Back</button></div></section>
+      <section class="rr-plate-modal"><h2>RING TROPHIES</h2><div class="rr-list">${items}</div><div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="menu">Back</button></div></section>
     `;
   } else if (activeModal === 'settings') {
     const s = a11y.get();
     uiRoot.innerHTML = `
-      <section class="rr-plate-modal"><h2>RIG SETTINGS</h2>
+      <section class="rr-plate-modal"><h2>RING SETTINGS</h2>
         <label class="rr-setting"><span>Mute Sound</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
         <label class="rr-setting"><span>Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
         <label class="rr-setting"><span>High Contrast Outlines</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
@@ -265,43 +253,29 @@ function renderOverlay(): void {
   } else if (activeModal === 'paused') {
     uiRoot.innerHTML = `
       <section class="rr-plate-modal pause-panel"><h2>TIME OUT</h2>
-        <div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="resume">Resume</button><button class="rr-btn" data-action="restart">Rematch (R)</button><button class="rr-btn rr-btn--sm" data-action="menu">Hangar</button></div>
+        <div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="resume">Resume</button><button class="rr-btn" data-action="restart">Rematch (R)</button><button class="rr-btn rr-btn--sm" data-action="menu">Title</button></div>
       </section>
     `;
   } else if (activeModal === 'gameover' && engine) {
     const sum = engine.getSummary();
     uiRoot.innerHTML = `
       <section class="rr-plate-modal gameover-panel">
-        <div class="rr-section-lbl" style="margin-top:0">${lastNewBest ? 'NEW SCRAPYARD RECORD!' : 'KNOCKED OUT'} · STAGE ${sum.wave}</div>
+        <div class="rr-section-lbl">${engine.victory ? 'TOURNAMENT CHAMPION!' : lastNewBest ? 'NEW RING RECORD!' : 'KNOCKED OUT'} · ROUND ${sum.wave}</div>
         <h2>${sum.score.toLocaleString()} PTS</h2>
         <div class="rr-stats-grid">
           <div class="rr-stat-box"><span class="rr-lbl">KOs</span><strong style="color:var(--emerald)">${sum.kos}</strong></div>
-          <div class="rr-stat-box"><span class="rr-lbl">RING OUTS</span><strong class="rr-amber">${engine.ringOutKos}</strong></div>
-          <div class="rr-stat-box"><span class="rr-lbl">BUGGY KOs</span><strong>${sum.vehicleKos}</strong></div>
-          <div class="rr-stat-box"><span class="rr-lbl">WRECKED</span><strong>${sum.propsSmashed}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">RING OUTS</span><strong style="color:var(--yellow)">${engine.ringOutKos}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">THROWS</span><strong>${engine.throwsLanded}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">PARRIES</span><strong style="color:var(--cobalt)">${engine.parriesLanded}</strong></div>
         </div>
         ${lastUnlocks.length ? `<p class="rr-note" style="color:var(--emerald)">Unlocked: ${lastUnlocks.join(' · ')}</p>` : ''}
-        <div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="restart">Rematch (R)</button><button class="rr-btn rr-btn--sm" data-action="menu">Switch Style</button></div>
+        <div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="restart">Rematch (R)</button><button class="rr-btn rr-btn--sm" data-action="menu">Title</button></div>
       </section>
     `;
   }
 }
 
 uiRoot.addEventListener('click', (ev) => {
-  const styleBtn = (ev.target as HTMLElement).closest<HTMLElement>('[data-pick-style]');
-  if (styleBtn) {
-    saveData.selectedStyle = styleBtn.dataset.pickStyle as FightingStyleId;
-    saveManager.save(saveData);
-    renderOverlay();
-    return;
-  }
-  const arenaBtn = (ev.target as HTMLElement).closest<HTMLElement>('[data-pick-arena]');
-  if (arenaBtn) {
-    saveData.selectedArena = arenaBtn.dataset.pickArena as ArenaId;
-    saveManager.save(saveData);
-    renderOverlay();
-    return;
-  }
   const btn = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
   if (!btn) return;
   const act = btn.dataset.action;
@@ -383,10 +357,34 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-contextPill.addEventListener('click', (e) => {
-  (e.currentTarget as HTMLElement).blur();
-  input.triggerContextual();
+// Optional Mouse Left=Punch, Right=Kick (never replaces J/K/L/Shift keyboard controls!)
+stageWrap.addEventListener('pointerdown', (e) => {
+  if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
+  if (e.pointerType === 'mouse') {
+    audioBus.unlock();
+    if (e.button === 2) padKickQueued = true;
+    else padPunchQueued = true;
+  }
 });
+stageWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Mobile Arcade Fight Pad Bindings
+const bindHold = (id: string, onDown: () => void, onUp: () => void) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); el.blur(); audioBus.unlock(); onDown(); });
+  el.addEventListener('pointerup', onUp);
+  el.addEventListener('pointercancel', onUp);
+  el.addEventListener('pointerleave', onUp);
+};
+bindHold('pad-left', () => { padMoveX = -1; }, () => { if (padMoveX === -1) padMoveX = 0; });
+bindHold('pad-right', () => { padMoveX = 1; }, () => { if (padMoveX === 1) padMoveX = 0; });
+bindHold('pad-block', () => { padBlockHeld = true; }, () => { padBlockHeld = false; });
+document.getElementById('pad-jump')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); padJumpQueued = true; });
+document.getElementById('pad-punch')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); padPunchQueued = true; });
+document.getElementById('pad-kick')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); padKickQueued = true; });
+document.getElementById('pad-grab')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); padGrabQueued = true; });
+
 document.getElementById('btn-pause')?.addEventListener('click', (e) => {
   (e.currentTarget as HTMLElement).blur();
   if (lifecycle.getState() === 'playing') {
@@ -418,68 +416,6 @@ document.getElementById('btn-fullscreen')?.addEventListener('click', (e) => {
 const backEl = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;
 if (backEl) backEl.href = FDS_ARCADE_HUB_URL;
 
-stageWrap.addEventListener('pointerdown', (e) => {
-  if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
-  audioBus.unlock();
-  if (e.pointerType === 'touch') {
-    const rect = stageWrap.getBoundingClientRect();
-    const relX = e.clientX - rect.left;
-    if (relX < rect.width * 0.5 && leftTouchId === null) {
-      leftTouchId = e.pointerId;
-      leftOriginX = e.clientX;
-      leftOriginY = e.clientY;
-    } else if (rightTouchId === null) {
-      rightTouchId = e.pointerId;
-      rightOriginX = e.clientX;
-      rightOriginY = e.clientY;
-    }
-  } else {
-    updateAimFromMouse(e);
-    if (e.button === 2) secondaryQueued = true;
-    else attackQueued = true;
-  }
-});
-
-stageWrap.addEventListener('pointermove', (e) => {
-  if (lifecycle.getState() !== 'playing') return;
-  if (e.pointerType === 'touch') {
-    if (e.pointerId === leftTouchId) {
-      const dx = (e.clientX - leftOriginX) / 44;
-      const dy = (e.clientY - leftOriginY) / 44;
-      input.setTouchVector(Math.max(-1, Math.min(1, dx)), Math.max(-1, Math.min(1, dy)));
-      if (dy < -0.58) touchJumpQueued = true;
-    } else if (e.pointerId === rightTouchId) {
-      const dx = e.clientX - rightOriginX;
-      const dy = e.clientY - rightOriginY;
-      if (Math.hypot(dx, dy) > 10) aimAngle = Math.atan2(dy, dx);
-    }
-  } else {
-    updateAimFromMouse(e);
-  }
-});
-
-const endTouch = (e: PointerEvent) => {
-  if (e.pointerId === leftTouchId) {
-    leftTouchId = null;
-    input.setTouchVector(0, 0);
-  } else if (e.pointerId === rightTouchId) {
-    rightTouchId = null;
-    attackQueued = true;
-  }
-};
-stageWrap.addEventListener('pointerup', endTouch);
-stageWrap.addEventListener('pointercancel', endTouch);
-stageWrap.addEventListener('contextmenu', (e) => e.preventDefault());
-
-function updateAimFromMouse(e: PointerEvent): void {
-  const canvas = phaserRoot.querySelector('canvas');
-  if (!canvas || !engine) return;
-  const rect = canvas.getBoundingClientRect();
-  const wx = ((e.clientX - rect.left) / rect.width) * ARENA_WIDTH;
-  const wy = ((e.clientY - rect.top) / rect.height) * ARENA_HEIGHT;
-  aimAngle = Math.atan2(wy - engine.player.torso.position.y, wx - engine.player.torso.position.x);
-}
-
 lifecycle.bindVisibilityAutoPause(
   () => {
     sound.stopFoundryAmbience();
@@ -507,11 +443,11 @@ sceneRef = scene;
 const game = new Phaser.Game({
   type: shouldPreferCanvasRenderer() ? Phaser.CANVAS : Phaser.AUTO,
   parent: phaserRoot,
-  width: ARENA_WIDTH,
-  height: ARENA_HEIGHT,
+  width: VIEW_WIDTH,
+  height: VIEW_HEIGHT,
   backgroundColor: '#140f0d',
   antialias: true,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: ARENA_WIDTH, height: ARENA_HEIGHT },
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: VIEW_WIDTH, height: VIEW_HEIGHT },
   scene: [scene],
 });
 

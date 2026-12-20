@@ -11,7 +11,7 @@ export class RagdollAudio {
   startFoundryAmbience(): void {
     if (this.ambienceOn) return;
     this.ambienceOn = true;
-    this.bus.startAmbience({ droneFreq: 48, droneGain: 0.018, windFreq: 260, windGain: 0.018 });
+    this.bus.startAmbience({ droneFreq: 52, droneGain: 0.015, windFreq: 240, windGain: 0.014 });
   }
 
   stopFoundryAmbience(): void {
@@ -19,57 +19,50 @@ export class RagdollAudio {
     this.bus.stopAmbience();
   }
 
-  playSwing(): void {
-    this.bus.playNoiseBurst(0.06, 0.12, 1600);
-    this.bus.playTone({ freq: 260, endFreq: 130, duration: 0.07, type: 'triangle', gain: 0.12 });
+  playWhoosh(heavy = false): void {
+    this.bus.playNoiseBurst(heavy ? 0.1 : 0.06, heavy ? 0.16 : 0.11, heavy ? 1050 : 1800);
+    this.bus.playTone({ freq: heavy ? 210 : 320, endFreq: 110, duration: 0.08, type: 'triangle', gain: 0.1 });
   }
 
-  playHit(intensity = 0.7): void {
-    this.bus.playNoiseBurst(0.11, 0.18 + intensity * 0.12, 900);
-    this.bus.playTone({ freq: 185 - intensity * 45, endFreq: 48, duration: 0.14, type: 'sawtooth', gain: 0.24 });
+  playHit(heavy = false): void {
+    this.bus.playNoiseBurst(heavy ? 0.14 : 0.09, heavy ? 0.28 : 0.2, heavy ? 720 : 1100);
+    this.bus.playTone({ freq: heavy ? 150 : 210, endFreq: 42, duration: heavy ? 0.18 : 0.11, type: 'sawtooth', gain: heavy ? 0.26 : 0.2 });
   }
 
-  playBounce(): void {
-    this.bus.playTone({ freq: 180, endFreq: 680, duration: 0.18, type: 'sine', gain: 0.22 });
-    this.bus.playTone({ freq: 340, endFreq: 920, duration: 0.14, type: 'triangle', gain: 0.14, delay: 0.04 });
+  playBlock(): void {
+    this.bus.playNoiseBurst(0.06, 0.14, 1500);
+    this.bus.playTone({ freq: 440, endFreq: 280, duration: 0.08, type: 'square', gain: 0.14 });
   }
 
-  playShotgun(): void {
-    this.bus.playNoiseBurst(0.18, 0.3, 620);
-    this.bus.playTone({ freq: 145, endFreq: 42, duration: 0.18, type: 'sawtooth', gain: 0.26 });
+  playParry(): void {
+    this.bus.playTone({ freq: 720, endFreq: 1180, duration: 0.16, type: 'triangle', gain: 0.24 });
+    this.bus.playTone({ freq: 1080, endFreq: 1440, duration: 0.18, type: 'sine', gain: 0.18, delay: 0.04 });
   }
 
-  playArrow(): void {
-    this.bus.playTone({ freq: 520, endFreq: 920, duration: 0.08, type: 'triangle', gain: 0.16 });
+  playThrow(): void {
+    this.bus.playNoiseBurst(0.14, 0.22, 920);
+    this.bus.playTone({ freq: 180, endFreq: 420, duration: 0.16, type: 'triangle', gain: 0.2 });
   }
 
-  playExplosion(): void {
-    this.bus.playNoiseBurst(0.36, 0.32, 520);
-    this.bus.playTone({ freq: 120, endFreq: 32, duration: 0.38, type: 'sawtooth', gain: 0.28 });
+  playCrateBreak(): void {
+    this.bus.playNoiseBurst(0.22, 0.26, 620);
+    this.bus.playTone({ freq: 140, endFreq: 55, duration: 0.2, type: 'sawtooth', gain: 0.22 });
   }
 
-  playCollapse(): void {
-    this.bus.playNoiseBurst(0.28, 0.24, 720);
-    this.bus.playTone({ freq: 210, endFreq: 62, duration: 0.28, type: 'square', gain: 0.18 });
-  }
-
-  playPickup(): void {
-    this.bus.playTone({ freq: 440, endFreq: 660, duration: 0.09, type: 'triangle', gain: 0.18 });
-    this.bus.playTone({ freq: 660, endFreq: 880, duration: 0.11, type: 'sine', gain: 0.16, delay: 0.06 });
+  playBell(): void {
+    this.bus.playTone({ freq: 880, endFreq: 860, duration: 0.42, type: 'triangle', gain: 0.22 });
+    this.bus.playTone({ freq: 1320, endFreq: 1300, duration: 0.35, type: 'sine', gain: 0.14 });
   }
 
   playKo(): void {
-    this.bus.playTone({ freq: 360, endFreq: 720, duration: 0.16, type: 'triangle', gain: 0.22 });
-    this.bus.playTone({ freq: 540, endFreq: 840, duration: 0.22, type: 'sine', gain: 0.2, delay: 0.07 });
+    this.bus.playNoiseBurst(0.32, 0.3, 460);
+    this.bus.playTone({ freq: 240, endFreq: 52, duration: 0.45, type: 'sawtooth', gain: 0.28 });
   }
 
-  playRingOut(): void {
-    this.bus.playTone({ freq: 640, endFreq: 190, duration: 0.34, type: 'sine', gain: 0.2 });
-    this.bus.playTone({ freq: 480, endFreq: 880, duration: 0.18, type: 'triangle', gain: 0.18, delay: 0.12 });
-  }
-
-  playMount(): void {
-    this.bus.playTone({ freq: 110, endFreq: 230, duration: 0.18, type: 'sawtooth', gain: 0.18 });
+  playVictory(): void {
+    [392, 493.88, 587.33, 783.99].forEach((f, idx) => {
+      this.bus.playTone({ freq: f, duration: 0.22, type: 'triangle', gain: 0.18, delay: idx * 0.08 });
+    });
   }
 
   playClick(): void {

@@ -8,7 +8,7 @@ import AxeBuilder from '@axe-core/playwright';
  *  1. /arcade/ 4-title discovery hub renders all key art & logos, passes WCAG 2.2 AA,
  *     syncs local personal bests cleanly, and has zero horizontal overflow at 390px and 1440px.
  *  2. All 4 standalone game routes (/arcade/buck-run/, /arcade/territory-rush/,
- *     /arcade/ragdoll-rampage/, /arcade/the-hollow-woods/) + Buck Run press page load HTTP 200,
+ *     /arcade/ragdoll-rampage/, /arcade/jungle-swing/) + Buck Run press page load HTTP 200,
  *     pass WCAG 2.2 AA on their menu screens, launch active <canvas> gameplay, emit zero
  *     page/console errors, and navigate back to /arcade/ cleanly.
  */
@@ -64,7 +64,7 @@ test.describe('FDS Arcade 4-title release certification', () => {
       { slug: 'buck-run', play: '#ui-root [data-action="play"]', title: 'Buck Run: Open Season', hasBackToArcade: false },
       { slug: 'territory-rush', play: '#ui-root [data-action="play-endless"]', title: 'Territory Rush', hasBackToArcade: true },
       { slug: 'ragdoll-rampage', play: '#ui-root [data-action="play-arena"]', title: 'Ragdoll Rampage', hasBackToArcade: true },
-      { slug: 'the-hollow-woods', play: '#ui-root [data-action="play-expedition"]', title: 'The Hollow Woods', hasBackToArcade: true },
+      { slug: 'jungle-swing', play: '#ui-root [data-action="play-course"]', title: 'Jungle Swing', hasBackToArcade: true },
     ];
 
     for (const g of games) {

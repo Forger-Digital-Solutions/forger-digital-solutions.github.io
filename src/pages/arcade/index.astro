@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Arcade — Original Browser Games"
-  description="Play original browser arcade games from Forger Digital Solutions: Buck Run, Territory Rush, Ragdoll Rampage, and The Hollow Woods."
+  description="Play original browser arcade games from Forger Digital Solutions: Buck Run, Jungle Swing, Territory Rush, and Ragdoll Rampage."
   ogImage="/arcade/buck-run/og-image.png"
 >
   <main class="arcade-hub">
@@ -40,24 +40,24 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </div>
     </section>
 
-    <!-- 02 · WIDESCREEN FOLK-HORROR CENTERPIECE: THE HOLLOW WOODS -->
-    <section class="showcase-band" aria-label="Featured survival horror release">
-      <article class="hollow-stage">
-        <a class="hollow-stage__art" href="/arcade/the-hollow-woods/" aria-label="Play The Hollow Woods">
+    <!-- 02 · WIDESCREEN TROPICAL ADVENTURE CENTERPIECE: JUNGLE SWING -->
+    <section class="showcase-band" aria-label="Featured jungle swinging adventure">
+      <article class="jungle-stage">
+        <a class="jungle-stage__art" href="/arcade/jungle-swing/" aria-label="Play Jungle Swing">
           <img
-            src="/arcade/the-hollow-woods/keyart.webp"
-            alt="A mist-choked midnight pine forest around a lone campfire and weathered cabin while an antlered silhouette watches from the fog."
+            src="/arcade/jungle-swing/keyart.jpg"
+            alt="An expressive cartoon monkey wearing a red-and-gold bandana swings on a lush jungle vine across sparkling turquoise waterfalls and ancient moss-covered stone ruins."
             width="1440"
             height="810"
           />
         </a>
-        <div class="hollow-stage__scrim" aria-hidden="true"></div>
-        <div class="hollow-stage__content">
-          <img class="hollow-stage__logo" src="/arcade/the-hollow-woods/logo.svg" alt="The Hollow Woods" width="440" height="108" />
-          <p class="hollow-stage__hook">Three nights. One unseen stalker in the pines. Trust only the evidence.</p>
-          <div class="hollow-stage__actions">
-            <a class="hollow-cta" href="/arcade/the-hollow-woods/">Enter The Woods <span aria-hidden="true">↗</span></a>
-            <span class="hub-record hub-record--mist" data-record-slug="the-hollow-woods"><strong data-record-val>Survival Horror · Playable Muted</strong></span>
+        <div class="jungle-stage__scrim" aria-hidden="true"></div>
+        <div class="jungle-stage__content">
+          <img class="jungle-stage__logo" src="/arcade/jungle-swing/logo.svg" alt="Jungle Swing" width="440" height="126" />
+          <p class="jungle-stage__hook">Grab swinging vines. Pump momentum. Soar across sunlit waterfall canyons.</p>
+          <div class="jungle-stage__actions">
+            <a class="jungle-cta" href="/arcade/jungle-swing/">Swing Now <span aria-hidden="true">↗</span></a>
+            <span class="hub-record hub-record--leaf" data-record-slug="jungle-swing"><strong data-record-val>Vine-Swinging Jungle Runner</strong></span>
           </div>
         </div>
       </article>
@@ -77,7 +77,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </a>
         <div class="tr-stage__overlay">
           <img class="tr-stage__logo" src="/arcade/territory-rush/logo.svg" alt="Territory Rush" width="360" height="90" />
-          <p class="tr-stage__hook">Slice energy loops. Lock Squares. Blast hazards.</p>
+          <p class="tr-stage__hook">Carve flood-fill territory. Trap enemies. Claim 75% to clear each sector.</p>
           <div class="stage-footer">
             <a class="tr-cta" href="/arcade/territory-rush/">Launch Run <span aria-hidden="true">↗</span></a>
             <span class="hub-record hub-record--cyan" data-record-slug="territory-rush"><strong data-record-val>Vector Reflex Strategy</strong></span>
@@ -97,10 +97,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </a>
         <div class="rr-stage__overlay">
           <img class="rr-stage__logo" src="/arcade/ragdoll-rampage/logo.svg" alt="Ragdoll Rampage" width="330" height="98" />
-          <p class="rr-stage__hook">Articulated ragdoll brawls &amp; Iron Hog carnage.</p>
+          <p class="rr-stage__hook">Structured physics fighting rounds — combos, parries, throws &amp; Ring-Outs.</p>
           <div class="stage-footer">
-            <a class="rr-cta" href="/arcade/ragdoll-rampage/">Enter Arena <span aria-hidden="true">↗</span></a>
-            <span class="hub-record hub-record--amber" data-record-slug="ragdoll-rampage"><strong data-record-val>Physics Arena Combat</strong></span>
+            <a class="rr-cta" href="/arcade/ragdoll-rampage/">Enter Ring <span aria-hidden="true">↗</span></a>
+            <span class="hub-record hub-record--amber" data-record-slug="ragdoll-rampage"><strong data-record-val>Skill-Based Physics Fighter</strong></span>
           </div>
         </div>
         <div class="rr-hazard-edge" aria-hidden="true"></div>
@@ -280,55 +280,56 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   }
   .hub-record strong { font-weight: 600; }
 
-  /* 02 · WIDESCREEN FOLK-HORROR CENTERPIECE: THE HOLLOW WOODS */
+  /* 02 · WIDESCREEN TROPICAL ADVENTURE CENTERPIECE: JUNGLE SWING */
   .showcase-band {
     max-width: 1320px;
     margin: clamp(2rem, 4.5vw, 3.2rem) auto 0;
     padding: 0 clamp(1.1rem, 3vw, 2rem);
   }
-  .hollow-stage {
+  .jungle-stage {
     position: relative;
     min-height: clamp(22rem, 52vh, 33rem);
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    background: #060908;
-    border: 1px solid rgba(188, 198, 190, 0.16);
+    background: #0d2618;
+    border: 1px solid rgba(126, 231, 107, 0.28);
+    border-radius: 6px;
   }
-  .hollow-stage__art { position: absolute; inset: 0; display: block; overflow: hidden; }
-  .hollow-stage__art img {
-    width: 100%; height: 100%; object-fit: cover; object-position: 60% 48%; display: block;
+  .jungle-stage__art { position: absolute; inset: 0; display: block; overflow: hidden; }
+  .jungle-stage__art img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 65% 42%; display: block;
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .hollow-stage:hover .hollow-stage__art img { transform: scale(1.035); }
-  .hollow-stage__scrim {
+  .jungle-stage:hover .jungle-stage__art img { transform: scale(1.035); }
+  .jungle-stage__scrim {
     position: absolute; inset: 0; pointer-events: none;
     background:
-      linear-gradient(90deg, rgba(5, 8, 7, 0.92) 0%, rgba(5, 8, 7, 0.56) 46%, rgba(5, 8, 7, 0.12) 100%),
-      linear-gradient(180deg, rgba(5, 8, 7, 0.15) 0%, rgba(5, 8, 7, 0.84) 100%);
+      linear-gradient(90deg, rgba(8, 28, 17, 0.92) 0%, rgba(8, 28, 17, 0.56) 44%, rgba(8, 28, 17, 0.1) 100%),
+      linear-gradient(180deg, rgba(8, 28, 17, 0.12) 0%, rgba(8, 28, 17, 0.82) 100%);
   }
-  .hollow-stage__content {
+  .jungle-stage__content {
     position: relative; z-index: 2; max-width: 520px;
     padding: clamp(1.6rem, 4.5vw, 3.2rem);
   }
-  .hollow-stage__logo { display: block; width: min(410px, 82vw); height: auto; margin: 0 0 0.6rem -0.25rem; }
-  .hollow-stage__hook {
+  .jungle-stage__logo { display: block; width: min(410px, 82vw); height: auto; margin: 0 0 0.55rem -0.25rem; }
+  .jungle-stage__hook {
     margin: 0 0 1.35rem;
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-size: clamp(1.3rem, 2.5vw, 1.65rem);
-    line-height: 1.32;
-    color: #ded6c4;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    font-size: clamp(1.12rem, 2.2vw, 1.38rem);
+    line-height: 1.38;
+    color: #eef9ea;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
   }
-  .hollow-stage__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-  .hollow-cta {
+  .jungle-stage__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .jungle-cta {
     display: inline-flex; align-items: center; gap: 0.6rem;
-    padding: 0.78rem 1.55rem; border-radius: 2px;
-    background: rgba(217, 124, 50, 0.22); border: 1px solid #d97c32; color: #f6e7c8;
-    font: 600 0.9rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
-    text-decoration: none; transition: background 0.16s, border-color 0.16s;
+    padding: 0.8rem 1.65rem; border-radius: 10px;
+    background: linear-gradient(180deg, #ffe259 0%, #f5a623 100%);
+    border: 2px solid #6b3b09; color: #241103;
+    font: 700 0.92rem/1 var(--font-display); letter-spacing: 0.05em; text-transform: uppercase;
+    text-decoration: none; box-shadow: 0 4px 0 #7a3e08; transition: filter 0.16s, transform 0.12s;
   }
-  .hollow-cta:hover { background: rgba(217, 124, 50, 0.42); border-color: #f0c97e; }
+  .jungle-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
   /* 03 & 04 · ASYMMETRIC TWO-IDENTITY DISCOVERY STAGE */
   .dual-stage {

@@ -275,8 +275,8 @@ export class TerritoryRushScene extends Phaser.Scene {
     }
     ctx.stroke();
 
-    // Paint permanently CLAIMED safe territory with architectural circuit hatch + crisp neon inner frontier!
-    const fillCol = hc ? '#0b3e5c' : eng.sector.claimFillHex;
+    // Paint permanently CLAIMED safe territory with luminous circuit hatch + crisp neon inner frontier!
+    const fillCol = hc ? '#125575' : '#0f4157';
     const borderCol = hc ? '#ffffff' : eng.sector.claimBorderHex;
 
     ctx.fillStyle = fillCol;
@@ -288,12 +288,12 @@ export class TerritoryRushScene extends Phaser.Scene {
       }
     }
 
-    // Subtle technical grid sheen on claimed floor + luminous frontier edge facing unclaimed space
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-    for (let y = 0; y < GRID_ROWS; y += 2) {
-      for (let x = 0; x < GRID_COLS; x += 2) {
-        if (eng.grid[y * GRID_COLS + x] === CELL_CLAIMED) {
-          ctx.fillRect(x * CELL_SIZE + 2, y * CELL_SIZE + 2, 3, 3);
+    // Crisp luminous circuit sheen on claimed floor + bright frontier edge facing unclaimed space
+    ctx.fillStyle = 'rgba(72, 244, 255, 0.14)';
+    for (let y = 0; y < GRID_ROWS; y++) {
+      for (let x = 0; x < GRID_COLS; x++) {
+        if ((x + y) % 2 === 0 && eng.grid[y * GRID_COLS + x] === CELL_CLAIMED) {
+          ctx.fillRect(x * CELL_SIZE + 1, y * CELL_SIZE + 1, CELL_SIZE - 2, CELL_SIZE - 2);
         }
       }
     }

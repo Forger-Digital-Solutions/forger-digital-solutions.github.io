@@ -53,7 +53,7 @@ export default defineConfig({
         `${siteConfig.siteUrl}/arcade/buck-run/press/`,
         `${siteConfig.siteUrl}/arcade/territory-rush/`,
         `${siteConfig.siteUrl}/arcade/ragdoll-rampage/`,
-        `${siteConfig.siteUrl}/arcade/the-hollow-woods/`,
+        `${siteConfig.siteUrl}/arcade/jungle-swing/`,
       ],
       filter: (page) =>
         !page.endsWith('/lab/') &&

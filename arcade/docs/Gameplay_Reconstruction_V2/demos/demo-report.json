@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-20T23:31:54.579Z",
+  "results": [
+    {
+      "slug": "jungle-swing",
+      "errors": [],
+      "metrics": {
+        "bananas": "16",
+        "chain": "×1",
+        "dist": "70m",
+        "score": "940"
+      },
+      "screenshot": "E:\\FDS-Arcade-V2\\arcade\\docs\\Gameplay_Reconstruction_V2\\demos\\jungle-swing-active.png",
+      "video": "E:\\FDS-Arcade-V2\\arcade\\docs\\Gameplay_Reconstruction_V2\\demos\\jungle-swing-demo.webm"
+    },
+    {
+      "slug": "ragdoll-rampage",
+      "errors": [],
+      "metrics": {
+        "p1Hp": "104/130",
+        "foeHp": "110/110",
+        "round": "ROUND 1",
+        "score": "90 PTS"
+      },
+      "screenshot": "E:\\FDS-Arcade-V2\\arcade\\docs\\Gameplay_Reconstruction_V2\\demos\\ragdoll-rampage-active.png",
+      "video": "E:\\FDS-Arcade-V2\\arcade\\docs\\Gameplay_Reconstruction_V2\\demos\\ragdoll-rampage-demo.webm"
+    },
+    {
+      "slug": "territory-rush",
+      "errors": [],
+      "metrics": {
+        "claimed": "0.0% / 75%",
+        "sector": "S1 THE GRID",
+        "score": "0  ◆◆◇"
+      },
+      "screenshot": "E:\\FDS-Arcade-V2\\arcade\\docs\\Gameplay_Reconstruction_V2\\demos\\territory-rush-active.png",
+      "video": "E:\\FDS-Arcade-V2\\arcade\\docs\\Gameplay_Reconstruction_V2\\demos\\territory-rush-demo.webm"
+    }
+  ],
+  "hubAndBuckRun": {
+    "title": "Buck Run: Open Season — Free Browser Arcade Game | Forger Digital Solutions",
+    "interactiveCount": 15,
+    "errors": []
+  }
+}

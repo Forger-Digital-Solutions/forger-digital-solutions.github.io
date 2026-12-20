@@ -10,7 +10,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           phaser: ['phaser'],
-          matter: ['matter-js'],
         },
       },
     },

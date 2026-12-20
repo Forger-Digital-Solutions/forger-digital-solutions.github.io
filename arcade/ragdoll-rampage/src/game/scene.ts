@@ -1,76 +1,83 @@
 import Phaser from 'phaser';
 import type { AccessibilitySettings, GameLifecycle, PerfMonitor } from '@fds/arcade-sdk';
-import { ARENA_HEIGHT, ARENA_WIDTH, FIXED_DT } from './constants';
 import {
-  RagdollBrawlEngine,
-  weaponLabel,
-  type CombatEvent,
-  type CombatInput,
-  type RagdollFighter,
-} from './brawlEngine';
+  FIXED_DT,
+  RING_FLOOR_Y,
+  RING_LEFT,
+  RING_RIGHT,
+  VIEW_HEIGHT,
+  VIEW_WIDTH,
+} from './constants';
+import {
+  RagdollFighterEngine,
+  type FightEvent,
+  type FighterActor,
+  type FightInput,
+} from './fightingEngine';
 
 export interface RagdollSceneDeps {
-  getEngine: () => RagdollBrawlEngine | null;
-  getInput: () => CombatInput;
+  getEngine: () => RagdollFighterEngine | null;
+  getInput: () => FightInput;
   getAccessibility: () => AccessibilitySettings;
   lifecycle: GameLifecycle;
   perf: PerfMonitor;
-  onEvents: (events: CombatEvent[]) => void;
-  onHudTick: (engine: RagdollBrawlEngine) => void;
+  onEvents: (events: FightEvent[]) => void;
+  onHudTick: (engine: RagdollFighterEngine) => void;
 }
 
 export class RagdollRampageScene extends Phaser.Scene {
   private readonly deps: RagdollSceneDeps;
-  private gfx!: Phaser.GameObjects.Graphics;
+  private stageBg?: Phaser.GameObjects.Image;
+  private worldGfx!: Phaser.GameObjects.Graphics;
   private calloutPool: Phaser.GameObjects.Text[] = [];
   private bannerText!: Phaser.GameObjects.Text;
-  private weaponBadgeText!: Phaser.GameObjects.Text;
-  private spinPhase = 0;
+  private pulseT = 0;
 
   constructor(deps: RagdollSceneDeps) {
     super({ key: 'RagdollRampageScene' });
     this.deps = deps;
   }
 
+  preload(): void {
+    this.load.image('foundry-stage-bg', './stage-bg.jpg');
+  }
+
   create(): void {
-    this.gfx = this.add.graphics();
-    for (let i = 0; i < 10; i++) {
-      const t = this.add
-        .text(0, 0, '', {
-          fontFamily: "'Black Ops One', Impact, sans-serif",
-          fontSize: '21px',
-          color: '#ffd166',
-          stroke: '#120a07',
-          strokeThickness: 5,
-        })
-        .setOrigin(0.5)
-        .setDepth(30)
-        .setVisible(false);
-      this.calloutPool.push(t);
+    if (this.textures.exists('foundry-stage-bg')) {
+      this.stageBg = this.add
+        .image(VIEW_WIDTH / 2, VIEW_HEIGHT / 2 - 20, 'foundry-stage-bg')
+        .setDisplaySize(VIEW_WIDTH + 200, VIEW_HEIGHT + 120)
+        .setDepth(0);
+    }
+    this.worldGfx = this.add.graphics().setDepth(10);
+
+    for (let i = 0; i < 8; i++) {
+      this.calloutPool.push(
+        this.add
+          .text(0, 0, '', {
+            fontFamily: "'Black Ops One', Impact, sans-serif",
+            fontSize: '24px',
+            color: '#ffd166',
+            stroke: '#120a07',
+            strokeThickness: 6,
+          })
+          .setOrigin(0.5)
+          .setDepth(30)
+          .setVisible(false),
+      );
     }
 
     this.bannerText = this.add
-      .text(ARENA_WIDTH / 2, 118, '', {
+      .text(VIEW_WIDTH / 2, 165, '', {
         fontFamily: "'Black Ops One', Impact, sans-serif",
-        fontSize: '30px',
+        fontSize: '42px',
         color: '#f5b82e',
         stroke: '#120906',
-        strokeThickness: 6,
+        strokeThickness: 8,
       })
       .setOrigin(0.5)
-      .setDepth(35)
-      .setVisible(false);
-
-    this.weaponBadgeText = this.add
-      .text(ARENA_WIDTH / 2, ARENA_HEIGHT - 22, '', {
-        fontFamily: "'Russo One', sans-serif",
-        fontSize: '15px',
-        color: '#4de892',
-        stroke: '#0d0907',
-        strokeThickness: 4,
-      })
-      .setOrigin(0.5)
-      .setDepth(35)
+      .setScrollFactor(0)
+      .setDepth(40)
       .setVisible(false);
   }
 
@@ -81,11 +88,12 @@ export class RagdollRampageScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     this.deps.perf.recordFrame(deltaMs);
-    this.spinPhase += Math.min(0.05, deltaMs / 1000) * 6.5;
+    this.pulseT += Math.min(0.05, deltaMs / 1000);
 
     const eng = this.deps.getEngine();
     if (!eng) {
-      this.drawIdleBackdrop();
+      this.worldGfx.clear();
+      this.cameras.main.setZoom(1).centerOn(VIEW_WIDTH / 2, VIEW_HEIGHT / 2);
       return;
     }
 
@@ -99,213 +107,130 @@ export class RagdollRampageScene extends Phaser.Scene {
       this.deps.onHudTick(eng);
     }
 
-    // Punchy camera shake on heavy hits/explosions
-    if (!a11y.reduceMotion && eng.shakeIntensity > 0.4) {
-      const sx = (Math.random() - 0.5) * eng.shakeIntensity * 1.4;
-      const sy = (Math.random() - 0.5) * eng.shakeIntensity * 1.4;
-      this.cameras.main.setScroll(sx, sy);
-    } else {
-      this.cameras.main.setScroll(0, 0);
+    // DYNAMIC FIGHTING-GAME CAMERA (Zooms in tight on the duel!)
+    const cam = this.cameras.main;
+    const shakeX = !a11y.reduceMotion && eng.shakeIntensity > 0.4 ? (Math.random() - 0.5) * eng.shakeIntensity * 1.4 : 0;
+    const shakeY = !a11y.reduceMotion && eng.shakeIntensity > 0.4 ? (Math.random() - 0.5) * eng.shakeIntensity * 1.4 : 0;
+    cam.setZoom(eng.camZoom);
+    cam.centerOn(eng.camFocusX + shakeX, eng.camFocusY + shakeY);
+
+    if (this.stageBg) {
+      this.stageBg.setPosition(VIEW_WIDTH / 2 + (eng.camFocusX - VIEW_WIDTH / 2) * 0.28, VIEW_HEIGHT / 2 - 20);
     }
 
-    this.renderArena(eng, a11y);
+    this.renderArenaAndFighters(eng, a11y);
   }
 
-  private drawIdleBackdrop(): void {
-    const g = this.gfx;
-    g.clear();
-    g.fillStyle(0x16100d, 1);
-    g.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
-  }
-
-  private renderArena(eng: RagdollBrawlEngine, a11y: AccessibilitySettings): void {
-    const g = this.gfx;
+  private renderArenaAndFighters(eng: RagdollFighterEngine, a11y: AccessibilitySettings): void {
+    const g = this.worldGfx;
     g.clear();
 
-    // Industrial hangar sky bands (renders richly on BOTH WebGL and Canvas2D!)
-    g.fillStyle(eng.arena.skyTop, 1);
-    g.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
-    g.fillStyle(eng.arena.skyBottom, 0.35);
-    g.fillRect(0, ARENA_HEIGHT * 0.32, ARENA_WIDTH, ARENA_HEIGHT * 0.68);
-    g.fillStyle(eng.arena.skyBottom, 0.55);
-    g.fillRect(0, ARENA_HEIGHT * 0.58, ARENA_WIDTH, ARENA_HEIGHT * 0.42);
-    // Warm foundry furnace danger glow under Ring-Out pits!
-    g.fillStyle(0x9a2c12, 0.24);
-    g.fillRect(0, ARENA_HEIGHT - 92, ARENA_WIDTH, 92);
-    g.fillStyle(0xd94814, 0.36);
-    g.fillRect(0, ARENA_HEIGHT - 38, ARENA_WIDTH, 38);
+    // Soft atmospheric vignette over far background so foreground fighters pop 100%
+    g.fillStyle(0x140d09, 0.24);
+    g.fillRect(-160, -100, VIEW_WIDTH + 320, VIEW_HEIGHT + 240);
 
-    // Background steel truss columns & cross-braces
-    g.lineStyle(3, 0xffffff, 0.055);
-    for (let x = 90; x < ARENA_WIDTH; x += 180) {
-      g.lineBetween(x, 0, x, ARENA_HEIGHT);
-      g.lineBetween(x, 0, x + 180, 180);
-      g.lineBetween(x + 180, 0, x, 180);
-    }
+    // Recessed dark foundry drop pits flanking the raised steel fighting ring (clean 3D depth!)
+    g.fillStyle(0x0c0705, 0.88);
+    g.fillRect(-200, RING_FLOOR_Y + 4, RING_LEFT + 200, 290);
+    g.fillRect(RING_RIGHT, RING_FLOOR_Y + 4, 380, 290);
+    // Warm molten furnace glow rising strictly from the pit abyss floor
+    g.fillStyle(0xd94814, 0.42);
+    g.fillRect(-200, RING_FLOOR_Y + 115, RING_LEFT + 200, 140);
+    g.fillRect(RING_RIGHT, RING_FLOOR_Y + 115, 380, 140);
 
-    // Solid steel floor decks with bright hazard edge chevrons (Ring-Out boundary cues!)
-    for (const fl of eng.arena.floors) {
-      const left = fl.x - fl.w / 2;
-      const top = fl.y - fl.h / 2;
-      g.fillStyle(0x2a221f, 1);
-      g.fillRect(left, top, fl.w, fl.h + 40);
-      g.fillStyle(eng.arena.steelTint, 1);
-      g.fillRect(left, top, fl.w, 12);
-      // Hazard yellow/black stripes on pit edges
-      g.fillStyle(0xf5b82e, 0.95);
-      g.fillRect(left, top, 24, 10);
-      g.fillRect(left + fl.w - 24, top, 24, 10);
-      g.lineStyle(2, 0x0e0a08, 1);
-      g.strokeRect(left, top, fl.w, fl.h);
-    }
-
-    // Hydraulic Bounce Pads
-    for (const bp of eng.bouncePads) {
-      const { x, y, w } = bp.spec;
-      const lift = bp.springCompression * 14;
-      g.lineStyle(4, 0x8b95a5, 1);
-      g.lineBetween(x - w * 0.25, y + 6, x - w * 0.12, y - 4 - lift);
-      g.lineBetween(x + w * 0.25, y + 6, x + w * 0.12, y - 4 - lift);
-      g.fillStyle(0x4de892, 1);
-      g.fillRoundedRect(x - w / 2, y - 10 - lift, w, 12, 4);
-      g.lineStyle(2, 0x0c1a12, 1);
-      g.strokeRoundedRect(x - w / 2, y - 10 - lift, w, 12, 4);
-      // Upward chevron indicator
-      g.lineStyle(3, 0x4de892, 0.72);
-      g.lineBetween(x - 10, y - 20 - lift, x, y - 30 - lift);
-      g.lineBetween(x, y - 30 - lift, x + 10, y - 20 - lift);
-    }
-
-    // Collapsible Steel Catwalks & Breakable Suspension Chains
-    for (const cw of eng.catwalks) {
-      // Chains up to ceiling
-      for (const ch of cw.chainAnchors) {
-        if (!ch.intact) continue;
-        g.lineStyle(3, cw.hp < 22 ? 0xf5b82e : 0x7b8794, 0.9);
-        for (let cy = 0; cy < ch.y; cy += 14) {
-          g.lineBetween(ch.x, cy, ch.x, Math.min(ch.y, cy + 9));
-        }
-        g.fillStyle(0xf5b82e, 1);
-        g.fillCircle(ch.x, ch.y, 4.5);
-      }
-
-      this.drawRotatedBox(g, cw.body.position.x, cw.body.position.y, cw.w, cw.h, cw.body.angle, cw.collapsed ? 0x5c3024 : 0x4f4742, 0xf5b82e);
-    }
-
-    // Spinning Saws
-    for (const saw of eng.arena.sawPositions) {
-      g.fillStyle(0xd9dee6, 1);
-      const teeth = 10;
-      g.beginPath();
-      for (let i = 0; i < teeth * 2; i++) {
-        const a = this.spinPhase + (i * Math.PI) / teeth;
-        const r = i % 2 === 0 ? saw.r : saw.r * 0.7;
-        const px = saw.x + Math.cos(a) * r;
-        const py = saw.y + Math.sin(a) * r;
-        if (i === 0) g.moveTo(px, py);
-        else g.lineTo(px, py);
-      }
-      g.closePath();
-      g.fillPath();
-      g.fillStyle(0xd93829, 1);
-      g.fillCircle(saw.x, saw.y, saw.r * 0.34);
-    }
-
-    // Explosive Fuel Barrels & Crates
-    for (const prop of eng.props) {
-      if (prop.destroyed) continue;
-      const fill = prop.explosive ? 0xd93829 : 0x9c6b3d;
-      const trim = prop.explosive ? 0xffd166 : 0x4f3218;
-      this.drawRotatedBox(g, prop.body.position.x, prop.body.position.y, prop.w, prop.h, prop.body.angle, fill, trim);
-      if (prop.explosive) {
-        g.fillStyle(0xffd166, 0.95);
-        g.fillCircle(prop.body.position.x, prop.body.position.y, 6);
-      }
-    }
-
-    // Parachuting Weapon Crates
-    for (const c of eng.weaponCrates) {
-      if (!c.landed) {
-        // Parachute canopy + lines
-        g.lineStyle(1.5, 0xf6ede0, 0.7);
-        g.lineBetween(c.x - 22, c.y - 30, c.x - 10, c.y - 10);
-        g.lineBetween(c.x + 22, c.y - 30, c.x + 10, c.y - 10);
-        g.fillStyle(0x4de892, 0.92);
-        g.fillEllipse(c.x, c.y - 34, 52, 22);
-      }
+    // Focused Raised Steel Fighting Ring Deck!
+    const deckW = RING_RIGHT - RING_LEFT;
+    // Steel support underside
+    g.fillStyle(0x1e1714, 1);
+    g.fillRect(RING_LEFT, RING_FLOOR_Y, deckW, 200);
+    // Welded deck plates & rim
+    g.fillStyle(0x3a302b, 1);
+    g.fillRect(RING_LEFT, RING_FLOOR_Y, deckW, 24);
+    g.fillStyle(0x6b5b50, 1);
+    g.fillRect(RING_LEFT, RING_FLOOR_Y, deckW, 6);
+    // Center ring fight-zone emblem line
+    g.fillStyle(0xf5b82e, 0.42);
+    g.fillRect(VIEW_WIDTH / 2 - 2, RING_FLOOR_Y + 2, 4, 20);
+    // Bold yellow/black Ring-Out hazard strips at BOTH cliff edges!
+    for (const edgeX of [RING_LEFT, RING_RIGHT - 36]) {
       g.fillStyle(0xf5b82e, 1);
-      g.fillRoundedRect(c.x - 16, c.y - 14, 32, 28, 4);
-      g.lineStyle(2.5, 0x160c05, 1);
-      g.strokeRoundedRect(c.x - 16, c.y - 14, 32, 28, 4);
-      g.fillStyle(0x160c05, 1);
-      g.fillCircle(c.x, c.y, 5);
+      g.fillRect(edgeX, RING_FLOOR_Y, 36, 12);
+      g.fillStyle(0x140d09, 1);
+      g.fillRect(edgeX + 9, RING_FLOOR_Y, 8, 12);
+      g.fillRect(edgeX + 25, RING_FLOOR_Y, 8, 12);
+    }
+    g.lineStyle(3, 0x0d0806, 1);
+    g.strokeRect(RING_LEFT, RING_FLOOR_Y, deckW, 24);
+
+    // Interactive Corner Crates / Explosive Barrels
+    for (const cr of eng.crates) {
+      if (cr.destroyed) continue;
+      const fill = cr.explosive ? 0xd93829 : 0x8f5b2e;
+      const trim = cr.explosive ? 0xffd166 : 0x452811;
+      g.fillStyle(0x090604, 0.45);
+      g.fillEllipse(cr.x, RING_FLOOR_Y + 3, cr.w * 0.9, 12);
+      g.fillStyle(fill, 1);
+      g.fillRoundedRect(cr.x - cr.w / 2, cr.y - cr.h / 2, cr.w, cr.h, 5);
+      g.lineStyle(3, trim, 1);
+      g.strokeRoundedRect(cr.x - cr.w / 2, cr.y - cr.h / 2, cr.w, cr.h, 5);
+      if (cr.explosive) {
+        g.fillStyle(0xffd166, 1);
+        g.fillCircle(cr.x, cr.y, 8);
+      } else {
+        g.lineBetween(cr.x - cr.w / 2 + 5, cr.y - cr.h / 2 + 5, cr.x + cr.w / 2 - 5, cr.y + cr.h / 2 - 5);
+      }
     }
 
-    // Iron Hog Suspension Buggy
-    this.drawIronHog(g, eng);
-
-    // Enemies & Player Ragdolls
-    for (const foe of eng.enemies) {
-      this.drawFighter(g, foe, a11y);
-    }
+    // HUGE, EXPRESSIVE, ARTICULATED FIGHTERS!
+    this.drawFighter(g, eng.opponent, a11y);
     this.drawFighter(g, eng.player, a11y);
 
-    // Aim reticle near player
-    if (eng.alive) {
-      const rx = eng.player.torso.position.x + Math.cos(eng.player.aimAngle) * 74;
-      const ry = eng.player.torso.position.y + Math.sin(eng.player.aimAngle) * 74;
-      g.lineStyle(2, 0xffd166, 0.78);
-      g.strokeCircle(rx, ry, 8);
-      g.lineBetween(rx - 12, ry, rx + 12, ry);
-      g.lineBetween(rx, ry - 12, rx, ry + 12);
+    // Bold Fighting Strike Motion Arcs!
+    for (const arc of eng.strikeArcs) {
+      const a = arc.life / arc.maxLife;
+      const startA = arc.facing === 1 ? -1.1 : Math.PI - 1.1;
+      const endA = arc.facing === 1 ? 0.95 : Math.PI + 0.95;
+      g.lineStyle(arc.isKick ? 18 : 13, arc.color, a * 0.85);
+      g.beginPath();
+      g.arc(arc.x, arc.y, arc.radius, startA, endA, false);
+      g.strokePath();
+      g.lineStyle(4, 0xffffff, a);
+      g.beginPath();
+      g.arc(arc.x, arc.y, arc.radius + 5, startA + 0.15, endA - 0.15, false);
+      g.strokePath();
     }
 
-    // Projectiles & trails
-    for (const pr of eng.projectiles) {
-      if (pr.trail.length >= 2) {
-        g.lineStyle(pr.isPellet ? 3 : 4, pr.color, 0.55);
+    // Impact Hitsparks, Block Shields & Parry Flashes!
+    for (const fx of eng.hitFx) {
+      const a = fx.life / fx.maxLife;
+      const r = fx.radius * (1.25 - a * 0.3);
+      if (fx.kind === 'block' || fx.kind === 'parry') {
+        g.lineStyle(fx.kind === 'parry' ? 6 : 4, fx.color, a);
+        g.strokeCircle(fx.x, fx.y, r);
+        g.fillStyle(fx.color, a * 0.25);
+        g.fillCircle(fx.x, fx.y, r * 0.85);
+      } else if (fx.kind === 'dust') {
+        g.fillStyle(fx.color, a * 0.55);
+        g.fillEllipse(fx.x, fx.y, r * 1.6, r * 0.55);
+      } else {
+        // Classic Fighting-Game Jagged Hit Star!
+        g.fillStyle(fx.color, a * 0.95);
         g.beginPath();
-        g.moveTo(pr.trail[0]!.x, pr.trail[0]!.y);
-        for (let i = 1; i < pr.trail.length; i++) g.lineTo(pr.trail[i]!.x, pr.trail[i]!.y);
-        g.strokePath();
+        const spikes = fx.kind === 'heavy' ? 10 : 7;
+        for (let i = 0; i < spikes * 2; i++) {
+          const ang = (i * Math.PI) / spikes;
+          const rad = i % 2 === 0 ? r : r * 0.38;
+          const px = fx.x + Math.cos(ang) * rad;
+          const py = fx.y + Math.sin(ang) * rad;
+          if (i === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.closePath();
+        g.fillPath();
       }
-      g.fillStyle(0xffffff, 1);
-      g.fillCircle(pr.body.position.x, pr.body.position.y, pr.isPellet ? 4 : 5.5);
     }
 
-    // Comic Smeared Swing Arcs!
-    for (const arc of eng.swingArcs) {
-      const alpha = arc.life / arc.maxLife;
-      g.lineStyle(arc.heavy ? 18 : 11, arc.color, alpha * 0.85);
-      g.beginPath();
-      g.arc(arc.x, arc.y, arc.radius, arc.angle - 1.05, arc.angle + 1.05, false);
-      g.strokePath();
-      g.lineStyle(4, 0xffffff, alpha * 0.9);
-      g.beginPath();
-      g.arc(arc.x, arc.y, arc.radius + 4, arc.angle - 0.85, arc.angle + 0.85, false);
-      g.strokePath();
-    }
-
-    // Comic Jagged Impact Stars!
-    for (const st of eng.impactStars) {
-      const alpha = st.life / st.maxLife;
-      const r = st.radius * (1.2 - alpha * 0.3);
-      g.fillStyle(st.color, alpha * 0.92);
-      g.beginPath();
-      const spikes = 8;
-      for (let i = 0; i < spikes * 2; i++) {
-        const a = (i * Math.PI) / spikes;
-        const rad = i % 2 === 0 ? r : r * 0.42;
-        const px = st.x + Math.cos(a) * rad;
-        const py = st.y + Math.sin(a) * rad;
-        if (i === 0) g.moveTo(px, py);
-        else g.lineTo(px, py);
-      }
-      g.closePath();
-      g.fillPath();
-    }
-
-    // Floating Comic Callouts
+    // Callouts
     this.calloutPool.forEach((txt, idx) => {
       const c = eng.callouts[idx];
       if (!c) {
@@ -316,175 +241,178 @@ export class RagdollRampageScene extends Phaser.Scene {
       txt.setText(c.text);
       txt.setColor(c.color);
       txt.setPosition(c.x, c.y);
-      txt.setAlpha(Math.min(1, c.life / (c.maxLife * 0.4)));
+      txt.setAlpha(Math.min(1, c.life / (c.maxLife * 0.45)));
     });
 
-    // Stage Banner
-    if (eng.waveBannerTimer > 0) {
+    // Center Round Banner (`ROUND 1 — VS RUSTY`, `FIGHT!`, `K.O.!`, `RING OUT!`)
+    const showBanner = eng.roundPhase === 'intro' || eng.roundPhase === 'round-over' || eng.phaseCountdown > 0;
+    if (showBanner && eng.phaseBannerText) {
       this.bannerText.setVisible(true);
-      this.bannerText.setText(eng.waveBannerText);
-      this.bannerText.setAlpha(Math.min(1, eng.waveBannerTimer));
+      this.bannerText.setText(eng.phaseBannerText);
     } else {
       this.bannerText.setVisible(false);
     }
-
-    // Active Weapon Pickup Indicator
-    if (eng.player.weapon !== 'none' && eng.player.weaponAmmo > 0) {
-      this.weaponBadgeText.setVisible(true);
-      this.weaponBadgeText.setText(`EQUIPPED: ${weaponLabel(eng.player.weapon)} (${eng.player.weaponAmmo} LEFT)`);
-    } else {
-      this.weaponBadgeText.setVisible(false);
-    }
   }
 
-  private drawIronHog(g: Phaser.GameObjects.Graphics, eng: RagdollBrawlEngine): void {
-    const v = eng.vehicle;
-    const cx = v.chassis.position.x;
-    const cy = v.chassis.position.y;
-    const active = v.driverId !== null;
-    // Suspension struts
-    g.lineStyle(4, 0xf5b82e, 0.95);
-    g.lineBetween(cx - 32, cy + 8, v.rearWheel.position.x, v.rearWheel.position.y);
-    g.lineBetween(cx + 32, cy + 8, v.frontWheel.position.x, v.frontWheel.position.y);
-    // Chassis + armored ram bar
-    this.drawRotatedBox(g, cx, cy, 112, 28, v.chassis.angle, active ? 0xef6c2f : 0x5c4637, 0xf5b82e);
-    // Rollcage arch
-    g.lineStyle(4, 0xf5b82e, 1);
-    g.strokeCircle(cx - 4, cy - 16, 20);
-    // Wheels
-    for (const w of [v.rearWheel, v.frontWheel]) {
-      g.fillStyle(0x1b1918, 1);
-      g.fillCircle(w.position.x, w.position.y, 17);
-      g.lineStyle(3, 0xf5b82e, 1);
-      g.strokeCircle(w.position.x, w.position.y, 12);
-      g.lineBetween(
-        w.position.x - Math.cos(w.angle) * 11,
-        w.position.y - Math.sin(w.angle) * 11,
-        w.position.x + Math.cos(w.angle) * 11,
-        w.position.y + Math.sin(w.angle) * 11,
-      );
-    }
-  }
+  /** Large (~145px tall!), articulated, high-contrast fighting-game character rig! */
+  private drawFighter(g: Phaser.GameObjects.Graphics, f: FighterActor, a11y: AccessibilitySettings): void {
+    const s = f.scale;
+    const outline = a11y.highContrast ? 0xffffff : 0x110a07;
+    const flash = f.hurtFlash > 0;
+    const vest = flash ? 0xffffff : f.vestColor;
+    const skin = flash ? 0xffffff : f.skinColor;
+    const pants = 0x1f242d;
 
-  private drawFighter(g: Phaser.GameObjects.Graphics, f: RagdollFighter, a11y: AccessibilitySettings): void {
-    const alpha = f.alive ? 1 : 0.42;
-    const sc = f.scale;
-    const outline = a11y.highContrast ? 0xffffff : 0x110b09;
-
-    // Sniper Crimson Aiming Laser Telegraph!
-    if (f.alive && f.windupType === 'sniper' && f.windupTimer > 0) {
-      const tx = f.torso.position.x;
-      const ty = f.torso.position.y - 6;
-      g.lineStyle(2.5, 0xff2a55, 0.75 + Math.sin(this.spinPhase * 4) * 0.2);
-      g.lineBetween(tx, ty, tx + Math.cos(f.windupAim) * 720, ty + Math.sin(f.windupAim) * 720);
+    // Grounded Contact Shadow
+    if (f.x >= RING_LEFT - 12 && f.x <= RING_RIGHT + 12 && f.y <= RING_FLOOR_Y + 6) {
+      const heightRatio = Math.max(0.25, 1 - Math.max(0, RING_FLOOR_Y - f.y) / 260);
+      g.fillStyle(0x000000, 0.42 * heightRatio);
+      g.fillEllipse(f.x, RING_FLOOR_Y + 4, 62 * s * heightRatio, 14 * heightRatio);
     }
 
-    // Juggernaut Boss Slam Danger Zone!
-    if (f.alive && f.windupType === 'boss-slam' && f.windupTimer > 0) {
-      g.fillStyle(0xff3b30, 0.25);
-      g.fillCircle(f.torso.position.x, f.torso.position.y + 38, 125);
-      g.lineStyle(3, 0xff3b30, 0.9);
-      g.strokeCircle(f.torso.position.x, f.torso.position.y + 38, 125);
+    // Helper: transform local fighter coords (origin = hip center!) by ragdollAngle & facing!
+    const pivotX = f.x;
+    const pivotY = f.y - 62 * s;
+    const cos = Math.cos(f.ragdollAngle);
+    const sin = Math.sin(f.ragdollAngle);
+    const pt = (lx: number, ly: number) => ({
+      x: pivotX + (lx * f.facing * f.squashX * cos - ly * f.squashY * sin) * s,
+      y: pivotY + (lx * f.facing * f.squashX * sin + ly * f.squashY * cos) * s,
+    });
+
+    // Compute expressive fighting poses for limbs!
+    const isRag = f.move === 'ragdoll' || f.move === 'ko';
+    const isBlock = f.move === 'block';
+    const isPunch = f.move === 'punch-1' || f.move === 'punch-2' || f.move === 'punch-3';
+    const isKick = f.move === 'kick';
+    const isGrab = f.move === 'grab' || f.move === 'throw-hold';
+    const isStun = f.move === 'hitstun';
+
+    const stride = f.move === 'walk' ? Math.sin(f.walkCycle) * 20 : isRag ? Math.sin(f.limbFlail) * 24 : 0;
+    const breathe = f.move === 'idle' ? Math.sin(this.pulseT * 5) * 2.5 : 0;
+
+    // 1. Back Leg & Boot
+    const hipB = pt(-9, 6);
+    const kneeB = pt(-14 - stride * 0.5, 32);
+    const footB = pt(-18 - stride, 60);
+    this.drawLimbSeg(g, hipB, kneeB, 14 * s, pants, outline);
+    this.drawLimbSeg(g, kneeB, footB, 13 * s, 0x332722, outline);
+
+    // 2. Front Leg (Lunging Side Kick when kicking!)
+    const hipF = pt(10, 6);
+    const kneeF = isKick ? pt(42, -4) : pt(14 + stride * 0.5, 32);
+    const footF = isKick ? pt(82, -10) : pt(18 + stride, 60);
+    this.drawLimbSeg(g, hipF, kneeF, 14 * s, pants, outline);
+    this.drawLimbSeg(g, kneeF, footF, 13 * s, isKick ? f.trimColor : 0x45352e, outline);
+
+    // 3. Back Arm & Padded Fighting Glove
+    const shB = pt(-12, -32 + breathe);
+    const elB = isBlock ? pt(16, -24) : isPunch && f.move === 'punch-2' ? pt(32, -34) : pt(-20, -10);
+    const handB = isBlock ? pt(22, -46) : f.move === 'punch-2' ? pt(74, -36) : isGrab ? pt(48, -32) : pt(4, -22);
+    this.drawLimbSeg(g, shB, elB, 12 * s, skin, outline);
+    this.drawLimbSeg(g, elB, handB, 11 * s, skin, outline);
+    this.drawGlove(g, handB, 10 * s, f.gloveColor, outline);
+
+    // 4. Muscular Painted Combat Torso & Shoulder Harness!
+    const waist = pt(0, 6 + breathe);
+    const chest = pt(isPunch ? 7 : isStun ? -8 : 2, -34 + breathe);
+    this.drawLimbSeg(g, waist, chest, 34 * s, vest, outline);
+    // Bold vertical chest trim stripe (makes Player Cobalt-Blue vs Opponent colors pop instantly!)
+    g.lineStyle(5 * s, f.trimColor, 0.95);
+    g.lineBetween(waist.x, waist.y, chest.x, chest.y);
+
+    // 5. Expressive Head, Headband/Visor & Eyes!
+    const head = pt(isPunch ? 9 : isStun ? -10 : 3, -60 + breathe);
+    g.fillStyle(skin, 1);
+    g.fillCircle(head.x, head.y, 19 * s);
+    g.lineStyle(3, outline, 1);
+    g.strokeCircle(head.x, head.y, 19 * s);
+    // Signature Headband / Combat Helmet Trim
+    g.fillStyle(f.trimColor, 1);
+    g.fillRoundedRect(head.x - 19 * s, head.y - 13 * s, 38 * s, 9 * s, 3);
+    // Eyes (facing opponent!)
+    const eyeX = head.x + f.facing * 7 * s;
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(eyeX, head.y - 1 * s, 4.2 * s);
+    g.fillStyle(0x120a07, 1);
+    g.fillCircle(eyeX + f.facing * 1.5 * s, head.y - 1 * s, 2.2 * s);
+
+    // 6. Front Arm & Padded Glove (Jab / Uppercut / Block / Grab!)
+    const shF = pt(12, -32 + breathe);
+    let elF = pt(20, -12 + breathe);
+    let handF = pt(34, -26 + breathe);
+    if (isBlock) {
+      elF = pt(20, -18);
+      handF = pt(28, -48);
+    } else if (f.move === 'punch-1') {
+      elF = pt(42, -34);
+      handF = pt(78, -36);
+    } else if (f.move === 'punch-3') {
+      elF = pt(32, -46);
+      handF = pt(46, -86); // Skyward Uppercut!
+    } else if (isGrab) {
+      elF = pt(36, -34);
+      handF = pt(62, -36);
+    } else if (isRag) {
+      elF = pt(28, -22 + Math.cos(f.limbFlail) * 18);
+      handF = pt(46, -12 + Math.sin(f.limbFlail) * 22);
+    }
+    this.drawLimbSeg(g, shF, elF, 12.5 * s, skin, outline);
+    this.drawLimbSeg(g, elF, handF, 11.5 * s, skin, outline);
+    this.drawGlove(g, handF, 11.5 * s, f.gloveColor, outline);
+
+    // Golden Guard Shield Arc while Blocking!
+    if (isBlock) {
+      const shieldX = f.x + f.facing * 36 * s;
+      const shieldY = f.y - 92 * s;
+      const isParryWindow = f.blockHoldTime <= 0.19;
+      g.lineStyle(5, isParryWindow ? 0x7ef9ff : 0xf5b82e, 0.92);
+      g.beginPath();
+      g.arc(shieldX, shieldY, 34 * s, f.facing === 1 ? -1.0 : Math.PI - 1.0, f.facing === 1 ? 1.0 : Math.PI + 1.0, false);
+      g.strokePath();
     }
 
-    // Limbs (back leg & arm, torso, head, front leg & arm)
-    const drawLimb = (b: Matter.Body, w: number, h: number, fill: number) => {
-      this.drawRotatedBox(g, b.position.x, b.position.y, w * sc, h * sc, b.angle, fill, outline, alpha);
-    };
-
-    drawLimb(f.leftLeg, 10, 28, 0x2a2422);
-    drawLimb(f.rightLeg, 10, 28, 0x3b3330);
-    drawLimb(f.leftArm, 10, 25, f.color);
-    drawLimb(f.torso, 23, 37, f.color);
-    drawLimb(f.rightArm, 10, 25, f.color);
-
-    // Head + Glowing Visor
-    g.fillStyle(f.color, alpha);
-    g.fillCircle(f.head.position.x, f.head.position.y, 12.5 * sc);
-    g.lineStyle(2.5, outline, alpha);
-    g.strokeCircle(f.head.position.x, f.head.position.y, 12.5 * sc);
-    g.fillStyle(f.visorColor, alpha);
-    g.fillRoundedRect(f.head.position.x + f.facing * 2 * sc - 5 * sc, f.head.position.y - 4 * sc, 10 * sc, 5 * sc, 2);
-
-    // Held weapon silhouette on active right arm
-    if (f.alive && !f.inVehicle) {
-      const hx = f.rightArm.position.x + Math.cos(f.aimAngle) * 14 * sc;
-      const hy = f.rightArm.position.y + Math.sin(f.aimAngle) * 14 * sc;
-      if (f.weapon === 'mega-hammer') {
-        g.lineStyle(5, 0x8b6b4a, 1);
-        g.lineBetween(f.rightArm.position.x, f.rightArm.position.y, hx + Math.cos(f.aimAngle) * 26, hy + Math.sin(f.aimAngle) * 26);
-        this.drawRotatedBox(g, hx + Math.cos(f.aimAngle) * 30, hy + Math.sin(f.aimAngle) * 30, 24, 34, f.aimAngle, 0xffd166, 0x160c05);
-      } else if (f.weapon === 'blunderbuss') {
-        this.drawRotatedBox(g, hx + Math.cos(f.aimAngle) * 12, hy + Math.sin(f.aimAngle) * 12, 32, 11, f.aimAngle, 0x3b424c, 0xffb703);
-      } else if (f.weapon === 'kinetic-bow' || (f.isPlayer && f.style === 'marksman')) {
-        g.lineStyle(3.5, 0x7ef9ff, 1);
-        g.beginPath();
-        g.arc(hx, hy, 18, f.aimAngle - 1.1, f.aimAngle + 1.1, false);
-        g.strokePath();
+    // Stunned Stars spinning above head when hitstunned/guard-broken!
+    if (isStun) {
+      for (let i = 0; i < 3; i++) {
+        const a = this.pulseT * 8 + (i * Math.PI * 2) / 3;
+        g.fillStyle(0xffd166, 1);
+        g.fillCircle(head.x + Math.cos(a) * 24 * s, head.y - 26 * s + Math.sin(a) * 6, 4);
       }
     }
 
-    // Boomer carrying LIVE ticking red fuel barrel overhead!
-    if (f.alive && f.carryingLiveBarrel) {
-      const pulse = Math.sin(this.spinPhase * 3) > 0 ? 0xffd166 : 0xd93829;
-      this.drawRotatedBox(g, f.head.position.x, f.head.position.y - 26, 26, 32, f.torso.angle * 0.5, 0xd93829, pulse);
-      g.fillStyle(pulse, 1);
-      g.fillCircle(f.head.position.x, f.head.position.y - 26, 6);
-    }
-
-    // Unmistakable Enemy `!` Windup Flash
-    if (!f.isPlayer && f.alive && f.windupTimer > 0) {
-      const ix = f.head.position.x;
-      const iy = f.head.position.y - 32 * sc;
-      g.fillStyle(0xffd166, 1);
-      g.fillCircle(ix, iy, 12);
-      g.fillStyle(0x160c05, 1);
-      g.fillRect(ix - 2, iy - 7, 4, 8);
-      g.fillCircle(ix, iy + 5, 2.2);
-    }
-
-    // Crisp enemy HP bar (when damaged or boss)
-    if (!f.isPlayer && f.alive && (f.hp < f.maxHp || f.kind === 'juggernaut')) {
-      const bw = f.kind === 'juggernaut' ? 68 : 38;
-      const bx = f.head.position.x - bw / 2;
-      const by = f.head.position.y - 24 * sc;
-      g.fillStyle(0x120a07, 0.9);
-      g.fillRect(bx - 1, by - 1, bw + 2, 7);
-      g.fillStyle(f.kind === 'juggernaut' ? 0xff3b30 : 0xf5b82e, 1);
-      g.fillRect(bx, by, Math.max(0, (f.hp / f.maxHp) * bw), 5);
+    // Player "P1" subtle cyan indicator triangle overhead so player identity is 100% instant!
+    if (f.isPlayer && f.move !== 'ko') {
+      const py = head.y - 34 * s;
+      g.fillStyle(0x38bdf8, 0.95);
+      g.fillTriangle(head.x - 8, py - 9, head.x + 8, py - 9, head.x, py + 2);
     }
   }
 
-  private drawRotatedBox(
+  private drawLimbSeg(
     g: Phaser.GameObjects.Graphics,
-    cx: number,
-    cy: number,
-    w: number,
-    h: number,
-    angle: number,
-    fill: number,
-    stroke: number,
-    alpha = 1,
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+    width: number,
+    color: number,
+    outline: number,
   ): void {
-    const hw = w / 2;
-    const hh = h / 2;
-    const c = Math.cos(angle);
-    const s = Math.sin(angle);
-    const pts = [
-      { x: cx + (-hw * c - -hh * s), y: cy + (-hw * s + -hh * c) },
-      { x: cx + (hw * c - -hh * s), y: cy + (hw * s + -hh * c) },
-      { x: cx + (hw * c - hh * s), y: cy + (hw * s + hh * c) },
-      { x: cx + (-hw * c - hh * s), y: cy + (-hw * s + hh * c) },
-    ];
-    g.fillStyle(fill, alpha);
-    g.beginPath();
-    g.moveTo(pts[0]!.x, pts[0]!.y);
-    g.lineTo(pts[1]!.x, pts[1]!.y);
-    g.lineTo(pts[2]!.x, pts[2]!.y);
-    g.lineTo(pts[3]!.x, pts[3]!.y);
-    g.closePath();
-    g.fillPath();
-    g.lineStyle(2, stroke, alpha);
-    g.strokePath();
+    g.lineStyle(width + 5, outline, 1);
+    g.lineBetween(a.x, a.y, b.x, b.y);
+    g.lineStyle(width, color, 1);
+    g.lineBetween(a.x, a.y, b.x, b.y);
+  }
+
+  private drawGlove(
+    g: Phaser.GameObjects.Graphics,
+    pos: { x: number; y: number },
+    radius: number,
+    color: number,
+    outline: number,
+  ): void {
+    g.fillStyle(color, 1);
+    g.fillCircle(pos.x, pos.y, radius);
+    g.lineStyle(2.5, outline, 1);
+    g.strokeCircle(pos.x, pos.y, radius);
   }
 }

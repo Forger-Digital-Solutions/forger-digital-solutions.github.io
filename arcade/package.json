@@ -7,7 +7,7 @@
     "shared-sdk",
     "territory-rush",
     "ragdoll-rampage",
-    "the-hollow-woods"
+    "jungle-swing"
   ],
   "scripts": {
     "test:sdk": "npm --workspace=@fds/arcade-sdk run test",
@@ -16,10 +16,10 @@
     "test:territory-rush": "npm --workspace=territory-rush run test",
     "build:ragdoll-rampage": "npm --workspace=ragdoll-rampage run build",
     "test:ragdoll-rampage": "npm --workspace=ragdoll-rampage run test",
-    "build:the-hollow-woods": "npm --workspace=the-hollow-woods run build",
-    "test:the-hollow-woods": "npm --workspace=the-hollow-woods run test",
-    "test:all": "npm run test:sdk && npm run test:territory-rush && npm run test:ragdoll-rampage && npm run test:the-hollow-woods",
-    "build:all": "npm run build:territory-rush && npm run build:ragdoll-rampage && npm run build:the-hollow-woods"
+    "build:jungle-swing": "npm --workspace=jungle-swing run build",
+    "test:jungle-swing": "npm --workspace=jungle-swing run test",
+    "test:all": "npm run test:sdk && npm run test:territory-rush && npm run test:ragdoll-rampage && npm run test:jungle-swing",
+    "build:all": "npm run build:territory-rush && npm run build:ragdoll-rampage && npm run build:jungle-swing"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
