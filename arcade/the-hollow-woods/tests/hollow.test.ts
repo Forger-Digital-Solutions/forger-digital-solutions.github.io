@@ -67,4 +67,18 @@ describe('The Hollow Woods — Procedural Mystery, Sound Propagation & 3-Threat 
       expect(eng.getSummary(true).mutedPlay).toBe(true);
     }
   });
+
+  it('keeps Mimic drawn to a stoked campfire instead of omnisciently tracking a relocated player (AUD-02)', () => {
+    const eng = new HollowWoodsEngine({ seed: 'mimic-lure-test', forcedThreat: 'mimic' });
+    eng.phase = 'night';
+    eng.fireState = 'stoked';
+    eng.fireFuel = 80;
+    eng.lanternOn = false;
+    // Relocate player far away from camp in the dark
+    eng.playerX = 240;
+    eng.playerY = 240;
+    eng.step(FIXED_DT, { ...idle, crouch: true });
+    expect(eng.entityLastKnownX).toBe(720);
+    expect(eng.entityLastKnownY).toBe(720);
+  });
 });

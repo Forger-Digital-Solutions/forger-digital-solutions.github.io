@@ -159,3 +159,9 @@ html, body {
   .rr-pick-row { grid-template-columns: 1fr; }
   .rr-title-stage { align-items: flex-start; padding: 3.1rem 0.95rem 1.4rem; }
 }
+@media (max-width: 360px) {
+  .rr-title-stage { padding: 2.8rem 0.65rem 1rem; }
+  .rr-tag-card { padding: 0.42rem 0.5rem; }
+  .rr-btn--fight { width: 100%; padding: 0.62rem 1rem; font-size: 1rem; }
+  #context-pill { font-size: 0.78rem; padding: 0.48rem 0.95rem; }
+}

@@ -7,8 +7,10 @@ import {
   DailyChallengeService,
   GameLifecycle,
   InputManager,
+  isSoftwareWebGLRendererName,
   LeaderboardClient,
   LOCAL_STORAGE_WARNING,
+  MAX_IMPORT_BYTES,
   PerfMonitor,
   readAllArcadeSummaries,
   SaveManager,
@@ -94,11 +96,16 @@ describe('@fds/arcade-sdk', () => {
     expect(imported.ok).toBe(true);
     if (imported.ok) expect(imported.data.bestScore).toBe(4200);
 
-    // Corrupted JSON recovery
+    // Corrupted JSON recovery + quarantine backup
     store.setItem('fds:test:v2', '{not-valid-json');
     const recovered = mgr.load();
     expect(recovered.recoveredFromCorruption).toBe(true);
     expect(recovered.data.bestScore).toBe(0);
+    expect(store.getItem('fds:test:v2:corrupt-backup')).toBe('{not-valid-json');
+
+    // Oversized and malformed importJson rejection
+    expect(mgr.importJson('x'.repeat(MAX_IMPORT_BYTES + 10)).ok).toBe(false);
+    expect(mgr.importJson(JSON.stringify({ format: 'fds-arcade-save', key: 'fds:test:v2', payload: [1, 2, 3] })).ok).toBe(false);
 
     // Storage unavailable fallback
     const memOnly = new SaveManager<TestSave>({
@@ -194,5 +201,27 @@ describe('@fds/arcade-sdk', () => {
     const integration = new ArcadeIntegration('territory-rush', 'Territory Rush', store);
     integration.publishHubSummary({ bestScore: 8400, bestLabel: '8,400 pts', runs: 4, achievementsUnlocked: 3, achievementsTotal: 10 });
     expect(readAllArcadeSummaries(store)['territory-rush']?.bestScore).toBe(8400);
+  });
+
+  it('detects software WebGL rasterizers and supports edge-triggered key consumption', () => {
+    expect(isSoftwareWebGLRendererName('Google SwiftShader')).toBe(true);
+    expect(isSoftwareWebGLRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))')).toBe(true);
+    expect(isSoftwareWebGLRendererName('NVIDIA GeForce RTX 4070')).toBe(false);
+
+    const listeners: Record<string, Array<(e: unknown) => void>> = {};
+    const fakeTarget = {
+      addEventListener: (ev: string, fn: (e: unknown) => void) => { (listeners[ev] ??= []).push(fn); },
+      removeEventListener: () => {},
+    } as unknown as HTMLElement;
+    const inp = new InputManager();
+    inp.attach(fakeTarget);
+    // Simulate held KeyL generating repeated keydown events
+    listeners.keydown?.forEach((fn) => fn({ code: 'KeyL', preventDefault: () => {} }));
+    listeners.keydown?.forEach((fn) => fn({ code: 'KeyL', preventDefault: () => {} }));
+    expect(inp.consumeKeyPress('KeyL')).toBe(true);
+    expect(inp.consumeKeyPress('KeyL')).toBe(false);
+    listeners.keyup?.forEach((fn) => fn({ code: 'KeyL' }));
+    listeners.keydown?.forEach((fn) => fn({ code: 'KeyL', preventDefault: () => {} }));
+    expect(inp.consumeKeyPress('KeyL')).toBe(true);
   });
 });

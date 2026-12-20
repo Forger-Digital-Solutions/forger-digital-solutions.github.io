@@ -1,6 +1,7 @@
 /**
  * AudioManager — Procedural Web Audio synthesizer bus with gesture unlock,
- * clean mute/volume control, noise buffer generation, and zero external audio dependencies.
+ * soft DynamicsCompressor anti-clipping limiter, clean node disposal,
+ * optional filtered atmospheric ambience, and clean visibility suspend/resume.
  */
 
 export interface ToneOptions {
@@ -12,11 +13,23 @@ export interface ToneOptions {
   delay?: number;
 }
 
+export interface AmbienceOptions {
+  droneFreq?: number;
+  droneGain?: number;
+  windFreq?: number;
+  windGain?: number;
+}
+
 export class AudioManager {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
   private muted = false;
   private volume = 0.7;
+  private activeVoices = 0;
+  private readonly maxVoices = 18;
+  private ambienceNodes: AudioNode[] = [];
+  private ambienceSources: Array<OscillatorNode | AudioBufferSourceNode> = [];
 
   setMuted(muted: boolean): void {
     this.muted = muted;
@@ -45,7 +58,18 @@ export class AudioManager {
         if (!AudioCtor) return false;
         this.ctx = new AudioCtor();
         this.master = this.ctx.createGain();
-        this.master.connect(this.ctx.destination);
+        if (typeof this.ctx.createDynamicsCompressor === 'function') {
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -14;
+          this.compressor.knee.value = 18;
+          this.compressor.ratio.value = 6;
+          this.compressor.attack.value = 0.004;
+          this.compressor.release.value = 0.12;
+          this.master.connect(this.compressor);
+          this.compressor.connect(this.ctx.destination);
+        } else {
+          this.master.connect(this.ctx.destination);
+        }
         this.syncGain();
       }
       if (this.ctx.state === 'suspended') {
@@ -58,7 +82,7 @@ export class AudioManager {
   }
 
   playTone(opts: ToneOptions): void {
-    if (this.muted || this.volume <= 0.001) return;
+    if (this.muted || this.volume <= 0.001 || this.activeVoices >= this.maxVoices) return;
     if (!this.ctx || !this.master) {
       if (!this.unlock() || !this.ctx || !this.master) return;
     }
@@ -77,15 +101,25 @@ export class AudioManager {
       env.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.02, opts.duration));
       osc.connect(env);
       env.connect(this.master);
+      this.activeVoices++;
+      osc.onended = () => {
+        this.activeVoices = Math.max(0, this.activeVoices - 1);
+        try {
+          osc.disconnect();
+          env.disconnect();
+        } catch {
+          // Ignore double-disconnect
+        }
+      };
       osc.start(now);
-      osc.stop(now + opts.duration + 0.02);
+      osc.stop(now + opts.duration + 0.025);
     } catch {
       // Ignore Web Audio state races in headless environments
     }
   }
 
   playNoiseBurst(duration = 0.14, gain = 0.18, filterFreq = 900): void {
-    if (this.muted || this.volume <= 0.001) return;
+    if (this.muted || this.volume <= 0.001 || this.activeVoices >= this.maxVoices) return;
     if (!this.ctx || !this.master) {
       if (!this.unlock() || !this.ctx || !this.master) return;
     }
@@ -109,11 +143,88 @@ export class AudioManager {
       src.connect(filter);
       filter.connect(env);
       env.connect(this.master);
+      this.activeVoices++;
+      src.onended = () => {
+        this.activeVoices = Math.max(0, this.activeVoices - 1);
+        try {
+          src.disconnect();
+          filter.disconnect();
+          env.disconnect();
+        } catch {
+          // Ignore double-disconnect
+        }
+      };
       src.start(now);
-      src.stop(now + duration + 0.02);
+      src.stop(now + duration + 0.025);
     } catch {
       // Ignore in restricted audio contexts
     }
+  }
+
+  /** Start a subtle, zero-asset procedural ambient bed (wind noise + low atmospheric drone). */
+  startAmbience(opts: AmbienceOptions = {}): void {
+    this.stopAmbience();
+    if (this.muted || this.volume <= 0.001) return;
+    if (!this.ctx || !this.master) {
+      if (!this.unlock() || !this.ctx || !this.master) return;
+    }
+    try {
+      const windGainVal = opts.windGain ?? 0.035;
+      if (windGainVal > 0.001) {
+        const sr = this.ctx.sampleRate;
+        const len = sr * 2;
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const ch = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.03 * white) / 1.03;
+          ch[i] = last * 3.2;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.value = opts.windFreq ?? 340;
+        filt.Q.value = 1.4;
+        const g = this.ctx.createGain();
+        g.gain.value = windGainVal;
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.master);
+        src.start();
+        this.ambienceSources.push(src);
+        this.ambienceNodes.push(src, filt, g);
+      }
+
+      const droneGainVal = opts.droneGain ?? 0.022;
+      if (droneGainVal > 0.001 && opts.droneFreq) {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = Math.max(30, opts.droneFreq);
+        const g = this.ctx.createGain();
+        g.gain.value = droneGainVal;
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start();
+        this.ambienceSources.push(osc);
+        this.ambienceNodes.push(osc, g);
+      }
+    } catch {
+      // Ignore in restricted audio environments
+    }
+  }
+
+  stopAmbience(): void {
+    for (const s of this.ambienceSources) {
+      try { s.stop(); } catch { /* ignore */ }
+    }
+    for (const n of this.ambienceNodes) {
+      try { n.disconnect(); } catch { /* ignore */ }
+    }
+    this.ambienceSources = [];
+    this.ambienceNodes = [];
   }
 
   suspend(): void {
@@ -129,10 +240,12 @@ export class AudioManager {
   }
 
   dispose(): void {
+    this.stopAmbience();
     if (this.ctx) {
       void this.ctx.close();
       this.ctx = null;
       this.master = null;
+      this.compressor = null;
     }
   }
 

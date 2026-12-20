@@ -143,4 +143,18 @@ describe('Territory Rush — Fixed-Timestep Simulation & Combos', () => {
     expect(eng.alive).toBe(false);
     expect(eng.deathReason).toContain('Trail Severed');
   });
+
+  it('prevents high-speed tunneling across active Laser Gates via swept segment check (AUD-05)', () => {
+    const eng = new TerritoryRushEngine({ mode: 'endless', seed: 'swept-laser-test' });
+    eng.shieldTimer = 0;
+    eng.playerX = 480;
+    eng.playerY = 340;
+    eng.playerVy = -2600; // extreme burst velocity across beam in 1 tick
+    eng.hazards = [
+      { id: 77, kind: 'laser', x1: 300, x2: 660, y: 318, phase: 'active', phaseTimer: 1.0, radius: 14 },
+    ];
+    eng.step(FIXED_DT, { moveX: 0, moveY: -1 });
+    expect(eng.alive).toBe(false);
+    expect(eng.deathReason).toBe('Laser Gate');
+  });
 });

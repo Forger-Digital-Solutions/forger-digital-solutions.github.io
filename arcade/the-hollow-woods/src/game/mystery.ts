@@ -209,6 +209,7 @@ export class HollowWoodsEngine {
 
   private nextId = 1;
   private events: HollowEvent[] = [];
+  private chillWarned = false;
 
   constructor(options: { seed: string; forcedThreat?: ThreatId }) {
     this.seed = options.seed;
@@ -297,6 +298,9 @@ export class HollowWoodsEngine {
           this.fireFuel = Math.min(100, this.fireFuel + 42);
         }
         this.fireState = 'banked';
+      } else {
+        this.events.push({ type: 'cue', message: 'Need firewood to relight campfire' });
+        return;
       }
     } else if (this.fireState === 'banked') {
       if (this.wood > 0) {
@@ -399,14 +403,15 @@ export class HollowWoodsEngine {
     this.sprinting = input.sprint && !input.crouch && this.stamina > 6;
     const mag = Math.hypot(input.moveX, input.moveY);
     const speed = this.crouching ? 74 : this.sprinting ? 198 : 132;
+    const staminaRegen = this.warmth < 15 ? 7 : 14;
     if (mag > 0.08) {
       const nx = input.moveX / Math.max(1, mag);
       const ny = input.moveY / Math.max(1, mag);
       this.movePlayerWithCollisions(nx * speed * dt, ny * speed * dt);
       if (this.sprinting) this.stamina = Math.max(0, this.stamina - 24 * dt);
-      else this.stamina = Math.min(100, this.stamina + 14 * dt);
+      else this.stamina = Math.min(100, this.stamina + staminaRegen * dt);
     } else {
-      this.stamina = Math.min(100, this.stamina + 22 * dt);
+      this.stamina = Math.min(100, this.stamina + (staminaRegen + 8) * dt);
     }
     this.playerAngle = input.aimAngle;
 
@@ -464,8 +469,16 @@ export class HollowWoodsEngine {
     const distCamp = Math.hypot(this.playerX - CAMP_X, this.playerY - CAMP_Y);
     if (distCamp < this.getCampfireLightRadius() + 20) {
       this.warmth = Math.min(100, this.warmth + 14 * dt);
+      if (this.warmth > 35) this.chillWarned = false;
     } else if (this.phase === 'night') {
       this.warmth = Math.max(0, this.warmth - (this.weather === 'rain' ? 2.4 : 1.3) * dt);
+      if (this.warmth < 15 && !this.chillWarned) {
+        this.chillWarned = true;
+        this.events.push({
+          type: 'cue',
+          cue: { text: 'BITING COLD — SEEK FIRE OR SHELTER', direction: compassDirection(this.playerX, this.playerY, CAMP_X, CAMP_Y), severity: 'warn', sourceX: CAMP_X, sourceY: CAMP_Y },
+        });
+      }
     }
 
     // Check hiding inside structure doorway proximity
@@ -642,7 +655,10 @@ export class HollowWoodsEngine {
     if (stimulus > 0.25) {
       this.entityAlert = Math.min(25, this.entityAlert + stimulus * dt);
       this.entityAlertHold = 2.6;
-      if (this.threat !== 'hollow-one' || !this.decoyTarget) {
+      const lureAnchored =
+        (this.threat === 'hollow-one' && Boolean(this.decoyTarget)) ||
+        (this.threat === 'mimic' && this.fireState === 'stoked');
+      if (!lureAnchored) {
         this.entityLastKnownX = this.playerX;
         this.entityLastKnownY = this.playerY;
         this.entityMemoryAge = 0;

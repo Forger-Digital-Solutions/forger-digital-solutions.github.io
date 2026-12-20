@@ -1,0 +1,54 @@
+# FDS Arcade — RC3 Independent Production Audit Report
+
+**Organization:** Forger Digital Solutions (FDS)
+**Audit Baseline:** RC2 (`064c7b8236f98fda2099598c78e0767af9d53c8d`) · RC1 (`af8b413c09fcd5a05f3a5fea1dc4a496beec56cc`) · Original `main` (`135e8e1`)
+**Isolated RC3 Worktree & Branch:** `E:\FDS-Arcade-RC3` · `codex/fds-arcade-rc3-production`
+**Date:** December 20, 2026
+**Budget:** \$0.00 additional expenditure
+**Publication Gate:** **OWNER APPROVAL REQUIRED — NOT PUSHED, MERGED, OR DEPLOYED**
+
+---
+
+## 1. Executive Summary
+
+An independent source-code, simulation, rendering, audio, security, and multi-viewport QA audit of RC2 uncovered **12 verified defects (`AUD-01` through `AUD-12`)**: **1 P0 release blocker**, **8 P1 major gameplay/performance/integrity defects**, and **3 P2 polish/layout defects**.
+
+All **12/12 defects** have been resolved directly on the isolated RC3 branch (`codex/fds-arcade-rc3-production`), verified with new unit and Playwright regression checks, and validated against the full website and arcade regression suites (**1,210/1,210 Vitest**, **392/392 Kayla golden**, **7/7 viewports**, **4/4 orientation checks**, **3/3 real-browser save-quarantine checks**, **0 console/page errors**).
+
+| Severity | Found in RC2 | Fixed & Verified in RC3 | Remaining Open |
+| :--- | :---: | :---: | :---: |
+| **P0 — Release Blocker** | 1 | **1** | **0** |
+| **P1 — Major Defect** | 8 | **8** | **0** |
+| **P2 — Important Polish / Usability** | 3 | **3** | **0** |
+| **P3 — Optional Future Enhancement** | — | — | Documented in Gameplay Report |
+
+---
+
+## 2. Complete Verified Defect Register (`AUD-01` – `AUD-12`)
+
+| ID | Severity | Component / File | Root Cause (Verified in RC2 Source) | RC3 Resolution | Verification Evidence |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **AUD-01** | **P0** | `arcade/the-hollow-woods/src/main.ts` (`pollInputs`) | Used level-triggered `input.isKeyDown('KeyL')` and `input.isKeyDown('KeyQ')` inside the 60 Hz simulation loop. Holding `L` strobed the lantern on/off at 60 Hz, and holding `Q` dumped all decoys/flares in ~50 ms. | Added edge-triggered `InputManager.consumeKeyPress(code)` in `@fds/arcade-sdk/src/input.ts` and switched `KeyL` / `KeyQ` (and `Ragdoll Rampage` buggy boost `Space`) to edge-triggered consumption. | `shared-sdk/tests/sdk.test.ts` (edge-trigger repeat rejection) + `the-hollow-woods` build & Playwright QA. |
+| **AUD-02** | **P1** | `arcade/the-hollow-woods/src/game/mystery.ts` (`stepEntityAI`) | Unconditionally overwrote `entityLastKnownX/Y` with player coordinates whenever `stimulus > 0.25`, breaking *The Mimic*'s core counterplay (stoking the campfire to lure it away from a hidden player). | Guarded target selection so a campfire-lured Mimic stays anchored on `(CAMP_X, CAMP_Y)` while the player hides away from the firepit. | New regression test in `the-hollow-woods/tests/hollow.test.ts` verifying Mimic stays anchored at `(720, 720)` while player hides at `(240, 240)`. |
+| **AUD-03** | **P1** | `arcade/the-hollow-woods/src/game/mystery.ts` (`step`) | Player `warmth` drained to `0` with zero gameplay feedback or penalty; calling `cycleCampfire()` with `0` firewood silently emitted `"Campfire: EXTINGUISHED"` instead of explaining missing fuel. | Added cold penalty (`warmth < 15` slows stamina regeneration and emits a clear warning banner) and explicit `"Need firewood to relight campfire"` feedback on empty firepit attempts. | `the-hollow-woods/tests/hollow.test.ts` (5/5 PASS) + Playwright gameplay QA. |
+| **AUD-04** | **P1** | `arcade/ragdoll-rampage/src/game/physics.ts` | Vehicle ram impacts and spinning saws applied contact damage every single 60 Hz tick without invulnerability frames (3-tick instant shred); upside-down Iron Hog buggy had no self-righting recovery torque; melee hit check was 360° omnidirectional instead of forward-facing. | Added per-entity `contactInvuln` grace (`0.34 s` buggy rams, `0.42 s` saws), gentle buggy self-righting torque when `|angle| > 0.88 rad`, and directional forward melee arc (`forwardDot >= -0.25`). | New regression test in `ragdoll-rampage/tests/ragdoll.test.ts` verifying saw `contactInvuln` grace & flipped buggy self-righting. |
+| **AUD-05** | **P1** | `arcade/territory-rush/src/game/engine.ts` (`stepHazards`) | Active Laser Gate lethal collision tested only endpoint `segB` instead of the swept movement segment `(segA → segB)` against `(beamA → beamB)`, permitting high-speed player tunneling across active beams. | Replaced endpoint check with deterministic swept `segmentsIntersect(segA, segB, beamA, beamB)` intersection test. | New anti-tunneling regression test in `territory-rush/tests/territory.test.ts` (8/8 PASS). |
+| **AUD-06** | **P1** | `arcade/shared-sdk/src/renderer.ts`, all 3 new titles, `the-hollow-woods/src/game/scene.ts` | None of the 3 new titles probed for software WebGL rasterizers (`SwiftShader`/`llvmpipe`), causing `13.0–27.4 FPS` and `1,094 ms` Hollow Woods restart latency under software WebGL; Hollow Woods also drew 9 oversized mist sprites and refreshed its lightmap at 30 Hz. | Created shared `isSoftwareWebGLRendererName()` / `shouldPreferCanvasRenderer()` in `@fds/arcade-sdk`, wired all 3 titles to auto-select Canvas2D only on software WebGL (preserving hardware WebGL on real GPUs), reduced Hollow Woods mist overdraw (`9 → 5`), and throttled lightmap flicker to `~18 Hz`. | Headless SwiftShader FPS jumped from `13.0–27.4` → **`53.8–60.0 FPS`**; Hollow Woods `maxRestartMs` fell `1,094 ms` → **`250 ms`** (`sdk.test.ts` + `verify-arcade-title.mjs`). |
+| **AUD-07** | **P1** | `arcade/shared-sdk/src/save.ts`, Settings modals in all 3 new titles | Corrupted `localStorage` JSON was overwritten without quarantining raw data; `importJson()` had no byte-size cap or non-array plain-object guard; none of the 3 new titles exposed an `Import Save` UI button in Settings. | Added `${storageKey}:corrupt-backup` quarantine on corrupt load, `MAX_IMPORT_BYTES = 65_536` + strict plain-object validation in `importJson()`, and wired a working `Import Save` file picker with validation feedback in Settings across Territory Rush, Ragdoll Rampage, and The Hollow Woods. | Unit tests in `shared-sdk/tests/sdk.test.ts` + real-browser Playwright verification (`saveIntegrityChecks: 3/3 quarantined & importBtnVisible`). |
+| **AUD-08** | **P1** | `arcade/shared-sdk/src/input.ts` | Global `keydown` handler called `e.preventDefault()` on `Space` and Arrow keys even when keyboard focus was inside interactive DOM controls (`INPUT`, `TEXTAREA`, `SELECT`, `BUTTON`, `A`), obstructing Settings and Journal keyboard navigation. | Added interactive-focus target guard in `InputManager` so browser form/button keyboard interaction is never hijacked while focus is on DOM controls. | `shared-sdk/tests/sdk.test.ts` (10/10 PASS) + Playwright interactive check. |
+| **AUD-09** | **P1** | `arcade/shared-sdk/src/audio.ts`, `lifecycle.ts`, all 3 `sound.ts` & `main.ts` | `AudioManager` lacked anti-clipping limiter, voice polyphony cap, `onended` AudioNode `disconnect()`, background-tab `suspend()/resume()`, and atmospheric ambient audio beds. | Added `DynamicsCompressorNode` master limiter, `maxVoices = 18` cap, `onended` node cleanup, `bindVisibilityAutoPause` audio suspend/resume wiring, and genre-specific procedural ambience (corridor synth hum, foundry rumble, dynamic day/night/weather woodland wind). | `check:sdk` + `test:all` + Playwright multi-restart stability (0 audio/console errors). |
+| **AUD-10** | **P2** | `arcade/{territory-rush,ragdoll-rampage,the-hollow-woods}/src/{main.ts,styles.css}` | Full `@fontsource` imports shipped 42 unused Cyrillic/Vietnamese/Thai/Latin-ext `.woff`/`.woff2` files into `public/arcade/*/assets/`; narrow `320×568` screens lacked dedicated `@media (max-width: 360px)` HUD polish. | Switched all 3 games to Latin-only `@fontsource/*/latin-*.css` imports (purging 42 unused font files via clean mirror) and added `@media (max-width: 360px)` polish rules. | Mirror audit (`woff` count `60 → 18`) + `320×568` visual inspection & zero-overflow check. |
+| **AUD-11** | **P2** | `src/pages/arcade/index.astro` | `/arcade/` hub script read `buck?.bestScore ?? buck?.stats?.bestScore` from `buck-run:save:v1`, but Buck Run actually persists its personal best under `career.bestScore` and `classic.bestScore` — causing the hub chip to never display Buck Run records. | Updated hub inline script to read `buck?.career?.bestScore ?? buck?.classic?.bestScore` and removed `decoding="async"` on below-fold hub WebP art so mobile/tablet renders paint immediately. | Playwright regression check in `scripts/rc3-viewport-qa.mjs` (`hubRecordSync: "Best: 4,250 pts"` PASS) + `320×568` & `1024×768` visual verification. |
+| **AUD-12** | **P2** | `arcade/buck-run/src/styles.css` | Visual QA at `320×568` revealed the circular `DODGE` touch button clipped 32 px off the right edge (`352 px` needed inside `320 px` viewport, masked by `overflow: hidden`). | Added `@media (max-width: 360px)` touch-control compaction (`46 px` D-pad, `56 px` Fever/Dodge, `8 px` side padding = `288 px` total width; preserves `>= 375 px` untouched and preserves 100% of Buck Run gameplay/fairness). | Rebuilt Buck Run + verified visual capture `arcade/docs/Gameplay_Evidence/rc3-matrix/buck-run-play-mobile-320x568.png` (clean margins, zero clipping) + `91/91` Buck Run tests PASS. |
+
+---
+
+## 3. Security, Privacy & Data Integrity Audit (Section 10)
+
+- **LocalStorage & Cross-Game Isolation:** Verified four cleanly namespaced keys (`buck-run:save:v1`, `fds:territory-rush:save:v1`, `fds:ragdoll-rampage:save:v1`, `fds:the-hollow-woods:save:v1`) plus read-only hub summary `fds-arcade:hub-summary:v1`. Zero key collisions.
+- **Corrupted Save Recovery & Quarantine:** Verified in both unit tests and live Chromium (`scripts/rc3-viewport-qa.mjs`) that malformed JSON is backed up verbatim to `${storageKey}:corrupt-backup` before cleanly recovering to defaults.
+- **Import Validation & Input Sanitization:** `SaveManager.importJson()` enforces `<= 65,536` bytes, rejects arrays/primitives/non-JSON payloads, normalizes every numeric/boolean/string field defensively, and never injects imported strings into `innerHTML` unsafely.
+- **Daily Challenge Determinism:** Verified UTC `YYYY-MM-DD` deterministic FNV-1a + Mulberry32 seeding across SDK & all games.
+- **Public Leaderboards:** Confirmed **disabled** across all 4 games (`LeaderboardClient` local-only; zero fake client-checksum security claims; zero paid backend dependencies).
+- **Dependency Security:** `npm audit` clean (`0` vulnerabilities in `arcade/` and `arcade/buck-run/`; 5 pre-existing moderate Astro/SVGO build-time advisories in root website untouched by arcade scope).
+- **Asset Licensing:** All artwork, SVG logos, procedural graphics, and Web Audio synthesis remain 100% original FDS IP or verified MIT / OFL-1.1 / Apache-2.0 packages at **\$0.00** expenditure.

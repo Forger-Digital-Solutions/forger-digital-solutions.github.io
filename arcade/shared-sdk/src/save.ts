@@ -27,6 +27,8 @@ export interface SaveLoadResult<T extends VersionedSave> {
 export const LOCAL_STORAGE_WARNING =
   'Progress is saved locally in this browser only. Clearing site data or switching devices will erase local records unless you export a backup.';
 
+export const MAX_IMPORT_BYTES = 65_536;
+
 export function probeBrowserStorage(): StorageLike | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -90,6 +92,7 @@ export class SaveManager<T extends VersionedSave> {
       }
       const parsed: unknown = JSON.parse(rawText);
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        this.quarantineCorruptRaw(rawText);
         const fresh = this.createDefault();
         this.save(fresh);
         return {
@@ -97,7 +100,7 @@ export class SaveManager<T extends VersionedSave> {
           persistent: true,
           recoveredFromCorruption: true,
           migrated: false,
-          warning: 'Corrupted save data was detected and safely reset to defaults.',
+          warning: 'Corrupted save data was quarantined and safely reset to defaults.',
         };
       }
       const obj = parsed as Record<string, unknown>;
@@ -120,6 +123,12 @@ export class SaveManager<T extends VersionedSave> {
         warning: null,
       };
     } catch {
+      try {
+        const raw = this.storage.getItem(this.storageKey);
+        if (raw) this.quarantineCorruptRaw(raw);
+      } catch {
+        // Ignore storage read failure during quarantine
+      }
       const fresh = this.createDefault();
       this.save(fresh);
       return {
@@ -127,8 +136,17 @@ export class SaveManager<T extends VersionedSave> {
         persistent: true,
         recoveredFromCorruption: true,
         migrated: false,
-        warning: 'Unreadable save JSON was detected and safely reset to defaults.',
+        warning: 'Unreadable save JSON was quarantined and safely reset to defaults.',
       };
+    }
+  }
+
+  private quarantineCorruptRaw(rawText: string): void {
+    if (!this.storage) return;
+    try {
+      this.storage.setItem(`${this.storageKey}:corrupt-backup`, rawText.slice(0, MAX_IMPORT_BYTES));
+    } catch {
+      // Ignore quota errors while quarantining corrupt payload
     }
   }
 
@@ -173,17 +191,26 @@ export class SaveManager<T extends VersionedSave> {
   }
 
   importJson(jsonText: string): { ok: true; data: T } | { ok: false; error: string } {
+    if (typeof jsonText !== 'string' || jsonText.length === 0 || jsonText.length > MAX_IMPORT_BYTES) {
+      return { ok: false, error: 'Backup file is empty or exceeds the 64 KB safety limit.' };
+    }
     try {
       const parsed: unknown = JSON.parse(jsonText);
-      if (typeof parsed !== 'object' || parsed === null) {
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
         return { ok: false, error: 'Backup file is not a valid JSON object.' };
       }
       const envelope = parsed as Record<string, unknown>;
-      if (envelope.format !== 'fds-arcade-save' || envelope.key !== this.storageKey || !envelope.payload) {
+      if (
+        envelope.format !== 'fds-arcade-save' ||
+        envelope.key !== this.storageKey ||
+        typeof envelope.payload !== 'object' ||
+        envelope.payload === null ||
+        Array.isArray(envelope.payload)
+      ) {
         return { ok: false, error: `Backup file does not match game save key (${this.storageKey}).` };
       }
       const rawPayload = envelope.payload as Record<string, unknown>;
-      const ver = typeof rawPayload.schemaVersion === 'number' ? rawPayload.schemaVersion : 0;
+      const ver = typeof rawPayload.schemaVersion === 'number' && Number.isFinite(rawPayload.schemaVersion) ? rawPayload.schemaVersion : 0;
       const migrated = ver !== this.currentVersion && this.migrate ? this.migrate(rawPayload, ver) : rawPayload;
       const clean = this.normalize(migrated);
       clean.schemaVersion = this.currentVersion;

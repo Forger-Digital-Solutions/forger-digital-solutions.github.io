@@ -177,3 +177,11 @@ html, body {
   .tr-num--cyan { font-size: 0.78rem; }
   .tr-title-stage { align-items: flex-end; padding: 3.4rem 1.05rem 1.4rem; }
 }
+@media (max-width: 360px) {
+  .tr-title-stage { padding: 3.0rem 0.75rem 1rem; }
+  .tr-hook { font-size: 0.9rem; margin-bottom: 0.8rem; }
+  .tr-btn--primary { width: 100%; padding: 0.66rem 1rem; font-size: 0.92rem; }
+  .tr-bracket { padding: 0.2rem 0.4rem; }
+  .tr-bracket--gold { min-width: 72px; }
+  .tr-num--cyan { font-size: 0.68rem; }
+}

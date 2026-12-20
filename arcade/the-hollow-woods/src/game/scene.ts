@@ -35,6 +35,7 @@ export class HollowWoodsScene extends Phaser.Scene {
   private entityGfx!: Phaser.GameObjects.Graphics;
   private fxGfx!: Phaser.GameObjects.Graphics;
   private lightFrameSkip = 0;
+  private lightAccum = 1;
 
   private cabinSprites: Phaser.GameObjects.Image[] = [];
   private treeSprites: Array<{ img: Phaser.GameObjects.Image; idx: number }> = [];
@@ -69,18 +70,18 @@ export class HollowWoodsScene extends Phaser.Scene {
     this.playerSprite = this.add.image(VIEW_WIDTH * 0.5, VIEW_HEIGHT * 0.5, 'hw_explorer_stand').setDepth(24);
     this.entityGfx = this.add.graphics().setDepth(28);
 
-    // Drifting mist wisps (atmospheric depth over ground, beneath darkness lightmap)
-    for (let i = 0; i < 9; i++) {
+    // Drifting mist wisps (lean count & tighter scale for smooth mobile/Canvas2D fill-rate)
+    for (let i = 0; i < 5; i++) {
       const img = this.add
         .image(Math.random() * VIEW_WIDTH, Math.random() * VIEW_HEIGHT, 'hw_mist')
-        .setScale(1.1 + Math.random() * 1.1)
-        .setAlpha(0.18)
+        .setScale(0.95 + Math.random() * 0.55)
+        .setAlpha(0.16)
         .setDepth(42);
       this.mistWisps.push({
         img,
-        vx: 7 + Math.random() * 11,
+        vx: 7 + Math.random() * 10,
         vy: -3 + Math.random() * 6,
-        baseA: 0.14 + Math.random() * 0.14,
+        baseA: 0.13 + Math.random() * 0.12,
       });
     }
 
@@ -382,9 +383,11 @@ export class HollowWoodsScene extends Phaser.Scene {
     }
     this.lightningAlpha = Math.max(0, this.lightningAlpha - dtSec * 1.4);
 
-    // 9. Update real multiplicative chiaroscuro lightmap (30Hz throttle for silky WebGL/Canvas perf)
-    this.lightFrameSkip = (this.lightFrameSkip + 1) % 2;
-    if (this.lightFrameSkip === 0) {
+    // 9. Update real multiplicative chiaroscuro lightmap (~18Hz flicker throttle for high FPS & instant restarts)
+    this.lightAccum += dtSec;
+    this.lightFrameSkip++;
+    if (this.lightAccum >= 0.055 || this.lightFrameSkip <= 2) {
+      this.lightAccum = 0;
       this.updateLightmap(eng, a11y, cx, cy, plx, ply, isNight);
     }
 

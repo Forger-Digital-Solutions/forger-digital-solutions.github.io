@@ -26,6 +26,7 @@ import {
   circleInsideOrTouchedByPolygon,
   detectTrailClosure,
   pointToSegmentDistanceSq,
+  segmentsIntersect,
   type Point,
   type PolygonMetrics,
 } from './geometry';
@@ -526,7 +527,13 @@ export class TerritoryRushEngine {
         }
         if (h.phase === 'active') {
           const beamHitR = PLAYER_RADIUS + 4;
-          if (pointToSegmentDistanceSq(segB, { x: h.x1, y: h.y }, { x: h.x2, y: h.y }) <= beamHitR * beamHitR) {
+          const beamA: Point = { x: h.x1, y: h.y };
+          const beamB: Point = { x: h.x2, y: h.y };
+          // Swept segment-segment intersection prevents high-speed tunneling across active Laser Gates (AUD-05)
+          if (
+            segmentsIntersect(segA, segB, beamA, beamB) !== null ||
+            pointToSegmentDistanceSq(segB, beamA, beamB) <= beamHitR * beamHitR
+          ) {
             this.kill('Laser Gate');
             return;
           }

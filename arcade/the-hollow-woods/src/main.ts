@@ -1,5 +1,5 @@
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/special-elite/400.css';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/special-elite/latin-400.css';
 import Phaser from 'phaser';
 import {
   AccessibilityManager,
@@ -12,6 +12,7 @@ import {
   LeaderboardClient,
   LOCAL_STORAGE_WARNING,
   PerfMonitor,
+  shouldPreferCanvasRenderer,
 } from '@fds/arcade-sdk';
 import {
   ALL_THREAT_IDS,
@@ -52,6 +53,7 @@ let engine: HollowWoodsEngine | null = null;
 let currentMode: 'expedition' | 'daily' = 'expedition';
 let activeModal: 'menu' | 'journal' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
 let lastUnlocks: string[] = [];
+let settingsMessage = '';
 
 let aimAngle = -Math.PI / 2;
 let lanternToggleQueued = false;
@@ -101,6 +103,7 @@ function startExpedition(mode: 'expedition' | 'daily'): void {
   mobileCrouch = false;
   lifecycle.transition('playing');
   appEl.setAttribute('data-state', 'playing');
+  sound.syncAmbience(engine.phase, engine.weather);
   updateHud(engine);
   renderOverlay();
   showVisualCue(`Day 1 · ${engine.weather} · Search the structures before dusk.`, 'info');
@@ -108,6 +111,7 @@ function startExpedition(mode: 'expedition' | 'daily'): void {
 
 function finishRun(): void {
   if (!engine) return;
+  sound.stopAmbience();
   lifecycle.transition('gameover');
   appEl.setAttribute('data-state', 'gameover');
   const sum = engine.getSummary(a11y.get().muted);
@@ -146,6 +150,7 @@ function handleEvents(events: HollowEvent[]): void {
 }
 
 function updateHud(eng: HollowWoodsEngine): void {
+  sound.syncAmbience(eng.phase, eng.weather);
   const sec = Math.ceil(eng.phaseTimer);
   const phaseWord = eng.phase === 'day' ? 'Day' : 'Night';
   hudPhase.textContent = `${phaseWord} ${eng.dayNumber} · ${sec}s · ${eng.weather}`;
@@ -187,8 +192,8 @@ function pollHollowInput(): HollowInput {
     crouch: input.isKeyDown('KeyC') || input.isKeyDown('ControlLeft') || mobileCrouch,
     aimAngle,
     interactPressed: snap.contextualPressed,
-    toggleLanternPressed: lanternToggleQueued || input.isKeyDown('KeyL'),
-    throwDecoyPressed: decoyQueued || input.isKeyDown('KeyQ'),
+    toggleLanternPressed: lanternToggleQueued || input.consumeKeyPress('KeyL'),
+    throwDecoyPressed: decoyQueued || input.consumeKeyPress('KeyQ'),
   };
   lanternToggleQueued = false;
   decoyQueued = false;
@@ -279,8 +284,11 @@ function renderOverlay(): void {
         <label class="hw-setting-row"><span>Reduced Motion (Calm Foliage &amp; Storm)</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
         <div class="hw-menu-secondary" style="margin-top:1.1rem">
           <button class="hw-btn-ghost" data-action="export-save">Export Save</button>
+          <button class="hw-btn-ghost" data-action="import-save">Import Save</button>
+          <input type="file" id="import-save-file" accept=".json,application/json" hidden />
           <button class="hw-btn-primary" data-action="menu">Done</button>
         </div>
+        ${settingsMessage ? `<p class="hw-footnote" style="color:var(--tallow)">${settingsMessage}</p>` : ''}
         <p class="hw-footnote">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
@@ -341,10 +349,13 @@ uiRoot.addEventListener('click', (ev) => {
   } else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
   else if (act === 'settings') { activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
+    sound.stopAmbience();
     lifecycle.transition('menu');
     appEl.setAttribute('data-state', 'menu');
     activeModal = 'menu';
     renderOverlay();
+  } else if (act === 'import-save') {
+    (document.getElementById('import-save-file') as HTMLInputElement | null)?.click();
   } else if (act === 'export-save') {
     const blob = new Blob([saveManager.exportJson(saveData)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -357,6 +368,25 @@ uiRoot.addEventListener('click', (ev) => {
 
 uiRoot.addEventListener('change', (ev) => {
   const el = ev.target as HTMLInputElement;
+  if (el.id === 'import-save-file') {
+    const file = el.files?.[0];
+    if (!file) return;
+    void file.text().then((txt) => {
+      const res = saveManager.importJson(txt);
+      if (res.ok) {
+        saveData = res.data;
+        a11y.update(saveData.settings);
+        audioBus.setMuted(saveData.settings.muted);
+        audioBus.setVolume(saveData.settings.volume);
+        syncHubSummary();
+        settingsMessage = 'Backup restored successfully.';
+      } else {
+        settingsMessage = res.error;
+      }
+      renderOverlay();
+    });
+    return;
+  }
   if (!el.id.startsWith('set-')) return;
   const next = a11y.update({
     muted: (document.getElementById('set-muted') as HTMLInputElement | null)?.checked ?? a11y.get().muted,
@@ -438,11 +468,18 @@ const endTouch = (e: PointerEvent) => {
 stageWrap.addEventListener('pointerup', endTouch);
 stageWrap.addEventListener('pointercancel', endTouch);
 
-lifecycle.bindVisibilityAutoPause(() => {
-  activeModal = 'paused';
-  appEl.setAttribute('data-state', 'paused');
-  renderOverlay();
-});
+lifecycle.bindVisibilityAutoPause(
+  () => {
+    sound.stopAmbience();
+    activeModal = 'paused';
+    appEl.setAttribute('data-state', 'paused');
+    renderOverlay();
+  },
+  (hidden) => {
+    if (hidden) audioBus.suspend();
+    else audioBus.resume();
+  },
+);
 
 const scene = new HollowWoodsScene({
   getEngine: () => engine,
@@ -455,7 +492,7 @@ const scene = new HollowWoodsScene({
 });
 
 const game = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: shouldPreferCanvasRenderer() ? Phaser.CANVAS : Phaser.AUTO,
   parent: phaserRoot,
   width: VIEW_WIDTH,
   height: VIEW_HEIGHT,

@@ -1,8 +1,8 @@
-import '@fontsource/chakra-petch/600.css';
-import '@fontsource/chakra-petch/700.css';
-import '@fontsource/chakra-petch/700-italic.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/700.css';
+import '@fontsource/chakra-petch/latin-600.css';
+import '@fontsource/chakra-petch/latin-700.css';
+import '@fontsource/chakra-petch/latin-700-italic.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-700.css';
 import Phaser from 'phaser';
 import {
   AccessibilityManager,
@@ -15,6 +15,7 @@ import {
   LeaderboardClient,
   LOCAL_STORAGE_WARNING,
   PerfMonitor,
+  shouldPreferCanvasRenderer,
 } from '@fds/arcade-sdk';
 import { GAME_SLUG, GAME_TITLE, VIEW_HEIGHT, WORLD_WIDTH } from './game/constants';
 import { createTerritoryAchievements, TERRITORY_ACHIEVEMENTS } from './game/achievements';
@@ -51,6 +52,7 @@ let currentMode: 'endless' | 'daily' = 'endless';
 let activeModal: 'menu' | 'tutorial' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
 let lastRunNewBest = false;
 let lastRunUnlocks: string[] = [];
+let settingsMessage = '';
 
 let touchId: number | null = null;
 let touchOriginX = 0;
@@ -107,12 +109,14 @@ function startRun(mode: 'endless' | 'daily'): void {
   lastRunUnlocks = [];
   lifecycle.transition('playing');
   setAppState('playing');
+  sound.startCorridorHum();
   updateHud(engine);
   renderOverlay();
 }
 
 function pauseRun(): void {
   if (lifecycle.getState() !== 'playing') return;
+  sound.stopCorridorHum();
   lifecycle.transition('paused');
   setAppState('paused');
   activeModal = 'paused';
@@ -125,11 +129,13 @@ function resumeRun(): void {
   activeModal = null;
   lifecycle.transition('playing');
   setAppState('playing');
+  sound.startCorridorHum();
   renderOverlay();
 }
 
 function finishRun(): void {
   if (!engine) return;
+  sound.stopCorridorHum();
   lifecycle.transition('gameover');
   setAppState('gameover');
   const summary = engine.getSummary();
@@ -268,9 +274,12 @@ function renderOverlay(): void {
         <label class="tr-setting"><span>Visual Event Captions</span><input type="checkbox" id="set-cap" ${s.visualCaptions ? 'checked' : ''}></label>
         <div class="tr-cta-stack" style="margin-top:1rem">
           <button class="tr-btn tr-btn--sub" data-action="export-save">Export Save</button>
+          <button class="tr-btn tr-btn--sub" data-action="import-save">Import Save</button>
+          <input type="file" id="import-save-file" accept=".json,application/json" hidden />
           <button class="tr-btn tr-btn--sub" data-action="reset-save">Reset Save</button>
           <button class="tr-btn tr-btn--primary" data-action="menu">Done</button>
         </div>
+        ${settingsMessage ? `<p class="tr-note" style="color:var(--emerald)">${settingsMessage}</p>` : ''}
         <p class="tr-note">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
@@ -320,10 +329,13 @@ uiRoot.addEventListener('click', (ev) => {
   else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
   else if (act === 'settings') { activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
+    sound.stopCorridorHum();
     lifecycle.transition('menu');
     setAppState('menu');
     activeModal = 'menu';
     renderOverlay();
+  } else if (act === 'import-save') {
+    (document.getElementById('import-save-file') as HTMLInputElement | null)?.click();
   } else if (act === 'export-save') {
     const blob = new Blob([saveManager.exportJson(saveData)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -341,6 +353,25 @@ uiRoot.addEventListener('click', (ev) => {
 
 uiRoot.addEventListener('change', (ev) => {
   const el = ev.target as HTMLInputElement;
+  if (el.id === 'import-save-file') {
+    const file = el.files?.[0];
+    if (!file) return;
+    void file.text().then((txt) => {
+      const res = saveManager.importJson(txt);
+      if (res.ok) {
+        saveData = res.data;
+        a11y.update(saveData.settings);
+        audioBus.setMuted(saveData.settings.muted);
+        audioBus.setVolume(saveData.settings.volume);
+        syncHubSummary();
+        settingsMessage = 'Backup restored successfully.';
+      } else {
+        settingsMessage = res.error;
+      }
+      renderOverlay();
+    });
+    return;
+  }
   if (!el.id.startsWith('set-')) return;
   const next = a11y.update({
     muted: (document.getElementById('set-muted') as HTMLInputElement | null)?.checked ?? a11y.get().muted,
@@ -406,7 +437,7 @@ stageWrap.addEventListener('pointermove', (e) => {
     const ny = dist > 1 ? dy / dist : 0;
     thumbKnob.style.transform = `translate(calc(-50% + ${nx * clampedDist}px), calc(-50% + ${ny * clampedDist}px))`;
     input.setTouchVector((nx * clampedDist) / maxR, (ny * clampedDist) / maxR);
-  } else if (e.pointerType === 'mouse' && (e.buttons > 0 || mousePointerActive)) {
+  } else if (e.pointerType === 'mouse') {
     mousePointerActive = true;
     updateMouseWorldCoords(e);
   }
@@ -432,11 +463,18 @@ function updateMouseWorldCoords(e: PointerEvent): void {
   mouseViewY = ((e.clientY - rect.top) / rect.height) * VIEW_HEIGHT;
 }
 
-lifecycle.bindVisibilityAutoPause(() => {
-  activeModal = 'paused';
-  setAppState('paused');
-  renderOverlay();
-});
+lifecycle.bindVisibilityAutoPause(
+  () => {
+    sound.stopCorridorHum();
+    activeModal = 'paused';
+    setAppState('paused');
+    renderOverlay();
+  },
+  (hidden) => {
+    if (hidden) audioBus.suspend();
+    else audioBus.resume();
+  },
+);
 
 const scene = new TerritoryRushScene({
   getEngine: () => engine,
@@ -450,7 +488,7 @@ const scene = new TerritoryRushScene({
 sceneRef = scene;
 
 const phaserGame = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: shouldPreferCanvasRenderer() ? Phaser.CANVAS : Phaser.AUTO,
   parent: phaserRoot,
   width: WORLD_WIDTH,
   height: VIEW_HEIGHT,

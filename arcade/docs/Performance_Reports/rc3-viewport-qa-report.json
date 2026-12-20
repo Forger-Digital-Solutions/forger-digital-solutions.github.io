@@ -1,0 +1,620 @@
+{
+  "verifiedAt": "2026-12-20T20:59:40.068Z",
+  "viewports": {
+    "mobile-320x568": {
+      "hub": {
+        "scrollW": 320,
+        "clientW": 320,
+        "overflow": false
+      },
+      "games": {
+        "buck-run": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "minBtnHeight": 15
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "canvasVisible": true,
+            "canvasW": 320,
+            "canvasH": 213,
+            "renderer": "canvas"
+          }
+        },
+        "territory-rush": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "minBtnHeight": 38
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "canvasVisible": true,
+            "canvasW": 320,
+            "canvasH": 200,
+            "renderer": "canvas"
+          }
+        },
+        "ragdoll-rampage": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "canvasVisible": true,
+            "canvasW": 320,
+            "canvasH": 180,
+            "renderer": "canvas"
+          }
+        },
+        "the-hollow-woods": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 320,
+            "clientW": 320,
+            "canvasVisible": true,
+            "canvasW": 320,
+            "canvasH": 200,
+            "renderer": "canvas"
+          }
+        }
+      }
+    },
+    "mobile-375x667": {
+      "hub": {
+        "scrollW": 375,
+        "clientW": 375,
+        "overflow": false
+      },
+      "games": {
+        "buck-run": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "minBtnHeight": 15
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "canvasVisible": true,
+            "canvasW": 375,
+            "canvasH": 250,
+            "renderer": "canvas"
+          }
+        },
+        "territory-rush": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "minBtnHeight": 38
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "canvasVisible": true,
+            "canvasW": 375,
+            "canvasH": 234,
+            "renderer": "canvas"
+          }
+        },
+        "ragdoll-rampage": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "canvasVisible": true,
+            "canvasW": 375,
+            "canvasH": 211,
+            "renderer": "canvas"
+          }
+        },
+        "the-hollow-woods": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 375,
+            "clientW": 375,
+            "canvasVisible": true,
+            "canvasW": 375,
+            "canvasH": 234,
+            "renderer": "canvas"
+          }
+        }
+      }
+    },
+    "mobile-390x844": {
+      "hub": {
+        "scrollW": 390,
+        "clientW": 390,
+        "overflow": false
+      },
+      "games": {
+        "buck-run": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "minBtnHeight": 15
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "canvasVisible": true,
+            "canvasW": 390,
+            "canvasH": 260,
+            "renderer": "canvas"
+          }
+        },
+        "territory-rush": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "minBtnHeight": 38
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "canvasVisible": true,
+            "canvasW": 390,
+            "canvasH": 244,
+            "renderer": "canvas"
+          }
+        },
+        "ragdoll-rampage": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "canvasVisible": true,
+            "canvasW": 390,
+            "canvasH": 219,
+            "renderer": "canvas"
+          }
+        },
+        "the-hollow-woods": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 390,
+            "clientW": 390,
+            "canvasVisible": true,
+            "canvasW": 390,
+            "canvasH": 244,
+            "renderer": "canvas"
+          }
+        }
+      }
+    },
+    "mobile-430x932": {
+      "hub": {
+        "scrollW": 430,
+        "clientW": 430,
+        "overflow": false
+      },
+      "games": {
+        "buck-run": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "minBtnHeight": 15
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "canvasVisible": true,
+            "canvasW": 430,
+            "canvasH": 287,
+            "renderer": "canvas"
+          }
+        },
+        "territory-rush": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "minBtnHeight": 38
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "canvasVisible": true,
+            "canvasW": 430,
+            "canvasH": 269,
+            "renderer": "canvas"
+          }
+        },
+        "ragdoll-rampage": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "canvasVisible": true,
+            "canvasW": 430,
+            "canvasH": 242,
+            "renderer": "canvas"
+          }
+        },
+        "the-hollow-woods": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 430,
+            "clientW": 430,
+            "canvasVisible": true,
+            "canvasW": 430,
+            "canvasH": 269,
+            "renderer": "canvas"
+          }
+        }
+      }
+    },
+    "tablet-1024x768": {
+      "hub": {
+        "scrollW": 1024,
+        "clientW": 1024,
+        "overflow": false
+      },
+      "games": {
+        "buck-run": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "minBtnHeight": 14
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "canvasVisible": true,
+            "canvasW": 1024,
+            "canvasH": 683,
+            "renderer": "canvas"
+          }
+        },
+        "territory-rush": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "minBtnHeight": 38
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "canvasVisible": true,
+            "canvasW": 1024,
+            "canvasH": 640,
+            "renderer": "canvas"
+          }
+        },
+        "ragdoll-rampage": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "canvasVisible": true,
+            "canvasW": 1024,
+            "canvasH": 576,
+            "renderer": "canvas"
+          }
+        },
+        "the-hollow-woods": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1024,
+            "clientW": 1024,
+            "canvasVisible": true,
+            "canvasW": 1024,
+            "canvasH": 640,
+            "renderer": "canvas"
+          }
+        }
+      }
+    },
+    "desktop-1920x1080": {
+      "hub": {
+        "scrollW": 1920,
+        "clientW": 1920,
+        "overflow": false
+      },
+      "games": {
+        "buck-run": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "minBtnHeight": 16
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "canvasVisible": true,
+            "canvasW": 1527,
+            "canvasH": 1018,
+            "renderer": "canvas"
+          }
+        },
+        "territory-rush": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "minBtnHeight": 38
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "canvasVisible": true,
+            "canvasW": 1728,
+            "canvasH": 1080,
+            "renderer": "canvas"
+          }
+        },
+        "ragdoll-rampage": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "canvasVisible": true,
+            "canvasW": 1920,
+            "canvasH": 1080,
+            "renderer": "canvas"
+          }
+        },
+        "the-hollow-woods": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 1920,
+            "clientW": 1920,
+            "canvasVisible": true,
+            "canvasW": 1728,
+            "canvasH": 1080,
+            "renderer": "canvas"
+          }
+        }
+      }
+    },
+    "desktop-2560x1440": {
+      "hub": {
+        "scrollW": 2560,
+        "clientW": 2560,
+        "overflow": false
+      },
+      "games": {
+        "buck-run": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "minBtnHeight": 16
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "canvasVisible": true,
+            "canvasW": 2067,
+            "canvasH": 1378,
+            "renderer": "canvas"
+          }
+        },
+        "territory-rush": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "minBtnHeight": 38
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "canvasVisible": true,
+            "canvasW": 2304,
+            "canvasH": 1440,
+            "renderer": "canvas"
+          }
+        },
+        "ragdoll-rampage": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "canvasVisible": true,
+            "canvasW": 2560,
+            "canvasH": 1440,
+            "renderer": "canvas"
+          }
+        },
+        "the-hollow-woods": {
+          "menu": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "minBtnHeight": 40
+          },
+          "play": {
+            "overflow": false,
+            "scrollW": 2560,
+            "clientW": 2560,
+            "canvasVisible": true,
+            "canvasW": 2304,
+            "canvasH": 1440,
+            "renderer": "canvas"
+          }
+        }
+      }
+    }
+  },
+  "orientationChecks": {
+    "buck-run": {
+      "passed": true,
+      "landscape": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      },
+      "portrait": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      }
+    },
+    "territory-rush": {
+      "passed": true,
+      "landscape": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      },
+      "portrait": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      }
+    },
+    "ragdoll-rampage": {
+      "passed": true,
+      "landscape": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      },
+      "portrait": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      }
+    },
+    "the-hollow-woods": {
+      "passed": true,
+      "landscape": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      },
+      "portrait": {
+        "state": "playing",
+        "overflow": false,
+        "canvases": 1
+      }
+    }
+  },
+  "saveIntegrityChecks": {
+    "territory-rush": {
+      "passed": true,
+      "quarantined": true,
+      "importBtnVisible": true
+    },
+    "ragdoll-rampage": {
+      "passed": true,
+      "quarantined": true,
+      "importBtnVisible": true
+    },
+    "the-hollow-woods": {
+      "passed": true,
+      "quarantined": true,
+      "importBtnVisible": true
+    }
+  },
+  "hubRecordSync": {
+    "passed": true,
+    "displayedText": "Best: 4,250 pts"
+  },
+  "errors": []
+}

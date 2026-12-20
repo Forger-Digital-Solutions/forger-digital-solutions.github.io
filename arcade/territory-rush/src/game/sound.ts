@@ -2,9 +2,21 @@ import { AudioManager } from '@fds/arcade-sdk';
 
 export class TerritoryAudio {
   readonly bus: AudioManager;
+  private ambienceOn = false;
 
   constructor(bus: AudioManager) {
     this.bus = bus;
+  }
+
+  startCorridorHum(): void {
+    if (this.ambienceOn) return;
+    this.ambienceOn = true;
+    this.bus.startAmbience({ droneFreq: 82.4, droneGain: 0.018, windFreq: 980, windGain: 0.012 });
+  }
+
+  stopCorridorHum(): void {
+    this.ambienceOn = false;
+    this.bus.stopAmbience();
   }
 
   playCapture(chain: number, isSquare: boolean): void {

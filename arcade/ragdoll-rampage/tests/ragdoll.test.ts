@@ -64,4 +64,23 @@ describe('Ragdoll Rampage — Articulated Matter.js Physics & Combat', () => {
     expect(eng.wave).toBe(2);
     expect(eng.enemies.length).toBeGreaterThanOrEqual(2);
   });
+
+  it('enforces saw contact invulnerability grace and self-rights an inverted Iron Hog buggy (AUD-04)', () => {
+    const eng = new RagdollCombatEngine({ style: 'road-warrior', arenaId: 'scrapyard', seed: 'rr-grace' });
+    const enemy = eng.enemies[0]!;
+    const saw = eng.arena.sawPositions[0]!;
+    const startHp = enemy.hp;
+    // Place enemy directly on saw and step 3 ticks — should only take ONE saw hit due to 0.42s contactInvuln!
+    enemy.torso.position.x = saw.x;
+    enemy.torso.position.y = saw.y;
+    for (let i = 0; i < 3; i++) eng.step(FIXED_DT, idleInput);
+    expect(enemy.hp).toBe(Math.max(0, startHp - 34));
+    expect(enemy.contactInvuln).toBeGreaterThan(0.2);
+
+    // Invert buggy chassis and verify self-righting torque rotates it back toward 0 rad
+    eng.buggy.chassis.angle = 1.6;
+    const beforeAngle = Math.abs(eng.buggy.chassis.angle);
+    for (let i = 0; i < 20; i++) eng.step(FIXED_DT, { ...idleInput, moveX: 1 });
+    expect(Math.abs(eng.buggy.chassis.angle)).toBeLessThan(beforeAngle);
+  });
 });

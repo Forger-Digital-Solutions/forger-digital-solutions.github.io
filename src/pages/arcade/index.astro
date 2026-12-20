@@ -49,7 +49,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             alt="A mist-choked midnight pine forest around a lone campfire and weathered cabin while an antlered silhouette watches from the fog."
             width="1440"
             height="810"
-            decoding="async"
           />
         </a>
         <div class="hollow-stage__scrim" aria-hidden="true"></div>
@@ -74,7 +73,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             alt="A sleek cyan vector craft banks around a molten-gold captured square while shattering a red patrol drone."
             width="1280"
             height="720"
-            decoding="async"
           />
         </a>
         <div class="tr-stage__overlay">
@@ -95,7 +93,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             alt="An off-road desert scrap buggy smashes through wooden crates, launching an armored fighter over an exploding fuel barrel."
             width="1280"
             height="720"
-            decoding="async"
           />
         </a>
         <div class="rr-stage__overlay">
@@ -137,7 +134,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       if (rawBuck) {
         const buck = JSON.parse(rawBuck);
         const box = document.querySelector('[data-record-slug="buck-run"] [data-record-val]');
-        const bestScore = buck?.bestScore ?? buck?.stats?.bestScore;
+        const bestScore =
+          buck?.career?.bestScore ??
+          buck?.classic?.bestScore ??
+          buck?.bestScore ??
+          buck?.stats?.bestScore;
         if (box && typeof bestScore === 'number' && bestScore > 0) {
           box.textContent = `Best: ${bestScore.toLocaleString()} pts`;
         }

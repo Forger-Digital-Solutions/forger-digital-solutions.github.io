@@ -2,9 +2,21 @@ import { AudioManager } from '@fds/arcade-sdk';
 
 export class RagdollAudio {
   readonly bus: AudioManager;
+  private ambienceOn = false;
 
   constructor(bus: AudioManager) {
     this.bus = bus;
+  }
+
+  startFoundryAmbience(): void {
+    if (this.ambienceOn) return;
+    this.ambienceOn = true;
+    this.bus.startAmbience({ droneFreq: 48, droneGain: 0.02, windFreq: 260, windGain: 0.022 });
+  }
+
+  stopFoundryAmbience(): void {
+    this.ambienceOn = false;
+    this.bus.stopAmbience();
   }
 
   playHit(intensity = 0.7): void {

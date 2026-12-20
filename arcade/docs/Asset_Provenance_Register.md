@@ -1,7 +1,7 @@
-# FDS Arcade — Asset Provenance & Licensing Register (RC2 Updated)
+# FDS Arcade — Asset Provenance & Licensing Register (RC3 Verified)
 
-**Last Verified:** December 20, 2026
-**Budget Compliance:** \$0.00 expenditure · 100% commercial-use clean · Zero unlicensed third-party stock media
+**Last Verified:** December 20, 2026 (RC3 Independent Audit)
+**Budget Compliance:** \$0.00 expenditure · 100% commercial-use clean · Zero unlicensed third-party stock media · 42 unused non-Latin `@fontsource` font files purged in RC3 (`60 → 18` self-hosted Latin `.woff`/`.woff2` files across the 3 new titles)
 
 ---
 

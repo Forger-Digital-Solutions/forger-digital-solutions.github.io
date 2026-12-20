@@ -56,9 +56,10 @@ export class GameLifecycle {
     return { ticks, alpha: this.accumulatorSec / this.fixedStepSec };
   }
 
-  bindVisibilityAutoPause(onAutoPause?: () => void): void {
+  bindVisibilityAutoPause(onAutoPause?: () => void, onVisibilityChange?: (hidden: boolean) => void): void {
     if (typeof document === 'undefined') return;
     const handler = () => {
+      onVisibilityChange?.(document.hidden);
       if (document.hidden && this.state === 'playing') {
         this.transition('paused');
         onAutoPause?.();

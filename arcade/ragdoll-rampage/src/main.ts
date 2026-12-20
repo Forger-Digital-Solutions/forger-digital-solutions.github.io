@@ -1,5 +1,5 @@
-import '@fontsource/black-ops-one/400.css';
-import '@fontsource/russo-one/400.css';
+import '@fontsource/black-ops-one/latin-400.css';
+import '@fontsource/russo-one/latin-400.css';
 import Phaser from 'phaser';
 import {
   AccessibilityManager,
@@ -11,6 +11,7 @@ import {
   LeaderboardClient,
   LOCAL_STORAGE_WARNING,
   PerfMonitor,
+  shouldPreferCanvasRenderer,
 } from '@fds/arcade-sdk';
 import {
   ARENA_HEIGHT,
@@ -52,6 +53,7 @@ let sceneRef: RagdollRampageScene | null = null;
 let activeModal: 'menu' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
 let lastNewBest = false;
 let lastUnlocks: string[] = [];
+let settingsMessage = '';
 
 let aimAngle = 0;
 let attackQueued = false;
@@ -101,12 +103,14 @@ function startArena(): void {
   lastUnlocks = [];
   lifecycle.transition('playing');
   appEl.setAttribute('data-state', 'playing');
+  sound.startFoundryAmbience();
   updateHud(engine);
   renderOverlay();
 }
 
 function finishRun(): void {
   if (!engine) return;
+  sound.stopFoundryAmbience();
   lifecycle.transition('gameover');
   appEl.setAttribute('data-state', 'gameover');
   const sum = engine.getSummary();
@@ -174,7 +178,7 @@ function pollCombatInput(): CombatInput {
     moveX: snap.move.x,
     jump: snap.move.y < -0.45 || input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp') || touchJump,
     aimAngle,
-    attackPressed: attackQueued || snap.actionPrimary,
+    attackPressed: attackQueued || input.consumeKeyPress('Space') || input.consumeKeyPress('KeyJ'),
     secondaryPressed: secondaryQueued || snap.actionSecondary,
     contextualPressed: snap.contextualPressed,
   };
@@ -231,7 +235,13 @@ function renderOverlay(): void {
         <label class="rr-setting"><span>Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
         <label class="rr-setting"><span>High Contrast Outlines</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
         <label class="rr-setting"><span>Reduced Motion (No Screen Shake)</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
-        <div class="rr-actions"><button class="rr-btn rr-btn--sm" data-action="export-save">Export Save</button><button class="rr-btn rr-btn--fight" data-action="menu">Done</button></div>
+        <div class="rr-actions">
+          <button class="rr-btn rr-btn--sm" data-action="export-save">Export Save</button>
+          <button class="rr-btn rr-btn--sm" data-action="import-save">Import Save</button>
+          <input type="file" id="import-save-file" accept=".json,application/json" hidden />
+          <button class="rr-btn rr-btn--fight" data-action="menu">Done</button>
+        </div>
+        ${settingsMessage ? `<p class="rr-note" style="color:var(--emerald)">${settingsMessage}</p>` : ''}
         <p class="rr-note">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
@@ -287,10 +297,13 @@ uiRoot.addEventListener('click', (ev) => {
   } else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
   else if (act === 'settings') { activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
+    sound.stopFoundryAmbience();
     lifecycle.transition('menu');
     appEl.setAttribute('data-state', 'menu');
     activeModal = 'menu';
     renderOverlay();
+  } else if (act === 'import-save') {
+    (document.getElementById('import-save-file') as HTMLInputElement | null)?.click();
   } else if (act === 'export-save') {
     const blob = new Blob([saveManager.exportJson(saveData)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -303,6 +316,25 @@ uiRoot.addEventListener('click', (ev) => {
 
 uiRoot.addEventListener('change', (ev) => {
   const el = ev.target as HTMLInputElement;
+  if (el.id === 'import-save-file') {
+    const file = el.files?.[0];
+    if (!file) return;
+    void file.text().then((txt) => {
+      const res = saveManager.importJson(txt);
+      if (res.ok) {
+        saveData = res.data;
+        a11y.update(saveData.settings);
+        audioBus.setMuted(saveData.settings.muted);
+        audioBus.setVolume(saveData.settings.volume);
+        syncHubSummary();
+        settingsMessage = 'Backup restored successfully.';
+      } else {
+        settingsMessage = res.error;
+      }
+      renderOverlay();
+    });
+    return;
+  }
   if (!el.id.startsWith('set-')) return;
   const next = a11y.update({
     muted: (document.getElementById('set-muted') as HTMLInputElement | null)?.checked ?? a11y.get().muted,
@@ -404,11 +436,18 @@ function updateAimFromMouse(e: PointerEvent): void {
   aimAngle = Math.atan2(wy - engine.player.torso.position.y, wx - engine.player.torso.position.x);
 }
 
-lifecycle.bindVisibilityAutoPause(() => {
-  activeModal = 'paused';
-  appEl.setAttribute('data-state', 'paused');
-  renderOverlay();
-});
+lifecycle.bindVisibilityAutoPause(
+  () => {
+    sound.stopFoundryAmbience();
+    activeModal = 'paused';
+    appEl.setAttribute('data-state', 'paused');
+    renderOverlay();
+  },
+  (hidden) => {
+    if (hidden) audioBus.suspend();
+    else audioBus.resume();
+  },
+);
 
 const scene = new RagdollRampageScene({
   getEngine: () => engine,
@@ -422,7 +461,7 @@ const scene = new RagdollRampageScene({
 sceneRef = scene;
 
 const game = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: shouldPreferCanvasRenderer() ? Phaser.CANVAS : Phaser.AUTO,
   parent: phaserRoot,
   width: ARENA_WIDTH,
   height: ARENA_HEIGHT,

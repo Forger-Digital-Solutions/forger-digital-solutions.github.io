@@ -3173,6 +3173,35 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+@media (max-width: 360px) {
+  .touch-controls {
+    gap: 6px;
+    padding: 0 max(8px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 46px);
+    gap: 5px;
+  }
+
+  .dpad-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+
+  .action-buttons {
+    gap: 6px;
+  }
+
+  .touch-action {
+    width: 56px;
+    height: 56px;
+    font-size: 0.65rem;
+  }
+}
+
 @media (max-height: 640px) and (min-width: 921px) {
   .menu-main {
     padding-block: 4px;

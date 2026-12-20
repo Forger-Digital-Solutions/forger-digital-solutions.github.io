@@ -33,6 +33,7 @@ export interface ArticulatedFighter {
   aimAngle: number;
   alive: boolean;
   staggerTimer: number;
+  contactInvuln: number;
   attackCooldown: number;
   secondaryCooldown: number;
   windupTimer: number;
@@ -328,6 +329,7 @@ export class RagdollCombatEngine {
       aimAngle: isPlayer ? 0 : Math.PI,
       alive: true,
       staggerTimer: 0,
+      contactInvuln: 0,
       attackCooldown: 0,
       secondaryCooldown: 0,
       windupTimer: 0,
@@ -525,6 +527,13 @@ export class RagdollCombatEngine {
         Matter.Body.setAngularVelocity(this.buggy.wheelL, this.buggy.wheelL.angularVelocity * 0.9);
         Matter.Body.setAngularVelocity(this.buggy.wheelR, this.buggy.wheelR.angularVelocity * 0.9);
       }
+      // Gentle self-righting torque if barrel blast tips Iron Hog past 50 deg (AUD-04)
+      if (Math.abs(this.buggy.chassis.angle) > 0.88) {
+        Matter.Body.setAngularVelocity(
+          this.buggy.chassis,
+          this.buggy.chassis.angularVelocity * 0.8 - Math.sign(this.buggy.chassis.angle) * 0.085,
+        );
+      }
       // Suspension hop / boost ram
       if ((input.jump || input.attackPressed) && this.buggy.boostCooldown <= 0) {
         this.buggy.boostCooldown = p.style === 'road-warrior' ? 0.95 : 1.45;
@@ -623,8 +632,11 @@ export class RagdollCombatEngine {
     const targets = f.isPlayer ? this.enemies : [this.player];
     for (const t of targets) {
       if (!t.alive || t.inVehicle) continue;
-      const dist = Math.hypot(t.torso.position.x - f.torso.position.x, t.torso.position.y - f.torso.position.y);
-      if (dist <= reach) {
+      const toX = t.torso.position.x - f.torso.position.x;
+      const toY = t.torso.position.y - f.torso.position.y;
+      const dist = Math.hypot(toX, toY);
+      const forwardDot = dist > 1 ? (toX * dx + toY * dy) / dist : 1;
+      if (dist <= reach && forwardDot >= -0.25) {
         this.applyFighterDamage(t, damage, dx * knockback, Math.min(-3.8, dy * knockback - 3), f.isPlayer ? 'player' : 'enemy');
       }
     }
@@ -729,6 +741,7 @@ export class RagdollCombatEngine {
   private updateFighterPosture(f: ArticulatedFighter, dt: number): void {
     if (f.inVehicle) return;
     if (f.staggerTimer > 0) f.staggerTimer = Math.max(0, f.staggerTimer - dt);
+    if (f.contactInvuln > 0) f.contactInvuln = Math.max(0, f.contactInvuln - dt);
 
     // Grounded check (feet near arena floor or any solid catwalk)
     const footY = Math.max(f.legL.position.y, f.legR.position.y) + 14;
@@ -815,11 +828,12 @@ export class RagdollCombatEngine {
     const buggySpeed = Math.hypot(this.buggy.chassis.velocity.x, this.buggy.chassis.velocity.y);
     const bPos = this.buggy.chassis.position;
 
-    // 1. Iron Hog buggy momentum ram vs enemies & destructible props!
+    // 1. Iron Hog buggy momentum ram vs enemies & destructible props (with contact grace to prevent multi-tick shred)!
     if (buggySpeed > 4.2 && this.buggy.driverId === this.player.id) {
       for (const e of this.enemies) {
-        if (!e.alive) continue;
+        if (!e.alive || e.contactInvuln > 0) continue;
         if (Math.hypot(e.torso.position.x - bPos.x, e.torso.position.y - bPos.y) < 76) {
+          e.contactInvuln = 0.34;
           const dir = Math.sign(this.buggy.chassis.velocity.x) || 1;
           const dmg = Math.min(62, Math.round(buggySpeed * 5.2));
           this.applyFighterDamage(e, dmg, dir * (buggySpeed * 1.45), -8.8, 'vehicle', 'RAMMED!');
@@ -849,12 +863,13 @@ export class RagdollCombatEngine {
       }
     }
 
-    // 3. Spinning Scrap-Saw arena hazards
+    // 3. Spinning Scrap-Saw arena hazards (with contact invulnerability grace so hits launch fairly instead of instashredding)
     for (const saw of this.arena.sawPositions) {
       for (const f of [this.player, ...this.enemies]) {
-        if (!f.alive || f.inVehicle) continue;
+        if (!f.alive || f.inVehicle || f.contactInvuln > 0) continue;
         const d = Math.hypot(f.torso.position.x - saw.x, f.torso.position.y - saw.y);
         if (d < saw.r + 22) {
+          f.contactInvuln = 0.42;
           const pushX = f.torso.position.x < saw.x ? -11 : 11;
           this.applyFighterDamage(f, 34, pushX, -10.5, 'hazard', 'SCRAP SAW!');
         }

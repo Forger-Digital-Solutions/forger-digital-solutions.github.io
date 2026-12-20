@@ -21,6 +21,7 @@ export interface InputSnapshot {
 
 export class InputManager {
   private readonly keysDown = new Set<string>();
+  private readonly edgeQueued = new Set<string>();
   private pauseQueued = false;
   private retryQueued = false;
   private contextualQueued = false;
@@ -34,13 +35,27 @@ export class InputManager {
   attach(target: Window | HTMLElement = typeof window !== 'undefined' ? window : (null as unknown as Window)): void {
     if (!target || typeof target.addEventListener !== 'function') return;
 
+    const isInteractiveFocus = (): boolean => {
+      if (typeof document === 'undefined') return false;
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A';
+    };
+
     const onKeyDown = (e: Event) => {
       const ke = e as KeyboardEvent;
       const code = ke.code || ke.key;
+      const inControl = isInteractiveFocus();
+
+      // Never swallow Space/Arrows/Enter while a user operates an accessible form control or menu button.
+      if (inControl && code !== 'Escape') return;
+
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
         ke.preventDefault();
       }
       if (!this.keysDown.has(code)) {
+        this.edgeQueued.add(code);
         if (code === 'Escape' || code === 'KeyP') this.pauseQueued = true;
         if (code === 'KeyR') this.retryQueued = true;
         if (code === 'KeyE' || code === 'KeyF') this.contextualQueued = true;
@@ -55,6 +70,7 @@ export class InputManager {
 
     const onBlur = () => {
       this.keysDown.clear();
+      this.edgeQueued.clear();
       this.pointerActive = false;
       this.touchMove = { x: 0, y: 0 };
       this.touchPrimary = false;
@@ -110,6 +126,13 @@ export class InputManager {
     return this.keysDown.has(code);
   }
 
+  /** Consume a one-shot edge-triggered keypress (fires once per physical press, never repeats while held). */
+  consumeKeyPress(code: string): boolean {
+    if (!this.edgeQueued.has(code)) return false;
+    this.edgeQueued.delete(code);
+    return true;
+  }
+
   /** Poll current input state and consume one-shot edge triggers. */
   poll(): InputSnapshot {
     let kx = 0;
@@ -148,5 +171,6 @@ export class InputManager {
     for (const fn of this.cleanups) fn();
     this.cleanups.length = 0;
     this.keysDown.clear();
+    this.edgeQueued.clear();
   }
 }

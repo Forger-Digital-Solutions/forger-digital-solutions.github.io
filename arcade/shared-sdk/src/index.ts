@@ -9,3 +9,4 @@ export * from './audio';
 export * from './input';
 export * from './integration';
 export * from './lifecycle';
+export * from './renderer';
