@@ -1,0 +1,17 @@
+{
+  "name": "Buck Run: Open Season",
+  "short_name": "Buck Run",
+  "description": "It's hunting season. You're the target. A free browser arcade game by Forger Digital Solutions.",
+  "start_url": "/arcade/buck-run/",
+  "scope": "/arcade/buck-run/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07140f",
+  "theme_color": "#0b1f17",
+  "icons": [
+    { "src": "favicon-32x32.png", "sizes": "32x32", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

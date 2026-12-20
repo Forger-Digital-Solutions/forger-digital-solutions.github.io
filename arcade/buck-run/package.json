@@ -1,0 +1,30 @@
+{
+  "name": "buck-run-open-season",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Buck Run: Open Season — an original FDS browser arcade game.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:visual": "node scripts/visual-qa.mjs",
+    "profile": "node scripts/profile-release.mjs",
+    "art": "node scripts/generate-static-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.2.5",
+    "@fontsource/nunito": "^5.2.5",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0",
+    "vitest": "^4.0.0"
+  }
+}
