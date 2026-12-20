@@ -1,3 +1,8 @@
+import '@fontsource/chakra-petch/600.css';
+import '@fontsource/chakra-petch/700.css';
+import '@fontsource/chakra-petch/700-italic.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/700.css';
 import Phaser from 'phaser';
 import {
   AccessibilityManager,
@@ -47,7 +52,6 @@ let activeModal: 'menu' | 'tutorial' | 'achievements' | 'settings' | 'paused' | 
 let lastRunNewBest = false;
 let lastRunUnlocks: string[] = [];
 
-// Touch floating thumbstick state
 let touchId: number | null = null;
 let touchOriginX = 0;
 let touchOriginY = 0;
@@ -60,6 +64,7 @@ const uiRoot = document.getElementById('ui-root')!;
 const phaserRoot = document.getElementById('phaser-root')!;
 const hudScore = document.getElementById('hud-score')!;
 const hudChain = document.getElementById('hud-chain')!;
+const hudChainBar = document.getElementById('hud-chain-bar')!;
 const hudTier = document.getElementById('hud-tier')!;
 const captionBanner = document.getElementById('caption-banner')!;
 const thumbEl = document.getElementById('thumbstick')!;
@@ -149,17 +154,17 @@ function handleEngineEvents(events: EngineEvent[]): void {
   for (const ev of events) {
     if (ev.type === 'capture') {
       sound.playCapture(ev.chain ?? 1, Boolean(ev.isSquare));
-      if (ev.isSquare) showCaption(`SQUARE LOCK ×2.5 · +${ev.points ?? 0}`);
-      else if ((ev.chain ?? 0) >= 2) showCaption(`CHAIN ×${engine?.getChainMultiplier() ?? 1} · +${ev.points ?? 0}`);
+      if (ev.isSquare) showCaption(`SQUARE LOCK ×2.5 // +${ev.points ?? 0}`);
+      else if ((ev.chain ?? 0) >= 2) showCaption(`CHAIN ×${engine?.getChainMultiplier() ?? 1} // +${ev.points ?? 0}`);
     } else if (ev.type === 'blast') {
       sound.playBlast(ev.hazardsDestroyed ?? 1);
-      showCaption(`BLAST CAPTURE ×${ev.hazardsDestroyed ?? 1} · SHIELD ACTIVE`);
+      showCaption(`BLAST CAPTURE ×${ev.hazardsDestroyed ?? 1} // SHIELD ACTIVE`);
     } else if (ev.type === 'tier-up' && ev.tier) {
       sound.playTierUp();
-      showCaption(`SECTOR ${ev.tier.level} — ${ev.tier.name}`);
+      showCaption(`SECTOR ${ev.tier.level} // ${ev.tier.name}`);
     } else if (ev.type === 'death') {
       sound.playDeath();
-      showCaption(`RUN ENDED: ${ev.reason ?? 'IMPACT'}`);
+      showCaption(`SIGNAL LOST // ${ev.reason ?? 'IMPACT'}`);
       finishRun();
     }
   }
@@ -167,7 +172,8 @@ function handleEngineEvents(events: EngineEvent[]): void {
 
 function updateHud(eng: TerritoryRushEngine): void {
   hudScore.textContent = eng.score.toLocaleString();
-  hudChain.textContent = eng.chainCount > 0 ? `×${eng.getChainMultiplier()} (${eng.chainTimer.toFixed(1)}s)` : '×1';
+  hudChain.textContent = eng.chainCount > 0 ? `×${eng.getChainMultiplier()}` : '×1';
+  hudChainBar.style.width = `${Math.max(0, Math.min(100, (eng.chainTimer / 4.5) * 100)).toFixed(1)}%`;
   hudTier.textContent = `T${eng.tier.level} ${eng.tier.name}`;
 }
 
@@ -199,43 +205,40 @@ function renderOverlay(): void {
     const today = dailySvc.getDateKey();
     const dailyBest = saveData.dailyBest[today] ?? 0;
     uiRoot.innerHTML = `
-      <section class="panel menu-screen" aria-label="Territory Rush main menu">
-        <p class="kicker">FDS ARCADE · ORIGINAL REFLEX STRATEGY</p>
-        <h1 class="title-hero">TERRITORY <span>RUSH</span></h1>
-        <p class="subtitle">Carve glowing energy loops through an endless neon corridor. Lock clean squares for 2.5× bonus, enclose hazards to blast them for a brief shield, and chain captures before your trail is severed.</p>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="hud-label">Endless Best</div><div class="hud-val gold">${saveData.endlessBest.toLocaleString()}</div></div>
-          <div class="stat-box"><div class="hud-label">Daily (${today})</div><div class="hud-val emerald">${dailyBest.toLocaleString()}</div></div>
-          <div class="stat-box"><div class="hud-label">Achievements</div><div class="hud-val">${saveData.unlockedAchievements.length}/${TERRITORY_ACHIEVEMENTS.length}</div></div>
+      <section class="tr-title-stage menu-screen" aria-label="Territory Rush main menu">
+        <div class="tr-title-col">
+          <img class="tr-logo-img" src="./logo.svg" alt="Territory Rush" width="440" height="110" />
+          <p class="tr-hook">Slice loops down an accelerating corridor. Lock clean Squares (×2.5), detonate enclosed hazards for a shield, and chain before your trail snaps.</p>
+          <div class="tr-telemetry">
+            <div class="tr-telemetry-item"><span>ENDLESS BEST</span><strong class="gold">${saveData.endlessBest.toLocaleString()}</strong></div>
+            <div class="tr-telemetry-item"><span>DAILY (${today})</span><strong class="cyan">${dailyBest.toLocaleString()}</strong></div>
+            <div class="tr-telemetry-item"><span>RECORDS</span><strong>${saveData.unlockedAchievements.length}/${TERRITORY_ACHIEVEMENTS.length}</strong></div>
+          </div>
+          <div class="tr-cta-stack">
+            <button class="tr-btn tr-btn--primary" data-action="play-endless">Play Endless Rush</button>
+            <button class="tr-btn tr-btn--gold" data-action="play-daily">Daily Seed</button>
+          </div>
+          <div class="tr-cta-stack">
+            <button class="tr-btn tr-btn--sub" data-action="tutorial">How to Play</button>
+            <button class="tr-btn tr-btn--sub" data-action="achievements">Achievements</button>
+            <button class="tr-btn tr-btn--sub" data-action="settings">Accessibility &amp; Save</button>
+          </div>
+          <p class="tr-note">Mouse · WASD · Arrows · Drag touch thumbstick · R instant retry. ${LOCAL_STORAGE_WARNING}</p>
         </div>
-        <div class="combo-legend">
-          <div class="combo-card sq"><strong>SQUARE CAPTURE ×2.5</strong>Draw crisp rectangular loops for high-efficiency multipliers.</div>
-          <div class="combo-card bl"><strong>BLAST CAPTURE + SHIELD</strong>Enclose drones, obstacles, or laser pylons to detonate them.</div>
-          <div class="combo-card ch"><strong>CHAIN CAPTURE ×5</strong>Close another loop within 4.5s to escalate your combo.</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" data-action="play-endless">Play Endless Rush</button>
-          <button class="btn btn-gold" data-action="play-daily">Daily Challenge</button>
-          <button class="btn" data-action="tutorial">How to Play</button>
-          <button class="btn" data-action="achievements">Achievements</button>
-          <button class="btn" data-action="settings">Accessibility &amp; Save</button>
-        </div>
-        <p class="notice-small">Desktop: Mouse steer, WASD, or Arrow keys · R instant retry · Esc pause. Mobile: Drag anywhere for floating thumbstick. ${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
   } else if (activeModal === 'tutorial') {
     uiRoot.innerHTML = `
-      <section class="panel" aria-label="How to play Territory Rush">
-        <p class="kicker">PILOT BRIEFING · 3-STEP TUTORIAL</p>
-        <h2 class="title-hero" style="font-size:1.85rem">HOW TO <span>LOCK SECTORS</span></h2>
-        <div class="ach-list">
-          <div class="ach-item unlocked"><div><strong>1. Steer &amp; Loop</strong><br><span class="subtitle" style="margin:0">Move with Mouse, WASD/Arrows, or touch thumbstick. Cross back over your cyan trail to bank territory instantly.</span></div><span class="ach-badge">CORE</span></div>
-          <div class="ach-item unlocked"><div><strong>2. Stack All Three Combos</strong><br><span class="subtitle" style="margin:0">Tight boxes trigger <b>Square ×2.5</b>. Trapping hazards triggers <b>Blast Capture</b> (+250 each + 1.85s shield). Repeat within 4.5s for up to <b>Chain ×5</b>.</span></div><span class="ach-badge">SCORING</span></div>
-          <div class="ach-item unlocked"><div><strong>3. Protect Your Exposed Trail</strong><br><span class="subtitle" style="margin:0">Patrol Drones cut exposed trails! Watch Laser Gates charge (amber dashed beam) before firing hot magenta plasma.</span></div><span class="ach-badge">SURVIVAL</span></div>
+      <section class="tr-sheet" aria-label="How to play Territory Rush">
+        <h2>Pilot <span>Briefing</span></h2>
+        <div class="tr-list">
+          <div class="tr-row unlocked"><div><strong>1. Loop &amp; Bank</strong><br><span style="color:var(--muted)">Cross back over your glowing trail to seal territory immediately.</span></div><span class="tr-badge">CORE</span></div>
+          <div class="tr-row unlocked"><div><strong>2. Stack All 3 Combos</strong><br><span style="color:var(--muted)">Tight rectangles lock <b>Square ×2.5</b>. Enclosing hazards triggers <b>Blast + Shield</b>. Chain within 4.5s up to <b>×5</b>.</span></div><span class="tr-badge">COMBO</span></div>
+          <div class="tr-row unlocked"><div><strong>3. Guard Exposed Trails</strong><br><span style="color:var(--muted)">Patrol Drones slice open trails; amber dashed Laser Gates charge before firing hot crimson beams.</span></div><span class="tr-badge">THREAT</span></div>
         </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" data-action="play-endless">Launch Endless Rush</button>
-          <button class="btn" data-action="menu">Back to Menu</button>
+        <div class="tr-cta-stack">
+          <button class="tr-btn tr-btn--primary" data-action="play-endless">Launch Run</button>
+          <button class="tr-btn" data-action="menu">Back</button>
         </div>
       </section>
     `;
@@ -244,65 +247,61 @@ function renderOverlay(): void {
   } else if (activeModal === 'achievements') {
     const items = TERRITORY_ACHIEVEMENTS.map((a) => {
       const ok = saveData.unlockedAchievements.includes(a.id);
-      return `<div class="ach-item ${ok ? 'unlocked' : ''}"><div><strong>${a.title}</strong><br><span style="color:var(--muted);font-size:0.78rem">${a.description}</span></div><span class="ach-badge">${ok ? 'UNLOCKED' : a.tier}</span></div>`;
+      return `<div class="tr-row ${ok ? 'unlocked' : ''}"><div><strong>${a.title}</strong><br><span style="color:var(--muted);font-size:0.78rem">${a.description}</span></div><span class="tr-badge">${ok ? 'UNLOCKED' : a.tier}</span></div>`;
     }).join('');
     uiRoot.innerHTML = `
-      <section class="panel" aria-label="Territory Rush achievements">
-        <p class="kicker">PILOT RECORDS · ${saveData.unlockedAchievements.length}/${TERRITORY_ACHIEVEMENTS.length} UNLOCKED</p>
-        <h2 class="title-hero" style="font-size:1.8rem">ACHIEVE<span>MENTS</span></h2>
-        <div class="ach-list">${items}</div>
-        <p class="notice-small">Public competitive leaderboards are security-gated until server-side validation is deployed. Personal bests stay local.</p>
-        <div class="btn-row"><button class="btn btn-primary" data-action="menu">Back to Menu</button></div>
+      <section class="tr-sheet" aria-label="Territory Rush achievements">
+        <h2>Pilot <span>Records</span></h2>
+        <div class="tr-list">${items}</div>
+        <div class="tr-cta-stack"><button class="tr-btn tr-btn--primary" data-action="menu">Back</button></div>
       </section>
     `;
   } else if (activeModal === 'settings') {
     const s = a11y.get();
     uiRoot.innerHTML = `
-      <section class="panel" aria-label="Settings and Accessibility">
-        <p class="kicker">ACCESSIBILITY &amp; LOCAL DATA</p>
-        <h2 class="title-hero" style="font-size:1.75rem">SETTINGS</h2>
-        <label class="setting-row"><span>Mute Audio</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
-        <label class="setting-row"><span>Master Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
-        <label class="setting-row"><span>High Contrast Mode</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
-        <label class="setting-row"><span>Reduced Motion (No Screen Shake)</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
-        <label class="setting-row"><span>Visual Event Captions</span><input type="checkbox" id="set-cap" ${s.visualCaptions ? 'checked' : ''}></label>
-        <div class="btn-row">
-          <button class="btn" data-action="export-save">Export Save JSON</button>
-          <button class="btn" data-action="reset-save">Reset Local Save</button>
-          <button class="btn btn-primary" data-action="menu">Done</button>
+      <section class="tr-sheet" aria-label="Settings and Accessibility">
+        <h2>System <span>Config</span></h2>
+        <label class="tr-setting"><span>Mute Audio</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
+        <label class="tr-setting"><span>Master Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
+        <label class="tr-setting"><span>High Contrast Mode</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
+        <label class="tr-setting"><span>Reduced Motion</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
+        <label class="tr-setting"><span>Visual Event Captions</span><input type="checkbox" id="set-cap" ${s.visualCaptions ? 'checked' : ''}></label>
+        <div class="tr-cta-stack" style="margin-top:1rem">
+          <button class="tr-btn tr-btn--sub" data-action="export-save">Export Save</button>
+          <button class="tr-btn tr-btn--sub" data-action="reset-save">Reset Save</button>
+          <button class="tr-btn tr-btn--primary" data-action="menu">Done</button>
         </div>
-        <p class="notice-small">${LOCAL_STORAGE_WARNING}</p>
+        <p class="tr-note">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
   } else if (activeModal === 'paused') {
     uiRoot.innerHTML = `
-      <section class="panel pause-panel" aria-label="Game paused">
-        <p class="kicker">SIMULATION PAUSED</p>
-        <h2 class="title-hero" style="font-size:2rem">SECTOR <span>HOLD</span></h2>
-        <div class="btn-row">
-          <button class="btn btn-primary" data-action="resume">Resume Run</button>
-          <button class="btn" data-action="restart">Instant Restart (R)</button>
-          <button class="btn" data-action="menu">Main Menu</button>
+      <section class="tr-sheet pause-panel" aria-label="Game paused">
+        <h2>Sector <span>Hold</span></h2>
+        <div class="tr-cta-stack">
+          <button class="tr-btn tr-btn--primary" data-action="resume">Resume</button>
+          <button class="tr-btn" data-action="restart">Instant Retry (R)</button>
+          <button class="tr-btn tr-btn--sub" data-action="menu">Main Title</button>
         </div>
       </section>
     `;
   } else if (activeModal === 'gameover' && engine) {
     const sum = engine.getSummary();
     uiRoot.innerHTML = `
-      <section class="panel gameover-panel" aria-label="Run complete">
-        <p class="kicker">${lastRunNewBest ? 'NEW PERSONAL RECORD!' : 'SECTOR TERMINATED'} · ${engine.deathReason}</p>
-        <h2 class="title-hero" style="font-size:2.1rem">${sum.score.toLocaleString()} <span>PTS</span></h2>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="hud-label">Captures</div><div class="hud-val">${sum.captures}</div></div>
-          <div class="stat-box"><div class="hud-label">Squares</div><div class="hud-val gold">${sum.squareCaptures}</div></div>
-          <div class="stat-box"><div class="hud-label">Blasts</div><div class="hud-val emerald">${sum.blastCaptures}</div></div>
-          <div class="stat-box"><div class="hud-label">Peak Chain</div><div class="hud-val">×${sum.maxChain || 1}</div></div>
+      <section class="tr-sheet gameover-panel" aria-label="Run complete">
+        <span class="tr-tag">${lastRunNewBest ? 'NEW PERSONAL BEST' : 'CORRIDOR TERMINATED'} // ${engine.deathReason}</span>
+        <h2 style="margin-top:0.35rem">${sum.score.toLocaleString()} <span>PTS</span></h2>
+        <div class="tr-stats-row">
+          <div class="tr-stat"><span class="tr-tag">CAPTURES</span><span class="tr-num">${sum.captures}</span></div>
+          <div class="tr-stat gold"><span class="tr-tag">SQUARES</span><span class="tr-num tr-num--gold">${sum.squareCaptures}</span></div>
+          <div class="tr-stat emerald"><span class="tr-tag">BLASTS</span><span class="tr-num">${sum.blastCaptures}</span></div>
+          <div class="tr-stat"><span class="tr-tag">MAX CHAIN</span><span class="tr-num">×${sum.maxChain || 1}</span></div>
         </div>
-        ${lastRunUnlocks.length ? `<p class="notice-small" style="color:var(--emerald)">Unlocked: ${lastRunUnlocks.join(' · ')}</p>` : ''}
-        <div class="btn-row">
-          <button class="btn btn-primary" data-action="restart">Instant Retry (R)</button>
-          <button class="btn btn-gold" data-action="play-daily">Daily Challenge</button>
-          <button class="btn" data-action="menu">Main Menu</button>
+        ${lastRunUnlocks.length ? `<p class="tr-note" style="color:var(--emerald);margin:0 0 0.85rem">Unlocked: ${lastRunUnlocks.join(' · ')}</p>` : ''}
+        <div class="tr-cta-stack">
+          <button class="tr-btn tr-btn--primary" data-action="restart">Instant Retry (R)</button>
+          <button class="tr-btn tr-btn--gold" data-action="play-daily">Daily Seed</button>
+          <button class="tr-btn tr-btn--sub" data-action="menu">Title</button>
         </div>
       </section>
     `;
@@ -357,7 +356,6 @@ uiRoot.addEventListener('change', (ev) => {
   renderOverlay();
 });
 
-// Top bar controls
 document.getElementById('btn-pause')?.addEventListener('click', () => {
   if (lifecycle.getState() === 'playing') pauseRun();
   else if (lifecycle.getState() === 'paused') resumeRun();
@@ -367,7 +365,7 @@ document.getElementById('btn-mute')?.addEventListener('click', (e) => {
   audioBus.setMuted(next.muted);
   saveData.settings = next;
   saveManager.save(saveData);
-  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'Audio: OFF' : 'Audio: ON';
+  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'SFX: OFF' : 'SFX: ON';
 });
 document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
   void integration.toggleFullscreen(appEl);
@@ -375,7 +373,6 @@ document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
 const backLink = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;
 if (backLink) backLink.href = FDS_ARCADE_HUB_URL;
 
-// Desktop mouse steer + mobile floating virtual thumbstick
 const stageWrap = document.getElementById('stage-wrap')!;
 stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing') return;
@@ -424,9 +421,7 @@ const releaseTouch = (e: PointerEvent) => {
 };
 stageWrap.addEventListener('pointerup', releaseTouch);
 stageWrap.addEventListener('pointercancel', releaseTouch);
-stageWrap.addEventListener('pointerleave', () => {
-  mousePointerActive = false;
-});
+stageWrap.addEventListener('pointerleave', () => { mousePointerActive = false; });
 
 function updateMouseWorldCoords(e: PointerEvent): void {
   const canvas = phaserRoot.querySelector('canvas');
@@ -443,7 +438,6 @@ lifecycle.bindVisibilityAutoPause(() => {
   renderOverlay();
 });
 
-// Boot Phaser 3 (WebGL with automatic Canvas fallback)
 const scene = new TerritoryRushScene({
   getEngine: () => engine,
   getInput: pollSteerInput,
@@ -460,14 +454,9 @@ const phaserGame = new Phaser.Game({
   parent: phaserRoot,
   width: WORLD_WIDTH,
   height: VIEW_HEIGHT,
-  backgroundColor: '#050811',
+  backgroundColor: '#040710',
   antialias: true,
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: WORLD_WIDTH,
-    height: VIEW_HEIGHT,
-  },
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: WORLD_WIDTH, height: VIEW_HEIGHT },
   scene: [scene],
 });
 
@@ -477,7 +466,6 @@ setAppState('menu');
 renderOverlay();
 loadingScreen?.remove();
 
-// Expose read-only diagnostics hook for automated Playwright QA & profiling
 (window as unknown as Record<string, unknown>).__FDS_TERRITORY_RUSH__ = {
   getState: () => lifecycle.getState(),
   getScore: () => engine?.score ?? 0,

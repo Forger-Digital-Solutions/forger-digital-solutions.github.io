@@ -1,3 +1,5 @@
+import '@fontsource/black-ops-one/400.css';
+import '@fontsource/russo-one/400.css';
 import Phaser from 'phaser';
 import {
   AccessibilityManager,
@@ -51,7 +53,6 @@ let activeModal: 'menu' | 'achievements' | 'settings' | 'paused' | 'gameover' | 
 let lastNewBest = false;
 let lastUnlocks: string[] = [];
 
-// Pointer & 2-region mobile touch controls
 let aimAngle = 0;
 let attackQueued = false;
 let secondaryQueued = false;
@@ -68,6 +69,7 @@ const uiRoot = document.getElementById('ui-root')!;
 const phaserRoot = document.getElementById('phaser-root')!;
 const stageWrap = document.getElementById('stage-wrap')!;
 const hudHp = document.getElementById('hud-hp')!;
+const hudHpBar = document.getElementById('hud-hp-bar')!;
 const hudWave = document.getElementById('hud-wave')!;
 const hudScore = document.getElementById('hud-score')!;
 const contextPill = document.getElementById('context-pill')!;
@@ -137,8 +139,10 @@ function handleEvents(events: CombatEvent[]): void {
 }
 
 function updateHud(eng: RagdollCombatEngine): void {
-  hudHp.textContent = `${Math.max(0, Math.round(eng.player.hp))}/${eng.player.maxHp}`;
-  hudWave.textContent = `W${eng.wave} · ${eng.enemies.filter((e) => e.alive).length} left`;
+  const hp = Math.max(0, Math.round(eng.player.hp));
+  hudHp.textContent = `${hp}/${eng.player.maxHp}`;
+  hudHpBar.style.width = `${Math.max(0, Math.min(100, (hp / eng.player.maxHp) * 100)).toFixed(1)}%`;
+  hudWave.textContent = `W${eng.wave} · ${eng.enemies.filter((e) => e.alive).length} LEFT`;
   hudScore.textContent = eng.score.toLocaleString();
   if (eng.contextualPrompt) {
     contextPill.textContent = eng.contextualPrompt;
@@ -188,69 +192,69 @@ function renderOverlay(): void {
   if (activeModal === 'menu') {
     const styleCards = FIGHTING_STYLES.map(
       (s) =>
-        `<button type="button" class="pick-card ${saveData.selectedStyle === s.id ? 'selected' : ''}" data-pick-style="${s.id}"><strong>${s.name}</strong><span>${s.tagline}</span></button>`,
+        `<button type="button" class="rr-tag-card ${saveData.selectedStyle === s.id ? 'selected' : ''}" data-pick-style="${s.id}"><strong>${s.name}</strong><span>${s.tagline}</span></button>`,
     ).join('');
     const arenaCards = ARENAS.map(
       (a) =>
-        `<button type="button" class="pick-card ${saveData.selectedArena === a.id ? 'selected' : ''}" data-pick-arena="${a.id}"><strong>${a.name}</strong><span>${a.subtitle}</span></button>`,
+        `<button type="button" class="rr-tag-card ${saveData.selectedArena === a.id ? 'selected' : ''}" data-pick-arena="${a.id}"><strong>${a.name}</strong><span>${a.subtitle}</span></button>`,
     ).join('');
     uiRoot.innerHTML = `
-      <section class="panel menu-screen" aria-label="Ragdoll Rampage main menu">
-        <p class="kicker">FDS ARCADE · MATTER.JS PHYSICS ARENA COMBAT</p>
-        <h1 class="title-hero">RAGDOLL <span>RAMPAGE</span></h1>
-        <p class="subtitle">Articulated ragdoll brawling, destructible steel catwalks, explosive barrels, and the Iron Hog suspension buggy. Pick your fighting style and arena.</p>
-        <div class="hud-label">Fighting Style</div>
-        <div class="pick-grid">${styleCards}</div>
-        <div class="hud-label">Arena</div>
-        <div class="pick-grid">${arenaCards}</div>
-        <div class="btn-row">
-          <button class="btn btn-primary" data-action="play-arena">Enter Arena Survival</button>
-          <button class="btn" data-action="achievements">Achievements (${saveData.unlockedAchievements.length}/${RAGDOLL_ACHIEVEMENTS.length})</button>
-          <button class="btn" data-action="settings">Accessibility &amp; Save</button>
+      <section class="rr-title-stage menu-screen" aria-label="Ragdoll Rampage main menu">
+        <div class="rr-title-col">
+          <img class="rr-logo-img" src="./logo.svg" alt="Ragdoll Rampage" width="410" height="122" />
+          <div class="rr-section-lbl">1. Fighting Style</div>
+          <div class="rr-pick-row">${styleCards}</div>
+          <div class="rr-section-lbl">2. Scrapyard Arena</div>
+          <div class="rr-pick-row">${arenaCards}</div>
+          <div class="rr-actions">
+            <button class="rr-btn rr-btn--fight" data-action="play-arena">Enter Arena</button>
+            <button class="rr-btn rr-btn--sm" data-action="achievements">Trophies (${saveData.unlockedAchievements.length}/${RAGDOLL_ACHIEVEMENTS.length})</button>
+            <button class="rr-btn rr-btn--sm" data-action="settings">Config &amp; Save</button>
+          </div>
+          <p class="rr-note">A/D move · W jump · Click attack · E enter Iron Hog or hurl crates · Mobile: Left move, Right aim/hit. ${LOCAL_STORAGE_WARNING}</p>
         </div>
-        <p class="notice-small">Desktop: A/D move, W jump, Mouse aim + Left Click attack, Shift special, E enter buggy / grab &amp; hurl crates. Mobile: Left half = move/jump, Right half = aim/attack + contextual button. ${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
   } else if (activeModal === 'achievements') {
     const items = RAGDOLL_ACHIEVEMENTS.map((a) => {
       const ok = saveData.unlockedAchievements.includes(a.id);
-      return `<div class="ach-item ${ok ? 'unlocked' : ''}"><div><strong>${a.title}</strong><br><span style="color:var(--muted);font-size:0.78rem">${a.description}</span></div><span class="ach-badge">${ok ? 'UNLOCKED' : a.tier}</span></div>`;
+      return `<div class="rr-ach ${ok ? 'unlocked' : ''}"><div><strong>${a.title}</strong><br><span style="color:var(--ash);font-size:0.78rem">${a.description}</span></div><span style="color:var(--emerald);font-weight:700">${ok ? 'UNLOCKED' : a.tier}</span></div>`;
     }).join('');
     uiRoot.innerHTML = `
-      <section class="panel"><p class="kicker">ARENA TROPHIES</p><h2 class="title-hero" style="font-size:1.8rem">ACHIEVE<span>MENTS</span></h2><div class="ach-list">${items}</div><div class="btn-row"><button class="btn btn-primary" data-action="menu">Back</button></div></section>
+      <section class="rr-plate-modal"><h2>SCRAPYARD TROPHIES</h2><div class="rr-list">${items}</div><div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="menu">Back</button></div></section>
     `;
   } else if (activeModal === 'settings') {
     const s = a11y.get();
     uiRoot.innerHTML = `
-      <section class="panel"><p class="kicker">ACCESSIBILITY &amp; SAVE</p><h2 class="title-hero" style="font-size:1.75rem">SETTINGS</h2>
-        <label class="setting-row"><span>Mute Audio</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
-        <label class="setting-row"><span>Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
-        <label class="setting-row"><span>High Contrast</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
-        <label class="setting-row"><span>Reduced Motion</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
-        <div class="btn-row"><button class="btn" data-action="export-save">Export Save</button><button class="btn btn-primary" data-action="menu">Done</button></div>
-        <p class="notice-small">${LOCAL_STORAGE_WARNING}</p>
+      <section class="rr-plate-modal"><h2>RIG SETTINGS</h2>
+        <label class="rr-setting"><span>Mute Sound</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
+        <label class="rr-setting"><span>Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
+        <label class="rr-setting"><span>High Contrast Outlines</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
+        <label class="rr-setting"><span>Reduced Motion (No Screen Shake)</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
+        <div class="rr-actions"><button class="rr-btn rr-btn--sm" data-action="export-save">Export Save</button><button class="rr-btn rr-btn--fight" data-action="menu">Done</button></div>
+        <p class="rr-note">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
   } else if (activeModal === 'paused') {
     uiRoot.innerHTML = `
-      <section class="panel pause-panel"><p class="kicker">ARENA PAUSED</p><h2 class="title-hero" style="font-size:1.95rem">TIME <span>OUT</span></h2>
-        <div class="btn-row"><button class="btn btn-primary" data-action="resume">Resume</button><button class="btn" data-action="restart">Restart (R)</button><button class="btn" data-action="menu">Main Menu</button></div>
+      <section class="rr-plate-modal pause-panel"><h2>TIME OUT</h2>
+        <div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="resume">Resume</button><button class="rr-btn" data-action="restart">Rematch (R)</button><button class="rr-btn rr-btn--sm" data-action="menu">Hangar</button></div>
       </section>
     `;
   } else if (activeModal === 'gameover' && engine) {
     const sum = engine.getSummary();
     uiRoot.innerHTML = `
-      <section class="panel gameover-panel">
-        <p class="kicker">${lastNewBest ? 'NEW ARENA RECORD!' : 'KNOCKED OUT'} · WAVE ${sum.wave}</p>
-        <h2 class="title-hero" style="font-size:2rem">${sum.score.toLocaleString()} <span>PTS</span></h2>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="hud-label">KOs</div><div class="hud-val emerald">${sum.kos}</div></div>
-          <div class="stat-box"><div class="hud-label">Buggy KOs</div><div class="hud-val amber">${sum.vehicleKos}</div></div>
-          <div class="stat-box"><div class="hud-label">Hazard KOs</div><div class="hud-val">${sum.hazardKos}</div></div>
-          <div class="stat-box"><div class="hud-label">Props Smashed</div><div class="hud-val">${sum.propsSmashed}</div></div>
+      <section class="rr-plate-modal gameover-panel">
+        <div class="rr-section-lbl" style="margin-top:0">${lastNewBest ? 'NEW SCRAPYARD RECORD!' : 'KNOCKED OUT'} · WAVE ${sum.wave}</div>
+        <h2>${sum.score.toLocaleString()} PTS</h2>
+        <div class="rr-stats-grid">
+          <div class="rr-stat-box"><span class="rr-lbl">KOs</span><strong style="color:var(--emerald)">${sum.kos}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">BUGGY KOs</span><strong class="rr-amber">${sum.vehicleKos}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">HAZARD KOs</span><strong>${sum.hazardKos}</strong></div>
+          <div class="rr-stat-box"><span class="rr-lbl">WRECKED</span><strong>${sum.propsSmashed}</strong></div>
         </div>
-        ${lastUnlocks.length ? `<p class="notice-small" style="color:var(--emerald)">Unlocked: ${lastUnlocks.join(' · ')}</p>` : ''}
-        <div class="btn-row"><button class="btn btn-primary" data-action="restart">Rematch (R)</button><button class="btn" data-action="menu">Change Style / Arena</button></div>
+        ${lastUnlocks.length ? `<p class="rr-note" style="color:var(--emerald)">Unlocked: ${lastUnlocks.join(' · ')}</p>` : ''}
+        <div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="restart">Rematch (R)</button><button class="rr-btn rr-btn--sm" data-action="menu">Switch Style</button></div>
       </section>
     `;
   }
@@ -332,13 +336,12 @@ document.getElementById('btn-mute')?.addEventListener('click', (e) => {
   audioBus.setMuted(next.muted);
   saveData.settings = next;
   saveManager.save(saveData);
-  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'Audio: OFF' : 'Audio: ON';
+  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'SFX: OFF' : 'SFX: ON';
 });
 document.getElementById('btn-fullscreen')?.addEventListener('click', () => void integration.toggleFullscreen(appEl));
 const backEl = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;
 if (backEl) backEl.href = FDS_ARCADE_HUB_URL;
 
-// Desktop mouse aim/attack + Mobile 2-region controls (Left: move/jump, Right: aim/attack)
 stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
   audioBus.unlock();
@@ -423,7 +426,7 @@ const game = new Phaser.Game({
   parent: phaserRoot,
   width: ARENA_WIDTH,
   height: ARENA_HEIGHT,
-  backgroundColor: '#16100e',
+  backgroundColor: '#140f0d',
   antialias: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: ARENA_WIDTH, height: ARENA_HEIGHT },
   scene: [scene],

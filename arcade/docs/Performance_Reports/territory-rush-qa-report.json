@@ -1,17 +1,17 @@
 {
   "slug": "territory-rush",
-  "url": "http://127.0.0.1:60733/arcade/territory-rush/",
-  "verifiedAt": "2026-12-20T19:47:58.134Z",
+  "url": "http://127.0.0.1:54091/arcade/territory-rush/",
+  "verifiedAt": "2026-12-20T20:23:42.135Z",
   "chromiumDesktop": {
     "pass": true,
-    "loadMs": 1853,
+    "loadMs": 1749,
     "renderer": "webgl",
-    "framesMeasured": 82,
-    "meanFps": 25.5,
-    "p50FrameMs": 33.4,
+    "framesMeasured": 88,
+    "meanFps": 27.4,
+    "p50FrameMs": 33.3,
     "p95FrameMs": 50,
     "restartsVerified": 10,
-    "maxRestartMs": 615,
+    "maxRestartMs": 498,
     "issues": []
   },
   "chromiumMobile": {

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="Territory Rush">
+  <defs>
+    <linearGradient id="tr-cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f2feff"/>
+      <stop offset="55%" stop-color="#35f3ff"/>
+      <stop offset="100%" stop-color="#ffb830"/>
+    </linearGradient>
+  </defs>
+  <!-- Angular Vector Caliper Brackets -->
+  <path d="M12 28 L28 12 L106 12 M12 114 L12 138 L36 146 L142 146" fill="none" stroke="#24f0ff" stroke-width="3"/>
+  <path d="M626 42 L610 26 L530 26 M626 116 L626 138 L602 146 L496 146" fill="none" stroke="#ffb830" stroke-width="3"/>
+  <!-- Speed Slash Emblem -->
+  <polygon points="24,108 58,34 86,34 52,108" fill="#24f0ff"/>
+  <polygon points="62,108 82,62 98,62 78,108" fill="#ffb830"/>
+  <!-- Sharp Geometric Wordmark -->
+  <text x="108" y="84" font-family="'Chakra Petch', 'Eurostile', 'Segoe UI', sans-serif" font-weight="700" font-style="italic" font-size="60" letter-spacing="4" fill="#f3fdff">TERRITORY</text>
+  <text x="112" y="136" font-family="'Chakra Petch', 'Eurostile', 'Segoe UI', sans-serif" font-weight="700" font-style="italic" font-size="52" letter-spacing="12" fill="url(#tr-cyan)">RUSH</text>
+  <rect x="308" y="114" width="180" height="4" fill="#24f0ff"/>
+  <rect x="498" y="114" width="38" height="4" fill="#ffb830"/>
+</svg>

@@ -1,3 +1,5 @@
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/special-elite/400.css';
 import Phaser from 'phaser';
 import {
   AccessibilityManager,
@@ -75,7 +77,7 @@ function showVisualCue(text: string, severity: 'info' | 'warn' | 'danger' = 'inf
   cueBanner.textContent = text;
   cueBanner.className = `visible ${severity}`;
   if (cueTimer !== null) window.clearTimeout(cueTimer);
-  cueTimer = window.setTimeout(() => { cueBanner.className = ''; }, 2400);
+  cueTimer = window.setTimeout(() => { cueBanner.className = ''; }, 2600);
 }
 
 function syncHubSummary(): void {
@@ -101,7 +103,7 @@ function startExpedition(mode: 'expedition' | 'daily'): void {
   appEl.setAttribute('data-state', 'playing');
   updateHud(engine);
   renderOverlay();
-  showVisualCue(`DAY 1 · WEATHER: ${engine.weather.toUpperCase()} · FIND 3 CLUES`, 'info');
+  showVisualCue(`Day 1 · ${engine.weather} · Search the structures before dusk.`, 'info');
 }
 
 function finishRun(): void {
@@ -145,9 +147,10 @@ function handleEvents(events: HollowEvent[]): void {
 
 function updateHud(eng: HollowWoodsEngine): void {
   const sec = Math.ceil(eng.phaseTimer);
-  hudPhase.textContent = `${eng.phase.toUpperCase()} ${eng.dayNumber} · ${sec}s (${eng.weather})`;
-  hudVitals.textContent = `HP ${Math.round(eng.hp)} · FIRE ${eng.fireState.toUpperCase()} ${Math.round(eng.fireFuel)}%`;
-  hudSupplies.textContent = `WOOD ${eng.wood} · OIL ${eng.oilCans} · CLUES ${eng.clues.filter((c) => c.discovered).length}/3`;
+  const phaseWord = eng.phase === 'day' ? 'Day' : 'Night';
+  hudPhase.textContent = `${phaseWord} ${eng.dayNumber} · ${sec}s · ${eng.weather}`;
+  hudVitals.textContent = `Health ${Math.round(eng.hp)} · Fire ${eng.fireState} (${Math.round(eng.fireFuel)}%)`;
+  hudSupplies.textContent = `Wood ${eng.wood} · Oil ${eng.oilCans} · Clues ${eng.clues.filter((c) => c.discovered).length}/3`;
   if (eng.contextualPrompt) {
     btnInteract.textContent = eng.contextualPrompt;
     btnInteract.classList.add('highlight');
@@ -215,77 +218,96 @@ function renderOverlay(): void {
   if (activeModal === 'menu') {
     const today = dailySvc.getDateKey();
     uiRoot.innerHTML = `
-      <section class="panel menu-screen" aria-label="The Hollow Woods main menu">
-        <p class="kicker">FDS ARCADE · ATMOSPHERIC SURVIVAL HORROR &amp; MYSTERY</p>
-        <h1 class="title-hero">THE HOLLOW <span>WOODS</span></h1>
-        <p class="subtitle">Every expedition hides one of three supernatural stalkers. Scavenge supplies by day, uncover three logical clues, adapt your campfire and stealth rules by night, and identify the threat in your Field Journal.</p>
-        <div class="threat-grid">
-          ${ALL_THREAT_IDS.map((id) => `<div class="threat-card"><strong>${THREAT_SPECS[id].name}</strong><span>${THREAT_SPECS[id].archetype}</span></div>`).join('')}
+      <section class="hw-title-stage menu-screen" aria-label="The Hollow Woods main menu">
+        <div class="hw-title-content">
+          <img class="hw-logo-img" src="./logo.svg" alt="The Hollow Woods" width="440" height="117" />
+          <p class="hw-premise">Three nights. One unseen stalker in the pines. Gather evidence by daylight, tend or snuff the fire at dusk, and trust only your Field Journal.</p>
+          <div class="hw-menu-actions">
+            <button class="hw-btn-primary" data-action="play-expedition">Enter The Woods</button>
+            <div class="hw-menu-secondary">
+              <button class="hw-btn-ghost" data-action="play-daily">Daily Mystery · ${today}</button>
+              <button class="hw-btn-ghost" data-action="achievements">Field Archive (${saveData.career.threatsIdentified.length}/3)</button>
+              <button class="hw-btn-ghost" data-action="settings">Accessibility &amp; Save</button>
+            </div>
+          </div>
+          <p class="hw-footnote">Playable completely muted via foliage ripples &amp; whisper captions. ${LOCAL_STORAGE_WARNING}</p>
         </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" data-action="play-expedition">Enter The Woods</button>
-          <button class="btn btn-mist" data-action="play-daily">Daily Mystery (${today})</button>
-          <button class="btn" data-action="achievements">Archive (${saveData.career.threatsIdentified.length}/3)</button>
-          <button class="btn" data-action="settings">Accessibility &amp; Save</button>
-        </div>
-        <p class="notice-small">100% playable muted via environmental ripples &amp; directional visual captions. WASD move · Shift sprint · C crouch · E interact/fire · L lantern · Q decoy/flare · J journal. ${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
   } else if (activeModal === 'journal' && engine) {
     const found = engine.clues.filter((c) => c.discovered);
     const clueHtml =
       found.length > 0
-        ? found.map((c, idx) => `<div class="clue-item"><strong>Clue #${idx + 1}:</strong> ${c.text}</div>`).join('')
-        : '<div class="clue-item">No physical clues examined yet. Explore near the Ranger Cabin, Fire Watchtower, and Old Stone Shelter during daylight.</div>';
+        ? found.map((c, idx) => `<div class="hw-entry"><strong>Entry ${idx + 1}:</strong> ${c.text}</div>`).join('')
+        : '<div class="hw-entry">Pages blank. Inspect the Ranger Cabin, Fire Watchtower, and Old Stone Shelter while daylight holds.</div>';
     const picks = ALL_THREAT_IDS.map(
       (id) =>
-        `<button type="button" class="threat-card ${engine!.deducedThreat === id ? 'selected' : ''}" data-deduce="${id}"><strong>${THREAT_SPECS[id].name}</strong><span>${THREAT_SPECS[id].counterplaySummary}</span></button>`,
+        `<button type="button" class="hw-stamp ${engine!.deducedThreat === id ? 'selected' : ''}" data-deduce="${id}"><strong>${THREAT_SPECS[id].name}</strong><span>${THREAT_SPECS[id].counterplaySummary}</span></button>`,
     ).join('');
     uiRoot.innerHTML = `
-      <section class="panel" aria-label="Field Journal and Crafting">
-        <p class="kicker">FIELD JOURNAL · DEDUCE &amp; CRAFT</p>
-        <h2 class="title-hero" style="font-size:1.75rem">EVIDENCE <span>(${found.length}/3)</span></h2>
-        <div class="clue-list">${clueHtml}</div>
-        <div class="hud-label" style="margin-top:0.6rem">Mark Your Threat Deduction (Survive Night + Correct Match = Victory)</div>
-        <div class="threat-grid">${picks}</div>
-        <div class="btn-row">
-          <button class="btn" data-craft="decoy">Craft Decoy (2 Wood · Have ${engine.decoys})</button>
-          <button class="btn" data-craft="flare">Craft Flare (1 Wood+1 Oil · Have ${engine.flares})</button>
-          <button class="btn" data-craft="eat">Eat Rations (+30 HP · Have ${engine.rations})</button>
-          <button class="btn btn-primary" data-action="resume">Return to Woods</button>
+      <section class="hw-journal" aria-label="Ranger Field Journal">
+        <div class="hw-journal-head">
+          <h2>Ranger Field Journal</h2>
+          <span class="hw-journal-sub">Clues logged: ${found.length} of 3 · Day ${engine.dayNumber}</span>
+        </div>
+        ${clueHtml}
+        <div class="hw-deduce-label">Stamp Suspected Threat (Survive Night + Match = Escape)</div>
+        <div class="hw-deduce-grid">${picks}</div>
+        <div class="hw-journal-actions">
+          <button class="hw-ink-btn" data-craft="decoy">Craft Decoy (2 Wood · ${engine.decoys})</button>
+          <button class="hw-ink-btn" data-craft="flare">Craft Flare (1W+1O · ${engine.flares})</button>
+          <button class="hw-ink-btn" data-craft="eat">Eat Rations (+30 HP · ${engine.rations})</button>
+          <button class="hw-ink-btn hw-ink-btn--close" data-action="resume">Close Journal</button>
         </div>
       </section>
     `;
   } else if (activeModal === 'achievements') {
     const items = HOLLOW_ACHIEVEMENTS.map((a) => {
       const ok = saveData.unlockedAchievements.includes(a.id);
-      return `<div class="clue-item" style="border-color:${ok ? 'var(--moss)' : 'rgba(255,255,255,0.12)'}"><strong>${a.title}</strong> (${ok ? 'UNLOCKED' : a.tier}) — <span style="color:var(--muted)">${a.description}</span></div>`;
+      return `<div class="hw-archive-item ${ok ? 'unlocked' : ''}"><strong>${a.title}</strong> (${ok ? 'Recorded' : a.tier}) — ${a.description}</div>`;
     }).join('');
-    uiRoot.innerHTML = `<section class="panel"><p class="kicker">WOODLAND ARCHIVE</p><h2 class="title-hero" style="font-size:1.8rem">ACHIEVE<span>MENTS</span></h2><div class="clue-list">${items}</div><div class="btn-row"><button class="btn btn-primary" data-action="menu">Back</button></div></section>`;
+    uiRoot.innerHTML = `<section class="hw-folio"><h2>Field Archive</h2><p class="hw-folio-sub">Threats identified: ${saveData.career.threatsIdentified.length} of 3</p>${items}<div class="hw-menu-secondary" style="margin-top:1rem"><button class="hw-btn-primary" data-action="menu">Return</button></div></section>`;
   } else if (activeModal === 'settings') {
     const s = a11y.get();
     uiRoot.innerHTML = `
-      <section class="panel"><p class="kicker">ACCESSIBILITY &amp; MUTED PLAY</p><h2 class="title-hero" style="font-size:1.75rem">SETTINGS</h2>
-        <label class="setting-row"><span>Mute Audio (Visual Ripples &amp; Captions Always Active)</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
-        <label class="setting-row"><span>Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
-        <label class="setting-row"><span>High Contrast Visibility</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
-        <label class="setting-row"><span>Reduced Motion (Calm Trees &amp; Rain)</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
-        <div class="btn-row"><button class="btn" data-action="export-save">Export Save</button><button class="btn btn-primary" data-action="menu">Done</button></div>
-        <p class="notice-small">${LOCAL_STORAGE_WARNING}</p>
+      <section class="hw-folio">
+        <h2>Accessibility &amp; Record</h2>
+        <p class="hw-folio-sub">Visual environmental ripples and whisper captions remain active even when muted.</p>
+        <label class="hw-setting-row"><span>Mute Sound</span><input type="checkbox" id="set-muted" ${s.muted ? 'checked' : ''}></label>
+        <label class="hw-setting-row"><span>Volume (${Math.round(s.volume * 100)}%)</span><input type="range" id="set-vol" min="0" max="1" step="0.05" value="${s.volume}"></label>
+        <label class="hw-setting-row"><span>High Contrast Night Visibility</span><input type="checkbox" id="set-hc" ${s.highContrast ? 'checked' : ''}></label>
+        <label class="hw-setting-row"><span>Reduced Motion (Calm Foliage &amp; Storm)</span><input type="checkbox" id="set-rm" ${s.reduceMotion ? 'checked' : ''}></label>
+        <div class="hw-menu-secondary" style="margin-top:1.1rem">
+          <button class="hw-btn-ghost" data-action="export-save">Export Save</button>
+          <button class="hw-btn-primary" data-action="menu">Done</button>
+        </div>
+        <p class="hw-footnote">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
   } else if (activeModal === 'paused') {
-    uiRoot.innerHTML = `<section class="panel pause-panel"><p class="kicker">EXPEDITION PAUSED</p><h2 class="title-hero" style="font-size:1.95rem">HOLD <span>BREATH</span></h2><div class="btn-row"><button class="btn btn-primary" data-action="resume">Resume</button><button class="btn" data-action="restart">New Expedition (R)</button><button class="btn" data-action="menu">Main Menu</button></div></section>`;
+    uiRoot.innerHTML = `
+      <section class="hw-folio pause-panel">
+        <h2>Hold Your Breath</h2>
+        <p class="hw-folio-sub">The forest waits beyond the embers.</p>
+        <div class="hw-menu-secondary">
+          <button class="hw-btn-primary" data-action="resume">Resume</button>
+          <button class="hw-btn-ghost" data-action="restart">New Expedition (R)</button>
+          <button class="hw-btn-ghost" data-action="menu">Leave Clearing</button>
+        </div>
+      </section>
+    `;
   } else if (activeModal === 'gameover' && engine) {
     const sum = engine.getSummary(a11y.get().muted);
     uiRoot.innerHTML = `
-      <section class="panel gameover-panel">
-        <p class="kicker">${sum.victory ? 'EXPEDITION SURVIVED' : 'LOST IN THE WOODS'}</p>
-        <h2 class="title-hero" style="font-size:1.95rem">${THREAT_SPECS[sum.threat].name} <span>(${sum.score.toLocaleString()} PTS)</span></h2>
-        <p class="subtitle">${engine.endReason}</p>
-        <div class="clue-item"><strong>Counterplay Rule:</strong> ${THREAT_SPECS[sum.threat].counterplaySummary}</div>
-        ${lastUnlocks.length ? `<p class="notice-small" style="color:var(--moss)">Unlocked: ${lastUnlocks.join(' · ')}</p>` : ''}
-        <div class="btn-row"><button class="btn btn-primary" data-action="restart">New Expedition (R)</button><button class="btn" data-action="menu">Main Menu</button></div>
+      <section class="hw-folio gameover-panel">
+        <h2>${sum.victory ? 'You Made Dawn' : 'Lost to the Timberline'}</h2>
+        <p class="hw-folio-sub">${THREAT_SPECS[sum.threat].name} · ${sum.score.toLocaleString()} pts — ${engine.endReason}</p>
+        <div class="hw-archive-item unlocked"><strong>Survival Rule:</strong> ${THREAT_SPECS[sum.threat].counterplaySummary}</div>
+        ${lastUnlocks.length ? `<p class="hw-footnote" style="color:var(--tallow)">Recorded: ${lastUnlocks.join(' · ')}</p>` : ''}
+        <div class="hw-menu-secondary" style="margin-top:1.1rem">
+          <button class="hw-btn-primary" data-action="restart">Enter Again (R)</button>
+          <button class="hw-btn-ghost" data-action="menu">Main Title</button>
+        </div>
       </section>
     `;
   }
@@ -349,12 +371,11 @@ uiRoot.addEventListener('change', (ev) => {
   renderOverlay();
 });
 
-// Action bar & header buttons
 btnInteract.addEventListener('click', () => input.triggerContextual());
 document.getElementById('btn-lantern')?.addEventListener('click', () => { lanternToggleQueued = true; });
 document.getElementById('btn-crouch')?.addEventListener('click', (e) => {
   mobileCrouch = !mobileCrouch;
-  (e.currentTarget as HTMLButtonElement).textContent = mobileCrouch ? 'Stealth: ON' : 'Crouch [C]';
+  (e.currentTarget as HTMLButtonElement).textContent = mobileCrouch ? 'Stealth: On' : 'Crouch [C]';
 });
 document.getElementById('btn-decoy')?.addEventListener('click', () => { decoyQueued = true; });
 document.getElementById('btn-journal')?.addEventListener('click', () => {
@@ -382,13 +403,12 @@ document.getElementById('btn-mute')?.addEventListener('click', (e) => {
   audioBus.setMuted(next.muted);
   saveData.settings = next;
   saveManager.save(saveData);
-  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'Audio: OFF' : 'Audio: ON';
+  (e.currentTarget as HTMLButtonElement).textContent = next.muted ? 'Sound: Off' : 'Sound: On';
 });
 document.getElementById('btn-fullscreen')?.addEventListener('click', () => void integration.toggleFullscreen(appEl));
 const backLink = document.getElementById('back-to-arcade') as HTMLAnchorElement | null;
 if (backLink) backLink.href = FDS_ARCADE_HUB_URL;
 
-// Mouse lantern aim + touch floating move stick
 stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
   audioBus.unlock();
@@ -439,7 +459,7 @@ const game = new Phaser.Game({
   parent: phaserRoot,
   width: VIEW_WIDTH,
   height: VIEW_HEIGHT,
-  backgroundColor: '#070b0d',
+  backgroundColor: '#060908',
   antialias: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: VIEW_WIDTH, height: VIEW_HEIGHT },
   scene: [scene],

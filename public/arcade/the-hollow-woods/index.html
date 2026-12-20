@@ -9,44 +9,41 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <meta property="og:title" content="The Hollow Woods — FDS Arcade" />
   <meta property="og:description" content="Atmospheric woodland survival horror and procedural mystery with The Watcher, The Mimic, and The Hollow One." />
-  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/the-hollow-woods/cover.svg" />
-  <meta name="theme-color" content="#070b0d" />
-  <script type="module" crossorigin src="/arcade/the-hollow-woods/assets/index-DPcdSCKQ.js"></script>
+  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/the-hollow-woods/keyart.webp" />
+  <meta name="theme-color" content="#060908" />
+  <script type="module" crossorigin src="/arcade/the-hollow-woods/assets/index-CNfdgSwr.js"></script>
   <link rel="modulepreload" crossorigin href="/arcade/the-hollow-woods/assets/phaser-DXXWZowi.js">
-  <link rel="stylesheet" crossorigin href="/arcade/the-hollow-woods/assets/index-CJkm6uLx.css">
+  <link rel="stylesheet" crossorigin href="/arcade/the-hollow-woods/assets/index-Z9N4vFX4.css">
 </head>
 <body>
-  <div id="loading-screen">ENTERING THE HOLLOW WOODS…</div>
+  <div id="loading-screen">Entering the timberline…</div>
   <div id="app" data-state="boot">
-    <header class="brand-bar">
-      <div class="brand-left">
-        <a id="back-to-arcade" class="back-link" href="/arcade/">← Arcade</a>
-        <div class="game-brand">THE HOLLOW <span>WOODS</span></div>
+    <nav class="hw-topbar" aria-label="Expedition controls">
+      <a id="back-to-arcade" class="back-link hw-link" href="/arcade/">← Arcade</a>
+      <div class="hw-controls">
+        <button id="btn-mute" class="hw-ctrl" type="button">Sound: On</button>
+        <button id="btn-fullscreen" class="hw-ctrl" type="button">Full</button>
+        <button id="btn-pause" class="hw-ctrl" type="button">Pause</button>
       </div>
-      <div class="brand-actions">
-        <button id="btn-mute" class="icon-btn" type="button">Audio: ON</button>
-        <button id="btn-fullscreen" class="icon-btn" type="button">Fullscreen</button>
-        <button id="btn-pause" class="icon-btn" type="button">Pause</button>
-      </div>
-    </header>
+    </nav>
     <main id="stage-wrap" class="stage-wrap">
       <div id="phaser-root"></div>
       <div id="hud" aria-live="polite">
-        <div class="hud-group">
-          <div class="hud-pill"><div class="hud-label">Cycle</div><div id="hud-phase" class="hud-val ember">DAY 1</div></div>
-          <div class="hud-pill"><div class="hud-label">Status</div><div id="hud-vitals" class="hud-val moss">HP 100</div></div>
+        <div class="hw-ledger hw-ledger--left">
+          <div id="hud-phase" class="hw-line hw-line--cycle">Day 1 · Mist</div>
+          <div id="hud-vitals" class="hw-line hw-line--vitals">Health 100 · Fire Banked</div>
         </div>
-        <div class="hud-group">
-          <div class="hud-pill"><div class="hud-label">Pack</div><div id="hud-supplies" class="hud-val mist">WOOD 3</div></div>
+        <div class="hw-ledger hw-ledger--right">
+          <div id="hud-supplies" class="hw-line hw-line--pack">Wood 3 · Oil 1 · Clues 0/3</div>
         </div>
       </div>
       <div id="cue-banner" role="status" aria-live="polite"></div>
       <div id="action-bar">
-        <button id="btn-interact" class="act-btn" type="button">Interact [E]</button>
-        <button id="btn-lantern" class="act-btn" type="button">Lantern [L]</button>
-        <button id="btn-crouch" class="act-btn" type="button">Crouch [C]</button>
-        <button id="btn-decoy" class="act-btn" type="button">Decoy/Flare [Q]</button>
-        <button id="btn-journal" class="act-btn highlight" type="button">Journal [J]</button>
+        <button id="btn-interact" class="hw-act" type="button">Interact [E]</button>
+        <button id="btn-lantern" class="hw-act" type="button">Lantern [L]</button>
+        <button id="btn-crouch" class="hw-act" type="button">Crouch [C]</button>
+        <button id="btn-decoy" class="hw-act" type="button">Decoy [Q]</button>
+        <button id="btn-journal" class="hw-act hw-act--journal" type="button">Field Journal [J]</button>
       </div>
       <div id="ui-root"></div>
     </main>

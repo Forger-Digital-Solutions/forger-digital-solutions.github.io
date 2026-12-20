@@ -9,8 +9,8 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <meta property="og:title" content="Territory Rush — FDS Arcade" />
   <meta property="og:description" content="Carve neon energy loops, enclose hazards for Blast Captures, and chain multipliers in this free browser arcade game." />
-  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/territory-rush/cover.svg" />
-  <meta name="theme-color" content="#050811" />
+  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/territory-rush/keyart.webp" />
+  <meta name="theme-color" content="#040710" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -24,33 +24,40 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
-  <script type="module" crossorigin src="/arcade/territory-rush/assets/index-DusHZ0tI.js"></script>
+  <script type="module" crossorigin src="/arcade/territory-rush/assets/index-CGtyOx7k.js"></script>
   <link rel="modulepreload" crossorigin href="/arcade/territory-rush/assets/phaser-DXXWZowi.js">
-  <link rel="stylesheet" crossorigin href="/arcade/territory-rush/assets/index-BRNTN4FJ.css">
+  <link rel="stylesheet" crossorigin href="/arcade/territory-rush/assets/index-pRUtfsZi.css">
 </head>
 <body>
-  <div id="loading-screen">INITIALIZING TERRITORY RUSH…</div>
+  <div id="loading-screen">LINKING VECTOR CORRIDOR…</div>
   <div id="app" data-state="boot">
-    <header class="brand-bar">
-      <div class="brand-left">
-        <a id="back-to-arcade" class="back-link" href="/arcade/">← Arcade</a>
-        <div class="game-brand">TERRITORY <span>RUSH</span></div>
+    <nav class="tr-topbar" aria-label="System controls">
+      <a id="back-to-arcade" class="back-link tr-sysbtn" href="/arcade/">← ARCADE</a>
+      <div class="tr-sysgroup">
+        <button id="btn-mute" class="tr-sysbtn" type="button">SFX: ON</button>
+        <button id="btn-fullscreen" class="tr-sysbtn" type="button">FULL</button>
+        <button id="btn-pause" class="tr-sysbtn" type="button">PAUSE</button>
       </div>
-      <div class="brand-actions">
-        <button id="btn-mute" class="icon-btn" type="button">Audio: ON</button>
-        <button id="btn-fullscreen" class="icon-btn" type="button">Fullscreen</button>
-        <button id="btn-pause" class="icon-btn" type="button">Pause</button>
-      </div>
-    </header>
+    </nav>
     <main id="stage-wrap" class="stage-wrap">
       <div id="phaser-root"></div>
       <div id="hud" aria-live="polite">
-        <div class="hud-group">
-          <div class="hud-pill"><div class="hud-label">Score</div><div id="hud-score" class="hud-val">0</div></div>
-          <div class="hud-pill"><div class="hud-label">Chain</div><div id="hud-chain" class="hud-val gold">×1</div></div>
+        <div class="tr-hud-cluster">
+          <div class="tr-bracket">
+            <span class="tr-tag">SCORE</span>
+            <span id="hud-score" class="tr-num">0</span>
+          </div>
+          <div class="tr-bracket tr-bracket--gold">
+            <span class="tr-tag">CHAIN</span>
+            <span id="hud-chain" class="tr-num tr-num--gold">×1</span>
+            <div class="tr-chain-track"><div id="hud-chain-bar" class="tr-chain-fill"></div></div>
+          </div>
         </div>
-        <div class="hud-group">
-          <div class="hud-pill"><div class="hud-label">Sector</div><div id="hud-tier" class="hud-val emerald">T1 SECTOR GRID</div></div>
+        <div class="tr-hud-cluster">
+          <div class="tr-bracket tr-bracket--right">
+            <span class="tr-tag">CORRIDOR</span>
+            <span id="hud-tier" class="tr-num tr-num--cyan">T1 SECTOR GRID</span>
+          </div>
         </div>
       </div>
       <div id="thumbstick" aria-hidden="true"><div id="thumbstick-knob"></div></div>

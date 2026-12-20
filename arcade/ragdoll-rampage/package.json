@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@fds/arcade-sdk": "1.0.0",
+    "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource/russo-one": "^5.3.1",
     "matter-js": "^0.20.0",
     "phaser": "^3.90.0"
   },

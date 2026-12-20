@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" role="img" aria-label="Ragdoll Rampage">
+  <defs>
+    <pattern id="rr-hazard" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="12" height="24" fill="#f5b82e"/>
+      <rect x="12" width="12" height="24" fill="#17110e"/>
+    </pattern>
+    <linearGradient id="rr-steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7efe2"/>
+      <stop offset="60%" stop-color="#c9beb0"/>
+      <stop offset="100%" stop-color="#8c7d6e"/>
+    </linearGradient>
+    <linearGradient id="rr-fire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe169"/>
+      <stop offset="55%" stop-color="#f59e24"/>
+      <stop offset="100%" stop-color="#d93829"/>
+    </linearGradient>
+  </defs>
+  <!-- Bolted Iron Plate Backing -->
+  <polygon points="16,18 624,10 612,172 8,180" fill="#18120f" stroke="#5c493c" stroke-width="4"/>
+  <rect x="18" y="156" width="590" height="14" fill="url(#rr-hazard)" transform="rotate(-0.8 310 163)"/>
+  <!-- Corner Steel Rivets -->
+  <circle cx="32" cy="34" r="5" fill="#7d6b5c" stroke="#0d0907" stroke-width="2"/>
+  <circle cx="606" cy="28" r="5" fill="#7d6b5c" stroke="#0d0907" stroke-width="2"/>
+  <circle cx="26" cy="144" r="5" fill="#7d6b5c" stroke="#0d0907" stroke-width="2"/>
+  <circle cx="598" cy="138" r="5" fill="#7d6b5c" stroke="#0d0907" stroke-width="2"/>
+  <!-- Heavy Industrial Stencil Title -->
+  <g transform="rotate(-1.2 310 92)" font-family="'Black Ops One', 'Impact', 'Arial Black', sans-serif" font-weight="900">
+    <text x="48" y="84" font-size="68" letter-spacing="3" fill="url(#rr-steel)" stroke="#090605" stroke-width="8" paint-order="stroke">RAGDOLL</text>
+    <text x="52" y="144" font-size="68" letter-spacing="5" fill="url(#rr-fire)" stroke="#090605" stroke-width="8" paint-order="stroke">RAMPAGE</text>
+  </g>
+</svg>

@@ -89,13 +89,37 @@ try {
       await page.keyboard.down(keys[i % keys.length]);
       await page.waitForTimeout(260);
       await page.keyboard.up(keys[i % keys.length]);
-      if (i === 3) {
+      if (i === 2) {
         await page.screenshot({ path: path.join(evidenceDir, 'gameplay-desktop.png') });
+      }
+      if (i === 6) {
+        await page.screenshot({ path: path.join(evidenceDir, 'high-action-desktop.png') });
       }
     }
     const frames = await rafPromise;
     const deltas = frames.slice(1).map((t, i) => t - frames[i]).sort((a, b) => a - b);
     const meanFps = deltas.length > 0 ? (deltas.length * 1000) / (frames.at(-1) - frames[0]) : 0;
+
+    // Capture secondary interactive state (Field Journal for Hollow Woods, Pause overlay for others)
+    if (slug === 'the-hollow-woods') {
+      await page.locator('#btn-journal').click();
+      await page.waitForSelector('.hw-journal', { timeout: 5_000 });
+      await page.screenshot({ path: path.join(evidenceDir, 'secondary-state-desktop.png') });
+      await page.locator('[data-action="resume"]').first().click();
+      await page.waitForFunction(() => document.querySelector('#app')?.getAttribute('data-state') === 'playing');
+    } else {
+      await page.locator('#btn-pause').click();
+      await page.waitForFunction(() => document.querySelector('#app')?.getAttribute('data-state') === 'paused');
+      await page.screenshot({ path: path.join(evidenceDir, 'secondary-state-desktop.png') });
+      await page.locator('[data-action="resume"]').first().click();
+      await page.waitForFunction(() => document.querySelector('#app')?.getAttribute('data-state') === 'playing');
+    }
+
+    // Capture High-Contrast Accessibility State
+    await page.evaluate(() => document.documentElement.classList.add('fds-high-contrast'));
+    await page.waitForTimeout(180);
+    await page.screenshot({ path: path.join(evidenceDir, 'accessibility-high-contrast.png') });
+    await page.evaluate(() => document.documentElement.classList.remove('fds-high-contrast'));
 
     // Pause + 10x Instant Restart latency & single-canvas stability test
     const restartTimes = [];

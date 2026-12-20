@@ -67,11 +67,12 @@ try {
     for (const img of document.images) {
       img.loading = 'eager';
       if (!img.complete) await new Promise((r) => { img.onload = r; img.onerror = r; });
+      await img.decode().catch(() => {});
     }
   });
   const hubImages = await page.evaluate(() =>
     [...document.images]
-      .filter((img) => img.closest('.arcade-page'))
+      .filter((img) => img.closest('.arcade-hub, .arcade-page'))
       .map((img) => ({ src: img.getAttribute('src'), ok: img.complete && img.naturalWidth > 0, w: img.naturalWidth }))
   );
   const brokenHub = hubImages.filter((i) => !i.ok);

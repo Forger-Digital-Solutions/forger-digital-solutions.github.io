@@ -1,17 +1,17 @@
 {
   "slug": "the-hollow-woods",
-  "url": "http://127.0.0.1:50184/arcade/the-hollow-woods/",
-  "verifiedAt": "2026-12-20T19:50:39.754Z",
+  "url": "http://127.0.0.1:63162/arcade/the-hollow-woods/",
+  "verifiedAt": "2026-12-20T20:24:53.335Z",
   "chromiumDesktop": {
     "pass": true,
-    "loadMs": 1444,
+    "loadMs": 1611,
     "renderer": "webgl",
-    "framesMeasured": 47,
-    "meanFps": 14.6,
-    "p50FrameMs": 66.7,
-    "p95FrameMs": 83.3,
+    "framesMeasured": 42,
+    "meanFps": 13,
+    "p50FrameMs": 83.3,
+    "p95FrameMs": 83.4,
     "restartsVerified": 10,
-    "maxRestartMs": 942,
+    "maxRestartMs": 1094,
     "issues": []
   },
   "chromiumMobile": {

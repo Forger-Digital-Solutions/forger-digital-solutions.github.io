@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="Buck Run: Open Season">
+  <defs>
+    <linearGradient id="br-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4c4"/>
+      <stop offset="50%" stop-color="#f7b932"/>
+      <stop offset="100%" stop-color="#d8731c"/>
+    </linearGradient>
+    <linearGradient id="br-cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f2dfb4"/>
+    </linearGradient>
+    <filter id="br-shadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="3" flood-color="#140c06" flood-opacity="0.72"/>
+    </filter>
+  </defs>
+  <!-- Stylized Antler Crest -->
+  <g fill="none" stroke="#f5dfa8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" filter="url(#br-shadow)">
+    <path d="M90 36 C74 28 58 20 48 8 M66 24 L62 8 M78 30 L84 14"/>
+    <path d="M138 36 C154 28 170 20 180 8 M162 24 L166 8 M150 30 L144 14"/>
+  </g>
+  <!-- Chunky 3D Extruded Cartoon Wordmark -->
+  <g filter="url(#br-shadow)" font-family="'Lilita One', 'Impact', 'Arial Black', sans-serif" font-weight="900">
+    <!-- Extrusion Back Layer -->
+    <text x="20" y="114" font-size="92" letter-spacing="2" fill="#3b1d0c" stroke="#1d0d05" stroke-width="14" stroke-linejoin="round">BUCK</text>
+    <text x="20" y="106" font-size="92" letter-spacing="2" fill="url(#br-cream)" stroke="#241108" stroke-width="7" stroke-linejoin="round" paint-order="stroke">BUCK</text>
+
+    <text x="262" y="114" font-size="92" letter-spacing="2" fill="#5e2408" stroke="#1d0d05" stroke-width="14" stroke-linejoin="round">RUN</text>
+    <text x="262" y="106" font-size="92" letter-spacing="2" fill="url(#br-gold)" stroke="#241108" stroke-width="7" stroke-linejoin="round" paint-order="stroke">RUN</text>
+  </g>
+  <!-- Timber Sign Plaque for OPEN SEASON -->
+  <g transform="translate(22, 134) rotate(-1.6)" filter="url(#br-shadow)">
+    <rect x="0" y="0" width="294" height="48" rx="8" fill="#e58c1f" stroke="#261207" stroke-width="5"/>
+    <rect x="6" y="5" width="282" height="14" rx="4" fill="#ffd26e" opacity="0.45"/>
+    <circle cx="16" cy="24" r="4" fill="#3a1c0b"/>
+    <circle cx="278" cy="24" r="4" fill="#3a1c0b"/>
+    <text x="147" y="33" text-anchor="middle" font-family="'Nunito', 'Trebuchet MS', sans-serif" font-weight="900" font-size="25" letter-spacing="4" fill="#231006">OPEN SEASON</text>
+  </g>
+</svg>
