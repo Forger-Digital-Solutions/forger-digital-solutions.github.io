@@ -8,15 +8,17 @@ The existing FDS website is an Astro static site (`astro.config.mjs`, `public/` 
 2. Copy the contents of `arcade/buck-run/dist/` into the site's `public/arcade/buck-run/` folder.
 3. Let the normal Astro build publish it at `https://forgerdigitalsolutions.com/arcade/buck-run/`.
 
-No existing Astro page, layout, component, style, config or dependency was modified. The only repository additions outside `arcade/buck-run/` are files under `public/arcade/buck-run/`.
+The integration now includes an FDS homepage spotlight, an `/arcade/` landing page, and Buck Run links inside the Products navigation menu. The game remains a static app under `/arcade/buck-run/`; the site does not embed unrelated corporate content around its play surface. The spotlight and arcade page use the game's own menu artwork.
 
 ## What was verified
 
 - `npm ci --ignore-scripts` in the repository root: exit 0.
-- `npm run build` (Astro) in the repository root: **exit 0**, 71 pages built in ~1.9 s.
+- Astro check: **0 errors, 0 warnings, 3 hints** in existing site source.
+- Astro build in the repository root: **exit 0**, 72 pages built.
 - `dist/arcade/buck-run/` contains `index.html`, `assets/`, `press/`, icons, `og-image.png` and `site.webmanifest`.
-- `node scripts/check-internal-links.mjs`: **exit 0**, 8326 internal links checked across 73 pages, 0 broken.
-- `git status --short` after the build shows only two new untracked paths: `arcade/` and `public/arcade/`. No tracked file was changed.
+- `node scripts/check-internal-links.mjs`: **exit 0**, 8,582 internal links checked across 74 pages, 0 broken.
+- Root Vitest suite: **68 files / 1,091 tests passed**.
+- `node scripts/buck-run-site-qa.mjs`: **pass**; rendered the homepage spotlight, `/arcade/` artwork and mobile page, and the static game route. No page errors or mobile horizontal overflow.
 - Serving `dist/` with `vite preview` returns HTTP 200 for `/arcade/buck-run/`, `/arcade/buck-run/og-image.png` and `/arcade/buck-run/site.webmanifest`.
 - Serving the root Astro build with `astro preview` (local port 4321) returned HTTP 200 with the correct content types for `/`, `/arcade/buck-run/`, the hashed app JS, `/arcade/buck-run/press/`, `/arcade/buck-run/press/screenshots/menu-desktop.png`, `/arcade/buck-run/docs/FINAL_DEVELOPMENT_REPORT.md`, `/arcade/buck-run/docs/ASSET_LICENSES.md`, `/arcade/buck-run/site.webmanifest`, `/arcade/buck-run/og-image.png` and `/arcade/buck-run/favicon.svg`. The game page title resolved to “Buck Run: Open Season — Free Browser Arcade Game | Forger Digital Solutions”.
 
@@ -26,7 +28,9 @@ No existing Astro page, layout, component, style, config or dependency was modif
 | --- | --- |
 | `arcade/buck-run/` | Game source, tests, docs, screenshots, tooling |
 | `arcade/buck-run/dist/` | Production build of the game (not committed; `.gitignore`) |
-| `public/arcade/buck-run/` | Committed static build consumed by Astro; contains `index.html`, `assets/`, `press/`, `docs/`, icons, manifest and OG image |
+| `public/arcade/buck-run/` | Static build consumed by Astro; contains `index.html`, `assets/`, `press/`, `docs/`, icons, manifest, key art and mobile backdrop |
+| `src/pages/arcade/index.astro` | FDS arcade landing page featuring Buck Run |
+| `src/components/BuckRunSpotlight.astro` | Homepage artwork, short game description and Play Free link |
 | `dist/arcade/buck-run/` | Astro build output after `npm run build` (not committed) |
 
 ## Updating the published copy
@@ -37,10 +41,13 @@ After any game change:
 cd arcade/buck-run
 npm run check && npm test && npm run build
 cd ../..
-rm -rf public/arcade/buck-run && mkdir -p public/arcade/buck-run
-cp -R arcade/buck-run/dist/. public/arcade/buck-run/
+# Replace only the generated payload mirror public/arcade/buck-run/
+# with the contents of arcade/buck-run/dist/.
+# Windows/PowerShell equivalent used for this release:
+#   robocopy arcade\buck-run\dist public\arcade\buck-run /MIR
 npm run build                      # Astro site build
 node scripts/check-internal-links.mjs
+node scripts/buck-run-site-qa.mjs
 ```
 
 Do not copy `arcade/buck-run/dist/__asset-*.html` (they are not produced by the current build; they were temporary render sheets used to make the PNG icons/OG image).
@@ -88,7 +95,8 @@ interface AnalyticsAdapter {
 - [ ] Deploy via the site's existing workflow (no DNS, domain or hosting changes were made here).
 - [ ] After deploy, verify over HTTPS: game loads, canvas renders, keyboard and touch input, Daily Challenge, `/press/`, `og-image.png`, icons, `site.webmanifest` (HTTP 200), no console errors, and a share preview.
 - [ ] Run `npm run test:e2e` against the deployed URL with `BUCK_RUN_TEST_URL=https://forgerdigitalsolutions.com/arcade/buck-run/` from a machine with Playwright browsers installed.
-- [ ] Optional: add the game and press page to the site navigation or sitemap; this was intentionally not done to avoid touching unrelated site pages.
+- [x] Add the arcade to the Products navigation and the homepage feature.
+- [ ] Consider adding a direct top-level Arcade navigation item if the owner prefers it; the current menu already links to `/arcade/` and `/arcade/buck-run/` from Products.
 
 ## Standalone hosting
 

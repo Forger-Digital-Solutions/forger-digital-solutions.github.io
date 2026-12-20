@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 788" role="img" aria-label="Quiet moonlit forest road">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#193b2c"/><stop offset=".48" stop-color="#244634"/><stop offset="1" stop-color="#10271d"/></linearGradient>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#715236"/><stop offset="1" stop-color="#493526"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#e4ae62" stop-opacity=".36"/><stop offset="1" stop-color="#e4ae62" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="390" height="788" fill="url(#sky)"/>
+  <ellipse cx="194" cy="276" rx="170" ry="115" fill="url(#glow)"/>
+  <circle cx="326" cy="112" r="29" fill="#f3d58e" opacity=".8"/>
+  <circle cx="337" cy="104" r="27" fill="#244634"/>
+  <g fill="#c9b67c" opacity=".65"><circle cx="54" cy="92" r="1.5"/><circle cx="109" cy="154" r="1.2"/><circle cx="265" cy="61" r="1.5"/><circle cx="345" cy="216" r="1.1"/><circle cx="71" cy="245" r="1.1"/></g>
+  <path d="M0 304Q78 252 152 288T390 276V788H0Z" fill="#19392b"/>
+  <path d="M0 400Q82 338 158 378T390 365V788H0Z" fill="#173327"/>
+  <path d="M163 0Q170 236 139 391T27 788H363Q264 505 232 343T228 0Z" fill="url(#road)"/>
+  <path d="M164 0Q172 241 140 394T29 788M227 0Q219 241 250 394T361 788" fill="none" stroke="#d1a56b" stroke-opacity=".4" stroke-width="3"/>
+  <path d="M195 34Q196 228 194 370T195 738" fill="none" stroke="#edd29c" stroke-opacity=".48" stroke-width="3" stroke-dasharray="16 24"/>
+  <g fill="#10291e" opacity=".94">
+    <path d="M0 316 24 247 46 316H37L60 374H7L28 316Z"/><path d="M338 342 360 271 383 342H373L397 405H345L366 342Z"/>
+    <path d="M-14 475 20 368 53 475H39L73 560H-1L34 475Z"/><path d="M331 494 358 396 391 494H378L410 572H345L378 494Z"/>
+    <path d="M-22 650 14 533 52 650H37L72 742H-5L33 650Z"/><path d="M337 660 371 548 407 660H392L429 752H351L388 660Z"/>
+  </g>
+  <g fill="#bd8041" opacity=".75"><path d="m76 312 5-11 5 11 11 5-11 5-5 11-5-11-11-5z"/><path d="m306 433 4-9 4 9 9 4-9 4-4 9-4-9-9-4z"/><path d="m92 600 4-8 4 8 8 4-8 4-4 8-4-8-8-4z"/></g>
+  <path d="M0 754Q90 708 176 742T390 728V788H0Z" fill="#0a1b14" opacity=".48"/>
+</svg>
