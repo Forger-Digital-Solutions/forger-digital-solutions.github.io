@@ -115,10 +115,13 @@ jobs:
             dist/arcade/territory-rush/logo.svg \
             dist/arcade/ragdoll-rampage/index.html \
             dist/arcade/ragdoll-rampage/keyart.webp \
+            dist/arcade/ragdoll-rampage/stage-bg.jpg \
             dist/arcade/ragdoll-rampage/logo.svg \
+            dist/arcade/jungle-swing/index.html \
+            dist/arcade/jungle-swing/keyart.jpg \
+            dist/arcade/jungle-swing/backdrop.jpg \
+            dist/arcade/jungle-swing/logo.svg \
             dist/arcade/the-hollow-woods/index.html \
-            dist/arcade/the-hollow-woods/keyart.webp \
-            dist/arcade/the-hollow-woods/logo.svg \
             dist/images/arcade/buck-run-hero.webp \
             dist/images/arcade/buck-run-logo.svg; do
             test -s "$f" || { echo "Missing or empty Arcade artifact: $f"; exit 1; }

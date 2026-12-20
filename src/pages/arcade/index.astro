@@ -11,8 +11,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <!-- Restrained Publisher Header -->
     <header class="hub-head" aria-labelledby="arcade-title">
       <div class="hub-head__inner">
-        <h1 id="arcade-title">FDS <span>Arcade</span></h1>
-        <p class="hub-head__meta">Four original browser games · Play instantly, free</p>
+        <div>
+          <h1 id="arcade-title">FDS <span>Arcade</span></h1>
+          <p class="hub-head__meta">Buck Run + three Public Beta games · Play free in your browser &amp; help shape what we build next</p>
+        </div>
+        <button type="button" class="hub-feedback-btn" id="open-arcade-feedback">Share Beta Feedback</button>
       </div>
     </header>
 
@@ -53,10 +56,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </a>
         <div class="jungle-stage__scrim" aria-hidden="true"></div>
         <div class="jungle-stage__content">
+          <span class="beta-badge beta-badge--jungle">PUBLIC BETA — HELP SHAPE THE GAME</span>
           <img class="jungle-stage__logo" src="/arcade/jungle-swing/logo.svg" alt="Jungle Swing" width="440" height="126" />
           <p class="jungle-stage__hook">Grab swinging vines. Pump momentum. Soar across sunlit waterfall canyons.</p>
           <div class="jungle-stage__actions">
-            <a class="jungle-cta" href="/arcade/jungle-swing/">Swing Now <span aria-hidden="true">↗</span></a>
+            <a class="jungle-cta" href="/arcade/jungle-swing/">Play Beta <span aria-hidden="true">↗</span></a>
             <span class="hub-record hub-record--leaf" data-record-slug="jungle-swing"><strong data-record-val>Vine-Swinging Jungle Runner</strong></span>
           </div>
         </div>
@@ -76,10 +80,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           />
         </a>
         <div class="tr-stage__overlay">
+          <span class="beta-badge beta-badge--tr">PUBLIC BETA — HELP SHAPE THE GAME</span>
           <img class="tr-stage__logo" src="/arcade/territory-rush/logo.svg" alt="Territory Rush" width="360" height="90" />
           <p class="tr-stage__hook">Carve flood-fill territory. Trap enemies. Claim 75% to clear each sector.</p>
           <div class="stage-footer">
-            <a class="tr-cta" href="/arcade/territory-rush/">Launch Run <span aria-hidden="true">↗</span></a>
+            <a class="tr-cta" href="/arcade/territory-rush/">Play Beta <span aria-hidden="true">↗</span></a>
             <span class="hub-record hub-record--cyan" data-record-slug="territory-rush"><strong data-record-val>Vector Reflex Strategy</strong></span>
           </div>
         </div>
@@ -96,10 +101,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           />
         </a>
         <div class="rr-stage__overlay">
+          <span class="beta-badge beta-badge--rr">PUBLIC BETA — HELP SHAPE THE GAME</span>
           <img class="rr-stage__logo" src="/arcade/ragdoll-rampage/logo.svg" alt="Ragdoll Rampage" width="330" height="98" />
           <p class="rr-stage__hook">Structured physics fighting rounds — combos, parries, throws &amp; Ring-Outs.</p>
           <div class="stage-footer">
-            <a class="rr-cta" href="/arcade/ragdoll-rampage/">Enter Ring <span aria-hidden="true">↗</span></a>
+            <a class="rr-cta" href="/arcade/ragdoll-rampage/">Play Beta <span aria-hidden="true">↗</span></a>
             <span class="hub-record hub-record--amber" data-record-slug="ragdoll-rampage"><strong data-record-val>Skill-Based Physics Fighter</strong></span>
           </div>
         </div>
@@ -108,8 +114,74 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </section>
 
     <footer class="hub-footnote">
-      <p>Every game loads independently in your browser with zero accounts or downloads. Scores and unlocks save locally on your device.</p>
+      <p>
+        Buck Run is our established arcade release; Jungle Swing, Territory Rush, and Ragdoll Rampage are in active <strong>Public Beta</strong> and still evolving based on player feedback. Every game runs locally in your browser with zero accounts, zero downloads, and no third-party ad trackers.
+      </p>
+      <p style="margin-top:0.55rem">
+        Played a round? <button type="button" class="hub-footnote__link" id="open-arcade-feedback-footer">Tell us what worked or report a bug</button>.
+      </p>
     </footer>
+
+    <!-- Lightweight Private Arcade Feedback Dialog (Supports All 4 Titles Including Buck Run) -->
+    <div class="hub-fb-backdrop" id="hub-fb-backdrop" hidden>
+      <section class="hub-fb-dialog" role="dialog" aria-modal="true" aria-labelledby="hub-fb-heading">
+        <div class="hub-fb-badge">PUBLIC BETA — HELP SHAPE FDS ARCADE</div>
+        <h2 id="hub-fb-heading">Share Arcade Feedback</h2>
+        <p class="hub-fb-sub">Your feedback helps Forger Digital Solutions decide which games to expand next. No account or personal information required.</p>
+
+        <label class="hub-fb-field">
+          <span>Game</span>
+          <select id="hub-fb-game" class="hub-fb-input">
+            <option value="jungle-swing">Jungle Swing (Public Beta)</option>
+            <option value="ragdoll-rampage">Ragdoll Rampage (Public Beta)</option>
+            <option value="territory-rush">Territory Rush (Public Beta)</option>
+            <option value="buck-run">Buck Run: Open Season</option>
+          </select>
+        </label>
+
+        <div class="hub-fb-votes" role="group" aria-label="Quick verdict">
+          <button type="button" class="hub-fb-vote" data-hub-vote="up" aria-pressed="false">👍 Enjoyed it</button>
+          <button type="button" class="hub-fb-vote" data-hub-vote="down" aria-pressed="false">👎 Needs improvement</button>
+        </div>
+
+        <div class="hub-fb-field">
+          <span>⭐ Optional rating (1–5)</span>
+          <div class="hub-fb-stars" role="group" aria-label="Optional star rating">
+            <button type="button" class="hub-fb-star" data-hub-star="1" aria-label="Rate 1 out of 5 stars" aria-pressed="false">★</button>
+            <button type="button" class="hub-fb-star" data-hub-star="2" aria-label="Rate 2 out of 5 stars" aria-pressed="false">★</button>
+            <button type="button" class="hub-fb-star" data-hub-star="3" aria-label="Rate 3 out of 5 stars" aria-pressed="false">★</button>
+            <button type="button" class="hub-fb-star" data-hub-star="4" aria-label="Rate 4 out of 5 stars" aria-pressed="false">★</button>
+            <button type="button" class="hub-fb-star" data-hub-star="5" aria-label="Rate 5 out of 5 stars" aria-pressed="false">★</button>
+          </div>
+        </div>
+
+        <label class="hub-fb-field">
+          <span>🐛 Report a bug (optional)</span>
+          <select id="hub-fb-bug" class="hub-fb-input">
+            <option value="none">No bug (general feedback)</option>
+            <option value="controls">Controls / Input</option>
+            <option value="physics">Physics / Collision</option>
+            <option value="visual">Visuals / UI / Layout</option>
+            <option value="audio">Sound / Audio</option>
+            <option value="performance">Lag / Performance</option>
+            <option value="other">Other Bug</option>
+          </select>
+        </label>
+
+        <label class="hub-fb-field">
+          <span>📝 Written feedback (optional · max 400 chars)</span>
+          <textarea id="hub-fb-comment" class="hub-fb-input hub-fb-area" rows="3" maxlength="400" placeholder="What felt fun? What should we fix or expand? (Please do not include personal info.)"></textarea>
+        </label>
+
+        <div id="hub-fb-status" class="hub-fb-status" role="status" hidden></div>
+
+        <div class="hub-fb-actions">
+          <button type="button" class="hub-fb-submit" id="hub-fb-submit">Send Feedback</button>
+          <button type="button" class="hub-fb-close" id="hub-fb-close">Close</button>
+        </div>
+        <p class="hub-fb-privacy">Submissions are sent privately to Forger Digital Solutions and are never displayed publicly unmoderated.</p>
+      </section>
+    </div>
   </main>
 </BaseLayout>
 
@@ -146,6 +218,128 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     } catch {
       // Storage unavailable; retain genre labels.
     }
+
+    // Lightweight Private Arcade Hub Feedback Modal
+    const backdrop = document.getElementById('hub-fb-backdrop');
+    const gameSel = document.getElementById('hub-fb-game');
+    const bugSel = document.getElementById('hub-fb-bug');
+    const commentEl = document.getElementById('hub-fb-comment');
+    const statusEl = document.getElementById('hub-fb-status');
+    const submitBtn = document.getElementById('hub-fb-submit');
+    const closeBtn = document.getElementById('hub-fb-close');
+    let vote = null;
+    let rating = null;
+    let lastSentAt = 0;
+
+    const PROD_HOSTS = new Set(['forgerdigitalsolutions.com', 'www.forgerdigitalsolutions.com', 'forger-digital-solutions.github.io']);
+    const API_URL = 'https://kayla-api.forgerdigitalsolutions.workers.dev/api/arcade/feedback';
+
+    function setStatus(ok, text, fallbackUrl) {
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.className = 'hub-fb-status ' + (ok ? 'ok' : 'warn');
+      statusEl.textContent = text;
+      if (fallbackUrl) {
+        statusEl.appendChild(document.createTextNode(' '));
+        const a = document.createElement('a');
+        a.href = fallbackUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'hub-fb-fallback';
+        a.textContent = 'Open GitHub Report ↗';
+        statusEl.appendChild(a);
+      }
+    }
+
+    function openModal() {
+      if (!backdrop) return;
+      backdrop.hidden = false;
+      if (statusEl) statusEl.hidden = true;
+      gameSel?.focus();
+    }
+    function closeModal() {
+      if (backdrop) backdrop.hidden = true;
+    }
+
+    document.getElementById('open-arcade-feedback')?.addEventListener('click', openModal);
+    document.getElementById('open-arcade-feedback-footer')?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && backdrop && !backdrop.hidden) closeModal(); });
+
+    document.querySelectorAll('[data-hub-vote]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-hub-vote');
+        vote = vote === v ? null : v;
+        document.querySelectorAll('[data-hub-vote]').forEach((el) => {
+          const on = el.getAttribute('data-hub-vote') === vote;
+          el.classList.toggle('selected', on);
+          el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-hub-star]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.getAttribute('data-hub-star'));
+        rating = rating === n ? null : n;
+        document.querySelectorAll('[data-hub-star]').forEach((el) => {
+          const val = Number(el.getAttribute('data-hub-star'));
+          el.classList.toggle('active', rating !== null && val <= rating);
+          el.setAttribute('aria-pressed', rating === val ? 'true' : 'false');
+        });
+      });
+    });
+
+    submitBtn?.addEventListener('click', async () => {
+      const game = gameSel ? gameSel.value : 'jungle-swing';
+      const bugCategory = bugSel ? bugSel.value : 'none';
+      const comment = (commentEl ? commentEl.value : '').trim().slice(0, 400);
+      if (!vote && !rating && bugCategory === 'none' && !comment) {
+        setStatus(false, 'Select 👍/👎, a star rating, a bug type, or write a short note first.');
+        return;
+      }
+      if (Date.now() - lastSentAt < 15000) {
+        setStatus(false, 'Please wait a few seconds before sending another note.');
+        return;
+      }
+      const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 720;
+      const clientType = isMobile ? 'mobile' : 'desktop';
+      const issueParams = new URLSearchParams({
+        title: `[Arcade Feedback: ${game}] Player report`,
+        body: `**Game:** \`${game}\`\n**Device:** ${clientType}${vote ? `\n**Verdict:** ${vote}` : ''}${rating ? `\n**Rating:** ${rating}/5` : ''}${bugCategory !== 'none' ? `\n**Bug:** ${bugCategory}` : ''}${comment ? `\n\n${comment}` : ''}`,
+      });
+      const fallbackUrl = 'https://github.com/Forger-Digital-Solutions/forger-digital-solutions.github.io/issues/new?' + issueParams.toString();
+
+      if (!PROD_HOSTS.has(window.location.hostname)) {
+        lastSentAt = Date.now();
+        setStatus(true, 'Preview mode: live submissions sync automatically on forgerdigitalsolutions.com.', fallbackUrl);
+        return;
+      }
+
+      submitBtn.setAttribute('disabled', 'true');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          mode: 'cors',
+          body: JSON.stringify({ game, vote, rating, bugCategory, comment, sessionSec: 0, clientType }),
+        });
+        if (res.ok) {
+          lastSentAt = Date.now();
+          if (commentEl) commentEl.value = '';
+          setStatus(true, 'Thank you! Your feedback was sent privately to Forger Digital Solutions.');
+        } else if (res.status === 429) {
+          setStatus(false, 'Rate limit reached — please try again in a minute.');
+        } else {
+          setStatus(false, 'Could not reach our feedback server right now. Use the pre-filled report link instead:', fallbackUrl);
+        }
+      } catch {
+        setStatus(false, 'Could not reach our feedback server right now. Use the pre-filled report link instead:', fallbackUrl);
+      } finally {
+        submitBtn.removeAttribute('disabled');
+      }
+    });
   })();
 </script>
 
@@ -169,10 +363,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   }
   .hub-head__inner {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.75rem 1.25rem;
   }
   .hub-head h1 {
     margin: 0;
@@ -182,10 +376,35 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   }
   .hub-head h1 span { color: #e8a236; }
   .hub-head__meta {
-    margin: 0;
+    margin: 0.35rem 0 0;
     font: 500 0.9rem/1.4 var(--font-sans, system-ui, sans-serif);
-    color: #9ba5a8;
+    color: #a9b4b8;
   }
+  .hub-feedback-btn {
+    min-height: 44px;
+    padding: 0.62rem 1.15rem;
+    border-radius: 8px;
+    border: 1.5px solid #e8a236;
+    background: rgba(232, 162, 54, 0.14);
+    color: #ffe3a3;
+    font: 700 0.86rem/1 var(--font-sans, system-ui, sans-serif);
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .hub-feedback-btn:hover { background: #e8a236; color: #191005; }
+
+  .beta-badge {
+    display: inline-block;
+    margin-bottom: 0.55rem;
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
+    font: 800 0.68rem/1.1 var(--font-sans, system-ui, sans-serif);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .beta-badge--jungle { background: rgba(14, 46, 26, 0.88); border: 1.5px solid #ffe259; color: #ffe885; }
+  .beta-badge--tr { background: rgba(4, 13, 28, 0.9); border: 1.5px solid #24f0ff; color: #a7f7ff; }
+  .beta-badge--rr { background: rgba(28, 16, 10, 0.92); border: 1.5px solid #f5b82e; color: #ffe28a; }
 
   /* 01 · FULL-BLEED CINEMATIC BUCK RUN HERO */
   .buck-hero {
@@ -415,8 +634,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   .stage-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; }
 
-  .arcade-play:focus-visible, .hollow-cta:focus-visible, .tr-cta:focus-visible, .rr-cta:focus-visible,
-  .buck-hero__art:focus-visible, .hollow-stage__art:focus-visible, .tr-stage__media:focus-visible, .rr-stage__media:focus-visible {
+  .arcade-play:focus-visible, .jungle-cta:focus-visible, .tr-cta:focus-visible, .rr-cta:focus-visible,
+  .buck-hero__art:focus-visible, .jungle-stage__art:focus-visible, .tr-stage__media:focus-visible, .rr-stage__media:focus-visible,
+  .hub-feedback-btn:focus-visible, .hub-footnote__link:focus-visible {
     outline: 3px solid #91c6ff;
     outline-offset: 4px;
   }
@@ -428,10 +648,77 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   }
   .hub-footnote p {
     margin: 0;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: #7d878c;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #9aa5ab;
   }
+  .hub-footnote__link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #ffe28a;
+    text-decoration: underline;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .hub-fb-backdrop[hidden] { display: none; }
+  .hub-fb-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    background: rgba(5, 8, 14, 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .hub-fb-dialog {
+    width: min(520px, 100%);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    background: #101622;
+    color: #f1f5f9;
+    border: 2px solid #334155;
+    border-top: 5px solid #e8a236;
+    border-radius: 10px;
+    padding: clamp(1.1rem, 3vw, 1.55rem);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  }
+  .hub-fb-badge { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; color: #f5b82e; margin-bottom: 0.25rem; }
+  .hub-fb-dialog h2 { margin: 0 0 0.35rem; font-size: 1.38rem; color: #ffffff; }
+  .hub-fb-sub { margin: 0 0 0.85rem; font-size: 0.85rem; line-height: 1.45; color: #cbd5e1; }
+  .hub-fb-votes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-bottom: 0.8rem; }
+  .hub-fb-vote {
+    min-height: 44px; padding: 0.55rem 0.75rem; border-radius: 8px; cursor: pointer;
+    background: #1e293b; border: 2px solid #475569; color: #f8fafc; font: 700 0.86rem/1 var(--font-sans, system-ui, sans-serif);
+  }
+  .hub-fb-vote.selected { border-color: #4ade80; background: rgba(74, 222, 128, 0.18); color: #bbf7d0; }
+  .hub-fb-field { display: block; margin-bottom: 0.75rem; }
+  .hub-fb-field > span { display: block; font-size: 0.78rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.3rem; }
+  .hub-fb-stars { display: flex; gap: 0.35rem; }
+  .hub-fb-star {
+    width: 42px; height: 40px; border-radius: 6px; border: 1.5px solid #475569; background: #1e293b;
+    color: #94a3b8; font-size: 1.2rem; cursor: pointer;
+  }
+  .hub-fb-star.active { color: #facc15; border-color: #facc15; background: rgba(250, 204, 21, 0.14); }
+  .hub-fb-input {
+    width: 100%; padding: 0.55rem 0.65rem; border-radius: 6px; border: 1.5px solid #475569;
+    background: #0b1120; color: #f8fafc; font: 400 0.86rem/1.4 var(--font-sans, system-ui, sans-serif);
+  }
+  .hub-fb-area { resize: vertical; min-height: 70px; }
+  .hub-fb-status { padding: 0.58rem 0.72rem; border-radius: 6px; font-size: 0.82rem; line-height: 1.4; margin-bottom: 0.75rem; }
+  .hub-fb-status.ok { background: rgba(34, 197, 94, 0.16); border: 1px solid #4ade80; color: #bbf7d0; }
+  .hub-fb-status.warn { background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a; }
+  .hub-fb-fallback { color: #7dd3fc; font-weight: 700; text-decoration: underline; }
+  .hub-fb-actions { display: flex; gap: 0.55rem; align-items: center; }
+  .hub-fb-submit {
+    min-height: 44px; padding: 0.6rem 1.35rem; border-radius: 8px; border: 2px solid #92400e;
+    background: linear-gradient(180deg, #ffe259, #f5a623); color: #1c1004;
+    font: 800 0.88rem/1 var(--font-sans, system-ui, sans-serif); cursor: pointer;
+  }
+  .hub-fb-close {
+    min-height: 44px; padding: 0.6rem 1rem; border-radius: 8px; border: 1.5px solid #475569;
+    background: #1e293b; color: #e2e8f0; font: 600 0.84rem/1 var(--font-sans, system-ui, sans-serif); cursor: pointer;
+  }
+  .hub-fb-privacy { margin: 0.75rem 0 0; font-size: 0.74rem; color: #94a3b8; line-height: 1.4; }
 
   @media (max-width: 900px) {
     .dual-stage { grid-template-columns: 1fr; }

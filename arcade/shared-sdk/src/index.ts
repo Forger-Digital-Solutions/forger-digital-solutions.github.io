@@ -10,3 +10,5 @@ export * from './input';
 export * from './integration';
 export * from './lifecycle';
 export * from './renderer';
+export * from './betaTelemetry';
+export * from './feedbackUi';

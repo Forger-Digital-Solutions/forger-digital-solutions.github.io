@@ -5,12 +5,17 @@ import {
   AccessibilityManager,
   ArcadeIntegration,
   AudioManager,
+  BetaAnalyticsClient,
+  createFeedbackDraft,
+  ensureFeedbackStyles,
   FDS_ARCADE_HUB_URL,
   GameLifecycle,
+  handleFeedbackInteraction,
   InputManager,
   LeaderboardClient,
   LOCAL_STORAGE_WARNING,
   PerfMonitor,
+  renderFeedbackModalHtml,
   shouldPreferCanvasRenderer,
 } from '@fds/arcade-sdk';
 import { GAME_SLUG, GAME_TITLE, VIEW_HEIGHT, VIEW_WIDTH } from './game/constants';
@@ -34,6 +39,8 @@ const sound = new RagdollAudio(audioBus);
 const achievements = createRagdollAchievements();
 const leaderboard = new LeaderboardClient(GAME_SLUG);
 const integration = new ArcadeIntegration(GAME_SLUG, GAME_TITLE);
+const beta = new BetaAnalyticsClient(GAME_SLUG, GAME_TITLE);
+ensureFeedbackStyles();
 const perf = new PerfMonitor();
 const lifecycle = new GameLifecycle(60);
 const input = new InputManager();
@@ -41,7 +48,10 @@ input.attach(window);
 
 let engine: RagdollFighterEngine | null = null;
 let sceneRef: RagdollRampageScene | null = null;
-let activeModal: 'menu' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
+let activeModal: 'menu' | 'achievements' | 'settings' | 'feedback' | 'paused' | 'gameover' | null = 'menu';
+let feedbackBackTarget: 'menu' | 'gameover' = 'menu';
+let feedbackDraft = createFeedbackDraft();
+let hasLaunchedOnce = false;
 let lastNewBest = false;
 let lastUnlocks: string[] = [];
 let settingsMessage = '';
@@ -81,10 +91,15 @@ function syncHubSummary(): void {
 }
 syncHubSummary();
 
-function startArena(): void {
+function startArena(isRetry = false): void {
   audioBus.unlock();
   sound.playClick();
   (document.activeElement as HTMLElement | null)?.blur?.();
+  if (isRetry && hasLaunchedOnce) beta.trackRetry();
+  else {
+    hasLaunchedOnce = true;
+    beta.trackLaunch();
+  }
   const seed = `rr3-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   engine = new RagdollFighterEngine({ seed });
   sceneRef?.clearEffects();
@@ -110,6 +125,7 @@ function finishRun(): void {
   lifecycle.transition('gameover');
   appEl.setAttribute('data-state', 'gameover');
   const sum = engine.getSummary();
+  beta.trackSessionComplete(sum.durationSec, engine.victory);
   const res = applyRagdollRunToSave(saveData, sum);
   const ach = achievements.evaluate(res.next.unlockedAchievements, { run: sum, career: res.next.career });
   res.next.unlockedAchievements = ach.allUnlocked;
@@ -178,7 +194,7 @@ function pollCombatInput(): FightInput {
       renderOverlay();
     }
   }
-  if (snap.retryPressed && lifecycle.getState() !== 'menu') startArena();
+  if (snap.retryPressed && lifecycle.getState() !== 'menu') startArena(true);
 
   const ci: FightInput = {
     moveX: padMoveX !== 0 ? padMoveX : snap.move.x,
@@ -208,6 +224,7 @@ function renderOverlay(): void {
     uiRoot.innerHTML = `
       <section class="rr-title-stage menu-screen" aria-label="Ragdoll Rampage main menu">
         <div class="rr-title-col">
+          <div class="fds-beta-pill">PUBLIC BETA — HELP SHAPE THE GAME</div>
           <img class="rr-logo-img" src="./logo.svg" alt="Ragdoll Rampage" width="410" height="122" />
           <p class="rr-hook">Skill-based physics fighting tournament. Face four distinct rivals across structured combat rounds—chain 3-hit combos, time Perfect Parries, break blocks with Power Throws, and launch foes for Ring-Out K.O.s.</p>
           <div class="rr-controls-card">
@@ -217,6 +234,7 @@ function renderOverlay(): void {
           </div>
           <div class="rr-actions">
             <button class="rr-btn rr-btn--fight" data-action="play-arena">Enter Ring</button>
+            <button class="rr-btn rr-btn--sm" data-action="feedback">Beta Feedback</button>
             <button class="rr-btn rr-btn--sm" data-action="achievements">Trophies (${saveData.unlockedAchievements.length}/${RAGDOLL_ACHIEVEMENTS.length})</button>
             <button class="rr-btn rr-btn--sm" data-action="settings">Config &amp; Save</button>
           </div>
@@ -250,6 +268,8 @@ function renderOverlay(): void {
         <p class="rr-note">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
+  } else if (activeModal === 'feedback') {
+    uiRoot.innerHTML = renderFeedbackModalHtml(GAME_TITLE, feedbackDraft, feedbackBackTarget);
   } else if (activeModal === 'paused') {
     uiRoot.innerHTML = `
       <section class="rr-plate-modal pause-panel"><h2>TIME OUT</h2>
@@ -269,6 +289,12 @@ function renderOverlay(): void {
           <div class="rr-stat-box"><span class="rr-lbl">PARRIES</span><strong style="color:var(--cobalt)">${engine.parriesLanded}</strong></div>
         </div>
         ${lastUnlocks.length ? `<p class="rr-note" style="color:var(--emerald)">Unlocked: ${lastUnlocks.join(' · ')}</p>` : ''}
+        <div class="fds-quick-fb">
+          <span>Public Beta — How did the fighting feel?</span>
+          <button type="button" data-quick-fb="up">👍 Enjoyed it</button>
+          <button type="button" data-quick-fb="down">👎 Needs work</button>
+          <button type="button" data-action="feedback-from-end">⭐ Rate / 🐛 Report Bug</button>
+        </div>
         <div class="rr-actions"><button class="rr-btn rr-btn--fight" data-action="restart">Rematch (R)</button><button class="rr-btn rr-btn--sm" data-action="menu">Title</button></div>
       </section>
     `;
@@ -276,10 +302,26 @@ function renderOverlay(): void {
 }
 
 uiRoot.addEventListener('click', (ev) => {
-  const btn = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
+  const target = ev.target as HTMLElement;
+  if (activeModal === 'feedback') {
+    void handleFeedbackInteraction(target, feedbackDraft, beta, engine?.getSummary().durationSec ?? 0, renderOverlay);
+  }
+  const quickFb = target.closest<HTMLElement>('[data-quick-fb]');
+  if (quickFb) {
+    feedbackBackTarget = 'gameover';
+    feedbackDraft = createFeedbackDraft(quickFb.dataset.quickFb as 'up' | 'down');
+    activeModal = 'feedback';
+    renderOverlay();
+    return;
+  }
+  const btn = target.closest<HTMLElement>('[data-action]');
   if (!btn) return;
   const act = btn.dataset.action;
-  if (act === 'play-arena' || act === 'restart') startArena();
+  if (act === 'play-arena') startArena(false);
+  else if (act === 'restart') startArena(true);
+  else if (act === 'feedback') { feedbackBackTarget = 'menu'; feedbackDraft = createFeedbackDraft(); activeModal = 'feedback'; renderOverlay(); }
+  else if (act === 'feedback-from-end') { feedbackBackTarget = 'gameover'; feedbackDraft = createFeedbackDraft(); activeModal = 'feedback'; renderOverlay(); }
+  else if (act === 'gameover') { activeModal = 'gameover'; renderOverlay(); }
   else if (act === 'resume') {
     btn.blur();
     activeModal = null;
@@ -351,8 +393,8 @@ function syncMuteButton(): void {
 syncMuteButton();
 
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && (activeModal === 'settings' || activeModal === 'achievements')) {
-    activeModal = 'menu';
+  if (e.code === 'Escape' && (activeModal === 'settings' || activeModal === 'achievements' || activeModal === 'feedback')) {
+    activeModal = activeModal === 'feedback' ? feedbackBackTarget : 'menu';
     renderOverlay();
   }
 });

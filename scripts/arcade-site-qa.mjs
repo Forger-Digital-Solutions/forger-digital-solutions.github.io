@@ -3,9 +3,10 @@
  * Verifies:
  *  1. Homepage Buck Run spotlight & Products nav links (preserving buck-run-site-qa assertions)
  *  2. /arcade/ hub renders all 4 titles, all cover art loaded, zero horizontal overflow at 390px
- *  3. All 4 standalone game routes (/arcade/buck-run/, /territory-rush/, /ragdoll-rampage/, /the-hollow-woods/)
- *     load HTTP 200, render interactive menu/canvas, survive reload, return to /arcade/, and emit 0 page/console errors
- *  4. Buck Run press page remains intact
+ *  3. All 4 standalone game routes (/arcade/buck-run/, /territory-rush/, /ragdoll-rampage/, /jungle-swing/)
+ *     load HTTP 200, render interactive menu/canvas, expose feedback modal, survive reload, return to /arcade/, and emit 0 page/console errors
+ *  4. Retired /arcade/the-hollow-woods/ route cleanly redirects to /arcade/jungle-swing/
+ *  5. Buck Run press page remains intact
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -95,11 +96,11 @@ try {
   await page.locator('#page-title').waitFor({ state: 'visible' });
   report.checks.buckRunRouteAndPress = { passed: true };
 
-  // 4. All 3 new standalone titles through Astro dist/
+  // 4. All 3 Public Beta standalone titles through Astro dist/
   const newTitles = [
     { slug: 'territory-rush', titleMatch: 'Territory Rush', playAction: 'play-endless' },
     { slug: 'ragdoll-rampage', titleMatch: 'Ragdoll Rampage', playAction: 'play-arena' },
-    { slug: 'the-hollow-woods', titleMatch: 'The Hollow Woods', playAction: 'play-expedition' },
+    { slug: 'jungle-swing', titleMatch: 'Jungle Swing', playAction: 'play-course' },
   ];
 
   for (const t of newTitles) {
@@ -107,6 +108,11 @@ try {
     await page.locator(`[data-action="${t.playAction}"]`).waitFor({ state: 'visible', timeout: 15_000 });
     const title = await page.title();
     if (!title.includes(t.titleMatch)) throw new Error(`${t.slug} title mismatch: ${title}`);
+
+    // Verify feedback button opens accessible Public Beta feedback modal
+    await page.locator('[data-action="feedback"]').click();
+    await page.locator('.fds-fb-modal').waitFor({ state: 'visible', timeout: 5_000 });
+    await page.locator('.fds-fb-modal [data-action="menu"]').click();
 
     // Verify reload + start + canvas visible + return link to /arcade/
     await page.reload({ waitUntil: 'networkidle' });
@@ -120,8 +126,13 @@ try {
     await page.locator('.back-link').click();
     await page.locator('#arcade-title').waitFor({ state: 'visible', timeout: 10_000 });
 
-    report.checks[t.slug] = { passed: true, title, backNavigation: true };
+    report.checks[t.slug] = { passed: true, title, feedbackModal: true, backNavigation: true };
   }
+
+  // 5. Verify retired /arcade/the-hollow-woods/ route redirects cleanly to /arcade/jungle-swing/
+  await page.goto(`${baseUrl}/arcade/the-hollow-woods/`, { waitUntil: 'networkidle' });
+  await page.waitForURL('**/arcade/jungle-swing/**', { timeout: 10_000 });
+  report.checks.retiredHollowWoodsRedirect = { passed: true, landedUrl: page.url() };
 
   if (report.errors.length > 0) {
     throw new Error(`Console/page errors detected during site QA: ${report.errors.join(' | ')}`);

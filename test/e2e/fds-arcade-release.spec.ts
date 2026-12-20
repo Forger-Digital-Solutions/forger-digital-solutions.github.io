@@ -39,8 +39,20 @@ test.describe('FDS Arcade 4-title release certification', () => {
       }
       return imgs.map((img) => ({ src: img.getAttribute('src'), ok: img.complete && img.naturalWidth > 0 }));
     });
-    expect(media.length).toBeGreaterThanOrEqual(8); // 4 keyart WebPs + 4 SVG title logos
+    expect(media.length).toBeGreaterThanOrEqual(8); // 4 keyart WebPs/JPGs + 4 SVG title logos
     expect(media.filter((m) => !m.ok)).toEqual([]);
+
+    // Verify Public Beta badges on the 3 experimental titles (and NOT on established Buck Run)
+    await expect(page.locator('.beta-badge')).toHaveCount(3);
+    await expect(page.locator('.buck-hero .beta-badge')).toHaveCount(0);
+
+    // Open & verify Hub Feedback Modal (WCAG 2.2 AA)
+    await page.locator('#open-arcade-feedback').click();
+    await expect(page.locator('#hub-fb-backdrop')).toBeVisible();
+    const modalA11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(modalA11y.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+    await page.locator('#hub-fb-close').click();
+    await expect(page.locator('#hub-fb-backdrop')).toBeHidden();
 
     // WCAG 2.2 AA check on /arcade/ hub
     const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
@@ -77,6 +89,22 @@ test.describe('FDS Arcade 4-title release certification', () => {
       const critical = a11y.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
       expect(critical, `Critical/Serious a11y issues on /arcade/${g.slug}/`).toEqual([]);
 
+      if (g.hasBackToArcade) {
+        // Verify Public Beta badge & in-game Feedback modal (Menu entry point)
+        await expect(page.locator('.fds-beta-pill')).toBeVisible();
+        await page.locator('#ui-root [data-action="feedback"]').click();
+        await expect(page.locator('.fds-fb-modal')).toBeVisible();
+        await page.locator('.fds-fb-modal [data-fb-vote="up"]').click();
+        await page.locator('.fds-fb-modal [data-fb-star="5"]').click();
+        const fbA11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('canvas').analyze();
+        expect(
+          fbA11y.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious'),
+          `Feedback modal a11y on /arcade/${g.slug}/`,
+        ).toEqual([]);
+        await page.locator('.fds-fb-modal [data-action="menu"]').click();
+        await expect(page.locator(g.play).first()).toBeVisible();
+      }
+
       await page.locator(g.play).first().click();
       await page.waitForFunction(() => document.querySelector('#app')?.getAttribute('data-state') === 'playing', null, { timeout: 12_000 });
       await expect(page.locator('#phaser-root canvas')).toBeVisible();
@@ -89,6 +117,11 @@ test.describe('FDS Arcade 4-title release certification', () => {
     const pressRes = await page.goto('/arcade/buck-run/press/', { waitUntil: 'networkidle' });
     expect(pressRes?.status()).toBe(200);
     await expect(page.locator('#page-title')).toBeVisible();
+
+    // Verify retired /arcade/the-hollow-woods/ route cleanly redirects to /arcade/jungle-swing/
+    await page.goto('/arcade/the-hollow-woods/', { waitUntil: 'networkidle' });
+    await page.waitForURL(/\/arcade\/jungle-swing\/?$/, { timeout: 10_000 });
+    await expect(page.locator('#ui-root [data-action="play-course"]')).toBeVisible({ timeout: 15_000 });
 
     expect(errors).toEqual([]);
   });

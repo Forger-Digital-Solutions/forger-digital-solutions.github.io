@@ -4,12 +4,17 @@ import {
   AccessibilityManager,
   ArcadeIntegration,
   AudioManager,
+  BetaAnalyticsClient,
+  createFeedbackDraft,
+  ensureFeedbackStyles,
   FDS_ARCADE_HUB_URL,
   GameLifecycle,
+  handleFeedbackInteraction,
   InputManager,
   LeaderboardClient,
   LOCAL_STORAGE_WARNING,
   PerfMonitor,
+  renderFeedbackModalHtml,
   shouldPreferCanvasRenderer,
 } from '@fds/arcade-sdk';
 import { GAME_SLUG, GAME_TITLE, VIEW_HEIGHT, VIEW_WIDTH, type ModeId } from './game/constants';
@@ -33,6 +38,8 @@ const sound = new JungleAudio(audioBus);
 const achievements = createJungleAchievements();
 const leaderboard = new LeaderboardClient(GAME_SLUG);
 const integration = new ArcadeIntegration(GAME_SLUG, GAME_TITLE);
+const beta = new BetaAnalyticsClient(GAME_SLUG, GAME_TITLE);
+ensureFeedbackStyles();
 const perf = new PerfMonitor();
 const lifecycle = new GameLifecycle(60);
 const input = new InputManager();
@@ -41,7 +48,10 @@ input.attach(window);
 let engine: JungleSwingEngine | null = null;
 let sceneRef: JungleSwingScene | null = null;
 let currentMode: ModeId = 'course';
-let activeModal: 'menu' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
+let activeModal: 'menu' | 'achievements' | 'settings' | 'feedback' | 'paused' | 'gameover' | null = 'menu';
+let feedbackBackTarget: 'menu' | 'gameover' = 'menu';
+let feedbackDraft = createFeedbackDraft();
+let hasLaunchedOnce = false;
 let lastNewBest = false;
 let lastUnlocks: string[] = [];
 let settingsMessage = '';
@@ -84,10 +94,15 @@ function syncHubSummary(): void {
 }
 syncHubSummary();
 
-function startRun(mode: ModeId): void {
+function startRun(mode: ModeId, isRetry = false): void {
   audioBus.unlock();
   sound.playClick();
   (document.activeElement as HTMLElement | null)?.blur?.();
+  if (isRetry && hasLaunchedOnce) beta.trackRetry();
+  else {
+    hasLaunchedOnce = true;
+    beta.trackLaunch();
+  }
   currentMode = mode;
   const seed = `js-${mode}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   engine = new JungleSwingEngine({ mode, seed });
@@ -113,6 +128,7 @@ function finishRun(): void {
   lifecycle.transition('gameover');
   appEl.setAttribute('data-state', 'gameover');
   const sum = engine.getSummary();
+  beta.trackSessionComplete(sum.durationSec, sum.courseCleared);
   const res = applyJungleRunToSave(saveData, sum);
   const ach = achievements.evaluate(res.next.unlockedAchievements, { run: sum, career: res.next.career });
   res.next.unlockedAchievements = ach.allUnlocked;
@@ -172,7 +188,7 @@ function pollJungleInput(): JungleInput {
       renderOverlay();
     }
   }
-  if (snap.retryPressed && lifecycle.getState() !== 'menu') startRun(currentMode);
+  if (snap.retryPressed && lifecycle.getState() !== 'menu') startRun(currentMode, true);
 
   const jumpPressed =
     input.consumeKeyPress('Space') ||
@@ -206,6 +222,7 @@ function renderOverlay(): void {
     uiRoot.innerHTML = `
       <section class="js-title-stage menu-screen" aria-label="Jungle Swing main menu">
         <div class="js-title-col">
+          <div class="fds-beta-pill">PUBLIC BETA — HELP SHAPE THE GAME</div>
           <img class="js-logo-img" src="./logo.svg" alt="Jungle Swing" width="410" height="118" />
           <p class="js-hook">Grab swinging canopy vines, pump real pendulum momentum, launch across sparkling waterfalls, bounce off palm fronds, and race to the Sun Temple!</p>
           <div class="js-telemetry">
@@ -218,6 +235,7 @@ function renderOverlay(): void {
             <button class="js-btn" data-action="play-endless">Endless Canopy</button>
           </div>
           <div class="js-actions">
+            <button class="js-btn js-btn--sm" data-action="feedback">Beta Feedback</button>
             <button class="js-btn js-btn--sm" data-action="achievements">Trophies (${saveData.unlockedAchievements.length}/${JUNGLE_ACHIEVEMENTS.length})</button>
             <button class="js-btn js-btn--sm" data-action="settings">Settings &amp; Save</button>
           </div>
@@ -249,6 +267,8 @@ function renderOverlay(): void {
         <p class="js-note">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
+  } else if (activeModal === 'feedback') {
+    uiRoot.innerHTML = renderFeedbackModalHtml(GAME_TITLE, feedbackDraft, feedbackBackTarget);
   } else if (activeModal === 'paused') {
     uiRoot.innerHTML = `
       <section class="js-modal pause-panel"><h2>CANOPY PAUSED</h2>
@@ -268,6 +288,12 @@ function renderOverlay(): void {
           <div class="js-stat-box"><span class="js-lbl">DISTANCE</span><strong>${sum.distanceM}m</strong></div>
         </div>
         ${lastUnlocks.length ? `<p class="js-note" style="color:var(--banana)">Unlocked: ${lastUnlocks.join(' · ')}</p>` : ''}
+        <div class="fds-quick-fb">
+          <span>Public Beta — How did it feel?</span>
+          <button type="button" data-quick-fb="up">👍 Enjoyed it</button>
+          <button type="button" data-quick-fb="down">👎 Needs work</button>
+          <button type="button" data-action="feedback-from-end">⭐ Rate / 🐛 Report Bug</button>
+        </div>
         <div class="js-actions">
           <button class="js-btn js-btn--play" data-action="restart">Swing Again (R)</button>
           ${sum.courseCleared ? `<button class="js-btn" data-action="play-endless">Try Endless Canopy</button>` : ''}
@@ -279,12 +305,27 @@ function renderOverlay(): void {
 }
 
 uiRoot.addEventListener('click', (ev) => {
-  const btn = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
+  const target = ev.target as HTMLElement;
+  if (activeModal === 'feedback') {
+    void handleFeedbackInteraction(target, feedbackDraft, beta, engine?.getSummary().durationSec ?? 0, renderOverlay);
+  }
+  const quickFb = target.closest<HTMLElement>('[data-quick-fb]');
+  if (quickFb) {
+    feedbackBackTarget = 'gameover';
+    feedbackDraft = createFeedbackDraft(quickFb.dataset.quickFb as 'up' | 'down');
+    activeModal = 'feedback';
+    renderOverlay();
+    return;
+  }
+  const btn = target.closest<HTMLElement>('[data-action]');
   if (!btn) return;
   const act = btn.dataset.action;
-  if (act === 'play-course') startRun('course');
-  else if (act === 'play-endless') startRun('endless');
-  else if (act === 'restart') startRun(currentMode);
+  if (act === 'play-course') startRun('course', false);
+  else if (act === 'play-endless') startRun('endless', false);
+  else if (act === 'restart') startRun(currentMode, true);
+  else if (act === 'feedback') { feedbackBackTarget = 'menu'; feedbackDraft = createFeedbackDraft(); activeModal = 'feedback'; renderOverlay(); }
+  else if (act === 'feedback-from-end') { feedbackBackTarget = 'gameover'; feedbackDraft = createFeedbackDraft(); activeModal = 'feedback'; renderOverlay(); }
+  else if (act === 'gameover') { activeModal = 'gameover'; renderOverlay(); }
   else if (act === 'resume') {
     btn.blur();
     activeModal = null;
@@ -356,8 +397,8 @@ function syncMuteButton(): void {
 syncMuteButton();
 
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && (activeModal === 'settings' || activeModal === 'achievements')) {
-    activeModal = 'menu';
+  if (e.code === 'Escape' && (activeModal === 'settings' || activeModal === 'achievements' || activeModal === 'feedback')) {
+    activeModal = activeModal === 'feedback' ? feedbackBackTarget : 'menu';
     renderOverlay();
   }
 });

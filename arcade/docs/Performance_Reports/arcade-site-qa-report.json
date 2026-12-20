@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T22:11:17.291Z",
+  "timestamp": "2026-12-20T23:55:25.606Z",
   "checks": {
     "homepageBuckRun": {
       "passed": true,
@@ -16,17 +16,24 @@
     "territory-rush": {
       "passed": true,
       "title": "Territory Rush — Free Browser Arcade Game | Forger Digital Solutions",
+      "feedbackModal": true,
       "backNavigation": true
     },
     "ragdoll-rampage": {
       "passed": true,
-      "title": "Ragdoll Rampage — Physics Arena Combat | Forger Digital Solutions",
+      "title": "Ragdoll Rampage — Skill-Based Physics Fighting Game | Forger Digital Solutions",
+      "feedbackModal": true,
       "backNavigation": true
     },
-    "the-hollow-woods": {
+    "jungle-swing": {
       "passed": true,
-      "title": "The Hollow Woods — Survival Horror Mystery | Forger Digital Solutions",
+      "title": "Jungle Swing — Momentum Vine-Swinging Arcade Adventure | Forger Digital Solutions",
+      "feedbackModal": true,
       "backNavigation": true
+    },
+    "retiredHollowWoodsRedirect": {
+      "passed": true,
+      "landedUrl": "http://127.0.0.1:57228/arcade/jungle-swing/"
     }
   },
   "errors": []

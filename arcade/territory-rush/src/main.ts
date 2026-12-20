@@ -8,13 +8,18 @@ import {
   AccessibilityManager,
   ArcadeIntegration,
   AudioManager,
+  BetaAnalyticsClient,
+  createFeedbackDraft,
   DailyChallengeService,
+  ensureFeedbackStyles,
   FDS_ARCADE_HUB_URL,
   GameLifecycle,
+  handleFeedbackInteraction,
   InputManager,
   LeaderboardClient,
   LOCAL_STORAGE_WARNING,
   PerfMonitor,
+  renderFeedbackModalHtml,
   shouldPreferCanvasRenderer,
 } from '@fds/arcade-sdk';
 import { GAME_SLUG, GAME_TITLE, VIEW_HEIGHT, WORLD_WIDTH } from './game/constants';
@@ -45,6 +50,8 @@ const dailySvc = new DailyChallengeService(GAME_SLUG, '2.0');
 const achievements = createTerritoryAchievements();
 const leaderboard = new LeaderboardClient(GAME_SLUG);
 const integration = new ArcadeIntegration(GAME_SLUG, GAME_TITLE);
+const beta = new BetaAnalyticsClient(GAME_SLUG, GAME_TITLE);
+ensureFeedbackStyles();
 const perf = new PerfMonitor();
 const lifecycle = new GameLifecycle(60);
 const input = new InputManager();
@@ -53,7 +60,10 @@ input.attach(window);
 let engine: TerritoryGridEngine | null = null;
 let sceneRef: TerritoryRushScene | null = null;
 let currentMode: 'endless' | 'daily' = 'endless';
-let activeModal: 'menu' | 'tutorial' | 'achievements' | 'settings' | 'paused' | 'gameover' | null = 'menu';
+let activeModal: 'menu' | 'tutorial' | 'achievements' | 'settings' | 'feedback' | 'paused' | 'gameover' | null = 'menu';
+let feedbackBackTarget: 'menu' | 'gameover' = 'menu';
+let feedbackDraft = createFeedbackDraft();
+let hasLaunchedOnce = false;
 let lastRunNewBest = false;
 let lastRunUnlocks: string[] = [];
 let settingsMessage = '';
@@ -109,9 +119,15 @@ function syncMuteButton(): void {
 }
 syncMuteButton();
 
-function startRun(mode: 'endless' | 'daily'): void {
+function startRun(mode: 'endless' | 'daily', isRetry = false): void {
   audioBus.unlock();
   sound.playClick();
+  (document.activeElement as HTMLElement | null)?.blur?.();
+  if (isRetry && hasLaunchedOnce) beta.trackRetry();
+  else {
+    hasLaunchedOnce = true;
+    beta.trackLaunch();
+  }
   currentMode = mode;
   const seed = mode === 'daily' ? dailySvc.getSeed() : `tr-grid-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   engine = new TerritoryGridEngine({ mode, seed });
@@ -156,6 +172,7 @@ function finishRun(): void {
   lifecycle.transition('gameover');
   setAppState('gameover');
   const summary = engine.getSummary();
+  beta.trackSessionComplete(summary.durationSec, summary.highestTier >= 2);
   const dateKey = dailySvc.getDateKey();
   const applied = applyRunToSave(saveData, summary, dateKey);
   const evalAch = achievements.evaluate(applied.next.unlockedAchievements, {
@@ -209,8 +226,8 @@ function updateHud(eng: TerritoryGridEngine): void {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && (activeModal === 'tutorial' || activeModal === 'achievements' || activeModal === 'settings')) {
-    activeModal = 'menu';
+  if (e.code === 'Escape' && (activeModal === 'tutorial' || activeModal === 'achievements' || activeModal === 'settings' || activeModal === 'feedback')) {
+    activeModal = activeModal === 'feedback' ? feedbackBackTarget : 'menu';
     renderOverlay();
     return;
   }
@@ -234,8 +251,8 @@ function pollGridInput(): GridSteerInput {
     if (lifecycle.getState() === 'playing') pauseRun();
     else if (lifecycle.getState() === 'paused') resumeRun();
   }
-  if (snap.retryPressed && (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover')) {
-    startRun(currentMode);
+  if (snap.retryPressed && (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') && activeModal !== 'feedback') {
+    startRun(currentMode, true);
   }
 
   let held: CardinalDir | null = null;
@@ -272,8 +289,9 @@ function renderOverlay(): void {
     uiRoot.innerHTML = `
       <section class="tr-title-stage menu-screen" aria-label="Territory Rush main menu">
         <div class="tr-title-col">
+          <div class="fds-beta-pill">PUBLIC BETA — HELP SHAPE THE GAME</div>
           <img class="tr-logo-img" src="./logo.svg" alt="Territory Rush" width="440" height="110" />
-          <p class="tr-hook">Rebuilt Conquest Prototype: Leave your glowing cyan safe rail, carve clean flood-fill territory, trap enemies &amp; Freeze Cores inside your cuts, and claim 75% to clear each sector.</p>
+          <p class="tr-hook">Leave your glowing cyan safe rail, carve clean flood-fill territory, trap enemies &amp; Freeze Cores inside your cuts, and claim 75% to clear each sector.</p>
           <div class="tr-telemetry">
             <div class="tr-telemetry-item"><span>BEST SCORE</span><strong class="gold">${saveData.endlessBest.toLocaleString()}</strong></div>
             <div class="tr-telemetry-item"><span>DAILY (${today})</span><strong class="cyan">${dailyBest.toLocaleString()}</strong></div>
@@ -284,6 +302,7 @@ function renderOverlay(): void {
             <button class="tr-btn tr-btn--gold" data-action="play-daily">Daily Seed</button>
           </div>
           <div class="tr-cta-stack">
+            <button class="tr-btn tr-btn--sub" data-action="feedback">Beta Feedback</button>
             <button class="tr-btn tr-btn--sub" data-action="tutorial">How to Play</button>
             <button class="tr-btn tr-btn--sub" data-action="achievements">Achievements</button>
             <button class="tr-btn tr-btn--sub" data-action="settings">Accessibility &amp; Save</button>
@@ -341,6 +360,8 @@ function renderOverlay(): void {
         <p class="tr-note">${LOCAL_STORAGE_WARNING}</p>
       </section>
     `;
+  } else if (activeModal === 'feedback') {
+    uiRoot.innerHTML = renderFeedbackModalHtml(GAME_TITLE, feedbackDraft, feedbackBackTarget);
   } else if (activeModal === 'paused') {
     uiRoot.innerHTML = `
       <section class="tr-sheet pause-panel" aria-label="Game paused">
@@ -365,6 +386,12 @@ function renderOverlay(): void {
           <div class="tr-stat"><span class="tr-tag">MAX CHAIN</span><span class="tr-num">×${sum.maxChain || 1}</span></div>
         </div>
         ${lastRunUnlocks.length ? `<p class="tr-note" style="color:var(--emerald);margin:0 0 0.85rem">Unlocked: ${lastRunUnlocks.join(' · ')}</p>` : ''}
+        <div class="fds-quick-fb">
+          <span>Public Beta — How did territory carving feel?</span>
+          <button type="button" data-quick-fb="up">👍 Enjoyed it</button>
+          <button type="button" data-quick-fb="down">👎 Needs work</button>
+          <button type="button" data-action="feedback-from-end">⭐ Rate / 🐛 Report Bug</button>
+        </div>
         <div class="tr-cta-stack">
           <button class="tr-btn tr-btn--primary" data-action="restart">Instant Retry (R)</button>
           <button class="tr-btn tr-btn--gold" data-action="play-daily">Daily Seed</button>
@@ -376,12 +403,27 @@ function renderOverlay(): void {
 }
 
 uiRoot.addEventListener('click', (ev) => {
-  const btn = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
+  const target = ev.target as HTMLElement;
+  if (activeModal === 'feedback') {
+    void handleFeedbackInteraction(target, feedbackDraft, beta, engine?.getSummary().durationSec ?? 0, renderOverlay);
+  }
+  const quickFb = target.closest<HTMLElement>('[data-quick-fb]');
+  if (quickFb) {
+    feedbackBackTarget = 'gameover';
+    feedbackDraft = createFeedbackDraft(quickFb.dataset.quickFb as 'up' | 'down');
+    activeModal = 'feedback';
+    renderOverlay();
+    return;
+  }
+  const btn = target.closest<HTMLElement>('[data-action]');
   if (!btn) return;
   const act = btn.dataset.action;
-  if (act === 'play-endless') startRun('endless');
-  else if (act === 'play-daily') startRun('daily');
-  else if (act === 'restart') startRun(currentMode);
+  if (act === 'play-endless') startRun('endless', false);
+  else if (act === 'play-daily') startRun('daily', false);
+  else if (act === 'restart') startRun(currentMode, true);
+  else if (act === 'feedback') { feedbackBackTarget = 'menu'; feedbackDraft = createFeedbackDraft(); activeModal = 'feedback'; renderOverlay(); }
+  else if (act === 'feedback-from-end') { feedbackBackTarget = 'gameover'; feedbackDraft = createFeedbackDraft(); activeModal = 'feedback'; renderOverlay(); }
+  else if (act === 'gameover') { activeModal = 'gameover'; renderOverlay(); }
   else if (act === 'resume') resumeRun();
   else if (act === 'tutorial') { activeModal = 'tutorial'; renderOverlay(); }
   else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }

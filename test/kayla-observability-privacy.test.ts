@@ -102,14 +102,16 @@ describe('Worker logging surface', () => {
     expect(workerSource).not.toMatch(/console\.[a-z]+\([^)]*\bmessage\b/);
   });
 
-  it('persists only counters in the durable object', () => {
-    // Anything stored here outlives the request, so it must stay limited to
-    // rate/budget bookkeeping.
+  it('persists only allowlisted counters and anonymous arcade beta feedback in the durable object', () => {
+    // Anything stored here outlives the request, so it must stay strictly limited to
+    // rate/budget/lease bookkeeping plus explicitly authorized anonymous FDS Arcade
+    // aggregate counters and voluntary beta feedback (never Kayla chat text or client IPs).
     const stored = [...guardSource.matchAll(/storage\.put\(\{\s*([^}]*)\}/g)].map((match) => match[1]);
     expect(stored.length).toBeGreaterThan(0);
     for (const entry of stored) {
-      expect(entry).toMatch(/rate|ai-budget|leases/);
+      expect(entry).toMatch(/rate|ai-budget|leases|arcade-stats|arcade-feedback/);
     }
+    expect(guardSource).not.toMatch(/CF-Connecting-IP|user-agent|email/i);
   });
 
   it('hashes the limiter identity rather than storing an address', () => {

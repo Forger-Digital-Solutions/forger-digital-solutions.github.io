@@ -4,6 +4,8 @@ import {
   AchievementService,
   ArcadeIntegration,
   AudioManager,
+  BetaAnalyticsClient,
+  buildFallbackIssueUrl,
   DailyChallengeService,
   GameLifecycle,
   InputManager,
@@ -223,5 +225,23 @@ describe('@fds/arcade-sdk', () => {
     listeners.keyup?.forEach((fn) => fn({ code: 'KeyL' }));
     listeners.keydown?.forEach((fn) => fn({ code: 'KeyL', preventDefault: () => {} }));
     expect(inp.consumeKeyPress('KeyL')).toBe(true);
+  });
+
+  it('BetaAnalyticsClient validates feedback, enforces anti-spam cooldown, and builds safe fallback links', async () => {
+    const client = new BetaAnalyticsClient('jungle-swing', 'Jungle Swing');
+    const empty = await client.submitFeedback({ vote: null, rating: null, bugCategory: 'none', comment: '  ' });
+    expect(empty.ok).toBe(false);
+    expect(empty.mode).toBe('validation');
+
+    const ok = await client.submitFeedback({ vote: 'up', rating: 5, bugCategory: 'controls', comment: 'Vine swing feels great!' });
+    expect(ok.ok).toBe(true);
+    expect(ok.fallbackIssueUrl).toContain('github.com/Forger-Digital-Solutions/forger-digital-solutions.github.io/issues/new');
+
+    const throttled = await client.submitFeedback({ vote: 'down', rating: 2, bugCategory: 'none', comment: 'Second rapid submit' });
+    expect(throttled.ok).toBe(false);
+    expect(throttled.mode).toBe('cooldown');
+
+    const issueUrl = buildFallbackIssueUrl({ game: 'ragdoll-rampage', vote: 'up', rating: 4, bugCategory: 'physics', comment: 'Fun parry' }, 'Ragdoll Rampage');
+    expect(issueUrl).toContain('Ragdoll');
   });
 });
