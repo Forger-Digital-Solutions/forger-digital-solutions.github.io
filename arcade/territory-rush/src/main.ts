@@ -147,8 +147,16 @@ function startRun(mode: 'endless' | 'daily', isRetry = false): void {
   showCaption('CARVE FROM THE CYAN BORDER · CLAIM 75% TO CLEAR SECTOR 1');
 }
 
+function clearTouchStick(): void {
+  touchId = null;
+  swipeDir = null;
+  touchBoost = false;
+  thumbEl.classList.remove('active');
+}
+
 function pauseRun(): void {
   if (lifecycle.getState() !== 'playing') return;
+  clearTouchStick();
   sound.stopCorridorHum();
   lifecycle.transition('paused');
   setAppState('paused');
@@ -168,6 +176,7 @@ function resumeRun(): void {
 
 function finishRun(): void {
   if (!engine) return;
+  clearTouchStick();
   sound.stopCorridorHum();
   lifecycle.transition('gameover');
   setAppState('gameover');
@@ -245,16 +254,22 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-function pollGridInput(): GridSteerInput {
+function pollShortcuts(): void {
   const snap = input.poll();
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') pauseRun();
     else if (lifecycle.getState() === 'paused') resumeRun();
   }
-  if (snap.retryPressed && (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') && activeModal !== 'feedback') {
+  if (
+    snap.retryPressed &&
+    (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') &&
+    activeModal !== 'feedback'
+  ) {
     startRun(currentMode, true);
   }
+}
 
+function pollGridInput(): GridSteerInput {
   let held: CardinalDir | null = null;
   const up = input.isKeyDown('ArrowUp') || input.isKeyDown('KeyW');
   const down = input.isKeyDown('ArrowDown') || input.isKeyDown('KeyS');
@@ -516,6 +531,11 @@ stageWrap.addEventListener('pointerdown', (e) => {
   audioBus.unlock();
   if (e.pointerType === 'touch') {
     touchId = e.pointerId;
+    try {
+      stageWrap.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture failure on synthetic test events
+    }
     const rect = stageWrap.getBoundingClientRect();
     touchOriginX = e.clientX - rect.left;
     touchOriginY = e.clientY - rect.top;
@@ -549,14 +569,14 @@ stageWrap.addEventListener('pointermove', (e) => {
 
 const releaseTouch = (e: PointerEvent) => {
   if (e.pointerId === touchId) {
-    touchId = null;
-    swipeDir = null;
-    touchBoost = false;
-    thumbEl.classList.remove('active');
+    clearTouchStick();
   }
 };
 stageWrap.addEventListener('pointerup', releaseTouch);
 stageWrap.addEventListener('pointercancel', releaseTouch);
+window.addEventListener('pointerup', releaseTouch);
+window.addEventListener('pointercancel', releaseTouch);
+window.addEventListener('blur', clearTouchStick);
 
 lifecycle.bindVisibilityAutoPause(
   () => {
@@ -574,6 +594,7 @@ lifecycle.bindVisibilityAutoPause(
 const scene = new TerritoryRushScene({
   getEngine: () => engine,
   getInput: pollGridInput,
+  onPollShortcuts: pollShortcuts,
   getAccessibility: () => a11y.get(),
   lifecycle,
   perf,
@@ -604,6 +625,9 @@ loadingScreen?.remove();
   getScore: () => engine?.score ?? 0,
   getClaimedPercent: () => engine?.claimedPercent ?? 0,
   getSector: () => engine?.sectorLevel ?? 1,
+  getShields: () => engine?.shields ?? 0,
+  getCarving: () => engine?.carving ?? false,
+  getAlive: () => engine?.alive ?? false,
   getPerf: () => perf.snapshot(),
   getRenderer: () => phaserRoot.dataset.renderer,
 };

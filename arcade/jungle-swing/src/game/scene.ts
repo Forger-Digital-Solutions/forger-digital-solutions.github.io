@@ -12,6 +12,7 @@ import {
 export interface JungleSceneDeps {
   getEngine: () => JungleSwingEngine | null;
   getInput: () => JungleInput;
+  onPollShortcuts?: () => void;
   getAccessibility: () => AccessibilitySettings;
   lifecycle: GameLifecycle;
   perf: PerfMonitor;
@@ -75,6 +76,8 @@ export class JungleSwingScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     this.deps.perf.recordFrame(deltaMs);
     this.timeSec += Math.min(0.05, deltaMs / 1000);
+
+    this.deps.onPollShortcuts?.();
 
     const eng = this.deps.getEngine();
     if (!eng) {

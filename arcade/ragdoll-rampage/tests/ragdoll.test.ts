@@ -110,4 +110,84 @@ describe('Ragdoll Rampage V3 — Skill-Based Physics Fighting Game', () => {
     const mgr = createRagdollSaveManager(null);
     expect(mgr.load().data.schemaVersion).toBe(1);
   });
+
+  it('keeps advancing kick hitboxes active across later active frames instead of burning out on frame 1', () => {
+    const eng = new RagdollFighterEngine({ seed: 'active-window-v4' });
+    skipIntro(eng);
+    // Start just outside initial reach (~138px apart), so kick lunge closes the gap mid-active-window!
+    eng.player.x = 460;
+    eng.opponent.x = 598;
+    eng.opponent.aiBlockChance = 0;
+    eng.opponent.aiCooldown = 5;
+    const hp0 = eng.opponent.hp;
+
+    eng.step({ ...idle(), kickPressed: true });
+    for (let i = 0; i < 20; i++) eng.step(idle());
+    expect(eng.opponent.hp).toBeLessThan(hp0);
+  });
+
+  it('never pushes a grounded fighter off the Ring-Out cliff via passive spacing and drops off-deck crates', () => {
+    const eng = new RagdollFighterEngine({ seed: 'edge-spacing-v4' });
+    skipIntro(eng);
+    // Crowd player right against the left cliff edge while opponent presses in
+    eng.player.x = 128;
+    eng.opponent.x = 148;
+    eng.player.grounded = true;
+    eng.opponent.grounded = true;
+    for (let i = 0; i < 10; i++) eng.step(idle());
+    expect(eng.player.x).toBeGreaterThanOrEqual(120);
+    expect(eng.player.grounded).toBe(true);
+
+    // Push left crate off the deck — it must fall under gravity instead of floating forever
+    const crate = eng.crates[0]!;
+    crate.x = 80;
+    crate.vx = -60;
+    const startY = crate.y;
+    for (let i = 0; i < 30; i++) eng.step(idle());
+    expect(crate.y > startY || crate.destroyed).toBe(true);
+  });
+
+  it('allows cornered AI near the ring edge to counter-attack instead of walking passively into combos', () => {
+    const eng = new RagdollFighterEngine({ seed: 'corner-ai-v4' });
+    skipIntro(eng);
+    eng.opponent.x = 975; // Inside RING_RIGHT - 65 corner zone
+    eng.player.x = 890; // In attack range (dist = 85 < 115)
+    eng.opponent.aiCooldown = 0;
+    eng.opponent.aiAggression = 1;
+
+    let aiActed = false;
+    for (let i = 0; i < 12; i++) {
+      eng.step(idle());
+      if (eng.opponent.move === 'punch-1' || eng.opponent.move === 'kick' || eng.opponent.move === 'grab') {
+        aiActed = true;
+        break;
+      }
+    }
+    expect(aiActed).toBe(true);
+  });
+
+  it('buffers fast attack taps during recovery so 3-hit Punch combos chain cleanly without dropped inputs', () => {
+    const eng = new RagdollFighterEngine({ seed: 'attack-buffer-v4' });
+    skipIntro(eng);
+    eng.player.x = 480;
+    eng.opponent.x = 550;
+    eng.opponent.aiBlockChance = 0;
+    eng.opponent.aiCooldown = 5;
+
+    // Start punch-1 (duration 0.27s = ~16 ticks)
+    eng.step({ ...idle(), punchPressed: true });
+    expect(eng.player.move).toBe('punch-1');
+    // Tap punch again at tick 12 (while punch-1 still has ~0.07s left -> inside 0.15s buffer!)
+    for (let i = 0; i < 11; i++) eng.step(idle());
+    eng.step({ ...idle(), punchPressed: true });
+    let chainedToPunch2 = false;
+    for (let i = 0; i < 10; i++) {
+      eng.step(idle());
+      if (eng.player.move === 'punch-2') {
+        chainedToPunch2 = true;
+        break;
+      }
+    }
+    expect(chainedToPunch2).toBe(true);
+  });
 });

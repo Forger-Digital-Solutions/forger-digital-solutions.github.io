@@ -122,8 +122,17 @@ function startRun(mode: ModeId, isRetry = false): void {
   showCue('SPACE / CLICK TO JUMP & GRAB VINES · RELEASE AT PEAK TO LAUNCH!');
 }
 
+function clearTouchInputs(): void {
+  swipeStartY = null;
+  pointerJumpQueued = false;
+  pointerJumpHeld = false;
+  pointerSlideQueued = false;
+  pointerSlideHeld = false;
+}
+
 function finishRun(): void {
   if (!engine) return;
+  clearTouchInputs();
   sound.stopJungleAmbience();
   lifecycle.transition('gameover');
   appEl.setAttribute('data-state', 'gameover');
@@ -171,10 +180,14 @@ function updateHud(eng: JungleSwingEngine): void {
   hudScore.textContent = Math.round(eng.score + eng.getDistanceM() * 4).toLocaleString();
 }
 
-function pollJungleInput(): JungleInput {
+let lastMoveX = 0;
+
+function pollShortcuts(): void {
   const snap = input.poll();
+  lastMoveX = snap.move.x;
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') {
+      clearTouchInputs();
       sound.stopJungleAmbience();
       lifecycle.transition('paused');
       appEl.setAttribute('data-state', 'paused');
@@ -188,8 +201,16 @@ function pollJungleInput(): JungleInput {
       renderOverlay();
     }
   }
-  if (snap.retryPressed && lifecycle.getState() !== 'menu') startRun(currentMode, true);
+  if (
+    snap.retryPressed &&
+    (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') &&
+    activeModal !== 'feedback'
+  ) {
+    startRun(currentMode, true);
+  }
+}
 
+function pollJungleInput(): JungleInput {
   const jumpPressed =
     input.consumeKeyPress('Space') ||
     input.consumeKeyPress('KeyW') ||
@@ -201,7 +222,7 @@ function pollJungleInput(): JungleInput {
   const slideHeld = input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown') || pointerSlideHeld;
 
   const res: JungleInput = {
-    leanX: snap.move.x,
+    leanX: lastMoveX,
     climbY: (input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown') ? 1 : 0) - (input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp') ? 1 : 0),
     jumpPressed,
     jumpHeld,
@@ -413,6 +434,7 @@ document.getElementById('touch-swing')?.addEventListener('pointerdown', (e) => {
 });
 document.getElementById('touch-swing')?.addEventListener('pointerup', () => { pointerJumpHeld = false; });
 document.getElementById('touch-swing')?.addEventListener('pointercancel', () => { pointerJumpHeld = false; });
+document.getElementById('touch-swing')?.addEventListener('pointerleave', () => { pointerJumpHeld = false; });
 
 document.getElementById('touch-slide')?.addEventListener('pointerdown', (e) => {
   e.stopPropagation();
@@ -422,6 +444,7 @@ document.getElementById('touch-slide')?.addEventListener('pointerdown', (e) => {
 });
 document.getElementById('touch-slide')?.addEventListener('pointerup', () => { pointerSlideHeld = false; });
 document.getElementById('touch-slide')?.addEventListener('pointercancel', () => { pointerSlideHeld = false; });
+document.getElementById('touch-slide')?.addEventListener('pointerleave', () => { pointerSlideHeld = false; });
 
 stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
@@ -433,7 +456,7 @@ stageWrap.addEventListener('pointerdown', (e) => {
 stageWrap.addEventListener('pointermove', (e) => {
   if (swipeStartY !== null && e.clientY - swipeStartY > 42) {
     pointerJumpHeld = false;
-    pointerSlideQueued = true;
+    if (!pointerSlideHeld) pointerSlideQueued = true;
     pointerSlideHeld = true;
   }
 });
@@ -444,6 +467,9 @@ const releasePointer = () => {
 };
 stageWrap.addEventListener('pointerup', releasePointer);
 stageWrap.addEventListener('pointercancel', releasePointer);
+window.addEventListener('pointerup', releasePointer);
+window.addEventListener('pointercancel', releasePointer);
+window.addEventListener('blur', releasePointer);
 
 document.getElementById('btn-pause')?.addEventListener('click', (e) => {
   (e.currentTarget as HTMLElement).blur();
@@ -492,6 +518,7 @@ lifecycle.bindVisibilityAutoPause(
 const scene = new JungleSwingScene({
   getEngine: () => engine,
   getInput: pollJungleInput,
+  onPollShortcuts: pollShortcuts,
   getAccessibility: () => a11y.get(),
   lifecycle,
   perf,
@@ -516,3 +543,15 @@ lifecycle.transition('menu');
 appEl.setAttribute('data-state', 'menu');
 renderOverlay();
 loadingScreen?.remove();
+
+(window as unknown as Record<string, unknown>).__FDS_JUNGLE_SWING__ = {
+  getState: () => lifecycle.getState(),
+  getScore: () => (engine ? Math.round(engine.score + engine.getDistanceM() * 4) : 0),
+  getDistanceM: () => engine?.getDistanceM() ?? 0,
+  getBananas: () => engine?.bananasCollected ?? 0,
+  getSwingChain: () => engine?.swingChain ?? 0,
+  getMonkeyState: () => engine?.monkey.state ?? 'idle',
+  getAlive: () => engine?.alive ?? false,
+  getPerf: () => perf.snapshot(),
+  getRenderer: () => phaserRoot.dataset.renderer,
+};

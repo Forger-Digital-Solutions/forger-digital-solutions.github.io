@@ -119,8 +119,18 @@ function startArena(isRetry = false): void {
   renderOverlay();
 }
 
+function clearPadInputs(): void {
+  padMoveX = 0;
+  padJumpQueued = false;
+  padPunchQueued = false;
+  padKickQueued = false;
+  padGrabQueued = false;
+  padBlockHeld = false;
+}
+
 function finishRun(): void {
   if (!engine) return;
+  clearPadInputs();
   sound.stopFoundryAmbience();
   lifecycle.transition('gameover');
   appEl.setAttribute('data-state', 'gameover');
@@ -177,10 +187,14 @@ function updateHud(eng: RagdollFighterEngine): void {
   hudScore.textContent = `${eng.score.toLocaleString()} PTS`;
 }
 
-function pollCombatInput(): FightInput {
+let lastMoveX = 0;
+
+function pollShortcuts(): void {
   const snap = input.poll();
+  lastMoveX = snap.move.x;
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') {
+      clearPadInputs();
       sound.stopFoundryAmbience();
       lifecycle.transition('paused');
       appEl.setAttribute('data-state', 'paused');
@@ -194,10 +208,18 @@ function pollCombatInput(): FightInput {
       renderOverlay();
     }
   }
-  if (snap.retryPressed && lifecycle.getState() !== 'menu') startArena(true);
+  if (
+    snap.retryPressed &&
+    (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') &&
+    activeModal !== 'feedback'
+  ) {
+    startArena(true);
+  }
+}
 
+function pollCombatInput(): FightInput {
   const ci: FightInput = {
-    moveX: padMoveX !== 0 ? padMoveX : snap.move.x,
+    moveX: padMoveX !== 0 ? padMoveX : lastMoveX,
     jumpPressed:
       input.consumeKeyPress('Space') ||
       input.consumeKeyPress('KeyW') ||
@@ -422,6 +444,9 @@ const bindHold = (id: string, onDown: () => void, onUp: () => void) => {
 bindHold('pad-left', () => { padMoveX = -1; }, () => { if (padMoveX === -1) padMoveX = 0; });
 bindHold('pad-right', () => { padMoveX = 1; }, () => { if (padMoveX === 1) padMoveX = 0; });
 bindHold('pad-block', () => { padBlockHeld = true; }, () => { padBlockHeld = false; });
+window.addEventListener('pointerup', () => { padMoveX = 0; padBlockHeld = false; });
+window.addEventListener('pointercancel', () => { padMoveX = 0; padBlockHeld = false; });
+window.addEventListener('blur', clearPadInputs);
 document.getElementById('pad-jump')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); padJumpQueued = true; });
 document.getElementById('pad-punch')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); padPunchQueued = true; });
 document.getElementById('pad-kick')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); padKickQueued = true; });
@@ -474,6 +499,7 @@ lifecycle.bindVisibilityAutoPause(
 const scene = new RagdollRampageScene({
   getEngine: () => engine,
   getInput: pollCombatInput,
+  onPollShortcuts: pollShortcuts,
   getAccessibility: () => a11y.get(),
   lifecycle,
   perf,
@@ -498,3 +524,16 @@ lifecycle.transition('menu');
 appEl.setAttribute('data-state', 'menu');
 renderOverlay();
 loadingScreen?.remove();
+
+(window as unknown as Record<string, unknown>).__FDS_RAGDOLL_RAMPAGE__ = {
+  getState: () => lifecycle.getState(),
+  getRound: () => engine?.round ?? 1,
+  getRoundPhase: () => engine?.roundPhase ?? 'intro',
+  getScore: () => engine?.score ?? 0,
+  getPlayerHp: () => engine?.player.hp ?? 0,
+  getOpponentHp: () => engine?.opponent.hp ?? 0,
+  getKos: () => engine?.kos ?? 0,
+  getRingOutKos: () => engine?.ringOutKos ?? 0,
+  getPerf: () => perf.snapshot(),
+  getRenderer: () => phaserRoot.dataset.renderer,
+};

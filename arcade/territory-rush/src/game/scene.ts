@@ -49,6 +49,7 @@ interface Callout {
 export interface TerritorySceneCallbacks {
   getEngine: () => TerritoryGridEngine | null;
   getInput: () => GridSteerInput;
+  onPollShortcuts?: () => void;
   getAccessibility: () => AccessibilitySettings;
   lifecycle: GameLifecycle;
   perf: PerfMonitor;
@@ -140,12 +141,14 @@ export class TerritoryRushScene extends Phaser.Scene {
     const dt = Math.min(0.1, deltaMs / 1000);
     this.pulseTime += dt;
 
+    this.cb.onPollShortcuts?.();
+
     const eng = this.cb.getEngine();
     const a11y = this.cb.getAccessibility();
 
     if (eng && this.cb.lifecycle.getState() === 'playing') {
-      const inp = this.cb.getInput();
       this.cb.lifecycle.stepFrame(dt, () => {
+        const inp = this.cb.getInput();
         eng.step(FIXED_DT, inp);
         const evs = eng.consumeEvents();
         if (evs.length > 0) {

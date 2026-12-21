@@ -124,11 +124,13 @@ export interface MonkeyState {
   jumpBufferTimer: number;
   slideTimer: number;
   dropThroughTimer: number;
+  trunkCooldown: number;
   // Vine swing attachment
   attachedVineId: string | null;
   attachLength: number;
   hangLockTimer: number;
   releaseOnKeyUp: boolean;
+  pendingRelease: boolean;
   // Animation state
   runCycle: number;
   flipAngle: number;
@@ -198,10 +200,12 @@ export class JungleSwingEngine {
       jumpBufferTimer: 0,
       slideTimer: 0,
       dropThroughTimer: 0,
+      trunkCooldown: 0,
       attachedVineId: null,
       attachLength: 160,
       hangLockTimer: 0,
       releaseOnKeyUp: false,
+      pendingRelease: false,
       runCycle: 0,
       flipAngle: 0,
       squashX: 1,
@@ -383,20 +387,47 @@ export class JungleSwingEngine {
     const deckY = this.rng.range(395, 440);
     this.addPlat(x + gap, deckY, deckW, 170, this.rng.pick(['earth', 'ruin-bridge'] as const), false);
     if (this.rng.next() > 0.35) {
+      const kind = this.rng.pick(['boar', 'log-overhead', 'hornbill'] as const);
+      const hx = x + gap + deckW * 0.55;
+      const hy = kind === 'boar' ? deckY - 24 : deckY - 75;
+      const hw = kind === 'log-overhead' ? 68 : kind === 'hornbill' ? 44 : 46;
+      const hh = kind === 'log-overhead' ? 42 : kind === 'hornbill' ? 28 : 34;
+      const patrolSpan = kind === 'log-overhead' ? 0 : Math.min(95, deckW * 0.22);
       this.hazards.push({
         id: this.nid('hz'),
-        kind: this.rng.pick(['boar', 'log-overhead', 'hornbill'] as const),
-        x: x + gap + deckW * 0.55,
-        y: deckY - 32,
-        w: 46,
-        h: 34,
-        baseX: x + gap + deckW * 0.55,
-        baseY: deckY - 32,
-        patrolSpan: 90,
+        kind,
+        x: hx,
+        y: hy,
+        w: hw,
+        h: hh,
+        baseX: hx,
+        baseY: hy,
+        patrolSpan,
         phase: this.rng.range(0, 6),
       });
     }
     this.endlessCursorX = x + gap + deckW;
+    this.pruneBehindCamera();
+  }
+
+  private pruneBehindCamera(): void {
+    const cutoff = this.cameraX - 950;
+    if (cutoff <= 0) return;
+    const prune = <T>(arr: T[], keep: (item: T) => boolean): void => {
+      let write = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const item = arr[i]!;
+        if (keep(item)) arr[write++] = item;
+      }
+      arr.length = write;
+    };
+    prune(this.platforms, (p) => p.x + p.w > cutoff);
+    prune(this.vines, (v) => v.ax + v.length > cutoff || v.id === this.monkey.attachedVineId);
+    prune(this.bananas, (b) => b.x > cutoff && !b.collected);
+    prune(this.hazards, (h) => h.baseX + h.patrolSpan + h.w > cutoff);
+    prune(this.waterfalls, (w) => w.x + w.w > cutoff);
+    prune(this.fronds, (f) => f.x + f.w > cutoff);
+    prune(this.trunks, (t) => t.x > cutoff);
   }
 
   /** Predict 6 ballistic trajectory points if the monkey releases the current vine right now! */
@@ -444,10 +475,12 @@ export class JungleSwingEngine {
     m.coyoteTimer = Math.max(0, m.coyoteTimer - dt);
     m.jumpBufferTimer = Math.max(0, m.jumpBufferTimer - dt);
     m.dropThroughTimer = Math.max(0, m.dropThroughTimer - dt);
+    m.trunkCooldown = Math.max(0, m.trunkCooldown - dt);
     m.hangLockTimer = Math.max(0, m.hangLockTimer - dt);
     m.hurtFlash = Math.max(0, m.hurtFlash - dt);
-    m.squashX += (1 - m.squashX) * 0.22;
-    m.squashY += (1 - m.squashY) * 0.22;
+    const squashLerp = 1 - Math.pow(1 - 0.22, dt * 60);
+    m.squashX += (1 - m.squashX) * squashLerp;
+    m.squashY += (1 - m.squashY) * squashLerp;
     m.tailPhase += dt * 7.5;
     m.bandanaWave += dt * 13;
 
@@ -456,9 +489,12 @@ export class JungleSwingEngine {
     // Update ambient vines, collapsing branches, bounce fronds, hazards, particles
     this.updateEnvironment(dt);
 
-    // Extend endless canopy if needed
-    if (this.mode === 'endless' && this.endlessCursorX < m.x + 1800) {
-      this.extendEndlessChunk();
+    // Extend endless canopy & prune far-behind entities to keep memory O(1)
+    if (this.mode === 'endless') {
+      while (this.endlessCursorX < m.x + 1800) {
+        this.extendEndlessChunk();
+      }
+      this.pruneBehindCamera();
     }
 
     // State machine: SWING vs CLIMB vs RUN/AIR
@@ -478,9 +514,10 @@ export class JungleSwingEngine {
     // Update current zone banner & course completion
     this.updateZoneAndCourseGoal();
 
-    // Smooth look-ahead camera so upcoming vines & jumps are 100% readable!
+    // Smooth frame-rate independent look-ahead camera so upcoming vines & jumps are 100% readable!
     const targetCam = Math.max(0, m.x - 245);
-    this.cameraX += (targetCam - this.cameraX) * 0.16;
+    const camLerp = 1 - Math.pow(1 - 0.16, dt * 60);
+    this.cameraX += (targetCam - this.cameraX) * camLerp;
     this.jumpHeldPrev = input.jumpHeld;
 
     return this.pendingEvents;
@@ -517,10 +554,14 @@ export class JungleSwingEngine {
     m.vy = -v.angVel * m.attachLength * Math.sin(v.angle);
     m.flipAngle = -v.angle * 0.72;
 
-    // Release conditions: EITHER release held button (if grabbed while holding) OR tap jump again!
-    const releasedHold = m.releaseOnKeyUp && !input.jumpHeld && this.jumpHeldPrev;
+    // Release conditions: EITHER release held button (preserving quick release during hangLockTimer) OR tap jump again!
+    if (m.releaseOnKeyUp && !input.jumpHeld) {
+      m.pendingRelease = true;
+    }
+    const releasedHold = m.releaseOnKeyUp && (m.pendingRelease || (!input.jumpHeld && this.jumpHeldPrev));
     const tappedLaunch = input.jumpPressed;
     if (m.hangLockTimer <= 0 && (releasedHold || tappedLaunch || input.slidePressed)) {
+      m.pendingRelease = false;
       this.releaseVine(v);
     }
   }
@@ -557,8 +598,10 @@ export class JungleSwingEngine {
     m.vy = -245; // Brisk upward tree scramble!
     m.y += m.vy * dt;
     m.runCycle += dt * 16;
-    if (m.y <= trunk.topY + 4 || input.jumpPressed) {
-      m.y = Math.min(m.y, trunk.topY + 2);
+    const reachedTop = m.y <= trunk.topY + 4;
+    if (reachedTop || input.jumpPressed) {
+      if (reachedTop) m.y = Math.min(m.y, trunk.topY + 2);
+      m.trunkCooldown = 0.32;
       m.state = 'jump';
       m.vx = BASE_RUN_SPEED * 1.15;
       m.vy = JUMP_VELOCITY * 0.85;
@@ -576,14 +619,14 @@ export class JungleSwingEngine {
     const targetVx = Math.min(MAX_RUN_SPEED, (BASE_RUN_SPEED + progressBoost) * leanMul);
 
     if (m.grounded) {
-      m.vx += (targetVx - m.vx) * 0.24;
+      m.vx += (targetVx - m.vx) * (1 - Math.pow(1 - 0.24, dt * 60));
       m.coyoteTimer = 0.11;
-      m.flipAngle *= 0.6;
+      m.flipAngle *= Math.pow(0.6, dt * 60);
       if (this.swingChain > 0) this.swingChain = 0;
 
       // Slide OR drop down through upper canopy branch!
       if (input.slideHeld) {
-        const standingPlat = this.findSupportingPlatform(m.x, m.y, m.y + 4);
+        const standingPlat = this.findSupportingPlatform(m.x, m.y, m.y + 4, false);
         if (input.slidePressed && standingPlat?.oneWay) {
           m.dropThroughTimer = 0.22;
           m.grounded = false;
@@ -605,8 +648,8 @@ export class JungleSwingEngine {
       m.runCycle += dt * (m.vx / 24);
     } else {
       // Smooth aerial forward steering while preserving fast vine launch speed!
-      if (m.vx < targetVx) m.vx += (targetVx - m.vx) * 0.08;
-      else if (input.leanX < -0.1) m.vx += (targetVx - m.vx) * 0.1;
+      if (m.vx < targetVx) m.vx += (targetVx - m.vx) * (1 - Math.pow(1 - 0.08, dt * 60));
+      else if (input.leanX < -0.1) m.vx += (targetVx - m.vx) * (1 - Math.pow(1 - 0.1, dt * 60));
       m.vy += GRAVITY * dt;
       m.flipAngle += dt * (m.vy < 0 ? 7.2 : 3.2);
     }
@@ -633,8 +676,8 @@ export class JungleSwingEngine {
       if (this.tryGrabNearbyVine(input)) return;
     }
 
-    // Check Climbable Mossy Trunk
-    if (input.climbY < -0.2 || input.jumpHeld) {
+    // Check Climbable Mossy Trunk (respect trunkCooldown after mid-climb jump)
+    if (m.trunkCooldown <= 0 && (input.climbY < -0.2 || input.jumpHeld)) {
       for (const tr of this.trunks) {
         if (Math.abs(tr.x - m.x) < 24 && m.y > tr.topY + 24 && m.y < tr.bottomY + 10) {
           m.state = 'climb';
@@ -649,23 +692,21 @@ export class JungleSwingEngine {
     // Platform landing check
     m.grounded = false;
     if (m.vy >= 0) {
-      const landed = this.findSupportingPlatform(m.x, prevY, m.y);
+      const landed = this.findSupportingPlatform(m.x, prevY, m.y, m.dropThroughTimer > 0);
       if (landed) {
-        if (!landed.oneWay || m.dropThroughTimer <= 0) {
-          const hardLand = m.vy > 360;
-          m.y = landed.y;
-          m.vy = 0;
-          m.grounded = true;
-          m.flipAngle = 0;
-          if (hardLand) {
-            m.squashX = 1.22;
-            m.squashY = 0.78;
-            this.spawnLeaves(m.x, m.y, 5, 0x86efac);
-          }
-          if (landed.kind === 'collapsing' && landed.collapseTimer === 0) {
-            landed.collapseTimer = 0.44;
-            this.pendingEvents.push({ type: 'crumble', x: landed.x + landed.w / 2, y: landed.y });
-          }
+        const hardLand = m.vy > 360;
+        m.y = landed.y;
+        m.vy = 0;
+        m.grounded = true;
+        m.flipAngle = 0;
+        if (hardLand) {
+          m.squashX = 1.22;
+          m.squashY = 0.78;
+          this.spawnLeaves(m.x, m.y, 5, 0x86efac);
+        }
+        if (landed.kind === 'collapsing' && landed.collapseTimer === 0) {
+          landed.collapseTimer = 0.44;
+          this.pendingEvents.push({ type: 'crumble', x: landed.x + landed.w / 2, y: landed.y });
         }
       }
     }
@@ -699,6 +740,7 @@ export class JungleSwingEngine {
         v.angVel = Math.max(1.55, Math.min(3.5, tangentVel / m.attachLength));
         m.hangLockTimer = 0.14;
         m.releaseOnKeyUp = input.jumpHeld;
+        m.pendingRelease = false;
 
         if (!v.visited) {
           v.visited = true;
@@ -719,9 +761,10 @@ export class JungleSwingEngine {
     return false;
   }
 
-  private findSupportingPlatform(x: number, prevY: number, currY: number): JunglePlatform | null {
+  private findSupportingPlatform(x: number, prevY: number, currY: number, ignoreOneWay = false): JunglePlatform | null {
     for (const p of this.platforms) {
       if (p.collapsed) continue;
+      if (ignoreOneWay && p.oneWay) continue;
       if (x >= p.x - 14 && x <= p.x + p.w + 14 && prevY <= p.y + 10 && currY >= p.y - 2) {
         return p;
       }
@@ -737,7 +780,7 @@ export class JungleSwingEngine {
         v.idlePhase += dt * 1.9;
         const target = Math.sin(v.idlePhase) * 0.24 - 0.22;
         v.angVel += (target - v.angle) * 4.5 * dt;
-        v.angVel *= 0.94;
+        v.angVel *= Math.pow(0.94, dt * 60);
         v.angle += v.angVel * dt;
       }
     }

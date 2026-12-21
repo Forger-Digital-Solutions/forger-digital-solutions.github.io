@@ -80,10 +80,11 @@ html, body {
 
 #caption-banner {
   position: absolute; bottom: 1.05rem; left: 50%; transform: translateX(-50%);
+  max-width: calc(100vw - 1.4rem); text-align: center;
   background: rgba(5, 10, 22, 0.92); border-left: 3px solid var(--cyan); border-right: 3px solid var(--gold);
   color: var(--white); padding: 0.4rem 1.05rem;
-  font: 700 0.78rem/1 var(--font-mono); letter-spacing: 0.1em;
-  opacity: 0; pointer-events: none; transition: opacity 140ms ease; z-index: 16; white-space: nowrap;
+  font: 700 0.78rem/1.3 var(--font-mono); letter-spacing: 0.08em;
+  opacity: 0; pointer-events: none; transition: opacity 140ms ease; z-index: 16; white-space: normal;
 }
 #caption-banner.visible { opacity: 1; }
 
@@ -158,13 +159,13 @@ html, body {
 .tr-stat.gold { border-left-color: var(--gold); }
 .tr-stat.emerald { border-left-color: var(--emerald); }
 .tr-list { display: grid; gap: 0.45rem; margin: 0.75rem 0 1rem; }
-.tr-row {
-  display: flex; justify-content: space-between; align-items: center; gap: 0.7rem;
+.tr-row, .tr-list-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
   padding: 0.6rem 0.75rem; background: rgba(4, 8, 18, 0.85); border-left: 2px solid rgba(255, 255, 255, 0.16); font-size: 0.84rem;
 }
-.tr-row.unlocked { border-left-color: var(--emerald); }
+.tr-row.unlocked, .tr-list-item.unlocked { border-left-color: var(--emerald); }
 .tr-badge { font: 700 0.68rem/1 var(--font-mono); color: var(--cyan); white-space: nowrap; }
-.tr-setting { display: flex; justify-content: space-between; align-items: center; padding: 0.58rem 0; border-bottom: 1px solid rgba(36, 240, 255, 0.14); font-size: 0.88rem; }
+.tr-setting, .tr-setting-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.58rem 0; border-bottom: 1px solid rgba(36, 240, 255, 0.14); font-size: 0.88rem; }
 
 #loading-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--void); color: var(--cyan); font: 700 0.95rem/1 var(--font-mono); letter-spacing: 0.14em; z-index: 50; }
 

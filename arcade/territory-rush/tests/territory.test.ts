@@ -136,4 +136,46 @@ describe('Territory Rush v2 Prototype — Flood-Fill Territory Conquest', () => 
     expect(eng.enemies.some((e) => e.kind === 'sentinel')).toBe(true);
     expect(eng.enemies.some((e) => e.kind === 'seeker')).toBe(true);
   });
+
+  it('prevents high-speed Pulser dashes from tunneling through thin 1-cell claimed walls', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-antitunnel' });
+    // Build a vertical 1-cell claimed barrier at x = 25 across the arena
+    for (let y = BORDER_THICKNESS; y < GRID_ROWS - BORDER_THICKNESS; y++) {
+      eng.grid[eng.idx(25, y)] = CELL_CLAIMED;
+    }
+    eng.enemies = [
+      {
+        id: 201,
+        kind: 'pulser',
+        x: 23.8,
+        y: 18.5,
+        vx: 38, // Extreme dash speed that previously skipped >0.6 cells/tick
+        vy: 0,
+        radiusCells: 0.85,
+        phase: 0,
+        chargeTimer: 0,
+        lungeTimer: 0.5,
+        lockTarget: null,
+        perimeterDir: 1,
+      },
+    ];
+    for (let i = 0; i < 15; i++) {
+      eng.step(FIXED_DT, { dir: null, tapDir: null, boost: false });
+    }
+    // Enemy must bounce off the x = 25 barrier and remain strictly left of x = 25
+    expect(eng.enemies[0]!.x).toBeLessThan(25);
+    expect(eng.cellAt(Math.floor(eng.enemies[0]!.x), Math.floor(eng.enemies[0]!.y))).not.toBe(CELL_CLAIMED);
+  });
+
+  it('aligns Border Sentinel patrol rail to inner safe border cell centers', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v2-sentinel-rail', startSector: 2 });
+    const sentinel = eng.enemies.find((e) => e.kind === 'sentinel')!;
+    expect(sentinel).toBeDefined();
+    expect(sentinel.y).toBeCloseTo(BORDER_THICKNESS - 0.5, 4);
+    for (let i = 0; i < 60; i++) {
+      eng.step(FIXED_DT, { dir: null, tapDir: null, boost: false });
+    }
+    expect(sentinel.x).toBeGreaterThanOrEqual(BORDER_THICKNESS - 0.5 - 1e-4);
+    expect(sentinel.x).toBeLessThanOrEqual(GRID_COLS - BORDER_THICKNESS + 0.5 + 1e-4);
+  });
 });

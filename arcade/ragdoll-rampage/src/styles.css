@@ -180,4 +180,8 @@ html, body {
   .rr-center-hud { min-width: 64px; padding: 0.18rem 0.4rem; }
   .rr-timer { font-size: 1.15rem; }
   .rr-controls-card { grid-template-columns: repeat(2, 1fr); }
+  .rr-touch-pad { gap: 0.4rem; }
+  .rr-pad-right { display: grid; grid-template-columns: repeat(2, minmax(58px, 1fr)); gap: 0.3rem; }
+  .rr-pad-left { gap: 0.3rem; }
+  .rr-pad-btn { min-width: 44px; min-height: 44px; padding: 0.36rem 0.5rem; font-size: 0.66rem; }
 }
