@@ -84,7 +84,7 @@ describe('Kayla Knowledge - Community', () => {
   it('community knowledge loads', () => {
     expect(community.status).toBe('Exploring');
     expect(community.donations.cashApp).toBe('$ForgerDigital');
-    expect(community.hardwareDonations.email).toBe('forgerdigisolsupport@gmail.com');
+    expect(community.hardwareDonations.email).toBe('support@forgerdigitalsolutions.com');
   });
 });
 

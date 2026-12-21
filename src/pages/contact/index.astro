@@ -10,39 +10,39 @@ const foundingMailto = getPilotMailtoHref('founding');
 
 const channels = [
   {
-    kicker: 'DIRECT BUSINESS & TECHNICAL EMAIL',
-    title: 'Pilot Calls, Commercial, Preview, Security & Accuracy Inquiries',
-    detail: siteConfig.supportEmail,
-    body: 'Reach Forger Digital Solutions directly to book an FDS Studio Intelligence Hub pilot assessment, apply for the Founding Studio cohort, or discuss engineering and research partnerships.',
-    href: `mailto:${siteConfig.supportEmail}`,
-    cta: 'Email FDS Directly',
+    kicker: 'PARTNERSHIPS, PILOTS & PRESS',
+    title: 'Commercial, Sponsorship, Grant & Media Inquiries',
+    detail: siteConfig.contactEmail,
+    body: 'Reach Forger Digital Solutions regarding FDS Studio Intelligence Hub pilots, Founding Studio applications, hardware/cloud sponsorships, game publishing, research partnerships, and press coverage.',
+    href: `mailto:${siteConfig.contactEmail}`,
+    cta: 'Email Partnerships & Press',
     external: false,
   },
   {
-    kicker: 'COMMUNITY',
-    title: 'FDS Discord Server',
-    detail: 'Community & Developer Discussion',
-    body: 'Join the public Discord community for engineering discussions, ForgerEMS preview feedback, and studio updates.',
-    href: siteConfig.discordUrl,
-    cta: 'Join Discord',
-    external: true,
+    kicker: 'SUPPORT, SECURITY & HARDWARE DONATIONS',
+    title: 'Technical Assistance, Corrections & Equipment Donations',
+    detail: siteConfig.supportEmail,
+    body: 'Direct channel for ForgerEMS preview feedback, FDS Arcade reports, factual accuracy corrections, security notices, and private hardware donation coordination.',
+    href: `mailto:${siteConfig.supportEmail}`,
+    cta: 'Email FDS Support',
+    external: false,
   },
   {
-    kicker: 'OPEN REPOSITORIES',
-    title: 'GitHub Organization',
+    kicker: 'COMMUNITY & REPOSITORIES',
+    title: 'Discord Community & GitHub Organization',
     detail: 'github.com/forger-digital-solutions',
-    body: 'Inspect public repositories, release tags, SHA-256 verification metadata, and issue trackers directly on GitHub.',
+    body: 'Inspect public repositories, SHA-256 release verification metadata, and issue trackers on GitHub, or join the public FDS Discord community.',
     href: siteConfig.githubUrl,
     cta: 'Visit GitHub',
     external: true,
   },
   {
-    kicker: 'HARDWARE SUPPORT',
-    title: 'Give Your Old Tech a Second Life',
-    detail: 'Compute & Test Hardware Donations',
-    body: 'Interested in donating usable GPUs, workstations, servers, or drives for local AI research and testing? Review our hardware donation guidelines first.',
-    href: '/support/hardware',
-    cta: 'Hardware Guidelines',
+    kicker: 'PARTNER & MEDIA RESOURCES',
+    title: 'Partnerships Hub & Studio Fact Sheet',
+    detail: '/partners/ · /press/',
+    body: 'Review FDS’s transparent disclosure policy, collaboration tracks, approved studio fact sheet, and downloadable brand artwork before reaching out.',
+    href: '/partners/',
+    cta: 'Open Partnerships Hub',
     external: false,
   },
 ];
@@ -149,7 +149,7 @@ const channels = [
     </div>
 
     <div class="fds-callout contact-privacy">
-      <strong>Privacy Notice:</strong> Emails sent to <code>{siteConfig.supportEmail}</code> are used solely to respond to your inquiry or coordinate requested technical or commercial discussions. For complete data handling details, read our <a href="/privacy">Privacy Policy</a> and <a href="/trust/">Trust Center</a>.
+      <strong>Privacy Notice:</strong> Emails sent to <code>{siteConfig.contactEmail}</code> or <code>{siteConfig.supportEmail}</code> (hosted via Zoho Mail) are used solely to respond to your inquiry or coordinate requested technical, commercial, or partnership discussions. For complete data handling details, read our <a href="/privacy">Privacy Policy</a> and <a href="/trust/">Trust Center</a>.
     </div>
   </section>
 </BaseLayout>

@@ -1,5 +1,5 @@
-import { emailConfig, getActiveEmail } from './email';
-export { emailConfig, getActiveEmail };
+import { emailConfig, getActiveEmail, getAllActiveEmails } from './email';
+export { emailConfig, getActiveEmail, getAllActiveEmails };
 export type { EmailRole, EmailRoutingEntry, FdsEmailConfig } from './email';
 
 export const siteConfig = {
@@ -25,7 +25,9 @@ export const siteConfig = {
   kofiUrl: "https://ko-fi.com/forgerdigitalsolutions",
   cashAppHandle: "$ForgerDigital",
   cashAppUrl: "https://cash.app/$ForgerDigital",
-  supportEmail: "forgerdigisolsupport@gmail.com",
+  supportEmail: "support@forgerdigitalsolutions.com",
+  contactEmail: "contact@forgerdigitalsolutions.com",
+  grantsEmail: "grants@forgerdigitalsolutions.com",
 
   // --- Studio Intelligence Hub Pilot Booking ---
   // Free-tier Cal.com or Calendly URL supplied or authorized by the owner.

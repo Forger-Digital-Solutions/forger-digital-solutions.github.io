@@ -1964,14 +1964,29 @@ function flagshipPortfolioAnswer(
   // 7c. Devils Country
   if (/\bdevils\s+country\b/.test(q)) {
     return {
-      text: 'No — Devils Country is not playable today. It is an original entertainment production in private development under Forger Digital Solutions Original Productions alongside flagship State Lines. No release date, target platforms, pricing, playable build, or unannounced story details have been published.',
+      text: 'No — Devils Country is not playable today. It is an original Civil War-era historical open-world game currently in private development using Unreal Engine 5 under Forger Digital Solutions Original Productions alongside flagship State Lines. No release date, target platforms, pricing, playable build, or unannounced story details have been published.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Devils Country', href: '/studio/devils-country/' },
-        { type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' }
+        { type: 'OPEN_PAGE', label: 'Partnerships & Grants', href: '/partners/' }
       ],
       sources: ['registry-devils-country'],
       intent: /\b(playable|play|available|download|release|when|platform|buy)\b/.test(q) ? 'availability' : 'identity',
       entityId: 'devils-country',
+      settled: true
+    };
+  }
+
+  // 7d. FDS Arcade
+  if (/\b(fds\s+arcade|buck\s+run|jungle\s+swing|territory\s+rush|ragdoll\s+rampage)\b/.test(q)) {
+    return {
+      text: 'FDS Arcade (/arcade/) is live right now with four free browser-playable HTML5 games: Buck Run: Open Season (established arcade survival release) plus three Public Beta titles — Jungle Swing, Territory Rush, and Ragdoll Rampage. All four run in desktop and mobile browsers with zero accounts, zero downloads, and no ad trackers.',
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Play FDS Arcade', href: '/arcade/' },
+        { type: 'OPEN_PAGE', label: 'Play Buck Run', href: '/arcade/buck-run/' }
+      ],
+      sources: ['registry-fds-arcade'],
+      intent: 'availability',
+      entityId: 'fds-arcade',
       settled: true
     };
   }
@@ -2050,15 +2065,42 @@ function flagshipPortfolioAnswer(
     };
   }
 
-  // 13. Company / Business / Enterprise Contact
+  // 13. Company / Business / Enterprise / Partnership / Press Contact
+  if (/\b(press\s+kit|media\s+kit|fact\s+sheet|brand\s+assets?|press\s+inquir)/i.test(q)) {
+    return {
+      text: `Official studio facts, copy-ready boilerplates, verified public milestones, and approved brand assets live on the Press & Studio Fact Sheet (/press/). For media or showcase inquiries, email ${siteConfig.contactEmail} or use the Press track on /contact/?track=media-press.`,
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Press & Studio Fact Sheet', href: '/press/' },
+        { type: 'OPEN_PAGE', label: 'Media Inquiry Composer', href: '/contact/?track=media-press' }
+      ],
+      sources: ['fds-press'],
+      intent: 'contact',
+      settled: true
+    };
+  }
+
+  if (/\b(sponsors?|sponsorships?|grants?|partner\s+with\s+fds|partnerships?)\b/i.test(q) && !/\b(hardware\s+donat|old\s+tech|cash\s*app|ko-?fi|github)\b/i.test(q)) {
+    return {
+      text: `Forger Digital Solutions is independently bootstrapped and currently announces 0 external corporate sponsors or formal partners. Organizations interested in non-dilutive grants, cloud compute credits, hardware collaborations, web-game distribution, or research partnerships can review /partners/ or email ${siteConfig.contactEmail} (general support: ${siteConfig.supportEmail}).`,
+      actions: [
+        { type: 'OPEN_PAGE', label: 'Partnerships & Sponsorships', href: '/partners/' },
+        { type: 'OPEN_PAGE', label: 'Partnership Inquiry Composer', href: '/contact/?track=sponsorship-grants' }
+      ],
+      sources: ['fds-partners', 'fds-contact'],
+      intent: 'contact',
+      settled: true
+    };
+  }
+
   if (/\b(my\s+company|our\s+company|my\s+studio|our\s+studio|business|enterprise|partner)\b.{0,30}\b(contact|reach|work\s+with|partner\s+with|inquire|talk\s+to)\b/.test(q)) {
     return {
-      text: `Companies, studios, and partners can contact Forger Digital Solutions directly via ${siteConfig.supportEmail} or use the structured Commercial Inquiry Composer on the Contact page (covering developer previews, studio AI workforces, enterprise private AI, commercial licensing, and research partnerships).`,
+      text: `Companies, studios, and partners can review /partners/, contact Forger Digital Solutions via ${siteConfig.contactEmail} (support: ${siteConfig.supportEmail}), or use the structured Commercial & Partnership Inquiry Composer on the Contact page.`,
       actions: [
+        { type: 'OPEN_PAGE', label: 'Partnerships & Grants', href: '/partners/' },
         { type: 'OPEN_PAGE', label: 'Commercial Inquiry Page', href: '/contact/' },
-        { type: 'OPEN_CONTACT', label: 'Email FDS', href: `mailto:${siteConfig.supportEmail}` }
+        { type: 'OPEN_CONTACT', label: 'Email FDS', href: `mailto:${siteConfig.contactEmail}` }
       ],
-      sources: ['fds-contact', 'fds-solutions'],
+      sources: ['fds-contact', 'fds-partners', 'fds-solutions'],
       intent: 'contact',
       settled: true
     };
@@ -2072,18 +2114,18 @@ function flagshipPortfolioAnswer(
     return assistantIdentityAnswer(query);
   }
 
-  // 15. "What games does FDS make?" / Original Productions discovery
+  // 15. "What games does FDS make?" / Original Productions & Arcade discovery
   if (/\b(?:what|which|list|tell\s+me\s+about)\b.{0,30}\b(?:original\s+)?(?:games?|productions?)\b/.test(q)
     && !/\b(state\s+lines|devils\s+country|dead\s+trails|kyrablox|battle\s?verse|hackmanite|forgeurworld)\b/.test(q)) {
     return {
-      text: 'Forger Digital Solutions Original Productions is developing State Lines (our flagship AAA-ambition open-world production in preproduction and private development) alongside Devils Country (private development). Neither title has a playable build, release date, or announced target platforms yet. For game-development technology and tooling, FDS also builds FDS Studio Intelligence Hub (managed pilots for Roblox Studio and Unreal Engine studios), ForgeUrWorld Roblox Plugin (active development), and the Hackmanite gaming AI model family.',
-      title: 'FDS Original Productions',
+      text: 'Playable right now in your browser on FDS Arcade (/arcade/): Buck Run: Open Season (established release) plus three Public Beta games — Jungle Swing, Territory Rush, and Ragdoll Rampage. Under FDS Original Productions, we are also developing State Lines (flagship AAA-ambition open-world crime drama in preproduction) and Devils Country (Civil War-era historical open-world game in private Unreal Engine 5 development). Neither PC production has a playable build or release date yet. For game-development technology, FDS also builds FDS Studio Intelligence Hub, ForgeUrWorld Roblox Plugin, and Hackmanite.',
+      title: 'FDS Arcade & Original Productions',
       actions: [
+        { type: 'OPEN_PAGE', label: 'Play FDS Arcade', href: '/arcade/' },
         { type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' },
-        { type: 'OPEN_PAGE', label: 'Explore State Lines', href: '/studio/state-lines/' },
-        { type: 'OPEN_PAGE', label: 'Explore ForgeUrWorld', href: '/products/forgeurworld/' },
+        { type: 'OPEN_PAGE', label: 'Explore Devils Country', href: '/studio/devils-country/' },
       ],
-      sources: ['registry-state-lines', 'registry-devils-country', 'registry-forgeurworld'],
+      sources: ['registry-fds-arcade', 'registry-state-lines', 'registry-devils-country', 'registry-forgeurworld'],
       intent: 'list',
       settled: true,
     };

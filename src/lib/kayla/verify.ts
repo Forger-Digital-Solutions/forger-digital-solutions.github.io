@@ -258,9 +258,15 @@ function checkUrls(sentence: string, violations: CanonViolation[]): void {
     violations.push({ kind: 'url', detail: `link "${raw}" is not an official FDS URL`, sentence });
   }
 
+  const activeEmails = new Set(
+    [siteConfig.supportEmail, siteConfig.contactEmail, siteConfig.grantsEmail]
+      .filter(Boolean)
+      .map((addr) => addr.toLowerCase())
+  );
   for (const match of sentence.matchAll(/mailto:([^\s)<>\]"']+)/gi)) {
-    if (match[1].toLowerCase().replace(/[.,;:]+$/, '') !== siteConfig.supportEmail.toLowerCase()) {
-      violations.push({ kind: 'url', detail: `email "${match[1]}" is not the FDS support address`, sentence });
+    const cleanAddr = match[1].toLowerCase().replace(/[.,;:]+$/, '').split('?')[0];
+    if (!activeEmails.has(cleanAddr)) {
+      violations.push({ kind: 'url', detail: `email "${match[1]}" is not an active FDS address`, sentence });
     }
   }
 }

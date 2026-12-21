@@ -1,0 +1,522 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig } from '../../config/site';
+
+const shortBoilerplate =
+  'Forger Digital Solutions (FDS) is an independent New Jersey AI research, software engineering, and game studio founded in December 2025 by Edward Schmidt. FDS builds the FDS Studio Intelligence Hub, specialized AI model research (Hackmanite, Cinnabar, Alexandrite), developer software (Jaspilite, ForgerEMS, ForgeUrWorld), FDS Arcade browser games, and original worlds including Devils Country and State Lines.';
+
+const standardBoilerplate =
+  'Founded in December 2025 in New Jersey by independent software and AI engineer Edward Schmidt, Forger Digital Solutions (FDS) operates at the intersection of grounded game-engineering intelligence, practical developer software, and original interactive entertainment. Its active ecosystem spans four playable browser games on FDS Arcade (Buck Run: Open Season plus Public Beta releases Jungle Swing, Territory Rush, and Ragdoll Rampage), the Windows technician utility ForgerEMS (v1.2.4-preview.1 with published SHA-256 verification), the managed FDS Studio Intelligence Hub pilot direction for Roblox Studio and Unreal Engine teams, specialized AI research under Project Forge, and original productions including Unreal Engine 5 historical open-world game Devils Country and flagship crime drama State Lines.';
+
+const studioFacts = [
+  { label: 'Studio Name', value: 'Forger Digital Solutions (FDS)' },
+  { label: 'Founded', value: 'December 2025' },
+  { label: 'Founder', value: 'Edward Schmidt — Founder, Software & AI Engineer' },
+  { label: 'Location', value: 'New Jersey, United States' },
+  { label: 'Operating Posture', value: 'Independent, founder-operated, bootstrapped studio' },
+  { label: 'Official Website', value: 'https://forgerdigitalsolutions.com/', href: 'https://forgerdigitalsolutions.com/' },
+  { label: 'GitHub Organization', value: 'github.com/forger-digital-solutions', href: siteConfig.githubUrl },
+  { label: 'Press & Partnerships Email', value: siteConfig.contactEmail, href: `mailto:${siteConfig.contactEmail}` },
+  { label: 'Support & Corrections Email', value: siteConfig.supportEmail, href: `mailto:${siteConfig.supportEmail}` },
+];
+
+const milestones = [
+  {
+    date: 'December 2026',
+    tag: 'Live Browser Platform',
+    title: 'FDS Arcade V2 Public Beta — 4 Playable Original Games',
+    detail:
+      'Buck Run: Open Season (established arcade survival release) alongside three HTML5/Phaser 3 Public Beta titles—Jungle Swing, Territory Rush, and Ragdoll Rampage—running free in desktop and mobile browsers with zero accounts or ad trackers.',
+    href: '/arcade/',
+    cta: 'Play FDS Arcade',
+  },
+  {
+    date: 'November 2026',
+    tag: 'Commercial Pilot Direction',
+    title: 'FDS Studio Intelligence Hub — Four-Week Managed Pilot Scope',
+    detail:
+      'Read-only MCP engineering intelligence pilot in testing on FDS’s own Roblox Studio (Luau) and Unreal Engine (C++) projects, with Founding Studio cohort open for the first five studios.',
+    href: '/solutions/studio-intelligence-hub/',
+    cta: 'Inspect Pilot Scope',
+  },
+  {
+    date: 'October 2026',
+    tag: 'Public Preview Release',
+    title: 'ForgerEMS v1.2.4-preview.1 Published on GitHub Releases',
+    detail:
+      'Local-first Windows x64 technician workbench for USB toolkit creation, drive validation, and hardware diagnostics, shipped as portable ZIP and EXE packages with verified SHA-256 checksums.',
+    href: '/forgerems/',
+    cta: 'View ForgerEMS Release',
+  },
+  {
+    date: 'Ongoing',
+    tag: 'Original Production',
+    title: 'Devils Country (Unreal Engine 5) & State Lines',
+    detail:
+      'Active private development on Civil War-era historical open-world game Devils Country in Unreal Engine 5 alongside flagship NY/NJ/PA crime drama State Lines—stewarded with zero fake gameplay or premature launch claims.',
+    href: '/studio/devils-country/',
+    cta: 'View Production Dossier',
+  },
+];
+
+const brandAssets = [
+  {
+    title: 'Forger Digital Solutions Primary Mark',
+    meta: 'PNG (High-Resolution) · Optimized WebP Preview',
+    previewSrc: '/images/brand/fds-logo-sm.webp',
+    downloadHref: '/images/brand/fds-logo.png',
+    alt: 'Forger Digital Solutions primary geometric emblem mark',
+    contain: true,
+  },
+  {
+    title: 'Founder Portrait — Edward Schmidt',
+    meta: 'PNG · Approved Editorial & Speaker Headshot',
+    previewSrc: '/images/brand/edward-schmidt.png',
+    downloadHref: '/images/brand/edward-schmidt.png',
+    alt: 'Edward Schmidt, founder of Forger Digital Solutions',
+    contain: false,
+    portrait: true,
+  },
+  {
+    title: 'Buck Run: Open Season Key Art',
+    meta: 'WebP (1600×900) · Established FDS Arcade Release',
+    previewSrc: '/images/arcade/buck-run-hero.webp',
+    downloadHref: '/images/arcade/buck-run-hero.webp',
+    alt: 'Buck Run: Open Season key artwork showing a whitetail buck leaping across an autumn backwoods road',
+    contain: false,
+  },
+  {
+    title: 'Jungle Swing Key Art (Public Beta)',
+    meta: 'JPG (1440×810) · FDS Arcade V2 Public Beta',
+    previewSrc: '/arcade/jungle-swing/keyart.jpg',
+    downloadHref: '/arcade/jungle-swing/keyart.jpg',
+    alt: 'Jungle Swing key artwork featuring a monkey swinging on a vine across jungle waterfalls',
+    contain: false,
+  },
+  {
+    title: 'Territory Rush Key Art (Public Beta)',
+    meta: 'WebP (1280×720) · FDS Arcade V2 Public Beta',
+    previewSrc: '/arcade/territory-rush/keyart.webp',
+    downloadHref: '/arcade/territory-rush/keyart.webp',
+    alt: 'Territory Rush key artwork showing a neon vector craft carving geometric territory',
+    contain: false,
+  },
+  {
+    title: 'Ragdoll Rampage Key Art (Public Beta)',
+    meta: 'WebP (1280×720) · FDS Arcade V2 Public Beta',
+    previewSrc: '/arcade/ragdoll-rampage/keyart.webp',
+    downloadHref: '/arcade/ragdoll-rampage/keyart.webp',
+    alt: 'Ragdoll Rampage key artwork depicting chaotic scrapyard arena physics combat',
+    contain: false,
+  },
+];
+
+const pressSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Press & Studio Fact Sheet — Forger Digital Solutions',
+  url: new URL('/press/', siteConfig.siteUrl).href,
+  description:
+    'Official Forger Digital Solutions fact sheet, founder bio, verified milestones, approved brand assets, and media contact.',
+};
+---
+
+<BaseLayout
+  title="Press & Studio Fact Sheet"
+  description="Official Forger Digital Solutions fact sheet, founder bio, verified milestones, approved brand assets, and media contact."
+  accent="fds-cobalt"
+  jsonLd={pressSchema}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span>
+    <a href="/company/">Company</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Press &amp; Media Kit</span>
+  </nav>
+
+  <header class="page-head">
+    <p class="page-eyebrow">Forger Digital Solutions // Press &amp; Media Resources</p>
+    <h1 class="page-title">Press &amp; Studio Fact Sheet</h1>
+    <p class="page-description">
+      Verified company background, copy-ready studio descriptions, public project milestones, and approved official brand assets for journalists, showcase curators, grant reviewers, and event organizers.
+    </p>
+    <div class="press-hero-actions">
+      <a href="/contact/?track=media-press" class="btn btn-primary">
+        Media &amp; Press Inquiry <span aria-hidden="true">→</span>
+      </a>
+      <a href={`mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent('[FDS Press / Media] Inquiry')}`} class="btn btn-outline">
+        Email {siteConfig.contactEmail}
+      </a>
+      <a href="/arcade/buck-run/press/" class="btn btn-ghost">Buck Run Game Press Kit</a>
+    </div>
+  </header>
+
+  <!-- Studio Fact Sheet + Copy-Ready Boilerplates -->
+  <section class="page-section page-section--tight" aria-labelledby="fact-sheet-heading">
+    <div class="press-top-grid">
+      <article class="fds-panel fact-card">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Verified Facts Only</p>
+        <h2 id="fact-sheet-heading">Studio Fact Sheet</h2>
+        <dl class="fact-list">
+          {studioFacts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>
+                {fact.href ? (
+                  <a
+                    href={fact.href}
+                    target={fact.href.startsWith('http') ? '_blank' : undefined}
+                    rel={fact.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    {fact.value}
+                  </a>
+                ) : (
+                  fact.value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </article>
+
+      <div class="boiler-stack">
+        <article class="fds-panel boiler-card">
+          <div class="boiler-head">
+            <div>
+              <span class="boiler-kicker">SHORT STUDIO BIO (~55 WORDS)</span>
+              <h3>Quick Summary</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-text={shortBoilerplate}>
+              Copy Short Bio
+            </button>
+          </div>
+          <p>{shortBoilerplate}</p>
+        </article>
+
+        <article class="fds-panel boiler-card">
+          <div class="boiler-head">
+            <div>
+              <span class="boiler-kicker">STANDARD BOILERPLATE (~115 WORDS)</span>
+              <h3>Editorial &amp; Grant Overview</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-copy-text={standardBoilerplate}>
+              Copy Standard Bio
+            </button>
+          </div>
+          <p>{standardBoilerplate}</p>
+        </article>
+
+        <p class="press-copy-status" aria-live="polite" data-press-copy-status></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Public Milestones -->
+  <section class="page-section page-section--surface" aria-labelledby="milestones-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Public Availability &amp; Milestones</p>
+        <h2 id="milestones-heading">What is live and verifiable today.</h2>
+        <p>
+          Every milestone below links directly to live public pages, verifiable releases, or documented scope disclosures—never unannounced claims or fabricated awards.
+        </p>
+      </div>
+      <a href="/news/" class="text-link">All Newsroom Dispatches <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="milestones-grid">
+      {milestones.map((item) => (
+        <article class="fds-panel milestone-card">
+          <div class="milestone-meta">
+            <span>{item.date}</span>
+            <span class="tag">{item.tag}</span>
+          </div>
+          <h3>{item.title}</h3>
+          <p>{item.detail}</p>
+          <a href={item.href} class="text-link">{item.cta} <span aria-hidden="true">→</span></a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Official Approved Brand Assets -->
+  <section class="page-section" aria-labelledby="assets-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Approved Brand &amp; Artwork Assets</p>
+        <h2 id="assets-heading">Official logos, portrait, and key art for editorial coverage.</h2>
+        <p>
+          Journalists, reviewers, and showcase organizers may use these approved FDS assets for editorial reporting, festival listings, and verified collaborations.
+        </p>
+      </div>
+      <a href="/partners/" class="text-link">Partnerships &amp; Sponsorships <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="assets-grid">
+      {brandAssets.map((asset) => (
+        <article class="fds-panel asset-card">
+          <div class={`asset-preview ${asset.contain ? 'asset-preview--contain' : ''} ${'portrait' in asset && asset.portrait ? 'asset-preview--portrait' : ''}`}>
+            <img src={asset.previewSrc} alt={asset.alt} loading="lazy" decoding="async" />
+          </div>
+          <div class="asset-body">
+            <h3>{asset.title}</h3>
+            <p class="asset-meta">{asset.meta}</p>
+            <a href={asset.downloadHref} class="text-link" download>
+              Download Asset <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="fds-callout asset-guidelines">
+      <strong>Brand Usage Guidelines:</strong> Do not stretch, recolor, or alter the Forger Digital Solutions mark, imply endorsement or sponsorship without written permission, or use FDS artwork for commercial merchandise. For game-specific Buck Run screenshots and fact sheet, visit the <a href="/arcade/buck-run/press/">Buck Run Press Kit</a>.
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const statusEl = document.querySelector<HTMLElement>('[data-press-copy-status]');
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyText || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        if (statusEl) statusEl.textContent = 'Copied verified studio boilerplate to clipboard.';
+      } catch {
+        if (statusEl) statusEl.textContent = 'Clipboard unavailable — select and copy text directly above.';
+      }
+    });
+  });
+</script>
+
+<style>
+  .press-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .press-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .fact-card,
+  .boiler-card {
+    padding: 1.65rem;
+  }
+
+  .fact-card h2 {
+    margin: 0 0 1.1rem;
+    font-size: 1.45rem;
+  }
+
+  .fact-list {
+    margin: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .fact-list dt {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .fact-list dd {
+    margin: 0.2rem 0 0;
+    color: var(--color-text);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .boiler-stack {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .boiler-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .boiler-kicker {
+    display: block;
+    color: var(--color-accent-bright);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.25rem;
+  }
+
+  .boiler-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  .boiler-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.91rem;
+    line-height: 1.66;
+  }
+
+  .btn-sm {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .press-copy-status {
+    margin: 0;
+    min-height: 1.2rem;
+    color: #93c5fd;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .milestone-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.55rem;
+  }
+
+  .milestone-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .milestone-card h3 {
+    margin: 0;
+    font-size: 1.14rem;
+  }
+
+  .milestone-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.91rem;
+    line-height: 1.62;
+    flex: 1;
+  }
+
+  .assets-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .asset-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .asset-preview {
+    aspect-ratio: 16 / 9;
+    background: var(--color-recessed);
+    border-bottom: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .asset-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .asset-preview--contain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .asset-preview--contain img {
+    width: auto;
+    max-width: 96px;
+    max-height: 96px;
+    object-fit: contain;
+  }
+
+  .asset-preview--portrait {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem;
+    background: radial-gradient(circle at 50% 35%, rgba(59, 123, 248, 0.14), rgba(8, 9, 12, 0.96) 72%);
+  }
+
+  .asset-preview--portrait img {
+    width: 9.5rem;
+    height: 9.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+    border: 2px solid var(--color-border-strong);
+  }
+
+  .asset-body {
+    padding: 1.15rem 1.25rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+  }
+
+  .asset-body h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .asset-meta {
+    margin: 0 0 0.55rem;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .asset-guidelines {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 960px) {
+    .press-top-grid,
+    .milestones-grid {
+      grid-template-columns: 1fr;
+    }
+    .assets-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .assets-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -37,6 +37,8 @@ const CAPTURE_PAGES = [
   { path: '/products/forgeurworld/', name: 'forgeurworld' },
   { path: '/studio/state-lines/', name: 'state-lines' },
   { path: '/studio/devils-country/', name: 'devils-country' },
+  { path: '/partners/', name: 'partners' },
+  { path: '/press/', name: 'press' },
   { path: '/forged', name: 'forged' },
   { path: '/projects/forgerems', name: 'forgerems' },
   { path: '/about', name: 'about' },

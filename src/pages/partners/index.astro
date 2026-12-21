@@ -1,0 +1,480 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig } from '../../config/site';
+import { getRegistryEntry, statusDisplayLabels } from '../../data/registry';
+
+const tracks = [
+  {
+    code: '01',
+    accent: 'state-lines',
+    title: 'Game Development, Publishing & Web Portals',
+    projects: 'Devils Country · FDS Arcade · ForgeUrWorld · State Lines',
+    summary:
+      'Collaborate across both immediately playable HTML5/Phaser 3 browser titles on FDS Arcade (4 live games open to non-exclusive web-portal distribution) and original Unreal Engine 5 PC productions as playable vertical slices clear internal gates.',
+    fit: [
+      'Non-dilutive indie game grants and engine-ecosystem funding',
+      'Non-exclusive web gaming portal licensing and distribution for FDS Arcade',
+      'Audio middleware, motion-capture, and localization partnerships for UE5 production',
+      'Early publisher introductions ahead of formal vertical-slice evaluation',
+    ],
+    ctaHref: '/contact/?track=sponsorship-grants',
+    ctaLabel: 'Discuss Game & Publishing Fit',
+  },
+  {
+    code: '02',
+    accent: 'hackmanite',
+    title: 'AI Research, Evaluation & Developer Tooling',
+    projects: 'Hackmanite · Jaspilite · Cinnabar · BattleVerse · Project Forge',
+    summary:
+      'Partner on open-weight domain adaptation (Apache-2.0 foundation targets), reproducible game-engineering benchmarks, multi-agent workspace orchestration, and human-controlled creative production workflows.',
+    fit: [
+      'Open-weight AI research grants and independent evaluation collaborations',
+      'Developer-platform, IDE, and MCP toolchain integrations',
+      'University and research-lab collaborations on grounded software retrieval',
+      'Pilot engagements via the FDS Studio Intelligence Hub for Roblox & Unreal teams',
+    ],
+    ctaHref: '/contact/?track=research-partnership',
+    ctaLabel: 'Explore Research Collaboration',
+  },
+  {
+    code: '03',
+    accent: 'fds-cobalt',
+    title: 'Cloud Compute & Research Infrastructure',
+    projects: 'Alexandrite · Hackmanite · Project Forge · FDS Arcade Edge',
+    summary:
+      'Accelerate specialist model post-training, deterministic benchmark harnesses, persistent artifact storage, and low-latency developer infrastructure under strict data-isolation and zero-surprise-billing standards.',
+    fit: [
+      'Cloud GPU training and inference credits for domain-specialist models',
+      'Persistent private storage for checkpoints, datasets, and build artifacts',
+      'CI/CD, observability, and security-scanning developer infrastructure programs',
+      'Privacy-first edge compute for lightweight browser-game telemetry and assistants',
+    ],
+    ctaHref: '/contact/?track=sponsorship-grants',
+    ctaLabel: 'Discuss Infrastructure Credits',
+  },
+  {
+    code: '04',
+    accent: 'project-forge',
+    title: 'Hardware, Workstations & Studio Equipment',
+    projects: 'Devils Country · DigitalArtLab · Local AI Inference',
+    summary:
+      'Real-world production showcases for desktop workstations, GPUs, NVMe storage, motion-capture kits, and audio capture gear powering Unreal Engine 5, Blender, photogrammetry, and local model evaluation.',
+    fit: [
+      'Hardware manufacturer creator & developer workstation programs',
+      'Transparent FTC-compliant technical reviews and production devlogs',
+      'Local GPU, storage, and capture-equipment evaluations under real studio load',
+      'Individual usable-hardware donations coordinated privately via /support/hardware',
+    ],
+    ctaHref: '/contact/?track=sponsorship-grants',
+    ctaLabel: 'Propose Hardware Collaboration',
+  },
+];
+
+const techStackGroups = [
+  {
+    category: 'Game Engines & 3D Production',
+    items: 'Unreal Engine 5, Blender, RealityScan, Twinmotion, Phaser 3 (HTML5/WebGL), Roblox Studio (Luau)',
+  },
+  {
+    category: 'Web, Edge & Desktop Engineering',
+    items: 'Astro, TypeScript, Cloudflare Workers, GitHub Pages & GitHub Actions, .NET 8 / WPF, Playwright',
+  },
+  {
+    category: 'AI Research & Evaluation Tooling',
+    items: 'Python, PyTorch, Hugging Face open-weight ecosystems (Apache-2.0 foundation targets), MLflow',
+  },
+];
+
+const portfolioFitIds = [
+  'fds-arcade',
+  'devils-country',
+  'studio-intelligence-hub',
+  'hackmanite',
+  'jaspilite',
+  'forgeurworld',
+  'cinnabar',
+  'battleverse',
+  'alexandrite',
+  'forgerems',
+];
+
+const portfolioFitEntries = portfolioFitIds.map((id) => getRegistryEntry(id));
+
+const partnersSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Partnerships, Sponsorships & Grants — Forger Digital Solutions',
+  url: new URL('/partners/', siteConfig.siteUrl).href,
+  description:
+    'Explore technology, AI compute, hardware, game-publishing, and grant partnerships with Forger Digital Solutions under transparent public disclosures.',
+  mainEntity: {
+    '@type': 'Organization',
+    name: siteConfig.name,
+    url: siteConfig.siteUrl,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'partnerships',
+      email: siteConfig.contactEmail,
+      areaServed: 'US',
+      availableLanguage: 'English',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title="Partnerships, Sponsorships & Grants"
+  description="Explore technology, AI compute, hardware, game-publishing, and grant partnerships with Forger Digital Solutions under transparent public disclosures."
+  accent="fds-cobalt"
+  jsonLd={partnersSchema}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">/</span>
+    <a href="/company/">Company</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Partnerships &amp; Sponsorships</span>
+  </nav>
+
+  <header class="page-head">
+    <p class="page-eyebrow">Forger Digital Solutions // Partnerships, Grants &amp; Ecosystem</p>
+    <h1 class="page-title">Partner With an Independent Engineering &amp; Game Studio</h1>
+    <p class="page-description">
+      Forger Digital Solutions is an independent, founder-operated New Jersey studio building original browser and Unreal Engine 5 games, specialized AI research systems, and developer tools. We welcome non-dilutive grants, cloud compute credits, hardware collaborations, web-game distribution, and research partnerships.
+    </p>
+    <div class="partners-hero-actions">
+      <a href="/contact/?track=sponsorship-grants" class="btn btn-primary">
+        Start a Partnership Inquiry <span aria-hidden="true">→</span>
+      </a>
+      <a href={`mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent('[FDS Partnership / Sponsorship] Inquiry')}`} class="btn btn-outline">
+        Email {siteConfig.contactEmail}
+      </a>
+      <a href="/press/" class="btn btn-ghost">Press &amp; Studio Fact Sheet</a>
+    </div>
+  </header>
+
+  <!-- Mandatory Zero-Fabrication Public Disclosure Ledger -->
+  <section class="page-section page-section--tight" aria-labelledby="disclosure-ledger-title">
+    <div class="fds-callout partners-disclosure">
+      <strong id="disclosure-ledger-title">Public Disclosure Standard — Zero Fabricated Endorsements:</strong>{' '}
+      Forger Digital Solutions is currently independently bootstrapped. We never display unconfirmed sponsor logos, frame self-serve developer free tiers as awards, or publish pending grant applications before written confirmation and disclosure permission are granted.
+    </div>
+
+    <div class="disclosure-grid" role="region" aria-label="Verified sponsorship and partnership disclosure status">
+      <article class="fds-panel disclosure-card">
+        <span class="disclosure-kicker">CONFIRMED CORPORATE SPONSORS</span>
+        <h3>None Publicly Announced</h3>
+        <p>
+          FDS has <strong>0</strong> publicly announced corporate sponsorships today. Any confirmed sponsorship with written permission to disclose will be listed transparently here with scope and date.
+        </p>
+      </article>
+      <article class="fds-panel disclosure-card">
+        <span class="disclosure-kicker">FORMAL EXTERNAL PARTNERS</span>
+        <h3>Open for Mission-Aligned Collaborations</h3>
+        <p>
+          FDS has <strong>0</strong> formal external corporate partnerships announced today. Prospective hardware, cloud, publishing, and academic partners can connect directly via <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+        </p>
+      </article>
+      <article class="fds-panel disclosure-card">
+        <span class="disclosure-kicker">INDEPENDENT FUNDING POSTURE</span>
+        <h3>Non-Dilutive &amp; Technical Focus</h3>
+        <p>
+          We prioritize non-dilutive grants, developer compute credits, hardware collaborations, commercial pilots, and fair revenue-share distribution while retaining creative and technical independence.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Four Actionable Partnership Tracks -->
+  <section class="page-section page-section--surface" aria-labelledby="tracks-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Collaboration Pathways</p>
+        <h2 id="tracks-heading">Four concrete ways organizations collaborate with FDS.</h2>
+        <p>
+          Every collaboration maps to active engineering work, verifiable deliverables, and honest disclosure boundaries.
+        </p>
+      </div>
+      <a href="/trust/" class="text-link">Review FDS Trust Center <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="tracks-grid">
+      {tracks.map((track) => (
+        <article class="fds-panel track-card" data-accent={track.accent}>
+          <div class="track-card__top">
+            <span class="track-card__code">{track.code}</span>
+            <span class="track-card__projects">{track.projects}</span>
+          </div>
+          <h3>{track.title}</h3>
+          <p class="track-card__summary">{track.summary}</p>
+          <ul class="track-card__list">
+            {track.fit.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <a href={track.ctaHref} class="text-link track-card__cta">
+            {track.ctaLabel} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Project-by-Project Partnership Alignment -->
+  <section class="page-section" aria-labelledby="alignment-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Active Portfolio Alignment</p>
+        <h2 id="alignment-heading">Where partnerships accelerate real deliverables.</h2>
+        <p>
+          Statuses below are loaded directly from FDS's CI-validated public registry so reviewers always see verified current readiness.
+        </p>
+      </div>
+      <a href="/company/" class="text-link">Full Ecosystem Map <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="fds-table-wrap" tabindex="0" role="region" aria-label="FDS project partnership alignment table">
+      <table class="fds-table">
+        <thead>
+          <tr>
+            <th scope="col">Initiative</th>
+            <th scope="col">Division</th>
+            <th scope="col">Verified Stage</th>
+            <th scope="col">Scope &amp; Collaboration Context</th>
+          </tr>
+        </thead>
+        <tbody>
+          {portfolioFitEntries.map((entry) => (
+            <tr>
+              <th scope="row"><a href={entry.route}>{entry.name}</a></th>
+              <td>{entry.division}</td>
+              <td>{statusDisplayLabels[entry.development_status]}</td>
+              <td>{entry.public_summary}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Strictly Neutral Engineering Stack Disclosure (NOT Endorsements) -->
+  <section class="page-section page-section--surface" aria-labelledby="stack-disclosure-heading">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Engineering Stack Disclosure</p>
+        <h2 id="stack-disclosure-heading">Technologies &amp; platforms we build with (not endorsements).</h2>
+        <p>
+          Listed strictly to clarify technical compatibility for ecosystem, cloud, hardware, and game-development reviewers.
+        </p>
+      </div>
+    </div>
+
+    <div class="stack-grid">
+      {techStackGroups.map((group) => (
+        <article class="fds-panel stack-card">
+          <h3>{group.category}</h3>
+          <p>{group.items}</p>
+        </article>
+      ))}
+    </div>
+
+    <p class="stack-footnote">
+      All third-party product names, software titles, and trademarks belong to their respective owners. Their mention here indicates engineering usage or technical compatibility—never endorsement, sponsorship, certification, or formal partnership. See our <a href="/terms">Terms of Use</a> for complete trademark disclosures.
+    </p>
+  </section>
+
+  <!-- Direct Business Development CTA Band -->
+  <section class="page-section" aria-labelledby="partners-cta-heading">
+    <div class="fds-panel partners-final-cta">
+      <div>
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Direct Studio Contact</p>
+        <h2 id="partners-cta-heading">Ready to evaluate a partnership, grant, or distribution fit?</h2>
+        <p>
+          Use our structured business-development inquiry composer (runs client-side, routes straight to <code>{siteConfig.contactEmail}</code>) or inspect our verified Press &amp; Studio Fact Sheet. Looking to donate individual usable computing equipment? Visit <a href="/support/hardware">Hardware Donations</a>.
+        </p>
+      </div>
+      <div class="partners-final-cta__actions">
+        <a href="/contact/?track=sponsorship-grants" class="btn btn-primary">
+          Open Partnership Composer <span aria-hidden="true">→</span>
+        </a>
+        <a href="/press/" class="btn btn-outline">View Press &amp; Fact Sheet</a>
+        <a href="/support/hardware" class="btn btn-ghost">Individual Hardware Donations</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .partners-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .partners-disclosure {
+    margin-bottom: 1.5rem;
+  }
+
+  .disclosure-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .disclosure-card {
+    padding: 1.45rem;
+  }
+
+  .disclosure-kicker {
+    display: block;
+    color: var(--color-accent-bright);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    margin-bottom: 0.45rem;
+  }
+
+  .disclosure-card h3 {
+    margin: 0 0 0.55rem;
+    font-size: 1.1rem;
+  }
+
+  .disclosure-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.89rem;
+    line-height: 1.62;
+  }
+
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .track-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.65rem;
+    border-top: 2px solid var(--page-accent, var(--color-accent-bright));
+  }
+
+  .track-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .track-card__code {
+    color: var(--page-accent, var(--color-accent-bright));
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .track-card__projects {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .track-card h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1.25rem;
+  }
+
+  .track-card__summary {
+    margin: 0 0 1rem;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.64;
+  }
+
+  .track-card__list {
+    margin: 0 0 1.35rem;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.45rem;
+    color: var(--color-text);
+    font-size: 0.88rem;
+    line-height: 1.54;
+    flex: 1;
+  }
+
+  .track-card__cta {
+    margin-top: auto;
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .stack-card {
+    padding: 1.4rem;
+  }
+
+  .stack-card h3 {
+    margin: 0 0 0.55rem;
+    font-size: 1.02rem;
+  }
+
+  .stack-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .stack-footnote {
+    margin: 1.25rem 0 0;
+    color: var(--color-text-subtle);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .partners-final-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem 2rem;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+  }
+
+  .partners-final-cta > div:first-child {
+    max-width: 40rem;
+  }
+
+  .partners-final-cta h2 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+    line-height: 1.15;
+  }
+
+  .partners-final-cta p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.93rem;
+    line-height: 1.64;
+  }
+
+  .partners-final-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 960px) {
+    .disclosure-grid,
+    .tracks-grid,
+    .stack-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

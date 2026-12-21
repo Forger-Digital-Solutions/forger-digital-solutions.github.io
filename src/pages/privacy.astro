@@ -2,11 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../config/site';
 
-const effective = 'December 3, 2026';
+const effective = 'December 21, 2026';
 ---
 <BaseLayout
   title="Privacy Policy"
-  description="How Forger Digital Solutions handles information on its public website."
+  description="How Forger Digital Solutions handles website data, Zoho Mail inquiries, Kayla Copilot requests, and FDS Arcade Public Beta feedback."
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Privacy Policy</span>
@@ -15,78 +15,111 @@ const effective = 'December 3, 2026';
     <p class="doc__updated">Last updated: {effective}</p>
     <h1>Privacy Policy</h1>
     <p class="doc__lead">
-      Forger Digital Solutions ("FDS", "we", "us") builds software and publishes this website as
-      an independent studio. We aim to collect as little personal information as possible. This
-      policy explains what that means in practice.
+      Forger Digital Solutions ("FDS", "we", "us") builds software, research systems, and original games
+      as an independent New Jersey studio. We collect as little information as possible, do not sell
+      personal data, and run zero third-party advertising networks or cross-site trackers.
     </p>
 
     <div class="doc__body">
       <h2>The short version</h2>
       <p>
-        This website is a static, informational site. It does not use analytics, advertising, or
-        advertising trackers, and browsing it does not require an account. The homepage loads one
-        privacy-preserving visit counter (an anonymous hit count with no cookies, no fingerprinting,
-        and no profile about you). Optional messages you send to the embedded Kayla website assistant
-        are processed only to answer your question against published FDS documentation.
+        This website is a static, informational site with four browser-playable FDS Arcade games. It does
+        not use advertising trackers, behavioral ad networks, marketing pixels, or account sign-ups. We
+        use one anonymous homepage visit counter (hit count only, no cookies or user profiles), privacy-first
+        aggregate telemetry and voluntary feedback for FDS Arcade Public Beta, and an optional read-only
+        website assistant (Kayla).
       </p>
 
-      <h2>Information collected automatically</h2>
+      <h2>Static hosting logs (GitHub Pages)</h2>
       <p>
-        The site is hosted on GitHub Pages. Like most web hosts, GitHub may automatically log
-        technical information — such as your IP address, browser type, and the pages requested —
-        for security and operational purposes. That data is handled by GitHub under its own
-        privacy practices, not by FDS.
+        The website is hosted on GitHub Pages. Like standard web hosts, GitHub may automatically log
+        technical request data — such as IP address, browser user-agent, and requested URLs — for
+        infrastructure security and operational reliability. Those host logs are governed by GitHub's
+        privacy statement, not controlled by FDS.
       </p>
 
-      <h2>Information you choose to send us</h2>
+      <h2>Email, contact composer &amp; partnerships (Zoho Mail)</h2>
       <p>
-        If you email us at <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>,
-        we receive whatever you include — typically your email address and message. We use it only
-        to respond to you and keep it no longer than needed. Our email is provided by Google
-        (Gmail) and is subject to Google's privacy practices.
+        Our structured inquiry composer on <a href="/contact/">/contact/</a> runs entirely in your
+        browser and does not transmit form input to any FDS server or hidden database. It generates a
+        draft email or clipboard brief that you choose whether to send.
+      </p>
+      <p>
+        When you email us at <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>,{' '}
+        <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>, or{' '}
+        <a href={`mailto:${siteConfig.grantsEmail}`}>{siteConfig.grantsEmail}</a>, we receive your
+        email address and whatever details you include. We use that correspondence solely to respond to
+        your inquiry, evaluate partnership or pilot discussions, coordinate hardware donations, or
+        address technical/security reports, and retain it only as long as operationally needed. FDS
+        domain email is hosted by Zoho Mail and is subject to Zoho's privacy and security practices.
       </p>
 
-      <h2>Third-party links and services</h2>
+      <h2>FDS Arcade Public Beta local saves, aggregate telemetry &amp; feedback</h2>
       <p>
-        The site links to external services we use, including GitHub, YouTube, Discord, Ko-fi, and
-        Cash App. If you follow those links or interact with those services, their own privacy
-        policies apply — we do not control them and are not responsible for their practices.
+        Games on <a href="/arcade/">FDS Arcade</a> run locally in your browser without accounts or
+        downloads. High scores, settings, and progress are stored locally on your device via browser
+        <code>localStorage</code>; clearing site data removes them.
       </p>
       <p>
-        Optional Kayla assistant requests route through our hardened Cloudflare Worker with input
-        sanitization and rate limiting; please do not submit passwords, API keys, or confidential
-        proprietary code into the public website chat widget.
+        During the FDS Arcade V2 Public Beta, our standalone browser games send privacy-first{' '}
+        <strong>aggregate gameplay counters</strong> (game launches, session completions, retry counts,
+        coarse device category such as desktop or mobile, and session duration buckets) to our Cloudflare
+        Worker so we can diagnose stability and decide which prototypes deserve deeper development. These
+        counters use no cookies, no user accounts, no advertising IDs, and no cross-site fingerprinting.
       </p>
       <p>
-        Support contributions for FDS development and hardware are handled entirely by Ko-fi and
-        Cash App. FDS does not receive or store your payment card details; any payment information
-        is processed by those services and their providers. If you email FDS about a hardware
-        donation, we use the details you choose to send only to coordinate that donation.
+        If you voluntarily submit a <strong>Public Beta feedback or bug report</strong> (thumbs verdict,
+        optional 1–5 rating, bug category, and optional short note up to 400 characters), it is stored
+        privately in FDS's Cloudflare Worker storage for internal review and is never displayed publicly
+        without moderation. Please do not include personal contact details, passwords, or private
+        information in game feedback notes. Abuse and spam rate limiting uses transient salted SHA-256
+        hashes rather than storing raw IP addresses alongside feedback text.
+      </p>
+
+      <h2>Kayla website assistant (Cloudflare Worker)</h2>
+      <p>
+        Optional questions you send to the embedded Kayla website assistant route through our hardened
+        Cloudflare Worker with input sanitization and rate limiting solely to answer your question
+        against published FDS documentation. Please do not submit passwords, API keys, personal
+        identifiers, or confidential proprietary source code into the public chat widget.
+      </p>
+
+      <h2>Third-party links &amp; voluntary support services</h2>
+      <p>
+        This website links to external platforms we use, including GitHub, YouTube, Discord, LinkedIn,
+        TikTok, Ko-fi, and Cash App. Following those links is governed by each platform's own privacy
+        policy. Voluntary development support contributions via Ko-fi and Cash App are processed
+        entirely by those providers; FDS never receives or stores payment card numbers.
       </p>
 
       <h2>Children's privacy</h2>
       <p>
-        This site is not directed to children under 13, and we do not knowingly collect personal
-        information from them.
+        This site is not directed to children under 13, does not offer user accounts or social chat
+        features, and does not knowingly collect personal information from children under 13. If you
+        believe a child under 13 has emailed personal information to FDS, contact us and we will delete
+        it promptly.
       </p>
 
-      <h2>Your choices</h2>
+      <h2>Data retention, your choices &amp; deletion requests</h2>
       <p>
-        FDS does not maintain a marketing database. If you've emailed us and would like your
-        message deleted, write to <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>
-        and we will remove it.
+        FDS does not sell personal information, run targeted advertising, or maintain a marketing email
+        database. You may clear local Arcade scores anytime via your browser settings. If you have
+        emailed FDS or submitted a feedback note and would like it reviewed or deleted, write to{' '}
+        <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a> and we will honor
+        verified deletion requests promptly.
       </p>
 
       <h2>Changes to this policy</h2>
       <p>
-        We may update this policy as the site evolves. When we do, we'll revise the "last updated"
-        date above.
+        We update this policy whenever website features, hosting providers, or data-handling practices
+        change, and revise the "last updated" date at the top of this page accordingly.
       </p>
 
       <h2>Contact</h2>
       <p>
-        Questions about this policy? Email
-        {' '}<a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>.
+        Questions about this policy or data handling? Email{' '}
+        <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a> or{' '}
+        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
       </p>
     </div>
 

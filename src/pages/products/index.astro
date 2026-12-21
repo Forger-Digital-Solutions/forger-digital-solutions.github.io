@@ -10,6 +10,7 @@ const jaspilite = getRegistryEntry('jaspilite');
 const battleverse = getRegistryEntry('battleverse');
 const forgeurworld = getRegistryEntry('forgeurworld');
 const forgerems = getRegistryEntry('forgerems');
+const fdsArcade = getRegistryEntry('fds-arcade');
 const hackmanite = getRegistryEntry('hackmanite');
 ---
 
@@ -141,7 +142,7 @@ const hackmanite = getRegistryEntry('hackmanite');
           </tr>
         </thead>
         <tbody>
-          {[forgerems, jaspilite, battleverse, forgeurworld, hackmanite].map((item) => (
+          {[fdsArcade, forgerems, jaspilite, battleverse, forgeurworld, hackmanite].map((item) => (
             <tr>
               <th scope="row">{item.name}</th>
               <td>{item.division}</td>

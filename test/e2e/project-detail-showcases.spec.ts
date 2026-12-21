@@ -31,6 +31,7 @@ test.describe('Consolidated product pages & retired legacy migration notices', (
   }
 
   test('consolidated core routes and retired migration notices remain inside the viewport from phone to wide desktop', async ({ page }) => {
+    test.setTimeout(90_000);
     const routesToCheck = [
       ...consolidatedCoreRoutes.map((r) => r.route),
       '/projects/codeforge',

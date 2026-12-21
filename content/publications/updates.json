@@ -1,6 +1,16 @@
 {
-  "last_updated": "2026-12-03",
+  "last_updated": "2026-12-21",
   "updates": [
+    {
+      "id": "fds-arcade-v2-and-partnerships-hub",
+      "date": "2026-12-21",
+      "category": "Announcements",
+      "title": "FDS Arcade V2 Public Beta Launches Alongside Dedicated Partnerships & Press Hubs",
+      "summary": "Forger Digital Solutions launches FDS Arcade V2 with four browser-playable games—Buck Run: Open Season plus Public Beta releases Jungle Swing, Territory Rush, and Ragdoll Rampage—alongside dedicated Partnerships (/partners/) and Press & Studio Fact Sheet (/press/) hubs, verified domain email routing, and updated privacy disclosures.",
+      "readingTime": "3 min read",
+      "related": ["FDS Arcade", "Devils Country", "Partnerships", "Press"],
+      "href": "/arcade/"
+    },
     {
       "id": "public-product-consolidation",
       "date": "2026-12-03",

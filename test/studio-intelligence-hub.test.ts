@@ -75,7 +75,7 @@ describe('Phase III-C — FDS Studio Intelligence Hub Governance & Commercial In
       expect(foundingDest.href).toBe('/contact/?track=founding-studio');
     }
     const mailto = getPilotMailtoHref('pilot');
-    expect(mailto).toContain('mailto:forgerdigisolsupport@gmail.com');
+    expect(mailto).toContain('mailto:support@forgerdigitalsolutions.com');
     expect(mailto).toContain('Studio%20Intelligence%20Hub');
   });
 

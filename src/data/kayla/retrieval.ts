@@ -11,6 +11,7 @@ import { releases } from './releases';
 import { githubRepos } from './github';
 import { officialSites } from './sites';
 import { matchEntity, distinctiveTokens } from './entities';
+import { siteConfig } from '../../config/site';
 import publicStatusRaw from '../../../content/public-status/registry.json';
 
 export interface KaylaDocument {
@@ -469,6 +470,7 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
     'project-forge',
     'state-lines',
     'devils-country',
+    'fds-arcade',
   ]);
   for (const entry of publicStatusRaw.entries) {
     if (!flagshipRegistryIds.has(entry.id)) continue;
@@ -508,9 +510,29 @@ function buildEntityIndex(): Map<string, KaylaDocument> {
     id: 'fds-contact',
     type: 'general',
     title: 'Contact FDS & Pilot Booking',
-    text: `Book a Studio Intelligence Hub pilot call, apply as a Founding Studio, or reach Forger Digital Solutions via /contact/ or ${fds.supportEmail}.`,
+    text: `Book a Studio Intelligence Hub pilot call, apply as a Founding Studio, or reach Forger Digital Solutions via /contact/, ${siteConfig.contactEmail} (partnerships, pilots & press), or ${fds.supportEmail} (support & hardware donations).`,
     route: '/contact/',
     tags: ['contact', 'book', 'pilot call', 'schedule', 'email', 'inquiry'],
+    weight: 1.0
+  });
+
+  addDoc({
+    id: 'fds-partners',
+    type: 'general',
+    title: 'Partnerships, Sponsorships & Grants',
+    text: `Forger Digital Solutions welcomes non-dilutive grants, cloud compute credits, hardware collaborations, web-game distribution for FDS Arcade, and research partnerships via /partners/ and ${siteConfig.contactEmail}. FDS is independently bootstrapped and currently lists 0 publicly announced corporate sponsors or formal external partners.`,
+    route: '/partners/',
+    tags: ['partners', 'partnerships', 'sponsors', 'sponsorships', 'grants', 'credits', 'publishing', 'hardware sponsorship'],
+    weight: 1.0
+  });
+
+  addDoc({
+    id: 'fds-press',
+    type: 'general',
+    title: 'Press & Studio Fact Sheet',
+    text: `Official Forger Digital Solutions studio fact sheet, copy-ready boilerplates, verified public milestones (FDS Arcade V2, ForgerEMS preview, Studio Intelligence Hub pilot scope, Devils Country in Unreal Engine 5 private development), approved brand assets, and press contact (${siteConfig.contactEmail}) live on /press/.`,
+    route: '/press/',
+    tags: ['press', 'media', 'press kit', 'fact sheet', 'boilerplate', 'brand assets', 'logo', 'journalist'],
     weight: 1.0
   });
 
