@@ -1,0 +1,24 @@
+{
+  "name": "ragdoll-rampage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ragdoll Rampage — physics-driven 2D arena combat game with articulated ragdolls, three fighting styles, and vehicle physics by Forger Digital Solutions.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5175",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4175",
+    "check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fds/arcade-sdk": "1.0.0",
+    "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource/russo-one": "^5.3.1",
+    "matter-js": "^0.20.0",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@types/matter-js": "^0.19.6"
+  }
+}

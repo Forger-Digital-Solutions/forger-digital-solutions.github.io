@@ -77,6 +77,68 @@ export default {
         streaming: true, rateLimiter: limiterReady ? 'ready' : 'unavailable', mode: 'production'
       }), 'health');
     }
+
+    // --- FDS Arcade Public Beta: Privacy-Conscious Telemetry & Private Feedback ---
+    if (url.pathname === '/api/arcade/stats') {
+      if (request.method !== 'GET') return finalize(json({ error: 'Method not allowed' }, 405), 'rejected');
+      const opsToken = getOpsToken(env);
+      const isOps = opsToken.length > 0 && request.headers.get('X-Kayla-Ops') === opsToken;
+      if (!isOps) return finalize(json({ error: 'Forbidden' }, 403), 'rejected');
+      if (!env.ABUSE_GUARD) return finalize(json({ error: 'Storage unavailable' }, 503), 'guard_unavailable');
+      const store = env.ABUSE_GUARD.get(env.ABUSE_GUARD.idFromName('arcade-beta-store'));
+      const res = await store.fetch('https://guard.invalid/arcade-stats');
+      return finalize(new Response(await res.text(), { status: res.status, headers: { 'Content-Type': 'application/json; charset=utf-8' } }), 'arcade_stats');
+    }
+
+    if (url.pathname === '/api/arcade/feedback' || url.pathname === '/api/arcade/telemetry') {
+      if (request.method !== 'POST') return finalize(json({ error: 'Method not allowed' }, 405), 'rejected');
+      if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) {
+        return finalize(json({ error: 'Content-Type must be application/json' }, 415), 'rejected');
+      }
+      const maxBytes = url.pathname === '/api/arcade/feedback' ? 8192 : 2048;
+      let rawBody: string;
+      try { rawBody = await request.text(); } catch { return finalize(json({ error: 'Unable to read request' }, 400), 'rejected'); }
+      if (new TextEncoder().encode(rawBody).byteLength > maxBytes) {
+        return finalize(json({ error: 'Payload too large' }, 413), 'rejected');
+      }
+      let payload: Record<string, unknown>;
+      try {
+        const parsed = JSON.parse(rawBody);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error('object');
+        payload = parsed as Record<string, unknown>;
+      } catch {
+        return finalize(json({ error: 'Invalid JSON' }, 400), 'rejected');
+      }
+      const rawIp = request.headers.get('CF-Connecting-IP') || (isLoopbackHost(url.hostname) ? 'local-loopback' : '');
+      const limiterId = await createLimiterIdentifier(getRateLimitSalt(env), rawIp);
+      if (!limiterId || !env.ABUSE_GUARD) {
+        return finalize(json({ error: 'Service temporarily unavailable' }, 503), 'guard_unavailable', 'unavailable');
+      }
+      const isFeedback = url.pathname === '/api/arcade/feedback';
+      const rlStub = env.ABUSE_GUARD.get(env.ABUSE_GUARD.idFromName(`${isFeedback ? 'arcade-fb' : 'arcade-tel'}:${limiterId}`));
+      const allowed = await safeAllowance(
+        rlStub,
+        '/rate',
+        isFeedback ? { minuteLimit: 3, hourLimit: 15 } : { minuteLimit: 25, hourLimit: 250 },
+        false,
+      );
+      if (!allowed) {
+        return finalize(json({ error: 'Too many requests. Please wait a moment before sending again.' }, 429), 'rate_limited', 'blocked');
+      }
+      const store = env.ABUSE_GUARD.get(env.ABUSE_GUARD.idFromName('arcade-beta-store'));
+      const storePath = isFeedback ? '/arcade-feedback' : '/arcade-telemetry';
+      const doRes = await store.fetch(`https://guard.invalid${storePath}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, id: requestId }),
+      });
+      return finalize(
+        new Response(await doRes.text(), { status: doRes.status, headers: { 'Content-Type': 'application/json; charset=utf-8' } }),
+        isFeedback ? 'arcade_feedback' : 'arcade_telemetry',
+        'checked',
+      );
+    }
+
     if (url.pathname !== '/api/kayla/chat') return finalize(json({ error: 'Not Found', errorType: 'NOT_FOUND' }, 404), 'not_found');
     if (request.method !== 'POST') return finalize(json({ error: 'Method not allowed', errorType: 'METHOD_NOT_ALLOWED' }, 405), 'rejected');
     if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) return finalize(json({ error: 'Content-Type must be application/json', errorType: 'VALIDATION_ERROR' }, 415), 'rejected');

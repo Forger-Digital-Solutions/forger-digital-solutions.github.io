@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Territory Rush — Free Browser Arcade Game | Forger Digital Solutions</title>
+  <meta name="description" content="Play Territory Rush free in your browser: carve neon energy loops, trigger Square and Blast captures, and outmaneuver laser gates and drones." />
+  <link rel="canonical" href="https://forgerdigitalsolutions.com/arcade/territory-rush/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Territory Rush — FDS Arcade" />
+  <meta property="og:description" content="Carve neon energy loops, enclose hazards for Blast Captures, and chain multipliers in this free browser arcade game." />
+  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/territory-rush/keyart.webp" />
+  <meta name="theme-color" content="#040710" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Territory Rush",
+    "genre": ["Arcade", "Strategy", "Reflex Survival"],
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "publisher": { "@type": "Organization", "name": "Forger Digital Solutions" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+  <div id="loading-screen">LINKING VECTOR CORRIDOR…</div>
+  <div id="app" data-state="boot">
+    <nav class="tr-topbar" aria-label="System controls">
+      <a id="back-to-arcade" class="back-link tr-sysbtn" href="/arcade/">← ARCADE</a>
+      <div class="tr-sysgroup">
+        <button id="btn-mute" class="tr-sysbtn" type="button">SFX: ON</button>
+        <button id="btn-fullscreen" class="tr-sysbtn" type="button">FULL</button>
+        <button id="btn-pause" class="tr-sysbtn" type="button">PAUSE</button>
+      </div>
+    </nav>
+    <main id="stage-wrap" class="stage-wrap">
+      <div id="phaser-root"></div>
+      <div id="hud" aria-live="polite">
+        <div class="tr-hud-cluster">
+          <div class="tr-bracket">
+            <span class="tr-tag">SCORE</span>
+            <span id="hud-score" class="tr-num">0</span>
+          </div>
+          <div class="tr-bracket tr-bracket--gold">
+            <span class="tr-tag">CLAIMED</span>
+            <span id="hud-chain" class="tr-num tr-num--gold">0.0% / 75%</span>
+            <div class="tr-chain-track"><div id="hud-chain-bar" class="tr-chain-fill"></div></div>
+          </div>
+        </div>
+        <div class="tr-hud-cluster">
+          <div class="tr-bracket tr-bracket--right">
+            <span class="tr-tag">SECTOR</span>
+            <span id="hud-tier" class="tr-num tr-num--cyan">S1 THE GRID</span>
+          </div>
+        </div>
+      </div>
+      <div id="thumbstick" aria-hidden="true"><div id="thumbstick-knob"></div></div>
+      <div id="caption-banner" role="status" aria-live="polite"></div>
+      <div id="ui-root"></div>
+    </main>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -8,19 +8,70 @@ interface RateState { minuteStart: number; minuteCount: number; hourStart: numbe
 interface BudgetState { day: string; count: number; }
 interface ConcurrencyLease { id: string; expires: number; }
 
+export type ArcadeGameSlug = 'buck-run' | 'jungle-swing' | 'ragdoll-rampage' | 'territory-rush';
+export type ArcadeBugCategory = 'none' | 'controls' | 'physics' | 'visual' | 'audio' | 'performance' | 'other';
+
+export interface ArcadeGameCounters {
+  launches: number;
+  sessions: number;
+  totalDurationSec: number;
+  retries: number;
+  completions: number;
+  desktopEvents: number;
+  mobileEvents: number;
+  thumbsUp: number;
+  thumbsDown: number;
+  ratingSum: number;
+  ratingCount: number;
+  ratingHistogram: Record<'1' | '2' | '3' | '4' | '5', number>;
+  bugCounts: Record<ArcadeBugCategory, number>;
+}
+
+export interface ArcadeFeedbackRecord {
+  id: string;
+  at: string;
+  game: ArcadeGameSlug;
+  vote: 'up' | 'down' | null;
+  rating: number | null;
+  bugCategory: ArcadeBugCategory;
+  comment: string;
+  clientType: 'desktop' | 'mobile';
+  sessionSec: number;
+}
+
+const VALID_GAMES: readonly ArcadeGameSlug[] = ['buck-run', 'jungle-swing', 'ragdoll-rampage', 'territory-rush'];
+const VALID_BUGS: readonly ArcadeBugCategory[] = ['none', 'controls', 'physics', 'visual', 'audio', 'performance', 'other'];
+
+function emptyCounters(): ArcadeGameCounters {
+  return {
+    launches: 0,
+    sessions: 0,
+    totalDurationSec: 0,
+    retries: 0,
+    completions: 0,
+    desktopEvents: 0,
+    mobileEvents: 0,
+    thumbsUp: 0,
+    thumbsDown: 0,
+    ratingSum: 0,
+    ratingCount: 0,
+    ratingHistogram: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 },
+    bugCounts: { none: 0, controls: 0, physics: 0, visual: 0, audio: 0, performance: 0, other: 0 },
+  };
+}
+
 export class KaylaAbuseGuard {
   constructor(private readonly state: DurableStateLike) {}
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/ping') return Response.json({ ready: true });
-    // Read-only budget inspection. Consuming the allowance was previously the
-    // only way to learn anything about it, so an exhausted day could not be
-    // told apart from a provider outage without spending the very budget under
-    // investigation. Returns counters only — no visitor data.
     if (request.method === 'GET' && url.pathname === '/ai-budget-status') {
       const current = await this.state.storage.get<BudgetState>('ai-budget');
       return Response.json({ day: current?.day ?? null, count: current?.count ?? 0 });
+    }
+    if (request.method === 'GET' && url.pathname === '/arcade-stats') {
+      return this.readArcadeStats();
     }
     if (request.method !== 'POST') return Response.json({ allowed: false }, { status: 405 });
     let input: Record<string, unknown>;
@@ -29,17 +80,111 @@ export class KaylaAbuseGuard {
     if (url.pathname === '/ai-budget') return this.consumeBudget(input);
     if (url.pathname === '/concurrency-acquire') return this.acquireConcurrency(input);
     if (url.pathname === '/concurrency-release') return this.releaseConcurrency(input);
+    if (url.pathname === '/arcade-telemetry') return this.recordArcadeTelemetry(input);
+    if (url.pathname === '/arcade-feedback') return this.recordArcadeFeedback(input);
     return Response.json({ allowed: false }, { status: 404 });
   }
 
-  /**
-   * Kayla 2.0 — global in-flight cap on inference work.
-   *
-   * A free provider allowance is finite; letting an unbounded number of
-   * streams run at once is how one busy minute turns into an exhausted day.
-   * Leases carry a TTL so a worker crash between acquire and release cannot
-   * permanently lower the ceiling — at worst the slot is held for 90s.
-   */
+  private async readArcadeStats(): Promise<Response> {
+    const stats = (await this.state.storage.get<Record<string, ArcadeGameCounters>>('arcade-stats')) || {};
+    const feedback = (await this.state.storage.get<ArcadeFeedbackRecord[]>('arcade-feedback')) || [];
+    const normalized: Record<ArcadeGameSlug, ArcadeGameCounters> = {
+      'buck-run': { ...emptyCounters(), ...(stats['buck-run'] || {}) },
+      'jungle-swing': { ...emptyCounters(), ...(stats['jungle-swing'] || {}) },
+      'ragdoll-rampage': { ...emptyCounters(), ...(stats['ragdoll-rampage'] || {}) },
+      'territory-rush': { ...emptyCounters(), ...(stats['territory-rush'] || {}) },
+    };
+    return Response.json({ ok: true, updatedAt: new Date().toISOString(), stats: normalized, feedbackCount: feedback.length, recentFeedback: feedback.slice(-100).reverse() });
+  }
+
+  private async recordArcadeTelemetry(input: Record<string, unknown>): Promise<Response> {
+    const game = input.game as ArcadeGameSlug;
+    if (!VALID_GAMES.includes(game)) return Response.json({ ok: false, error: 'Invalid game' }, { status: 400 });
+    const event = typeof input.event === 'string' ? input.event : '';
+    if (event !== 'launch' && event !== 'session_complete' && event !== 'retry') {
+      return Response.json({ ok: false, error: 'Invalid event' }, { status: 400 });
+    }
+    const clientType = input.clientType === 'mobile' ? 'mobile' : 'desktop';
+    const durationSec = boundedInt(input.durationSec, 0, 7200, 0);
+    const completed = Boolean(input.completed);
+
+    const all = (await this.state.storage.get<Record<string, ArcadeGameCounters>>('arcade-stats')) || {};
+    const cur = { ...emptyCounters(), ...(all[game] || {}) };
+    cur.ratingHistogram = { ...emptyCounters().ratingHistogram, ...(cur.ratingHistogram || {}) };
+    cur.bugCounts = { ...emptyCounters().bugCounts, ...(cur.bugCounts || {}) };
+
+    if (event === 'launch') cur.launches += 1;
+    else if (event === 'retry') cur.retries += 1;
+    else if (event === 'session_complete') {
+      cur.sessions += 1;
+      cur.totalDurationSec += durationSec;
+      if (completed) cur.completions += 1;
+    }
+    if (clientType === 'mobile') cur.mobileEvents += 1;
+    else cur.desktopEvents += 1;
+
+    all[game] = cur;
+    await this.state.storage.put({ 'arcade-stats': all });
+    return Response.json({ ok: true });
+  }
+
+  private async recordArcadeFeedback(input: Record<string, unknown>): Promise<Response> {
+    const game = input.game as ArcadeGameSlug;
+    if (!VALID_GAMES.includes(game)) return Response.json({ ok: false, error: 'Invalid game' }, { status: 400 });
+
+    const vote = input.vote === 'up' || input.vote === 'down' ? input.vote : null;
+    const rawRating = typeof input.rating === 'number' && Number.isFinite(input.rating) ? Math.round(input.rating) : null;
+    const rating = rawRating !== null && rawRating >= 1 && rawRating <= 5 ? rawRating : null;
+    const bugCategory: ArcadeBugCategory = VALID_BUGS.includes(input.bugCategory as ArcadeBugCategory)
+      ? (input.bugCategory as ArcadeBugCategory)
+      : 'none';
+    const comment = typeof input.comment === 'string'
+      ? input.comment.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 400)
+      : '';
+    const clientType = input.clientType === 'mobile' ? 'mobile' : 'desktop';
+    const sessionSec = boundedInt(input.sessionSec, 0, 7200, 0);
+
+    if (vote === null && rating === null && bugCategory === 'none' && comment.length === 0) {
+      return Response.json({ ok: false, error: 'Empty feedback submission' }, { status: 400 });
+    }
+
+    const all = (await this.state.storage.get<Record<string, ArcadeGameCounters>>('arcade-stats')) || {};
+    const cur = { ...emptyCounters(), ...(all[game] || {}) };
+    cur.ratingHistogram = { ...emptyCounters().ratingHistogram, ...(cur.ratingHistogram || {}) };
+    cur.bugCounts = { ...emptyCounters().bugCounts, ...(cur.bugCounts || {}) };
+
+    if (vote === 'up') cur.thumbsUp += 1;
+    if (vote === 'down') cur.thumbsDown += 1;
+    if (rating !== null) {
+      cur.ratingSum += rating;
+      cur.ratingCount += 1;
+      const key = String(rating) as '1' | '2' | '3' | '4' | '5';
+      cur.ratingHistogram[key] = (cur.ratingHistogram[key] || 0) + 1;
+    }
+    if (bugCategory !== 'none') {
+      cur.bugCounts[bugCategory] = (cur.bugCounts[bugCategory] || 0) + 1;
+    }
+    all[game] = cur;
+
+    const existing = (await this.state.storage.get<ArcadeFeedbackRecord[]>('arcade-feedback')) || [];
+    const record: ArcadeFeedbackRecord = {
+      id: typeof input.id === 'string' ? input.id.slice(0, 48) : crypto.randomUUID(),
+      at: new Date().toISOString(),
+      game,
+      vote,
+      rating,
+      bugCategory,
+      comment,
+      clientType,
+      sessionSec,
+    };
+    existing.push(record);
+    const trimmed = existing.length > 400 ? existing.slice(existing.length - 400) : existing;
+
+    await this.state.storage.put({ 'arcade-stats': all, 'arcade-feedback': trimmed });
+    return Response.json({ ok: true, id: record.id });
+  }
+
   private async acquireConcurrency(input: Record<string, unknown>): Promise<Response> {
     const now = finite(input.now, Date.now());
     const limit = boundedInt(input.limit, 1, 64, 8);

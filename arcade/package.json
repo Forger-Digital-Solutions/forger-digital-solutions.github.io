@@ -1,0 +1,31 @@
+{
+  "name": "fds-arcade-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Forger Digital Solutions Arcade shared SDK and original browser games (Buck Run preserved separately).",
+  "workspaces": [
+    "shared-sdk",
+    "territory-rush",
+    "ragdoll-rampage",
+    "jungle-swing"
+  ],
+  "scripts": {
+    "test:sdk": "npm --workspace=@fds/arcade-sdk run test",
+    "check:sdk": "npm --workspace=@fds/arcade-sdk run check",
+    "build:territory-rush": "npm --workspace=territory-rush run build",
+    "test:territory-rush": "npm --workspace=territory-rush run test",
+    "build:ragdoll-rampage": "npm --workspace=ragdoll-rampage run build",
+    "test:ragdoll-rampage": "npm --workspace=ragdoll-rampage run test",
+    "build:jungle-swing": "npm --workspace=jungle-swing run build",
+    "test:jungle-swing": "npm --workspace=jungle-swing run test",
+    "test:all": "npm run test:sdk && npm run test:territory-rush && npm run test:ragdoll-rampage && npm run test:jungle-swing",
+    "build:all": "npm run build:territory-rush && npm run build:ragdoll-rampage && npm run build:jungle-swing"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0",
+    "vitest": "^4.0.0"
+  }
+}

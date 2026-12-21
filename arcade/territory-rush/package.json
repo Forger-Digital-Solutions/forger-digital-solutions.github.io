@@ -1,0 +1,20 @@
+{
+  "name": "territory-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Territory Rush — futuristic endless arcade territory-capture & reflex strategy game by Forger Digital Solutions.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4174",
+    "check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fds/arcade-sdk": "1.0.0",
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "phaser": "^3.90.0"
+  }
+}

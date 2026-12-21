@@ -869,7 +869,7 @@ function reportError(kind: string): void {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
-  const target = event.target as HTMLElement | null;
+  const target = event.target instanceof Element ? event.target : null;
   const inField = Boolean(target?.closest('input, textarea, select'));
 
   if (state === 'playing' && currentEngine) {
@@ -923,7 +923,7 @@ function onKeyDown(event: KeyboardEvent): void {
 
   if (state === 'gameover') {
     if (event.code === 'Enter' && !event.repeat && !inField) {
-      const active = document.activeElement as HTMLElement | null;
+      const active = document.activeElement instanceof Element ? document.activeElement : null;
       if (!active?.closest('button, a[href]')) {
         event.preventDefault();
         uiRoot.querySelector<HTMLButtonElement>('[data-action="retry"]')?.click();

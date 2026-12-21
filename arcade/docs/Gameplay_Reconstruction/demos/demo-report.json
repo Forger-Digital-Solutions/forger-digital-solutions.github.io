@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-20T22:59:28.569Z",
+  "results": [
+    {
+      "slug": "territory-rush",
+      "errors": [],
+      "metrics": {
+        "claimed": "FROZEN 3.6s",
+        "score": "5,960  ◆◆◆"
+      },
+      "screenshot": "E:\\FDS-Arcade-Rebuild\\arcade\\docs\\Gameplay_Reconstruction\\demos\\territory-rush-active.png",
+      "video": "E:\\FDS-Arcade-Rebuild\\arcade\\docs\\Gameplay_Reconstruction\\demos\\territory-rush-demo.webm"
+    },
+    {
+      "slug": "ragdoll-rampage",
+      "errors": [],
+      "metrics": {
+        "hp": "0/130",
+        "wave": "S1 · 3 LEFT",
+        "score": "150"
+      },
+      "screenshot": "E:\\FDS-Arcade-Rebuild\\arcade\\docs\\Gameplay_Reconstruction\\demos\\ragdoll-rampage-active.png",
+      "video": "E:\\FDS-Arcade-Rebuild\\arcade\\docs\\Gameplay_Reconstruction\\demos\\ragdoll-rampage-demo.webm"
+    },
+    {
+      "slug": "the-hollow-woods",
+      "errors": [],
+      "metrics": {
+        "phase": "Day 1 · 70s · Fuses 0/3",
+        "vitals": "HP 100 · Beam 97% · Stove 61%",
+        "supplies": "Wood 0 · Oil 2 · Flares 1 · Meds 1"
+      },
+      "screenshot": "E:\\FDS-Arcade-Rebuild\\arcade\\docs\\Gameplay_Reconstruction\\demos\\the-hollow-woods-active.png",
+      "video": "E:\\FDS-Arcade-Rebuild\\arcade\\docs\\Gameplay_Reconstruction\\demos\\the-hollow-woods-demo.webm"
+    }
+  ],
+  "buckRunSmoke": {
+    "title": "Buck Run: Open Season — Free Browser Arcade Game | Forger Digital Solutions",
+    "interactiveCount": 15,
+    "errors": []
+  }
+}

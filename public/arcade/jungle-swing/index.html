@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jungle Swing — Momentum Vine-Swinging Arcade Adventure | Forger Digital Solutions</title>
+  <meta name="description" content="Play Jungle Swing free in your browser: grab swinging vines, chain mid-air transfers over waterfalls, bounce palm fronds, and collect bananas." />
+  <link rel="canonical" href="https://forgerdigitalsolutions.com/arcade/jungle-swing/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Jungle Swing — FDS Arcade" />
+  <meta property="og:description" content="Vibrant momentum-based vine swinging, canopy running, sliding, bouncing, and banana-chasing browser adventure." />
+  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/jungle-swing/keyart.jpg" />
+  <meta name="theme-color" content="#102b1c" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Jungle Swing",
+    "genre": ["Action", "Platformer", "Endless Runner", "Arcade"],
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "publisher": { "@type": "Organization", "name": "Forger Digital Solutions" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="module" crossorigin src="/arcade/jungle-swing/assets/index-Dnr_fJVv.js"></script>
+  <link rel="modulepreload" crossorigin href="/arcade/jungle-swing/assets/phaser-DXXWZowi.js">
+  <link rel="stylesheet" crossorigin href="/arcade/jungle-swing/assets/index-B3L7Quy6.css">
+</head>
+<body>
+  <div id="loading-screen">ENTERING THE JUNGLE CANOPY…</div>
+  <div id="app" data-state="boot">
+    <nav class="js-topbar" aria-label="Game controls">
+      <a id="back-to-arcade" class="back-link js-pill-btn js-back" href="/arcade/">← ARCADE</a>
+      <div class="js-top-actions">
+        <button id="btn-mute" class="js-pill-btn" type="button">SFX: ON</button>
+        <button id="btn-fullscreen" class="js-pill-btn" type="button">FULL</button>
+        <button id="btn-pause" class="js-pill-btn" type="button">PAUSE</button>
+      </div>
+    </nav>
+    <main id="stage-wrap" class="stage-wrap">
+      <div id="phaser-root"></div>
+      <div id="hud" aria-live="polite">
+        <div class="js-hud-group">
+          <div class="js-badge js-badge--gold">
+            <span class="js-lbl">BANANAS</span>
+            <strong id="hud-bananas">0</strong>
+          </div>
+          <div class="js-badge js-badge--leaf">
+            <span class="js-lbl">SWING CHAIN</span>
+            <strong id="hud-chain">×1</strong>
+          </div>
+        </div>
+        <div class="js-progress-wrap" aria-label="Course progress">
+          <div class="js-progress-head"><span id="hud-zone">SUNLIT TRAIL</span><strong id="hud-dist">0m</strong></div>
+          <div class="js-progress-track"><div id="hud-progress-bar" class="js-progress-fill"></div></div>
+        </div>
+        <div class="js-hud-group">
+          <div class="js-badge">
+            <span class="js-lbl">SCORE</span>
+            <strong id="hud-score">0</strong>
+          </div>
+        </div>
+      </div>
+      <div id="cue-banner" role="status" aria-live="polite"></div>
+      <div id="touch-bar" aria-label="Touch controls">
+        <button id="touch-slide" class="js-touch-btn" type="button">SLIDE / DROP</button>
+        <button id="touch-swing" class="js-touch-btn js-touch-btn--primary" type="button">JUMP / HOLD VINE</button>
+      </div>
+      <div id="ui-root"></div>
+    </main>
+  </div>
+</body>
+</html>

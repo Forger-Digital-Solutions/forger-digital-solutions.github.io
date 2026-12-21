@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 132" role="img" aria-label="Jungle Swing">
+  <defs>
+    <linearGradient id="goldLeaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff07c"/>
+      <stop offset="52%" stop-color="#f5b82e"/>
+      <stop offset="100%" stop-color="#d96b14"/>
+    </linearGradient>
+    <linearGradient id="vineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2da44e"/>
+      <stop offset="55%" stop-color="#7ee76b"/>
+      <stop offset="100%" stop-color="#1e7a3a"/>
+    </linearGradient>
+    <filter id="drop" x="-10%" y="-15%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#0b1d12" flood-opacity="0.82"/>
+    </filter>
+  </defs>
+  <!-- Sweeping Jungle Vine Flourish -->
+  <path d="M18 104 C 110 128, 300 124, 442 84" fill="none" stroke="url(#vineGrad)" stroke-width="9" stroke-linecap="round" filter="url(#drop)"/>
+  <ellipse cx="78" cy="113" rx="14" ry="7" transform="rotate(-24 78 113)" fill="#5cd65c" stroke="#144422" stroke-width="2.5"/>
+  <ellipse cx="386" cy="96" rx="15" ry="7" transform="rotate(20 386 96)" fill="#7ee76b" stroke="#144422" stroke-width="2.5"/>
+  <!-- Bold Adventure Title -->
+  <text x="16" y="64" font-family="'Russo One', 'Arial Black', Impact, sans-serif" font-size="60" font-weight="900" letter-spacing="2" fill="url(#goldLeaf)" stroke="#241307" stroke-width="9" paint-order="stroke" filter="url(#drop)">JUNGLE</text>
+  <text x="122" y="108" font-family="'Russo One', 'Arial Black', Impact, sans-serif" font-size="48" font-weight="900" letter-spacing="4" fill="#9cf56e" stroke="#102b18" stroke-width="8" paint-order="stroke" filter="url(#drop)">SWING</text>
+</svg>

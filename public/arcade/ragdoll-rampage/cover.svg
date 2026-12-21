@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#19110f"/>
+      <stop offset="100%" stop-color="#3c2117"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f5b82e"/>
+      <stop offset="100%" stop-color="#e8483c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#sky)"/>
+  <rect x="0" y="545" width="1200" height="85" fill="#29211e"/>
+  <line x1="0" y1="545" x2="1200" y2="545" stroke="#f5b82e" stroke-width="5"/>
+  <!-- Iron Hog Buggy Silhouette -->
+  <g transform="translate(760,425)">
+    <polyline points="20,45 45,5 125,5 160,45" fill="none" stroke="#d8dee9" stroke-width="6"/>
+    <rect x="0" y="40" width="190" height="44" rx="10" fill="#3b424d" stroke="#f5b82e" stroke-width="4"/>
+    <circle cx="38" cy="96" r="28" fill="#14171c" stroke="#9aa4b2" stroke-width="5"/>
+    <circle cx="152" cy="96" r="28" fill="#14171c" stroke="#9aa4b2" stroke-width="5"/>
+    <circle cx="92" cy="18" r="18" fill="#f5b82e" stroke="#fff" stroke-width="3"/>
+    <rect x="96" y="13" width="14" height="7" fill="#52ffa8"/>
+  </g>
+  <!-- Launched Brawler & Explosion -->
+  <circle cx="1015" cy="340" r="68" fill="#ff7b29" fill-opacity="0.28" stroke="#f5b82e" stroke-width="4"/>
+  <g transform="translate(995,280) rotate(28)">
+    <rect x="-16" y="-22" width="32" height="44" rx="5" fill="#e8483c" stroke="#f7efe6" stroke-width="3"/>
+    <circle cx="0" cy="-38" r="16" fill="#e8483c" stroke="#f7efe6" stroke-width="3"/>
+    <rect x="2" y="-42" width="12" height="6" fill="#ffd166"/>
+  </g>
+  <text x="78" y="175" fill="#f5b82e" font-family="monospace" font-size="22" font-weight="700" letter-spacing="5">FORGER DIGITAL SOLUTIONS · FDS ARCADE</text>
+  <text x="74" y="286" fill="#f7efe6" font-family="sans-serif" font-size="90" font-weight="900" letter-spacing="-2">RAGDOLL</text>
+  <text x="74" y="378" fill="url(#fire)" font-family="sans-serif" font-size="90" font-weight="900" letter-spacing="-2">RAMPAGE</text>
+  <text x="78" y="440" fill="#d0c0b2" font-family="sans-serif" font-size="25">Articulated Physics Combat · Brawler · Marksman · Road Warrior</text>
+  <rect x="78" y="476" width="245" height="48" rx="8" fill="#f5b82e" fill-opacity="0.18" stroke="#f5b82e" stroke-width="2"/>
+  <text x="200" y="507" text-anchor="middle" fill="#f5b82e" font-family="monospace" font-size="20" font-weight="700">PLAY FREE · MATTER.JS</text>
+</svg>

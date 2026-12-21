@@ -12,6 +12,9 @@ import { defineConfig, devices } from '@playwright/test';
  * the API intercepted rather than a live backend, so no test touches
  * production or spends the shared model allowance.
  */
+const port = process.env.PLAYWRIGHT_PORT || '4321';
+const baseUrl = `http://localhost:${port}`;
+
 export default defineConfig({
   testDir: './test/e2e',
   fullyParallel: true,
@@ -30,7 +33,7 @@ export default defineConfig({
   // failed release gate carries reviewable evidence (uploaded as an artifact).
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: baseUrl,
     // Failure evidence for the CI deployment gate: a trace with screenshots
     // and network is written only when a test fails, so green runs stay fast.
     trace: 'retain-on-failure',
@@ -48,8 +51,8 @@ export default defineConfig({
     // Playwright spawns this without a shell and the child does not inherit a
     // usable PATH on Windows, so neither `npm` nor a bare `node` resolves.
     // process.execPath is the absolute binary already running this config.
-    command: `"${process.execPath}" ./node_modules/astro/bin/astro.mjs dev --port 4321`,
-    url: 'http://localhost:4321',
+    command: `"${process.execPath}" ./node_modules/astro/bin/astro.mjs dev --port ${port}`,
+    url: baseUrl,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {

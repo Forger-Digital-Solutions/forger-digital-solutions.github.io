@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ragdoll Rampage — Skill-Based Physics Fighting Game | Forger Digital Solutions</title>
+  <meta name="description" content="Play Ragdoll Rampage free in your browser: crisp fighting controls (punch, kick, grab/throw, block/parry) with explosive physics knockouts." />
+  <link rel="canonical" href="https://forgerdigitalsolutions.com/arcade/ragdoll-rampage/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Ragdoll Rampage — FDS Arcade" />
+  <meta property="og:description" content="Structured physics fighting rounds with responsive combos, throws, parries, reactive AI rivals, and dramatic ragdoll knockouts." />
+  <meta property="og:image" content="https://forgerdigitalsolutions.com/arcade/ragdoll-rampage/keyart.webp" />
+  <meta name="theme-color" content="#140e0c" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Ragdoll Rampage",
+    "genre": ["Fighting", "Physics Combat", "Arcade"],
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "publisher": { "@type": "Organization", "name": "Forger Digital Solutions" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="module" crossorigin src="/arcade/ragdoll-rampage/assets/index-BrCXaY9X.js"></script>
+  <link rel="modulepreload" crossorigin href="/arcade/ragdoll-rampage/assets/phaser-DXXWZowi.js">
+  <link rel="stylesheet" crossorigin href="/arcade/ragdoll-rampage/assets/index-oIB3_UJk.css">
+</head>
+<body>
+  <div id="loading-screen">STEPPING INTO THE RING…</div>
+  <div id="app" data-state="boot">
+    <nav class="rr-topbar" aria-label="Arena controls">
+      <a id="back-to-arcade" class="back-link rr-plate-btn" href="/arcade/">← ARCADE</a>
+      <div class="rr-top-actions">
+        <button id="btn-mute" class="rr-plate-btn" type="button">SFX: ON</button>
+        <button id="btn-fullscreen" class="rr-plate-btn" type="button">FULL</button>
+        <button id="btn-pause" class="rr-plate-btn" type="button">PAUSE</button>
+      </div>
+    </nav>
+    <main id="stage-wrap" class="stage-wrap">
+      <div id="phaser-root"></div>
+      <!-- Classic Fighting Game Dual Health Bar HUD -->
+      <div id="hud" aria-live="polite">
+        <div class="rr-fighter-hud rr-fighter-hud--p1">
+          <div class="rr-fighter-head">
+            <strong id="hud-p1-name">FORGER</strong>
+            <span id="hud-hp">120/120</span>
+          </div>
+          <div class="rr-hp-track"><div id="hud-hp-bar" class="rr-hp-fill rr-hp-fill--p1"></div></div>
+          <div class="rr-guard-track"><div id="hud-guard-bar" class="rr-guard-fill"></div></div>
+        </div>
+        <div class="rr-center-hud">
+          <div id="hud-wave" class="rr-round-tag">ROUND 1</div>
+          <div id="hud-timer" class="rr-timer">60</div>
+          <div id="hud-score" class="rr-score-mini">0 PTS</div>
+        </div>
+        <div class="rr-fighter-hud rr-fighter-hud--p2">
+          <div class="rr-fighter-head">
+            <span id="hud-foe-hp">100/100</span>
+            <strong id="hud-foe-name">RUSTY</strong>
+          </div>
+          <div class="rr-hp-track"><div id="hud-foe-bar" class="rr-hp-fill rr-hp-fill--p2"></div></div>
+          <div class="rr-foe-role" id="hud-foe-role">SCRAPYARD BRAWLER</div>
+        </div>
+      </div>
+      <!-- Subtle Keyboard Move Legend (Desktop) -->
+      <div class="rr-move-strip" aria-hidden="true">
+        <span><b>A/D</b> Move</span>
+        <span><b>SPACE</b> Jump</span>
+        <span><b>J</b> Punch</span>
+        <span><b>K</b> Kick</span>
+        <span><b>L</b> Grab/Throw</span>
+        <span><b>SHIFT</b> Block/Parry</span>
+      </div>
+      <!-- Mobile Arcade Fight Pad -->
+      <div class="rr-touch-pad" aria-label="Fighting touch controls">
+        <div class="rr-pad-left">
+          <button id="pad-left" class="rr-pad-btn" type="button">◀</button>
+          <button id="pad-right" class="rr-pad-btn" type="button">▶</button>
+          <button id="pad-jump" class="rr-pad-btn rr-pad-btn--jump" type="button">JUMP</button>
+        </div>
+        <div class="rr-pad-right">
+          <button id="pad-punch" class="rr-pad-btn rr-pad-btn--atk" type="button">PUNCH</button>
+          <button id="pad-kick" class="rr-pad-btn rr-pad-btn--kick" type="button">KICK</button>
+          <button id="pad-grab" class="rr-pad-btn rr-pad-btn--grab" type="button">GRAB</button>
+          <button id="pad-block" class="rr-pad-btn" type="button">BLOCK</button>
+        </div>
+      </div>
+      <div id="ui-root"></div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+:root {
+  --iron: #140f0d;
+  --steel: #241b17;
+  --yellow: #f5b82e;
+  --orange: #ef6c2f;
+  --red: #e03a2f;
+  --cobalt: #38bdf8;
+  --emerald: #4de892;
+  --bone: #f6ede0;
+  --ash: #bca998;
+  --font-stencil: 'Black Ops One', Impact, sans-serif;
+  --font-action: 'Russo One', 'Arial Black', sans-serif;
+}
+
+html.fds-high-contrast { --iron: #070504; --steel: #0f0b09; --ash: #f3e8db; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--iron); color: var(--bone); font-family: var(--font-action);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+
+#app {
+  position: relative; width: 100vw; height: 100dvh; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+.rr-topbar {
+  position: absolute; top: 0.45rem; left: 0.7rem; right: 0.7rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  z-index: 26; pointer-events: none;
+}
+.rr-topbar > * { pointer-events: auto; }
+.rr-top-actions { display: flex; gap: 0.35rem; }
+.rr-plate-btn {
+  background: rgba(24, 17, 14, 0.9); color: var(--bone); text-decoration: none;
+  border: 2px solid #594437; border-bottom-width: 3px; border-radius: 3px;
+  padding: 0.3rem 0.58rem; font: 400 0.74rem/1 var(--font-action); letter-spacing: 0.05em;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 #0a0605;
+}
+.rr-plate-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+.back-link.rr-plate-btn { color: var(--yellow); }
+
+.stage-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--iron); }
+#phaser-root { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+#phaser-root canvas { display: block; max-width: 100%; max-height: 100%; }
+
+/* Classic Arcade Fighting Game Dual Health HUD */
+#hud {
+  position: absolute; top: 2.65rem; left: 50%; transform: translateX(-50%);
+  width: min(920px, calc(100vw - 1.4rem));
+  display: none; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 0.7rem;
+  pointer-events: none; z-index: 14;
+}
+#app[data-state="playing"] #hud, #app[data-state="paused"] #hud { display: grid; }
+
+.rr-fighter-hud {
+  background: rgba(18, 12, 10, 0.88); border: 2px solid #5a4437; border-radius: 4px;
+  padding: 0.38rem 0.65rem; box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+}
+.rr-fighter-hud--p1 { border-left: 5px solid var(--cobalt); }
+.rr-fighter-hud--p2 { border-right: 5px solid var(--red); }
+.rr-fighter-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 4px; }
+.rr-fighter-head strong { font: 400 1.02rem/1 var(--font-stencil); letter-spacing: 0.05em; color: var(--bone); }
+.rr-fighter-hud--p1 strong { color: var(--cobalt); }
+.rr-fighter-hud--p2 strong { color: #ff6b57; }
+.rr-fighter-head span { font-size: 0.74rem; color: var(--ash); }
+
+.rr-hp-track { height: 13px; background: #0c0807; border: 1.5px solid #4d3b31; overflow: hidden; border-radius: 2px; }
+.rr-hp-fill { height: 100%; width: 100%; transition: width 90ms linear; }
+.rr-hp-fill--p1 { background: linear-gradient(90deg, #0284c7, #38bdf8, #4de892); }
+.rr-hp-fill--p2 { background: linear-gradient(90deg, #f59e0b, #ef4444); margin-left: auto; }
+.rr-guard-track { height: 4px; background: #0c0807; margin-top: 4px; overflow: hidden; }
+.rr-guard-fill { height: 100%; width: 100%; background: var(--yellow); transition: width 80ms linear; }
+.rr-foe-role { font-size: 0.62rem; color: var(--yellow); letter-spacing: 0.09em; text-align: right; margin-top: 3px; }
+
+.rr-center-hud {
+  text-align: center; background: rgba(18, 12, 10, 0.92); border: 2px solid var(--yellow);
+  border-radius: 5px; padding: 0.25rem 0.8rem; min-width: 96px; box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6);
+}
+.rr-round-tag { font-size: 0.62rem; letter-spacing: 0.1em; color: var(--yellow); }
+.rr-timer { font: 400 1.55rem/1 var(--font-stencil); color: var(--bone); margin: 2px 0; }
+.rr-score-mini { font-size: 0.64rem; color: var(--emerald); }
+
+.rr-move-strip {
+  position: absolute; bottom: 0.55rem; left: 50%; transform: translateX(-50%);
+  display: none; gap: 0.85rem; padding: 0.34rem 0.95rem; border-radius: 4px;
+  background: rgba(14, 10, 8, 0.84); border: 1px solid rgba(245, 184, 46, 0.3);
+  font: 400 0.72rem/1 system-ui, sans-serif; color: var(--ash); z-index: 14; pointer-events: none; white-space: nowrap;
+}
+.rr-move-strip b { color: var(--yellow); font-family: var(--font-action); margin-right: 3px; }
+#app[data-state="playing"] .rr-move-strip { display: flex; }
+
+.rr-touch-pad {
+  position: absolute; bottom: 0.55rem; left: 0.55rem; right: 0.55rem;
+  display: none; justify-content: space-between; align-items: flex-end; z-index: 16; pointer-events: none;
+}
+@media (pointer: coarse) {
+  #app[data-state="playing"] .rr-move-strip { display: none; }
+  #app[data-state="playing"] .rr-touch-pad { display: flex; }
+}
+.rr-pad-left, .rr-pad-right { display: flex; gap: 0.38rem; pointer-events: auto; flex-wrap: wrap; }
+.rr-pad-btn {
+  min-width: 50px; min-height: 48px; padding: 0.45rem 0.68rem; border-radius: 6px;
+  border: 2px solid #5a4437; background: rgba(24, 17, 14, 0.86); color: var(--bone);
+  font: 400 0.74rem/1 var(--font-action); cursor: pointer;
+}
+.rr-pad-btn--atk { border-color: var(--cobalt); color: var(--cobalt); }
+.rr-pad-btn--kick { border-color: var(--orange); color: var(--orange); }
+.rr-pad-btn--grab { border-color: var(--yellow); color: var(--yellow); }
+
+#ui-root { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; pointer-events: none; }
+#ui-root > * { pointer-events: auto; }
+
+/* FULL-BLEED FIGHTING STAGE TITLE SCREEN */
+.rr-title-stage {
+  position: relative; width: 100%; height: 100%; display: flex; align-items: center;
+  padding: clamp(3.3rem, 6vw, 4.4rem) clamp(1.1rem, 5vw, 3.8rem) 1.5rem;
+  background:
+    linear-gradient(95deg, rgba(16, 11, 9, 0.94) 0%, rgba(16, 11, 9, 0.78) 48%, rgba(16, 11, 9, 0.25) 100%),
+    linear-gradient(180deg, rgba(16, 11, 9, 0.55) 0%, rgba(16, 11, 9, 0.2) 55%, rgba(16, 11, 9, 0.9) 100%),
+    url('/arcade/ragdoll-rampage/keyart.webp') center / cover no-repeat;
+  overflow-y: auto;
+}
+.rr-title-col { max-width: 540px; width: 100%; }
+.rr-logo-img { display: block; width: min(410px, 90%); height: auto; margin: 0 0 0.65rem -0.25rem; }
+.rr-hook { margin: 0 0 1rem; font: 400 0.98rem/1.48 system-ui, sans-serif; color: #f2e8dc; }
+.rr-controls-card {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.9rem;
+}
+.rr-ctrl-chip {
+  background: rgba(24, 16, 13, 0.88); border: 2px solid #4d392e; border-radius: 4px; padding: 0.45rem 0.58rem;
+}
+.rr-ctrl-chip strong { display: block; font: 400 0.86rem/1 var(--font-stencil); color: var(--yellow); }
+.rr-ctrl-chip span { display: block; font: 400 0.72rem/1.25 system-ui, sans-serif; color: var(--ash); margin-top: 3px; }
+
+.rr-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.8rem; align-items: center; }
+.rr-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 46px;
+  padding: 0.65rem 1.25rem; border-radius: 3px; cursor: pointer;
+  border: 2px solid #594437; background: #221814; color: var(--bone);
+  font: 400 0.9rem/1 var(--font-action); letter-spacing: 0.05em; text-transform: uppercase;
+  box-shadow: 0 4px 0 #0b0706;
+}
+.rr-btn:hover { border-color: var(--yellow); }
+.rr-btn--fight {
+  background: repeating-linear-gradient(-45deg, #f5b82e, #f5b82e 10px, #e3a21e 10px, #e3a21e 20px);
+  color: #160c05; border-color: #120905; font-family: var(--font-stencil); font-size: 1.15rem;
+  padding: 0.72rem 1.9rem; box-shadow: 0 5px 0 #7a340b;
+}
+.rr-btn--fight:hover { filter: brightness(1.08); }
+.rr-btn--sm { min-height: 40px; padding: 0.48rem 0.9rem; font-size: 0.78rem; color: var(--ash); }
+.rr-note { margin: 0.85rem 0 0; font: 400 0.72rem/1.45 system-ui, sans-serif; color: rgba(212, 195, 180, 0.78); }
+
+.rr-plate-modal {
+  width: min(560px, calc(100vw - 1.5rem)); max-height: calc(100dvh - 5rem); overflow-y: auto;
+  background: rgba(24, 17, 14, 0.96); border: 3px solid #5c4638; border-top: 6px solid var(--yellow);
+  border-radius: 4px; padding: clamp(1.1rem, 3vw, 1.8rem); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82);
+}
+.rr-plate-modal h2 { margin: 0 0 0.65rem; font: 400 clamp(1.75rem, 4.5vw, 2.4rem)/1 var(--font-stencil); color: var(--yellow); letter-spacing: 0.04em; }
+.rr-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.45rem; margin: 0.8rem 0 1rem; }
+.rr-stat-box { background: #120c0a; border: 2px solid #443329; padding: 0.5rem 0.65rem; border-radius: 3px; }
+.rr-lbl { display: block; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ash); }
+.rr-stat-box strong { display: block; font: 400 1.25rem/1.1 var(--font-stencil); color: var(--bone); margin-top: 0.18rem; }
+.rr-list { display: grid; gap: 0.4rem; margin: 0.7rem 0 1rem; }
+.rr-ach { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; background: #120c0a; border-left: 4px solid #4a372c; font-size: 0.82rem; font-family: system-ui, sans-serif; }
+.rr-ach.unlocked { border-left-color: var(--emerald); }
+.rr-setting { display: flex; justify-content: space-between; align-items: center; padding: 0.58rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.88rem; font-family: system-ui, sans-serif; }
+.rr-section-lbl { font: 400 0.74rem/1 var(--font-action); letter-spacing: 0.12em; color: var(--yellow); text-transform: uppercase; margin: 0 0 0.35rem; }
+
+#loading-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--iron); color: var(--yellow); font: 400 1.15rem/1 var(--font-stencil); letter-spacing: 0.08em; z-index: 50; }
+
+@media (max-width: 640px) {
+  .rr-topbar { top: 0.38rem; left: 0.45rem; right: 0.45rem; }
+  .rr-plate-btn { padding: 0.28rem 0.46rem; font-size: 0.66rem; }
+  #btn-fullscreen { display: none; }
+  #hud { top: 2.35rem; gap: 0.35rem; }
+  .rr-fighter-hud { padding: 0.24rem 0.42rem; }
+  .rr-fighter-head strong { font-size: 0.78rem; }
+  .rr-center-hud { min-width: 64px; padding: 0.18rem 0.4rem; }
+  .rr-timer { font-size: 1.15rem; }
+  .rr-controls-card { grid-template-columns: repeat(2, 1fr); }
+}

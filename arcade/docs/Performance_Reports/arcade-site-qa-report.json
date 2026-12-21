@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-20T23:55:25.606Z",
+  "checks": {
+    "homepageBuckRun": {
+      "passed": true,
+      "navLinks": 2
+    },
+    "arcadeHub": {
+      "passed": true,
+      "coverCount": 8,
+      "mobileOverflow": false
+    },
+    "buckRunRouteAndPress": {
+      "passed": true
+    },
+    "territory-rush": {
+      "passed": true,
+      "title": "Territory Rush — Free Browser Arcade Game | Forger Digital Solutions",
+      "feedbackModal": true,
+      "backNavigation": true
+    },
+    "ragdoll-rampage": {
+      "passed": true,
+      "title": "Ragdoll Rampage — Skill-Based Physics Fighting Game | Forger Digital Solutions",
+      "feedbackModal": true,
+      "backNavigation": true
+    },
+    "jungle-swing": {
+      "passed": true,
+      "title": "Jungle Swing — Momentum Vine-Swinging Arcade Adventure | Forger Digital Solutions",
+      "feedbackModal": true,
+      "backNavigation": true
+    },
+    "retiredHollowWoodsRedirect": {
+      "passed": true,
+      "landedUrl": "http://127.0.0.1:57228/arcade/jungle-swing/"
+    }
+  },
+  "errors": []
+}

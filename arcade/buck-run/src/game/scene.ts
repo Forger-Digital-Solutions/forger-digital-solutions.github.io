@@ -84,6 +84,8 @@ export class GameScene extends Phaser.Scene {
   private honkDelay = 2.2;
   private feverClassOn = false;
   private elapsedVisual = 0;
+  private wasMoving = false;
+  private landSquash = 0;
 
   /** Text for the DOM danger banner. Read by the HUD each frame. */
   dangerText = '';
@@ -115,6 +117,8 @@ export class GameScene extends Phaser.Scene {
     this.honkDelay = 2.2;
     this.feverClassOn = false;
     this.elapsedVisual = 0;
+    this.wasMoving = false;
+    this.landSquash = 0;
     this.dangerText = '';
     this.dangerLocked = false;
   }
@@ -454,13 +458,33 @@ export class GameScene extends Phaser.Scene {
     this.playerSprite.y = screenY - lift;
     this.playerSprite.setFlipX(false);
 
-    if (anim === 'run') {
+    // Expressive cartoon squash-and-stretch, hop dust puffs, and directional lean (RC2 polish)
+    if (player.moving && !this.wasMoving && !this.reduceMotion && !player.dead) {
+      this.dustFx.emitParticleAt(screenX, screenY + 12, 4);
+    } else if (!player.moving && this.wasMoving && !player.dead) {
+      this.landSquash = 1;
+      if (!this.reduceMotion) this.dustFx.emitParticleAt(screenX, screenY + 12, 5);
+    }
+    this.wasMoving = player.moving;
+    this.landSquash = Math.max(0, this.landSquash - dt * 6.8);
+
+    if (this.reduceMotion || anim === 'death') {
+      this.playerSprite.setScale(0.5, 0.5);
       this.playerSprite.rotation = 0;
-    } else if (anim === 'jump' || anim === 'dodge') {
-      this.playerSprite.rotation = 0;
-    } else if (anim === 'death') {
+    } else if (player.moving) {
+      const arc = Math.sin(Math.PI * player.hopT);
+      const sx = 0.5 * (1 - arc * 0.13);
+      const sy = 0.5 * (1 + arc * 0.16);
+      this.playerSprite.setScale(sx, sy);
+      const tiltDir = dir === 'right' ? 1 : dir === 'left' ? -1 : (player.hopCount % 2 === 0 ? 0.45 : -0.45);
+      this.playerSprite.rotation = tiltDir * (anim === 'dodge' ? 0.15 : 0.08) * arc;
+    } else if (this.landSquash > 0.02) {
+      const s = this.landSquash * this.landSquash;
+      this.playerSprite.setScale(0.5 * (1 + s * 0.18), 0.5 * (1 - s * 0.16));
       this.playerSprite.rotation = 0;
     } else {
+      const breath = Math.sin(this.elapsedVisual * 4.4);
+      this.playerSprite.setScale(0.5 * (1 + breath * 0.022), 0.5 * (1 - breath * 0.026));
       this.playerSprite.rotation = 0;
     }
 
@@ -500,7 +524,7 @@ export class GameScene extends Phaser.Scene {
         this.vehicleSprites.set(vehicle.id, sprite);
       }
       sprite.x = vehicle.x;
-      sprite.y = sy;
+      sprite.y = this.reduceMotion ? sy : sy + Math.sin(this.elapsedVisual * 26 + vehicle.x * 0.05) * 0.8;
       sprite.setFlipX(vehicle.dir === -1);
       sprite.setDepth(-vehicle.y + 0.8);
     }

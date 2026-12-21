@@ -3,7 +3,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 const root = path.resolve(import.meta.dirname, '..');
-const roots = ['src', 'worker', 'scripts', 'test', '.github', 'dist'];
+const roots = ['src', 'worker', 'scripts', 'test', 'arcade', 'public/arcade', '.github', 'dist'];
 const ignored = new Set(['node_modules', '.git', '.wrangler']);
 // Gitignored dotenv files (worker/.dev.vars, .env, .env.*) are the designated
 // local secret stores — they never enter source control or the client bundle,

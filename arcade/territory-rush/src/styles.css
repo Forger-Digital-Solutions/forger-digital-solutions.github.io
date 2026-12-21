@@ -1,0 +1,188 @@
+:root {
+  --void: #040710;
+  --slate: rgba(7, 13, 28, 0.92);
+  --cyan: #24f0ff;
+  --gold: #ffb830;
+  --emerald: #28f5a0;
+  --crimson: #ff2e63;
+  --white: #f2fbff;
+  --muted: #8ea7c7;
+  --line: rgba(36, 240, 255, 0.32);
+  --font-display: 'Chakra Petch', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+html.fds-high-contrast {
+  --void: #000000;
+  --slate: rgba(0, 0, 0, 0.98);
+  --line: #ffffff;
+  --muted: #dbeeff;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--void); color: var(--white); font-family: var(--font-display);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+
+#app {
+  position: relative; width: 100vw; height: 100dvh; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+/* Razor-sharp chamfered top utility strip — zero rounded pills */
+.tr-topbar {
+  position: absolute; top: 0.55rem; left: 0.8rem; right: 0.8rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  z-index: 26; pointer-events: none;
+}
+.tr-topbar > * { pointer-events: auto; }
+.tr-sysgroup { display: flex; gap: 0.35rem; }
+.tr-sysbtn {
+  background: rgba(4, 9, 20, 0.8); color: var(--white); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  padding: 0.36rem 0.68rem; font: 700 0.72rem/1 var(--font-mono); letter-spacing: 0.08em;
+  cursor: pointer; white-space: nowrap; transition: border-color 120ms, color 120ms;
+}
+.tr-sysbtn:hover { border-color: var(--cyan); color: var(--cyan); }
+.back-link.tr-sysbtn { color: var(--cyan); }
+
+.stage-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--void); }
+#phaser-root { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+#phaser-root canvas { display: block; max-width: 100%; max-height: 100%; }
+
+/* Architectural Angular Telemetry HUD (never clips at narrow/cropped widths) */
+#hud {
+  position: absolute; top: 2.95rem; left: 0.75rem; right: 0.75rem;
+  max-width: calc(100% - 1.5rem);
+  display: none; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+  pointer-events: none; z-index: 14;
+}
+#app[data-state="playing"] #hud, #app[data-state="paused"] #hud { display: flex; }
+.tr-hud-cluster { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tr-bracket {
+  position: relative; background: rgba(5, 10, 22, 0.82);
+  border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan);
+  border-right: 1px solid rgba(36, 240, 255, 0.2); border-bottom: 1px solid rgba(36, 240, 255, 0.2);
+  padding: 0.32rem 0.72rem 0.38rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+.tr-bracket--gold { border-top-color: var(--gold); border-left-color: var(--gold); min-width: 96px; }
+.tr-bracket--right { border-left: 1px solid rgba(36, 240, 255, 0.2); border-right: 2px solid var(--cyan); text-align: right; }
+.tr-tag { display: block; font: 700 0.58rem/1 var(--font-mono); letter-spacing: 0.14em; color: var(--muted); }
+.tr-num { display: block; font: 700 1.25rem/1.15 var(--font-display); letter-spacing: 0.03em; color: var(--white); }
+.tr-num--gold { color: var(--gold); }
+.tr-num--cyan { color: var(--cyan); font-size: 0.96rem; }
+.tr-chain-track { height: 3px; width: 100%; background: rgba(255, 184, 48, 0.18); margin-top: 4px; overflow: hidden; }
+.tr-chain-fill { height: 100%; width: 0%; background: var(--gold); transition: width 70ms linear; }
+
+#caption-banner {
+  position: absolute; bottom: 1.05rem; left: 50%; transform: translateX(-50%);
+  background: rgba(5, 10, 22, 0.92); border-left: 3px solid var(--cyan); border-right: 3px solid var(--gold);
+  color: var(--white); padding: 0.4rem 1.05rem;
+  font: 700 0.78rem/1 var(--font-mono); letter-spacing: 0.1em;
+  opacity: 0; pointer-events: none; transition: opacity 140ms ease; z-index: 16; white-space: nowrap;
+}
+#caption-banner.visible { opacity: 1; }
+
+#thumbstick {
+  position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px;
+  border-radius: 50%; border: 2px solid rgba(36, 240, 255, 0.55); background: rgba(36, 240, 255, 0.08);
+  pointer-events: none; opacity: 0; transition: opacity 100ms ease; z-index: 15;
+}
+#thumbstick.active { opacity: 1; }
+#thumbstick-knob {
+  position: absolute; top: 50%; left: 50%; width: 40px; height: 40px;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: rgba(36, 240, 255, 0.72); border: 2px solid #ffffff;
+}
+
+#ui-root { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; pointer-events: none; }
+#ui-root > * { pointer-events: auto; }
+
+/* FULL-BLEED VECTOR ARCADE TITLE SCREEN — ZERO SAAS MODAL */
+.tr-title-stage {
+  position: relative; width: 100%; height: 100%; display: flex; align-items: center;
+  padding: clamp(3.4rem, 7vw, 5rem) clamp(1.25rem, 6vw, 4.5rem) 2rem;
+  background:
+    linear-gradient(95deg, rgba(4, 7, 16, 0.94) 0%, rgba(4, 7, 16, 0.68) 46%, rgba(4, 7, 16, 0.16) 100%),
+    linear-gradient(180deg, rgba(4, 7, 16, 0.5) 0%, rgba(4, 7, 16, 0.12) 55%, rgba(4, 7, 16, 0.85) 100%),
+    url('/arcade/territory-rush/keyart.webp') center / cover no-repeat;
+  overflow-y: auto;
+}
+.tr-title-col { max-width: 520px; width: 100%; }
+.tr-logo-img { display: block; width: min(440px, 92%); height: auto; margin: 0 0 0.7rem -0.3rem; }
+.tr-hook {
+  margin: 0 0 1.2rem; font: 600 clamp(1rem, 2.2vw, 1.18rem)/1.45 var(--font-display);
+  color: #cfe3f8; max-width: 440px;
+}
+.tr-telemetry {
+  display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0 0 1.35rem;
+  padding: 0.65rem 0; border-top: 1px solid rgba(36, 240, 255, 0.25); border-bottom: 1px solid rgba(36, 240, 255, 0.25);
+}
+.tr-telemetry-item span { display: block; font: 700 0.62rem/1 var(--font-mono); letter-spacing: 0.12em; color: var(--muted); }
+.tr-telemetry-item strong { display: block; font: 700 1.3rem/1.2 var(--font-display); color: var(--white); margin-top: 0.18rem; }
+.tr-telemetry-item strong.gold { color: var(--gold); }
+.tr-telemetry-item strong.cyan { color: var(--cyan); }
+
+.tr-cta-stack { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.7rem; }
+.tr-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 46px;
+  padding: 0.7rem 1.35rem; border-radius: 0; cursor: pointer;
+  font: 700 0.92rem/1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase;
+  border: 1px solid var(--line); background: rgba(7, 14, 30, 0.88); color: var(--white);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: transform 100ms, filter 120ms, border-color 120ms;
+}
+.tr-btn:hover { filter: brightness(1.12); border-color: var(--cyan); }
+.tr-btn:active { transform: translateY(1px); }
+.tr-btn--primary { background: var(--cyan); color: #040914; border-color: #ffffff; padding: 0.72rem 1.85rem; font-size: 1rem; }
+.tr-btn--gold { background: var(--gold); color: #160c02; border-color: #ffe8a3; }
+.tr-btn--sub { min-height: 38px; padding: 0.5rem 0.95rem; font-size: 0.78rem; color: var(--muted); }
+.tr-btn--sub:hover { color: var(--white); }
+.tr-note { margin: 1rem 0 0; font: 500 0.72rem/1.45 var(--font-mono); color: rgba(160, 186, 218, 0.78); max-width: 450px; }
+
+/* Sharp Chamfered Overlay Panels for Pause / Gameover / Tutorial / Config */
+.tr-sheet {
+  width: min(560px, calc(100vw - 1.5rem)); max-height: calc(100dvh - 5rem); overflow-y: auto;
+  background: var(--slate); border: 1px solid var(--line); border-top: 3px solid var(--cyan);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  padding: clamp(1.1rem, 3vw, 1.8rem); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+}
+.tr-sheet h2 { margin: 0 0 0.75rem; font: 700 clamp(1.65rem, 4vw, 2.2rem)/1 var(--font-display); font-style: italic; letter-spacing: 0.04em; text-transform: uppercase; }
+.tr-sheet h2 span { color: var(--cyan); }
+.tr-stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.5rem; margin: 0.85rem 0 1.1rem; }
+.tr-stat { padding: 0.55rem 0.65rem; background: rgba(4, 8, 18, 0.9); border-left: 2px solid var(--cyan); }
+.tr-stat.gold { border-left-color: var(--gold); }
+.tr-stat.emerald { border-left-color: var(--emerald); }
+.tr-list { display: grid; gap: 0.45rem; margin: 0.75rem 0 1rem; }
+.tr-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.7rem;
+  padding: 0.6rem 0.75rem; background: rgba(4, 8, 18, 0.85); border-left: 2px solid rgba(255, 255, 255, 0.16); font-size: 0.84rem;
+}
+.tr-row.unlocked { border-left-color: var(--emerald); }
+.tr-badge { font: 700 0.68rem/1 var(--font-mono); color: var(--cyan); white-space: nowrap; }
+.tr-setting { display: flex; justify-content: space-between; align-items: center; padding: 0.58rem 0; border-bottom: 1px solid rgba(36, 240, 255, 0.14); font-size: 0.88rem; }
+
+#loading-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--void); color: var(--cyan); font: 700 0.95rem/1 var(--font-mono); letter-spacing: 0.14em; z-index: 50; }
+
+@media (max-width: 560px) {
+  .tr-topbar { top: 0.42rem; left: 0.45rem; right: 0.45rem; }
+  .tr-sysbtn { padding: 0.32rem 0.5rem; font-size: 0.66rem; }
+  #btn-fullscreen { display: none; }
+  #hud { top: 2.55rem; left: 0.45rem; right: 0.45rem; }
+  .tr-bracket { padding: 0.24rem 0.5rem 0.3rem; }
+  .tr-num { font-size: 1rem; }
+  .tr-num--cyan { font-size: 0.78rem; }
+  .tr-title-stage { align-items: flex-end; padding: 3.4rem 1.05rem 1.4rem; }
+}
+@media (max-width: 360px) {
+  .tr-title-stage { padding: 3.0rem 0.75rem 1rem; }
+  .tr-hook { font-size: 0.9rem; margin-bottom: 0.8rem; }
+  .tr-btn--primary { width: 100%; padding: 0.66rem 1rem; font-size: 0.92rem; }
+  .tr-bracket { padding: 0.2rem 0.4rem; }
+  .tr-bracket--gold { min-width: 72px; }
+  .tr-num--cyan { font-size: 0.68rem; }
+}
