@@ -49,13 +49,14 @@ html, body {
 .tr-sysbtn:hover { border-color: var(--cyan); color: var(--cyan); }
 .back-link.tr-sysbtn { color: var(--cyan); }
 
-.stage-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--void); }
+.stage-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--void); padding-top: 0; }
+#app[data-state="playing"] .stage-wrap, #app[data-state="paused"] .stage-wrap { padding-top: 5.65rem; }
 #phaser-root { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 #phaser-root canvas { display: block; max-width: 100%; max-height: 100%; }
 
-/* Architectural Angular Telemetry HUD (never clips at narrow/cropped widths) */
+/* Architectural Angular Telemetry HUD (sits cleanly above the board rail without obscuring cyan borders) */
 #hud {
-  position: absolute; top: 2.95rem; left: 0.75rem; right: 0.75rem;
+  position: absolute; top: 2.35rem; left: 0.75rem; right: 0.75rem;
   max-width: calc(100% - 1.5rem);
   display: none; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
   pointer-events: none; z-index: 14;
@@ -63,10 +64,10 @@ html, body {
 #app[data-state="playing"] #hud, #app[data-state="paused"] #hud { display: flex; }
 .tr-hud-cluster { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .tr-bracket {
-  position: relative; background: rgba(5, 10, 22, 0.82);
+  position: relative; background: rgba(5, 10, 22, 0.84);
   border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan);
   border-right: 1px solid rgba(36, 240, 255, 0.2); border-bottom: 1px solid rgba(36, 240, 255, 0.2);
-  padding: 0.32rem 0.72rem 0.38rem;
+  padding: 0.24rem 0.65rem 0.28rem;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
 }
 .tr-bracket--gold { border-top-color: var(--gold); border-left-color: var(--gold); min-width: 96px; }
@@ -80,10 +81,11 @@ html, body {
 
 #caption-banner {
   position: absolute; bottom: 1.05rem; left: 50%; transform: translateX(-50%);
+  max-width: calc(100vw - 1.4rem); text-align: center;
   background: rgba(5, 10, 22, 0.92); border-left: 3px solid var(--cyan); border-right: 3px solid var(--gold);
   color: var(--white); padding: 0.4rem 1.05rem;
-  font: 700 0.78rem/1 var(--font-mono); letter-spacing: 0.1em;
-  opacity: 0; pointer-events: none; transition: opacity 140ms ease; z-index: 16; white-space: nowrap;
+  font: 700 0.78rem/1.3 var(--font-mono); letter-spacing: 0.08em;
+  opacity: 0; pointer-events: none; transition: opacity 140ms ease; z-index: 16; white-space: normal;
 }
 #caption-banner.visible { opacity: 1; }
 
@@ -158,13 +160,13 @@ html, body {
 .tr-stat.gold { border-left-color: var(--gold); }
 .tr-stat.emerald { border-left-color: var(--emerald); }
 .tr-list { display: grid; gap: 0.45rem; margin: 0.75rem 0 1rem; }
-.tr-row {
-  display: flex; justify-content: space-between; align-items: center; gap: 0.7rem;
+.tr-row, .tr-list-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
   padding: 0.6rem 0.75rem; background: rgba(4, 8, 18, 0.85); border-left: 2px solid rgba(255, 255, 255, 0.16); font-size: 0.84rem;
 }
-.tr-row.unlocked { border-left-color: var(--emerald); }
+.tr-row.unlocked, .tr-list-item.unlocked { border-left-color: var(--emerald); }
 .tr-badge { font: 700 0.68rem/1 var(--font-mono); color: var(--cyan); white-space: nowrap; }
-.tr-setting { display: flex; justify-content: space-between; align-items: center; padding: 0.58rem 0; border-bottom: 1px solid rgba(36, 240, 255, 0.14); font-size: 0.88rem; }
+.tr-setting, .tr-setting-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.58rem 0; border-bottom: 1px solid rgba(36, 240, 255, 0.14); font-size: 0.88rem; }
 
 #loading-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--void); color: var(--cyan); font: 700 0.95rem/1 var(--font-mono); letter-spacing: 0.14em; z-index: 50; }
 
@@ -172,17 +174,20 @@ html, body {
   .tr-topbar { top: 0.42rem; left: 0.45rem; right: 0.45rem; }
   .tr-sysbtn { padding: 0.32rem 0.5rem; font-size: 0.66rem; }
   #btn-fullscreen { display: none; }
-  #hud { top: 2.55rem; left: 0.45rem; right: 0.45rem; }
-  .tr-bracket { padding: 0.24rem 0.5rem 0.3rem; }
-  .tr-num { font-size: 1rem; }
-  .tr-num--cyan { font-size: 0.78rem; }
+  #hud { top: 2.35rem; left: 0.45rem; right: 0.45rem; gap: 0.32rem; }
+  .tr-hud-cluster { flex-wrap: nowrap; gap: 0.32rem; }
+  .tr-bracket { padding: 0.2rem 0.45rem 0.24rem; }
+  .tr-bracket--gold { min-width: 78px; }
+  .tr-num { font-size: 0.94rem; }
+  .tr-num--cyan { font-size: 0.74rem; }
   .tr-title-stage { align-items: flex-end; padding: 3.4rem 1.05rem 1.4rem; }
 }
 @media (max-width: 360px) {
   .tr-title-stage { padding: 3.0rem 0.75rem 1rem; }
   .tr-hook { font-size: 0.9rem; margin-bottom: 0.8rem; }
   .tr-btn--primary { width: 100%; padding: 0.66rem 1rem; font-size: 0.92rem; }
-  .tr-bracket { padding: 0.2rem 0.4rem; }
-  .tr-bracket--gold { min-width: 72px; }
-  .tr-num--cyan { font-size: 0.68rem; }
+  .tr-bracket { padding: 0.18rem 0.36rem; }
+  .tr-bracket--gold { min-width: 68px; }
+  .tr-num { font-size: 0.84rem; }
+  .tr-num--cyan { font-size: 0.66rem; }
 }

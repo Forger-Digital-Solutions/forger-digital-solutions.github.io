@@ -60,6 +60,9 @@ let pointerJumpQueued = false;
 let pointerJumpHeld = false;
 let pointerSlideQueued = false;
 let pointerSlideHeld = false;
+let jumpPointerId: number | null = null;
+let slidePointerId: number | null = null;
+let stagePointerId: number | null = null;
 let swipeStartY: number | null = null;
 
 const appEl = document.getElementById('app')!;
@@ -107,10 +110,8 @@ function startRun(mode: ModeId, isRetry = false): void {
   const seed = `js-${mode}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   engine = new JungleSwingEngine({ mode, seed });
   sceneRef?.clearEffects();
-  pointerJumpQueued = false;
-  pointerJumpHeld = false;
-  pointerSlideQueued = false;
-  pointerSlideHeld = false;
+  clearTouchInputs();
+  input.clearTransient();
   activeModal = null;
   lastNewBest = false;
   lastUnlocks = [];
@@ -119,11 +120,28 @@ function startRun(mode: ModeId, isRetry = false): void {
   sound.startJungleAmbience();
   updateHud(engine);
   renderOverlay();
-  showCue('SPACE / CLICK TO JUMP & GRAB VINES · RELEASE AT PEAK TO LAUNCH!');
+  const isTouchUi = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  showCue(
+    isTouchUi
+      ? 'HOLD SWING TO GRAB VINES · RELEASE AT PEAK · HOLD SLIDE FOR LOW LOGS!'
+      : 'SPACE / CLICK TO JUMP & GRAB VINES · RELEASE AT PEAK TO LAUNCH!',
+  );
+}
+
+function clearTouchInputs(): void {
+  swipeStartY = null;
+  jumpPointerId = null;
+  slidePointerId = null;
+  stagePointerId = null;
+  pointerJumpQueued = false;
+  pointerJumpHeld = false;
+  pointerSlideQueued = false;
+  pointerSlideHeld = false;
 }
 
 function finishRun(): void {
   if (!engine) return;
+  clearTouchInputs();
   sound.stopJungleAmbience();
   lifecycle.transition('gameover');
   appEl.setAttribute('data-state', 'gameover');
@@ -171,16 +189,22 @@ function updateHud(eng: JungleSwingEngine): void {
   hudScore.textContent = Math.round(eng.score + eng.getDistanceM() * 4).toLocaleString();
 }
 
-function pollJungleInput(): JungleInput {
+let lastMoveX = 0;
+
+function pollShortcuts(): void {
   const snap = input.poll();
+  lastMoveX = snap.move.x;
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') {
+      clearTouchInputs();
+      input.clearTransient();
       sound.stopJungleAmbience();
       lifecycle.transition('paused');
       appEl.setAttribute('data-state', 'paused');
       activeModal = 'paused';
       renderOverlay();
     } else if (lifecycle.getState() === 'paused') {
+      input.clearTransient();
       activeModal = null;
       lifecycle.transition('playing');
       appEl.setAttribute('data-state', 'playing');
@@ -188,8 +212,16 @@ function pollJungleInput(): JungleInput {
       renderOverlay();
     }
   }
-  if (snap.retryPressed && lifecycle.getState() !== 'menu') startRun(currentMode, true);
+  if (
+    snap.retryPressed &&
+    (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') &&
+    activeModal !== 'feedback'
+  ) {
+    startRun(currentMode, true);
+  }
+}
 
+function pollJungleInput(): JungleInput {
   const jumpPressed =
     input.consumeKeyPress('Space') ||
     input.consumeKeyPress('KeyW') ||
@@ -201,7 +233,7 @@ function pollJungleInput(): JungleInput {
   const slideHeld = input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown') || pointerSlideHeld;
 
   const res: JungleInput = {
-    leanX: snap.move.x,
+    leanX: lastMoveX,
     climbY: (input.isKeyDown('KeyS') || input.isKeyDown('ArrowDown') ? 1 : 0) - (input.isKeyDown('KeyW') || input.isKeyDown('ArrowUp') ? 1 : 0),
     jumpPressed,
     jumpHeld,
@@ -336,6 +368,7 @@ uiRoot.addEventListener('click', (ev) => {
   } else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
   else if (act === 'settings') { settingsMessage = ''; activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
+    clearTouchInputs();
     sound.stopJungleAmbience();
     lifecycle.transition('menu');
     appEl.setAttribute('data-state', 'menu');
@@ -403,57 +436,99 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Touch & Mouse click/hold-to-swing + vertical swipe slide support!
-document.getElementById('touch-swing')?.addEventListener('pointerdown', (e) => {
+// Touch & Mouse click/hold-to-swing + vertical swipe slide support (pointerId-isolated with pointer capture!)
+const touchSwingBtn = document.getElementById('touch-swing');
+touchSwingBtn?.addEventListener('pointerdown', (e) => {
+  if (lifecycle.getState() !== 'playing') return;
   e.stopPropagation();
-  (e.currentTarget as HTMLElement).blur();
+  touchSwingBtn.blur();
   audioBus.unlock();
+  if (jumpPointerId !== null) return;
+  jumpPointerId = e.pointerId;
+  try { touchSwingBtn.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
   pointerJumpQueued = true;
   pointerJumpHeld = true;
 });
-document.getElementById('touch-swing')?.addEventListener('pointerup', () => { pointerJumpHeld = false; });
-document.getElementById('touch-swing')?.addEventListener('pointercancel', () => { pointerJumpHeld = false; });
+const releaseJumpBtn = (e: PointerEvent) => {
+  if (jumpPointerId === e.pointerId) {
+    jumpPointerId = null;
+    if (stagePointerId === null) pointerJumpHeld = false;
+  }
+};
+touchSwingBtn?.addEventListener('pointerup', releaseJumpBtn);
+touchSwingBtn?.addEventListener('pointercancel', releaseJumpBtn);
 
-document.getElementById('touch-slide')?.addEventListener('pointerdown', (e) => {
+const touchSlideBtn = document.getElementById('touch-slide');
+touchSlideBtn?.addEventListener('pointerdown', (e) => {
+  if (lifecycle.getState() !== 'playing') return;
   e.stopPropagation();
-  (e.currentTarget as HTMLElement).blur();
+  touchSlideBtn.blur();
+  audioBus.unlock();
+  if (slidePointerId !== null) return;
+  slidePointerId = e.pointerId;
+  try { touchSlideBtn.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
   pointerSlideQueued = true;
   pointerSlideHeld = true;
 });
-document.getElementById('touch-slide')?.addEventListener('pointerup', () => { pointerSlideHeld = false; });
-document.getElementById('touch-slide')?.addEventListener('pointercancel', () => { pointerSlideHeld = false; });
+const releaseSlideBtn = (e: PointerEvent) => {
+  if (slidePointerId === e.pointerId) {
+    slidePointerId = null;
+    if (stagePointerId === null || swipeStartY === null) pointerSlideHeld = false;
+  }
+};
+touchSlideBtn?.addEventListener('pointerup', releaseSlideBtn);
+touchSlideBtn?.addEventListener('pointercancel', releaseSlideBtn);
 
 stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
+  if (stagePointerId !== null) return;
   audioBus.unlock();
+  stagePointerId = e.pointerId;
   swipeStartY = e.clientY;
   pointerJumpQueued = true;
   pointerJumpHeld = true;
 });
 stageWrap.addEventListener('pointermove', (e) => {
-  if (swipeStartY !== null && e.clientY - swipeStartY > 42) {
+  if (stagePointerId === e.pointerId && swipeStartY !== null && e.clientY - swipeStartY > 42) {
     pointerJumpHeld = false;
-    pointerSlideQueued = true;
+    if (!pointerSlideHeld) pointerSlideQueued = true;
     pointerSlideHeld = true;
   }
 });
-const releasePointer = () => {
-  swipeStartY = null;
-  pointerJumpHeld = false;
-  pointerSlideHeld = false;
+const releasePointer = (e: PointerEvent) => {
+  if (e.pointerId === stagePointerId) {
+    stagePointerId = null;
+    swipeStartY = null;
+    if (jumpPointerId === null) pointerJumpHeld = false;
+    if (slidePointerId === null) pointerSlideHeld = false;
+  }
+  if (e.pointerId === jumpPointerId) {
+    jumpPointerId = null;
+    if (stagePointerId === null) pointerJumpHeld = false;
+  }
+  if (e.pointerId === slidePointerId) {
+    slidePointerId = null;
+    if (stagePointerId === null || swipeStartY === null) pointerSlideHeld = false;
+  }
 };
 stageWrap.addEventListener('pointerup', releasePointer);
 stageWrap.addEventListener('pointercancel', releasePointer);
+window.addEventListener('pointerup', releasePointer);
+window.addEventListener('pointercancel', releasePointer);
+window.addEventListener('blur', clearTouchInputs);
 
 document.getElementById('btn-pause')?.addEventListener('click', (e) => {
   (e.currentTarget as HTMLElement).blur();
   if (lifecycle.getState() === 'playing') {
+    clearTouchInputs();
+    input.clearTransient();
     sound.stopJungleAmbience();
     lifecycle.transition('paused');
     appEl.setAttribute('data-state', 'paused');
     activeModal = 'paused';
     renderOverlay();
   } else if (lifecycle.getState() === 'paused') {
+    input.clearTransient();
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');
@@ -478,6 +553,7 @@ if (backEl) backEl.href = FDS_ARCADE_HUB_URL;
 
 lifecycle.bindVisibilityAutoPause(
   () => {
+    clearTouchInputs();
     sound.stopJungleAmbience();
     activeModal = 'paused';
     appEl.setAttribute('data-state', 'paused');
@@ -492,6 +568,7 @@ lifecycle.bindVisibilityAutoPause(
 const scene = new JungleSwingScene({
   getEngine: () => engine,
   getInput: pollJungleInput,
+  onPollShortcuts: pollShortcuts,
   getAccessibility: () => a11y.get(),
   lifecycle,
   perf,
@@ -516,3 +593,15 @@ lifecycle.transition('menu');
 appEl.setAttribute('data-state', 'menu');
 renderOverlay();
 loadingScreen?.remove();
+
+(window as unknown as Record<string, unknown>).__FDS_JUNGLE_SWING__ = {
+  getState: () => lifecycle.getState(),
+  getScore: () => (engine ? Math.round(engine.score + engine.getDistanceM() * 4) : 0),
+  getDistanceM: () => engine?.getDistanceM() ?? 0,
+  getBananas: () => engine?.bananasCollected ?? 0,
+  getSwingChain: () => engine?.swingChain ?? 0,
+  getMonkeyState: () => engine?.monkey.state ?? 'idle',
+  getAlive: () => engine?.alive ?? false,
+  getPerf: () => perf.snapshot(),
+  getRenderer: () => phaserRoot.dataset.renderer,
+};

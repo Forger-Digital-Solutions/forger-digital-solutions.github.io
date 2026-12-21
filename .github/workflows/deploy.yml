@@ -92,6 +92,7 @@ jobs:
           npm --prefix arcade run test:all
           npm --prefix arcade/buck-run test
           npm --prefix arcade run build:all
+          npm --prefix arcade run sync:public
           npm --prefix arcade/buck-run run build
       - name: Kayla production gates
         run: npm test && npm run kayla:deploy:check && npm run worker:build

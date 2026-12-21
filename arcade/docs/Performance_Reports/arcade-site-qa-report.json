@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T23:55:25.606Z",
+  "timestamp": "2026-12-21T22:39:32.755Z",
   "checks": {
     "homepageBuckRun": {
       "passed": true,
@@ -33,7 +33,7 @@
     },
     "retiredHollowWoodsRedirect": {
       "passed": true,
-      "landedUrl": "http://127.0.0.1:57228/arcade/jungle-swing/"
+      "landedUrl": "http://127.0.0.1:56639/arcade/jungle-swing/"
     }
   },
   "errors": []

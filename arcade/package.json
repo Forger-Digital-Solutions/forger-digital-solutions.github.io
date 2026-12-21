@@ -19,7 +19,8 @@
     "build:jungle-swing": "npm --workspace=jungle-swing run build",
     "test:jungle-swing": "npm --workspace=jungle-swing run test",
     "test:all": "npm run test:sdk && npm run test:territory-rush && npm run test:ragdoll-rampage && npm run test:jungle-swing",
-    "build:all": "npm run build:territory-rush && npm run build:ragdoll-rampage && npm run build:jungle-swing"
+    "build:all": "npm run build:territory-rush && npm run build:ragdoll-rampage && npm run build:jungle-swing",
+    "sync:public": "node scripts/sync-public-arcade.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",

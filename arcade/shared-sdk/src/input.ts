@@ -49,7 +49,7 @@ export class InputManager {
       if (!el) return false;
       const tag = el.tagName;
       if (tag !== 'BUTTON' && tag !== 'A') return false;
-      return Boolean(el.closest('#ui-root'));
+      return Boolean(el.closest('#ui-root, nav'));
     };
 
     const onKeyDown = (e: Event) => {
@@ -79,7 +79,7 @@ export class InputManager {
 
     const onBlur = () => {
       this.keysDown.clear();
-      this.edgeQueued.clear();
+      this.clearTransient();
       this.pointerActive = false;
       this.touchMove = { x: 0, y: 0 };
       this.touchPrimary = false;
@@ -133,6 +133,14 @@ export class InputManager {
 
   isKeyDown(code: string): boolean {
     return this.keysDown.has(code);
+  }
+
+  /** Clear queued edge-triggered presses and shortcut latches across state/pause transitions. */
+  clearTransient(): void {
+    this.edgeQueued.clear();
+    this.pauseQueued = false;
+    this.retryQueued = false;
+    this.contextualQueued = false;
   }
 
   /** Consume a one-shot edge-triggered keypress (fires once per physical press, never repeats while held). */

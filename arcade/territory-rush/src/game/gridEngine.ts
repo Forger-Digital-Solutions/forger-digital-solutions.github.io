@@ -276,8 +276,8 @@ export class TerritoryGridEngine {
       this.enemies.push({
         id: this.nextId++,
         kind: 'sentinel',
-        x: i === 0 ? BORDER_THICKNESS + 6 : GRID_COLS - BORDER_THICKNESS - 6,
-        y: BORDER_THICKNESS - 1,
+        x: i === 0 ? BORDER_THICKNESS + 6.5 : GRID_COLS - BORDER_THICKNESS - 5.5,
+        y: BORDER_THICKNESS - 0.5,
         vx: (i === 0 ? 1 : -1) * 7.5 * spd,
         vy: 0,
         radiusCells: 0.65,
@@ -522,7 +522,6 @@ export class TerritoryGridEngine {
             const cIdx = this.idx(this.gx, this.gy);
             this.grid[cIdx] = CELL_TRAIL;
             this.trailCells.push(cIdx);
-            this.gridRevision++;
           } else if (entered === CELL_CLAIMED) {
             // SNAP CLOSED & FLOOD-FILL CONQUEST!
             this.completeTerritoryCapture();
@@ -815,26 +814,85 @@ export class TerritoryGridEngine {
         }
 
         const moveMul = e.kind === 'pulser' && e.chargeTimer > 0 && e.chargeTimer < 0.85 ? 0.25 : 1.0;
-        const stepX = e.vx * dt * spdScale * moveMul;
-        const stepY = e.vy * dt * spdScale * moveMul;
+        const totalStepX = e.vx * dt * spdScale * moveMul;
+        const totalStepY = e.vy * dt * spdScale * moveMul;
+        const substeps = Math.max(1, Math.ceil(Math.max(Math.abs(totalStepX), Math.abs(totalStepY)) / 0.3));
+        const subDt = (dt * spdScale * moveMul) / substeps;
+        const probeSpan = e.radiusCells * 0.68;
 
-        // Axis-separated crisp bounce off CLAIMED cells!
-        const nextX = e.x + stepX;
-        const cxTest = Math.floor(nextX + Math.sign(stepX) * e.radiusCells);
-        const cyCur = Math.floor(e.y);
-        if (this.cellAt(cxTest, cyCur) === CELL_CLAIMED) {
-          e.vx = -e.vx;
-        } else {
-          e.x = Math.max(BORDER_THICKNESS + 0.6, Math.min(GRID_COLS - BORDER_THICKNESS - 0.6, nextX));
+        for (let stepIdx = 0; stepIdx < substeps; stepIdx++) {
+          const sx = e.vx * subDt;
+          if (Math.abs(sx) > 1e-6) {
+            const nextX = e.x + sx;
+            const edgeX = nextX + Math.sign(sx) * e.radiusCells;
+            const cxTest = Math.floor(edgeX);
+            const centerHitX = this.cellAt(cxTest, Math.floor(e.y)) === CELL_CLAIMED;
+            const topFlankHitX =
+              this.cellAt(cxTest, Math.floor(e.y - probeSpan)) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x), Math.floor(e.y - probeSpan)) !== CELL_CLAIMED;
+            const botFlankHitX =
+              this.cellAt(cxTest, Math.floor(e.y + probeSpan)) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x), Math.floor(e.y + probeSpan)) !== CELL_CLAIMED;
+            const hitX = centerHitX || topFlankHitX || botFlankHitX;
+            if (hitX) {
+              e.vx = -e.vx;
+            } else {
+              e.x = Math.max(BORDER_THICKNESS + e.radiusCells, Math.min(GRID_COLS - BORDER_THICKNESS - e.radiusCells, nextX));
+            }
+          }
+
+          const sy = e.vy * subDt;
+          if (Math.abs(sy) > 1e-6) {
+            const nextY = e.y + sy;
+            const edgeY = nextY + Math.sign(sy) * e.radiusCells;
+            const cyTest = Math.floor(edgeY);
+            const centerHitY = this.cellAt(Math.floor(e.x), cyTest) === CELL_CLAIMED;
+            const leftFlankHitY =
+              this.cellAt(Math.floor(e.x - probeSpan), cyTest) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x - probeSpan), Math.floor(e.y)) !== CELL_CLAIMED;
+            const rightFlankHitY =
+              this.cellAt(Math.floor(e.x + probeSpan), cyTest) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x + probeSpan), Math.floor(e.y)) !== CELL_CLAIMED;
+            const hitY = centerHitY || leftFlankHitY || rightFlankHitY;
+            if (hitY) {
+              e.vy = -e.vy;
+            } else {
+              e.y = Math.max(BORDER_THICKNESS + e.radiusCells, Math.min(GRID_ROWS - BORDER_THICKNESS - e.radiusCells, nextY));
+            }
+          }
         }
 
-        const nextY = e.y + stepY;
-        const cyTest = Math.floor(nextY + Math.sign(stepY) * e.radiusCells);
-        const cxCur = Math.floor(e.x);
-        if (this.cellAt(cxCur, cyTest) === CELL_CLAIMED) {
-          e.vy = -e.vy;
+        // Depenetration guard: keep surviving interior enemies clear of newly claimed concave L-corners
+        const curCx = Math.floor(e.x);
+        const curCy = Math.floor(e.y);
+        if (this.cellAt(curCx, curCy) === CELL_CLAIMED) {
+          const offsets = [
+            [1, 0], [-1, 0], [0, 1], [0, -1],
+            [1, 1], [-1, 1], [1, -1], [-1, -1],
+          ];
+          for (const [ox, oy] of offsets) {
+            if (this.cellAt(curCx + ox!, curCy + oy!) === CELL_UNCLAIMED) {
+              e.x = curCx + ox! + 0.5;
+              e.y = curCy + oy! + 0.5;
+              break;
+            }
+          }
         } else {
-          e.y = Math.max(BORDER_THICKNESS + 0.6, Math.min(GRID_ROWS - BORDER_THICKNESS - 0.6, nextY));
+          // Gently push away from overlapping adjacent claimed edges so concave corners never pin enemies
+          if (this.cellAt(curCx - 1, curCy) === CELL_CLAIMED && e.x - curCx < e.radiusCells) {
+            e.x = Math.min(curCx + 0.98, curCx + e.radiusCells);
+            if (e.vx < 0) e.vx = Math.abs(e.vx);
+          } else if (this.cellAt(curCx + 1, curCy) === CELL_CLAIMED && (curCx + 1) - e.x < e.radiusCells) {
+            e.x = Math.max(curCx + 0.02, curCx + 1 - e.radiusCells);
+            if (e.vx > 0) e.vx = -Math.abs(e.vx);
+          }
+          if (this.cellAt(curCx, curCy - 1) === CELL_CLAIMED && e.y - curCy < e.radiusCells) {
+            e.y = Math.min(curCy + 0.98, curCy + e.radiusCells);
+            if (e.vy < 0) e.vy = Math.abs(e.vy);
+          } else if (this.cellAt(curCx, curCy + 1) === CELL_CLAIMED && (curCy + 1) - e.y < e.radiusCells) {
+            e.y = Math.max(curCy + 0.02, curCy + 1 - e.radiusCells);
+            if (e.vy > 0) e.vy = -Math.abs(e.vy);
+          }
         }
       }
 
@@ -873,11 +931,11 @@ export class TerritoryGridEngine {
   }
 
   private stepBorderSentinel(e: GridEnemy, dt: number): void {
-    // Smooth patrol around the outer border perimeter rail (always readable!)
-    const minX = BORDER_THICKNESS - 1;
-    const maxX = GRID_COLS - BORDER_THICKNESS;
-    const minY = BORDER_THICKNESS - 1;
-    const maxY = GRID_ROWS - BORDER_THICKNESS;
+    // Smooth patrol centered along the inner safe border rail (aligned with player cell centers!)
+    const minX = BORDER_THICKNESS - 0.5;
+    const maxX = GRID_COLS - BORDER_THICKNESS + 0.5;
+    const minY = BORDER_THICKNESS - 0.5;
+    const maxY = GRID_ROWS - BORDER_THICKNESS + 0.5;
     const speed = 8.4 * this.sector.enemySpeedScale * dt;
     const dir = e.perimeterDir;
 

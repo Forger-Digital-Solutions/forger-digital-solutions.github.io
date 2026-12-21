@@ -1,0 +1,270 @@
+{
+  "schema_version": "fds.arcade.sprint05_rc_acceptance.v1",
+  "generatedAt": "2026-12-21T22:36:54.619Z",
+  "allPassed": true,
+  "gateH_production_safety": {
+    "status": "PASS",
+    "branch": "antigravity/sprint06-arcade-rc-integration",
+    "originMainCommit": "dc24dc5fdb22df4e2f1bbdddc64b54e7e741b342",
+    "changedFilesCount": 36,
+    "buckRunUntouched": true,
+    "unauthorizedWebsiteChanges": []
+  },
+  "results": [
+    {
+      "slug": "territory-rush",
+      "verifiedAt": "2026-12-21T22:35:52.901Z",
+      "gates": {
+        "gateA_functionality": "PASS",
+        "gateB_sustained_gameplay": "PASS",
+        "gateC_fairness": "PASS",
+        "gateD_performance": "PASS",
+        "gateE_recovery": "PASS",
+        "gateF_compatibility": "PASS"
+      },
+      "desktop": {
+        "pass": true,
+        "loadMs": 1141,
+        "renderer": "canvas",
+        "perf": {
+          "samples": 271,
+          "meanFps": 60,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8
+        },
+        "gameplay": {
+          "hudLayout": {
+            "hudBottom": 88,
+            "canvasTop": 90,
+            "overlapPx": 0
+          },
+          "slice1": {
+            "score": 144,
+            "claimed": 1.1111111111111112,
+            "shields": 3
+          },
+          "slice2": {
+            "score": 249,
+            "claimed": 1.574074074074074,
+            "shields": 3,
+            "alive": true
+          },
+          "sustainedPass": true
+        },
+        "recovery": {
+          "keyboardPauseResumeRetry": true,
+          "buttonPauseResume": true,
+          "rapidRestarts": 5,
+          "mutePersisted": true
+        },
+        "issues": []
+      },
+      "mobile": {
+        "pass": true,
+        "menuOverflow": false,
+        "playOverflow": false,
+        "perf": {
+          "samples": 97,
+          "meanFps": 60,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8
+        },
+        "touchChecks": {
+          "captionText": "DRAG ANYWHERE TO STEER · FAR DRAG TO BOOST · CLAIM 75% TO CLEAR SECTOR 1",
+          "touchAwareCaption": true,
+          "multiTouchIsolated": true
+        },
+        "issues": []
+      },
+      "canvasFallback": {
+        "pass": true,
+        "renderer": "canvas",
+        "issues": []
+      },
+      "crossBrowser": [
+        {
+          "browser": "firefox",
+          "status": "PASS",
+          "renderer": "webgl",
+          "canvasCount": 1,
+          "issues": []
+        },
+        {
+          "browser": "webkit",
+          "status": "PASS",
+          "renderer": "webgl",
+          "canvasCount": 1,
+          "issues": []
+        }
+      ],
+      "pass": true,
+      "issues": [],
+      "publicBundleSynced": true
+    },
+    {
+      "slug": "jungle-swing",
+      "verifiedAt": "2026-12-21T22:36:13.420Z",
+      "gates": {
+        "gateA_functionality": "PASS",
+        "gateB_sustained_gameplay": "PASS",
+        "gateC_fairness": "PASS",
+        "gateD_performance": "PASS",
+        "gateE_recovery": "PASS",
+        "gateF_compatibility": "PASS"
+      },
+      "desktop": {
+        "pass": true,
+        "loadMs": 1185,
+        "renderer": "canvas",
+        "perf": {
+          "samples": 271,
+          "meanFps": 60,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8
+        },
+        "gameplay": {
+          "sustainedSnap": {
+            "score": 181,
+            "distanceM": 19,
+            "bananas": 3,
+            "chain": 0,
+            "state": "run",
+            "alive": false
+          },
+          "sustainedPass": true
+        },
+        "recovery": {
+          "keyboardPauseResumeRetry": true,
+          "buttonPauseResume": true,
+          "rapidRestarts": 5,
+          "mutePersisted": true
+        },
+        "issues": []
+      },
+      "mobile": {
+        "pass": true,
+        "menuOverflow": false,
+        "playOverflow": false,
+        "perf": {
+          "samples": 95,
+          "meanFps": 59.4,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8
+        },
+        "touchChecks": {
+          "cueText": "HOLD SWING TO GRAB VINES · RELEASE AT PEAK · HOLD SLIDE FOR LOW LOGS!",
+          "touchAwareCue": true,
+          "touchControlsVisible": true,
+          "mobileProgressDeltaM": 7
+        },
+        "issues": []
+      },
+      "canvasFallback": {
+        "pass": true,
+        "renderer": "canvas",
+        "issues": []
+      },
+      "crossBrowser": [
+        {
+          "browser": "firefox",
+          "status": "PASS",
+          "renderer": "webgl",
+          "canvasCount": 1,
+          "issues": []
+        },
+        {
+          "browser": "webkit",
+          "status": "PASS",
+          "renderer": "webgl",
+          "canvasCount": 1,
+          "issues": []
+        }
+      ],
+      "pass": true,
+      "issues": [],
+      "publicBundleSynced": true
+    },
+    {
+      "slug": "ragdoll-rampage",
+      "verifiedAt": "2026-12-21T22:36:33.973Z",
+      "gates": {
+        "gateA_functionality": "PASS",
+        "gateB_sustained_gameplay": "PASS",
+        "gateC_fairness": "PASS",
+        "gateD_performance": "PASS",
+        "gateE_recovery": "PASS",
+        "gateF_compatibility": "PASS"
+      },
+      "desktop": {
+        "pass": true,
+        "loadMs": 1141,
+        "renderer": "canvas",
+        "perf": {
+          "samples": 271,
+          "meanFps": 60,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8
+        },
+        "gameplay": {
+          "opponentHpBefore": 110,
+          "sustainedSnap": {
+            "score": 360,
+            "pHp": 119,
+            "foeHp": 74,
+            "round": 1,
+            "kos": 0
+          },
+          "sustainedPass": true
+        },
+        "recovery": {
+          "keyboardPauseResumeRetry": true,
+          "buttonPauseResume": true,
+          "rapidRestarts": 5,
+          "mutePersisted": true
+        },
+        "issues": []
+      },
+      "mobile": {
+        "pass": true,
+        "menuOverflow": false,
+        "playOverflow": false,
+        "perf": {
+          "samples": 97,
+          "meanFps": 60,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8
+        },
+        "touchChecks": {
+          "touchControlsVisible": true,
+          "playerXDelta": 73.3,
+          "multiTouchIsolated": true
+        },
+        "issues": []
+      },
+      "canvasFallback": {
+        "pass": true,
+        "renderer": "canvas",
+        "issues": []
+      },
+      "crossBrowser": [
+        {
+          "browser": "firefox",
+          "status": "PASS",
+          "renderer": "webgl",
+          "canvasCount": 1,
+          "issues": []
+        },
+        {
+          "browser": "webkit",
+          "status": "PASS",
+          "renderer": "webgl",
+          "canvasCount": 1,
+          "issues": []
+        }
+      ],
+      "pass": true,
+      "issues": [],
+      "publicBundleSynced": true
+    }
+  ]
+}

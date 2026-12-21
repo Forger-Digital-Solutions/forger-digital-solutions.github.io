@@ -41,7 +41,7 @@ export const TERRITORY_ACHIEVEMENTS: readonly AchievementDef<TerritoryAchievemen
   {
     id: 'tr-square-architect',
     title: 'Clean Architect',
-    description: 'Trigger a precision Square Capture (2.5x).',
+    description: 'Trigger a precision Square Capture (1.5x).',
     tier: 'bronze',
     check: (c) => c.run.squareCaptures >= 1 || c.career.totalSquareCaptures >= 1,
   },

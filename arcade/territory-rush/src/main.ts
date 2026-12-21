@@ -98,8 +98,13 @@ function showCaption(text: string): void {
   captionTimer = window.setTimeout(() => captionBanner.classList.remove('visible'), 1700);
 }
 
+let phaserGameRef: Phaser.Game | null = null;
+
 function setAppState(state: string): void {
   appEl.setAttribute('data-state', state);
+  requestAnimationFrame(() => {
+    phaserGameRef?.scale?.refresh();
+  });
 }
 
 function syncHubSummary(): void {
@@ -144,11 +149,27 @@ function startRun(mode: 'endless' | 'daily', isRetry = false): void {
   sound.startCorridorHum();
   updateHud(engine);
   renderOverlay();
-  showCaption('CARVE FROM THE CYAN BORDER · CLAIM 75% TO CLEAR SECTOR 1');
+  const isTouchUi = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  showCaption(
+    isTouchUi
+      ? 'DRAG ANYWHERE TO STEER · FAR DRAG TO BOOST · CLAIM 75% TO CLEAR SECTOR 1'
+      : 'CARVE FROM THE CYAN BORDER · CLAIM 75% TO CLEAR SECTOR 1',
+  );
+}
+
+function clearTouchStick(): void {
+  touchId = null;
+  swipeDir = null;
+  touchBoost = false;
+  thumbEl.classList.remove('active');
 }
 
 function pauseRun(): void {
   if (lifecycle.getState() !== 'playing') return;
+  clearTouchStick();
+  queuedTapDir = null;
+  lastHeldDir = null;
+  input.clearTransient();
   sound.stopCorridorHum();
   lifecycle.transition('paused');
   setAppState('paused');
@@ -159,6 +180,9 @@ function pauseRun(): void {
 function resumeRun(): void {
   if (lifecycle.getState() !== 'paused') return;
   sound.playClick();
+  queuedTapDir = null;
+  lastHeldDir = null;
+  input.clearTransient();
   activeModal = null;
   lifecycle.transition('playing');
   setAppState('playing');
@@ -168,6 +192,7 @@ function resumeRun(): void {
 
 function finishRun(): void {
   if (!engine) return;
+  clearTouchStick();
   sound.stopCorridorHum();
   lifecycle.transition('gameover');
   setAppState('gameover');
@@ -232,6 +257,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (lifecycle.getState() !== 'playing') return;
+  if (e.repeat) return;
   const map: Record<string, CardinalDir> = {
     ArrowUp: 'up', KeyW: 'up',
     ArrowDown: 'down', KeyS: 'down',
@@ -245,16 +271,22 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-function pollGridInput(): GridSteerInput {
+function pollShortcuts(): void {
   const snap = input.poll();
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') pauseRun();
     else if (lifecycle.getState() === 'paused') resumeRun();
   }
-  if (snap.retryPressed && (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') && activeModal !== 'feedback') {
+  if (
+    snap.retryPressed &&
+    (lifecycle.getState() === 'playing' || lifecycle.getState() === 'paused' || lifecycle.getState() === 'gameover') &&
+    activeModal !== 'feedback'
+  ) {
     startRun(currentMode, true);
   }
+}
 
+function pollGridInput(): GridSteerInput {
   let held: CardinalDir | null = null;
   const up = input.isKeyDown('ArrowUp') || input.isKeyDown('KeyW');
   const down = input.isKeyDown('ArrowDown') || input.isKeyDown('KeyS');
@@ -429,6 +461,7 @@ uiRoot.addEventListener('click', (ev) => {
   else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
   else if (act === 'settings') { settingsMessage = ''; activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
+    clearTouchStick();
     sound.stopCorridorHum();
     lifecycle.transition('menu');
     setAppState('menu');
@@ -446,6 +479,10 @@ uiRoot.addEventListener('click', (ev) => {
   } else if (act === 'reset-save') {
     saveManager.clear();
     saveData = saveManager.load().data;
+    a11y.update(saveData.settings);
+    audioBus.setMuted(saveData.settings.muted);
+    audioBus.setVolume(saveData.settings.volume);
+    syncMuteButton();
     syncHubSummary();
     renderOverlay();
   }
@@ -515,7 +552,13 @@ stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
   audioBus.unlock();
   if (e.pointerType === 'touch') {
+    if (touchId !== null) return;
     touchId = e.pointerId;
+    try {
+      stageWrap.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture failure on synthetic test events
+    }
     const rect = stageWrap.getBoundingClientRect();
     touchOriginX = e.clientX - rect.left;
     touchOriginY = e.clientY - rect.top;
@@ -549,17 +592,22 @@ stageWrap.addEventListener('pointermove', (e) => {
 
 const releaseTouch = (e: PointerEvent) => {
   if (e.pointerId === touchId) {
-    touchId = null;
-    swipeDir = null;
-    touchBoost = false;
-    thumbEl.classList.remove('active');
+    clearTouchStick();
   }
 };
 stageWrap.addEventListener('pointerup', releaseTouch);
 stageWrap.addEventListener('pointercancel', releaseTouch);
+window.addEventListener('pointerup', releaseTouch);
+window.addEventListener('pointercancel', releaseTouch);
+window.addEventListener('blur', () => {
+  clearTouchStick();
+  queuedTapDir = null;
+  lastHeldDir = null;
+});
 
 lifecycle.bindVisibilityAutoPause(
   () => {
+    clearTouchStick();
     sound.stopCorridorHum();
     activeModal = 'paused';
     setAppState('paused');
@@ -574,6 +622,7 @@ lifecycle.bindVisibilityAutoPause(
 const scene = new TerritoryRushScene({
   getEngine: () => engine,
   getInput: pollGridInput,
+  onPollShortcuts: pollShortcuts,
   getAccessibility: () => a11y.get(),
   lifecycle,
   perf,
@@ -592,6 +641,7 @@ const phaserGame = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: WORLD_WIDTH, height: VIEW_HEIGHT },
   scene: [scene],
 });
+phaserGameRef = phaserGame;
 
 phaserRoot.dataset.renderer = phaserGame.renderer?.type === Phaser.WEBGL ? 'webgl' : 'canvas';
 lifecycle.transition('menu');
@@ -604,6 +654,9 @@ loadingScreen?.remove();
   getScore: () => engine?.score ?? 0,
   getClaimedPercent: () => engine?.claimedPercent ?? 0,
   getSector: () => engine?.sectorLevel ?? 1,
+  getShields: () => engine?.shields ?? 0,
+  getCarving: () => engine?.carving ?? false,
+  getAlive: () => engine?.alive ?? false,
   getPerf: () => perf.snapshot(),
   getRenderer: () => phaserRoot.dataset.renderer,
 };

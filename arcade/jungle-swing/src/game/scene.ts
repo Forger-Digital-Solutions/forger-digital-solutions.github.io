@@ -12,6 +12,7 @@ import {
 export interface JungleSceneDeps {
   getEngine: () => JungleSwingEngine | null;
   getInput: () => JungleInput;
+  onPollShortcuts?: () => void;
   getAccessibility: () => AccessibilitySettings;
   lifecycle: GameLifecycle;
   perf: PerfMonitor;
@@ -75,6 +76,8 @@ export class JungleSwingScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     this.deps.perf.recordFrame(deltaMs);
     this.timeSec += Math.min(0.05, deltaMs / 1000);
+
+    this.deps.onPollShortcuts?.();
 
     const eng = this.deps.getEngine();
     if (!eng) {
@@ -399,17 +402,21 @@ export class JungleSwingScene extends Phaser.Scene {
   private drawHazard(g: Phaser.GameObjects.Graphics, hz: JungleHazard, hx: number): void {
     const hy = hz.y;
     if (hz.kind === 'log-overhead') {
-      // Low hanging thorny vine trunk (clear slide-under silhouette!)
-      g.fillStyle(0x4a2c17, 1);
-      g.fillRect(hx - 14, 0, 28, hy - 14);
+      // Low hanging mossy log suspended by braided jungle vines (accurate hitbox silhouette + clear slide-under cue!)
+      g.lineStyle(4, 0x3b6e22, 0.95);
+      g.lineBetween(hx - hz.w * 0.3, 0, hx - hz.w * 0.28, hy - hz.h / 2 + 2);
+      g.lineBetween(hx + hz.w * 0.3, 0, hx + hz.w * 0.28, hy - hz.h / 2 + 2);
       g.fillStyle(0x61381c, 1);
       g.fillRoundedRect(hx - hz.w / 2, hy - hz.h / 2, hz.w, hz.h, 10);
       g.lineStyle(2.5, 0x241307, 1);
       g.strokeRoundedRect(hx - hz.w / 2, hy - hz.h / 2, hz.w, hz.h, 10);
-      // Warning thorns & bright red blossoms underneath
+      // Warning thorns & bright red/gold downward slide-under cue underneath
       g.fillStyle(0xef4444, 1);
       g.fillCircle(hx - 16, hy + hz.h / 2 - 4, 5);
       g.fillCircle(hx + 16, hy + hz.h / 2 - 4, 5);
+      g.lineStyle(2.5, 0xffd93d, 0.85);
+      g.lineBetween(hx - 8, hy + hz.h / 2 + 8, hx, hy + hz.h / 2 + 15);
+      g.lineBetween(hx + 8, hy + hz.h / 2 + 8, hx, hy + hz.h / 2 + 15);
     } else if (hz.kind === 'boar') {
       // Spiky Jungle Boar with gleaming white tusks!
       const dir = Math.cos(hz.phase) >= 0 ? 1 : -1;

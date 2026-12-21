@@ -138,28 +138,31 @@ export class BetaAnalyticsClient {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 5000);
-      const res = await fetch(`${this.apiBase}/api/arcade/feedback`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          game: this.game,
-          vote,
-          rating,
-          bugCategory,
-          comment,
-          sessionSec: Math.max(0, Math.min(7200, Math.round(input.sessionSec ?? 0))),
-          clientType: detectClientType(),
-        }),
-        signal: ctrl.signal,
-        mode: 'cors',
-      });
-      clearTimeout(timer);
-      if (res.ok) {
-        this.lastFeedbackAt = now;
-        return { ok: true, mode: 'server', message: 'Thank you! Your beta feedback was sent privately to Forger Digital Solutions.' };
-      }
-      if (res.status === 429) {
-        return { ok: false, mode: 'cooldown', message: 'Rate limit reached — please try again in a minute.' };
+      try {
+        const res = await fetch(`${this.apiBase}/api/arcade/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            game: this.game,
+            vote,
+            rating,
+            bugCategory,
+            comment,
+            sessionSec: Math.max(0, Math.min(7200, Math.round(input.sessionSec ?? 0))),
+            clientType: detectClientType(),
+          }),
+          signal: ctrl.signal,
+          mode: 'cors',
+        });
+        if (res.ok) {
+          this.lastFeedbackAt = now;
+          return { ok: true, mode: 'server', message: 'Thank you! Your beta feedback was sent privately to Forger Digital Solutions.' };
+        }
+        if (res.status === 429) {
+          return { ok: false, mode: 'cooldown', message: 'Rate limit reached — please try again in a minute.' };
+        }
+      } finally {
+        clearTimeout(timer);
       }
     } catch {
       // Fall through cleanly to manual fallback link

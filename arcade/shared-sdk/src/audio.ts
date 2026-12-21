@@ -30,15 +30,22 @@ export class AudioManager {
   private readonly maxVoices = 18;
   private ambienceNodes: AudioNode[] = [];
   private ambienceSources: Array<OscillatorNode | AudioBufferSourceNode> = [];
+  private pendingAmbience: AmbienceOptions | null = null;
 
   setMuted(muted: boolean): void {
     this.muted = muted;
     this.syncGain();
+    if (!this.muted && this.volume > 0.001 && this.pendingAmbience && this.ambienceSources.length === 0) {
+      this.startAmbience(this.pendingAmbience);
+    }
   }
 
   setVolume(volume: number): void {
     this.volume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 0.7));
     this.syncGain();
+    if (!this.muted && this.volume > 0.001 && this.pendingAmbience && this.ambienceSources.length === 0) {
+      this.startAmbience(this.pendingAmbience);
+    }
   }
 
   isMuted(): boolean {
@@ -86,6 +93,7 @@ export class AudioManager {
     if (!this.ctx || !this.master) {
       if (!this.unlock() || !this.ctx || !this.master) return;
     }
+    if (this.ctx.state !== 'running') return;
     try {
       const now = this.ctx.currentTime + (opts.delay ?? 0);
       const osc = this.ctx.createOscillator();
@@ -123,6 +131,7 @@ export class AudioManager {
     if (!this.ctx || !this.master) {
       if (!this.unlock() || !this.ctx || !this.master) return;
     }
+    if (this.ctx.state !== 'running') return;
     try {
       const sampleRate = this.ctx.sampleRate;
       const length = Math.max(1, Math.floor(sampleRate * duration));
@@ -164,6 +173,7 @@ export class AudioManager {
   /** Start a subtle, zero-asset procedural ambient bed (wind noise + low atmospheric drone). */
   startAmbience(opts: AmbienceOptions = {}): void {
     this.stopAmbience();
+    this.pendingAmbience = { ...opts };
     if (this.muted || this.volume <= 0.001) return;
     if (!this.ctx || !this.master) {
       if (!this.unlock() || !this.ctx || !this.master) return;
@@ -217,6 +227,7 @@ export class AudioManager {
   }
 
   stopAmbience(): void {
+    this.pendingAmbience = null;
     for (const s of this.ambienceSources) {
       try { s.stop(); } catch { /* ignore */ }
     }

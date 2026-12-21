@@ -18,6 +18,7 @@ import {
 export interface RagdollSceneDeps {
   getEngine: () => RagdollFighterEngine | null;
   getInput: () => FightInput;
+  onPollShortcuts?: () => void;
   getAccessibility: () => AccessibilitySettings;
   lifecycle: GameLifecycle;
   perf: PerfMonitor;
@@ -46,7 +47,7 @@ export class RagdollRampageScene extends Phaser.Scene {
     if (this.textures.exists('foundry-stage-bg')) {
       this.stageBg = this.add
         .image(VIEW_WIDTH / 2, VIEW_HEIGHT / 2 - 20, 'foundry-stage-bg')
-        .setDisplaySize(VIEW_WIDTH + 200, VIEW_HEIGHT + 120)
+        .setDisplaySize(VIEW_WIDTH + 440, VIEW_HEIGHT + 160)
         .setDepth(0);
     }
     this.worldGfx = this.add.graphics().setDepth(10);
@@ -89,6 +90,8 @@ export class RagdollRampageScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     this.deps.perf.recordFrame(deltaMs);
     this.pulseT += Math.min(0.05, deltaMs / 1000);
+
+    this.deps.onPollShortcuts?.();
 
     const eng = this.deps.getEngine();
     if (!eng) {
@@ -167,8 +170,10 @@ export class RagdollRampageScene extends Phaser.Scene {
       if (cr.destroyed) continue;
       const fill = cr.explosive ? 0xd93829 : 0x8f5b2e;
       const trim = cr.explosive ? 0xffd166 : 0x452811;
-      g.fillStyle(0x090604, 0.45);
-      g.fillEllipse(cr.x, RING_FLOOR_Y + 3, cr.w * 0.9, 12);
+      if (cr.x >= RING_LEFT - 10 && cr.x <= RING_RIGHT + 10 && cr.y <= RING_FLOOR_Y) {
+        g.fillStyle(0x090604, 0.45);
+        g.fillEllipse(cr.x, RING_FLOOR_Y + 3, cr.w * 0.9, 12);
+      }
       g.fillStyle(fill, 1);
       g.fillRoundedRect(cr.x - cr.w / 2, cr.y - cr.h / 2, cr.w, cr.h, 5);
       g.lineStyle(3, trim, 1);

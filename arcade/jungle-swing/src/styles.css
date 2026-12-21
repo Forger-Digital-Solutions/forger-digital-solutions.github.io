@@ -75,10 +75,11 @@ html, body {
 
 #cue-banner {
   position: absolute; bottom: 1.1rem; left: 50%; transform: translateX(-50%);
-  background: rgba(23, 44, 27, 0.92); border: 2px solid var(--banana); border-radius: 999px;
-  color: var(--cream); padding: 0.38rem 1.05rem; font: 400 0.82rem/1.2 var(--font-display);
+  max-width: calc(100vw - 1.4rem); text-align: center;
+  background: rgba(23, 44, 27, 0.92); border: 2px solid var(--banana); border-radius: 14px;
+  color: var(--cream); padding: 0.38rem 1.05rem; font: 400 0.82rem/1.25 var(--font-display);
   letter-spacing: 0.04em; z-index: 16; pointer-events: none; opacity: 0; transition: opacity 180ms ease;
-  white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  white-space: normal; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 #cue-banner.visible { opacity: 1; }
 
