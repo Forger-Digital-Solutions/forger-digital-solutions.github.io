@@ -178,4 +178,42 @@ describe('Territory Rush v2 Prototype — Flood-Fill Territory Conquest', () => 
     expect(sentinel.x).toBeGreaterThanOrEqual(BORDER_THICKNESS - 0.5 - 1e-4);
     expect(sentinel.x).toBeLessThanOrEqual(GRID_COLS - BORDER_THICKNESS + 0.5 + 1e-4);
   });
+
+  it('escapes concave claimed L-corners without vibrating in place and avoids gridRevision churn while carving', () => {
+    const eng = new TerritoryGridEngine({ mode: 'endless', seed: 'tr-v6-corner-escape' });
+    // Build an L-shaped claimed corner at (25, 10) and (24, 9) beside enemy at (24.75, 10.25)
+    eng.grid[eng.idx(25, 10)] = CELL_CLAIMED;
+    eng.grid[eng.idx(24, 9)] = CELL_CLAIMED;
+    eng.grid[eng.idx(25, 9)] = CELL_CLAIMED;
+    eng.enemies = [
+      {
+        id: 301,
+        kind: 'spark',
+        x: 24.75,
+        y: 10.25,
+        vx: 8,
+        vy: -8,
+        radiusCells: 0.85,
+        phase: 0,
+        chargeTimer: 0,
+        lungeTimer: 0,
+        lockTarget: null,
+        perimeterDir: 1,
+      },
+    ];
+    for (let i = 0; i < 30; i++) {
+      eng.step(FIXED_DT, { dir: null, tapDir: null, boost: false });
+    }
+    const distMoved = Math.hypot(eng.enemies[0]!.x - 24.75, eng.enemies[0]!.y - 10.25);
+    expect(distMoved).toBeGreaterThan(1.2);
+
+    // Carving trail cells should not bump gridRevision before territory capture closes
+    const revBeforeCarve = eng.gridRevision;
+    const inward = eng.gy < GRID_ROWS / 2 ? 'down' : 'up';
+    for (let i = 0; i < 20; i++) {
+      eng.step(FIXED_DT, { dir: inward, tapDir: i === 0 ? inward : null, boost: false });
+    }
+    expect(eng.carving).toBe(true);
+    expect(eng.gridRevision).toBe(revBeforeCarve);
+  });
 });

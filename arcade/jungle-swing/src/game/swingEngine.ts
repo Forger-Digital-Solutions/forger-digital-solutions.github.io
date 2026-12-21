@@ -275,7 +275,7 @@ export class JungleSwingEngine {
     this.addPlat(0, 440, 1020, 140, 'earth', false);
     this.addBananaArc(430, 405, 190, 58, 5);
     // Low mossy overhead branch to slide under (S / Down!)
-    this.hazards.push({ id: this.nid('hz'), kind: 'log-overhead', x: 680, y: 365, w: 68, h: 42, baseX: 680, baseY: 365, patrolSpan: 0, phase: 0 });
+    this.hazards.push({ id: this.nid('hz'), kind: 'log-overhead', x: 680, y: 378, w: 68, h: 42, baseX: 680, baseY: 378, patrolSpan: 0, phase: 0 });
     this.addBananaArc(714, 422, 110, 0, 3);
     // First small river gap + springy palm frond launching onto an upper canopy branch!
     this.waterfalls.push({ x: 1020, w: 155, topY: 160 });
@@ -333,9 +333,9 @@ export class JungleSwingEngine {
 
     // Lower Floor Route (Ancient ruins, overhead slide, Boar & Hornbill!)
     this.addPlat(5605, 435, 1390, 145, 'earth', false);
-    this.hazards.push({ id: this.nid('hz'), kind: 'log-overhead', x: 5900, y: 360, w: 72, h: 42, baseX: 5900, baseY: 360, patrolSpan: 0, phase: 0 });
+    this.hazards.push({ id: this.nid('hz'), kind: 'log-overhead', x: 5900, y: 373, w: 72, h: 42, baseX: 5900, baseY: 373, patrolSpan: 0, phase: 0 });
     this.hazards.push({ id: this.nid('hz'), kind: 'boar', x: 6320, y: 410, w: 46, h: 34, baseX: 6320, baseY: 410, patrolSpan: 110, phase: 1.2 });
-    this.hazards.push({ id: this.nid('hz'), kind: 'hornbill', x: 6720, y: 360, w: 44, h: 28, baseX: 6720, baseY: 360, patrolSpan: 130, phase: 0.4 });
+    this.hazards.push({ id: this.nid('hz'), kind: 'hornbill', x: 6720, y: 379, w: 44, h: 28, baseX: 6720, baseY: 379, patrolSpan: 130, phase: 0.4 });
     this.addBananaArc(6120, 405, 170, 45, 4);
 
     // Convergence waterfall crossing
@@ -363,11 +363,12 @@ export class JungleSwingEngine {
     // ZONE 6: SUN TEMPLE ASCENT (x: 9700 .. 11400+) — Grand Finale Swing!
     // =========================================================================
     this.addPlat(9800, 425, 620, 155, 'ruin-bridge', false);
-    this.hazards.push({ id: this.nid('hz'), kind: 'hornbill', x: 10060, y: 350, w: 44, h: 28, baseX: 10060, baseY: 350, patrolSpan: 120, phase: 0 });
+    this.hazards.push({ id: this.nid('hz'), kind: 'hornbill', x: 10060, y: 369, w: 44, h: 28, baseX: 10060, baseY: 369, patrolSpan: 120, phase: 0 });
     this.hazards.push({ id: this.nid('hz'), kind: 'boar', x: 10250, y: 400, w: 46, h: 34, baseX: 10250, baseY: 400, patrolSpan: 85, phase: 2.1 });
     this.waterfalls.push({ x: 10420, w: 640, topY: 75 });
-    this.addVine(10735, 26, 265, -0.48);
-    this.addBananaArc(10760, 295, 240, 75, 7, true);
+    this.addVine(10620, 26, 255, -0.46);
+    this.addBananaArc(10740, 285, 220, 68, 7, true);
+    this.addVine(10860, 26, 255, -0.46);
     // Sun Temple Finish Terrace!
     this.addPlat(11060, 410, 960, 170, 'temple', false);
     this.addBananaArc(11300, 350, 220, 40, 5, true);
@@ -376,20 +377,22 @@ export class JungleSwingEngine {
   private extendEndlessChunk(): void {
     const x = this.endlessCursorX;
     const gap = this.rng.range(480, 920);
-    this.waterfalls.push({ x, w: gap, topY: 75 });
-    const vineCount = gap > 720 ? 2 : 1;
-    const step = gap / (vineCount + 1);
-    for (let i = 1; i <= vineCount; i++) {
-      this.addVine(x + step * i, this.rng.range(24, 48), this.rng.range(235, 265), -0.45);
-      this.addBananaArc(x + step * i + 50, 270, 170, 55, 4, i === vineCount);
-    }
     const deckW = this.rng.range(440, 660);
     const deckY = this.rng.range(395, 440);
+    this.waterfalls.push({ x, w: gap, topY: 75 });
+    const vineCount = gap > 520 ? 2 : 1;
+    const step = gap / (vineCount + 1);
+    for (let i = 1; i <= vineCount; i++) {
+      const ay = this.rng.range(24, 46);
+      const vLen = Math.max(240, Math.min(272, deckY - ay - 135));
+      this.addVine(x + step * i, ay, vLen, -0.45);
+      this.addBananaArc(x + step * i + 50, 270, 170, 55, 4, i === vineCount);
+    }
     this.addPlat(x + gap, deckY, deckW, 170, this.rng.pick(['earth', 'ruin-bridge'] as const), false);
     if (this.rng.next() > 0.35) {
       const kind = this.rng.pick(['boar', 'log-overhead', 'hornbill'] as const);
       const hx = x + gap + deckW * 0.55;
-      const hy = kind === 'boar' ? deckY - 24 : deckY - 75;
+      const hy = kind === 'boar' ? deckY - 24 : kind === 'log-overhead' ? deckY - 62 : deckY - 56;
       const hw = kind === 'log-overhead' ? 68 : kind === 'hornbill' ? 44 : 46;
       const hh = kind === 'log-overhead' ? 42 : kind === 'hornbill' ? 28 : 34;
       const patrolSpan = kind === 'log-overhead' ? 0 : Math.min(95, deckW * 0.22);
@@ -874,7 +877,7 @@ export class JungleSwingEngine {
     }
 
     const mHalfW = 14;
-    const mHeight = m.state === 'slide' ? 20 : 42;
+    const mHeight = m.state === 'slide' ? 20 : 54;
     const mTop = m.y - mHeight;
     const mBottom = m.y - 4;
 

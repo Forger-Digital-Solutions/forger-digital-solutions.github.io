@@ -11,6 +11,9 @@ export interface RagdollRunSummary {
   propsSmashed: number;
   catwalksCollapsed: number;
   grappleThrows: number;
+  parriesLanded?: number;
+  maxCombo?: number;
+  victory?: boolean;
   durationSec: number;
 }
 
@@ -31,13 +34,13 @@ export interface RagdollAchievementCtx {
 
 export const RAGDOLL_ACHIEVEMENTS: readonly AchievementDef<RagdollAchievementCtx>[] = [
   { id: 'rr-first-ko', title: 'Scrapyard Scrapper', description: 'Score your first physics KO.', tier: 'bronze', check: (c) => c.run.kos >= 1 || c.career.totalKos >= 1 },
-  { id: 'rr-roadkill', title: 'Iron Hog Express', description: 'Knock out an opponent using the armored buggy.', tier: 'bronze', check: (c) => c.run.vehicleKos >= 1 || c.career.totalVehicleKos >= 1 },
-  { id: 'rr-environmental', title: 'OSHA Violation', description: 'Send a foe into a spinning saw or explosive barrel.', tier: 'silver', check: (c) => c.run.hazardKos >= 1 || c.career.totalHazardKos >= 1 },
-  { id: 'rr-demolition', title: 'Structural Failure', description: 'Collapse a steel catwalk during combat.', tier: 'bronze', check: (c) => c.run.catwalksCollapsed >= 1 },
-  { id: 'rr-grapple', title: 'Heavy Lifter', description: 'Hurl a crate or enemy with a Brawler grapple throw.', tier: 'bronze', check: (c) => c.run.grappleThrows >= 1 },
-  { id: 'rr-wave-3', title: 'Arena Regular', description: 'Survive to Wave 3 in Arena Survival.', tier: 'silver', check: (c) => c.run.wave >= 3 || c.career.bestWave >= 3 },
-  { id: 'rr-wave-5', title: 'Pit Champion', description: 'Reach Wave 5 against escalating AI styles.', tier: 'gold', check: (c) => c.run.wave >= 5 || c.career.bestWave >= 5 },
-  { id: 'rr-wrecker', title: 'Scrap Wrecker', description: 'Smash 25 destructible props across your career.', tier: 'silver', check: (c) => c.career.totalPropsSmashed >= 25 },
+  { id: 'rr-roadkill', title: 'Iron Guard', description: 'Land a timed Perfect Parry to stagger a rival.', tier: 'bronze', check: (c) => (c.run.parriesLanded ?? 0) >= 1 },
+  { id: 'rr-environmental', title: 'Ring-Out Ruler', description: 'Launch a rival clean off the foundry deck for a Ring-Out KO.', tier: 'silver', check: (c) => c.run.hazardKos >= 1 || c.career.totalHazardKos >= 1 },
+  { id: 'rr-demolition', title: 'Combo Crusher', description: 'Chain a 3-hit melee combo in a single exchange.', tier: 'bronze', check: (c) => (c.run.maxCombo ?? 0) >= 3 },
+  { id: 'rr-grapple', title: 'Heavy Lifter', description: 'Hurl a rival with a Power Throw (L).', tier: 'bronze', check: (c) => c.run.grappleThrows >= 1 },
+  { id: 'rr-wave-3', title: 'Arena Regular', description: 'Reach Round 3 of the foundry tournament.', tier: 'silver', check: (c) => c.run.wave >= 3 || c.career.bestWave >= 3 },
+  { id: 'rr-wave-5', title: 'Pit Champion', description: 'Defeat all 4 rivals to claim the Foundry Championship.', tier: 'gold', check: (c) => Boolean(c.run.victory) || c.run.kos >= 4 },
+  { id: 'rr-wrecker', title: 'Scrap Wrecker', description: 'Smash 10 destructible foundry crates across your career.', tier: 'silver', check: (c) => c.career.totalPropsSmashed >= 10 || c.run.propsSmashed >= 4 },
 ];
 
 export function createRagdollAchievements(): AchievementService<RagdollAchievementCtx> {

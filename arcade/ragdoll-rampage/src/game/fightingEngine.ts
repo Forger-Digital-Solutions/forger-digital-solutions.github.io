@@ -85,6 +85,7 @@ export interface FighterActor {
   // AI properties
   aiCooldown: number;
   aiBlockTimer: number;
+  aiReactedToAttack: boolean;
   aiBlockChance: number;
   aiAggression: number;
   aiMoveSpeed: number;
@@ -163,6 +164,7 @@ export class RagdollFighterEngine {
   parriesLanded = 0;
   propsSmashed = 0;
   comboCounter = 0;
+  maxCombo = 0;
   elapsedSec = 0;
   alive = true;
   victory = false;
@@ -228,6 +230,7 @@ export class RagdollFighterEngine {
       heldById: null,
       aiCooldown: 0,
       aiBlockTimer: 0,
+      aiReactedToAttack: false,
       aiBlockChance: 0,
       aiAggression: 0,
       aiMoveSpeed: 315,
@@ -280,6 +283,7 @@ export class RagdollFighterEngine {
       heldById: null,
       aiCooldown: 0.55,
       aiBlockTimer: 0,
+      aiReactedToAttack: false,
       aiBlockChance: spec.blockChance,
       aiAggression: spec.aggression,
       aiMoveSpeed: spec.moveSpeed,
@@ -313,6 +317,16 @@ export class RagdollFighterEngine {
     p.holdingTargetId = null;
     p.heldById = null;
     p.invulnTimer = 0;
+    p.bufferedAttack = null;
+    p.attackBufferTimer = 0;
+    p.jumpBufferTimer = 0;
+    p.comboStep = 0;
+    p.comboWindow = 0;
+    p.hurtFlash = 0;
+    p.blockHoldTime = 0;
+    p.hitRegistered = false;
+    p.arcEmitted = false;
+    p.crateHitRegistered = false;
 
     // Two clean interactive corner crates (throw opponents into them for bonus shatter damage!)
     this.crates.length = 0;
@@ -623,9 +637,9 @@ export class RagdollFighterEngine {
             ? (atk.isPlayer ? 22 : atk.aiHeavyDmg)
             : (atk.isPlayer ? 20 : atk.aiHeavyDmg);
 
-    // CHECK BLOCK & PERFECT PARRY!
+    // CHECK BLOCK & PERFECT PARRY! (Perfect Parry is a player skill mechanic; AI uses standard Guard Block)
     if (def.move === 'block' && def.facing === -atk.facing) {
-      if (def.blockHoldTime <= 0.19) {
+      if (def.isPlayer && def.blockHoldTime <= 0.19) {
         // PERFECT PARRY!! Staggers attacker wide open!
         this.hitstopTimer = 0.09;
         this.shakeIntensity = 10;
@@ -672,6 +686,7 @@ export class RagdollFighterEngine {
 
     if (atk.isPlayer) {
       this.comboCounter += 1;
+      this.maxCombo = Math.max(this.maxCombo, this.comboCounter);
       this.score += baseDmg * 10 + (this.comboCounter >= 3 ? 80 : 0);
       if (this.comboCounter >= 3) {
         this.addCallout(def.x, def.y - 165, `${this.comboCounter}-HIT COMBO!`, '#4de892');
@@ -754,12 +769,17 @@ export class RagdollFighterEngine {
       return out;
     }
 
-    // Reactive blocking when player starts an attack close by (even when cornered near the cliff!)
+    // Reactive blocking: evaluate ONCE per incoming player attack (never every 60Hz tick!)
     const playerAttacking = target.move === 'punch-1' || target.move === 'punch-2' || target.move === 'punch-3' || target.move === 'kick';
-    if (playerAttacking && dist < 135 && ai.guard > 30 && this.rng.next() < ai.aiBlockChance * 0.25) {
-      ai.aiBlockTimer = 0.48;
-      out.blockHeld = true;
-      return out;
+    if (!playerAttacking) {
+      ai.aiReactedToAttack = false;
+    } else if (!ai.aiReactedToAttack && dist < 135 && ai.guard > 30) {
+      ai.aiReactedToAttack = true;
+      if (this.rng.next() < ai.aiBlockChance * 0.55) {
+        ai.aiBlockTimer = 0.48;
+        out.blockHeld = true;
+        return out;
+      }
     }
 
     // Smart edge awareness — bias inward when near cliff, while still fighting back if cornered!
@@ -801,10 +821,26 @@ export class RagdollFighterEngine {
     f.x += f.vx * dt;
     f.y += f.vy * dt;
 
-    // Horizontal friction when grounded (frame-rate independent)
-    if (f.grounded && (f.move === 'idle' || f.move === 'hitstun' || f.move === 'ragdoll' || f.move === 'ko')) {
-      const drag = f.move === 'ragdoll' || f.move === 'ko' ? 0.92 : 0.78;
+    // Horizontal friction when grounded (frame-rate independent across ALL non-walk moves, preventing attack ice-skating!)
+    if (f.grounded && f.move !== 'walk') {
+      const drag =
+        f.move === 'ragdoll' || f.move === 'ko'
+          ? 0.92
+          : f.move === 'grab' || f.move === 'throw-hold'
+            ? 0.72
+            : 0.82;
       f.vx *= Math.pow(drag, dt * 60);
+    }
+
+    // Prevent grounded active fighters from self-ring-out ice-skating during their own attacks/grabs/wakeup
+    if (f.grounded && f.move !== 'ragdoll' && f.move !== 'ko' && f.move !== 'hitstun') {
+      if (f.x < RING_LEFT + 8) {
+        f.x = RING_LEFT + 8;
+        if (f.vx < 0) f.vx = 0;
+      } else if (f.x > RING_RIGHT - 8) {
+        f.x = RING_RIGHT - 8;
+        if (f.vx > 0) f.vx = 0;
+      }
     }
 
     // Spin ragdoll body & flail limbs while flying!
@@ -923,6 +959,10 @@ export class RagdollFighterEngine {
   }
 
   private finishRoundWin(ringOut: boolean): void {
+    this.player.holdingTargetId = null;
+    this.player.heldById = null;
+    this.opponent.holdingTargetId = null;
+    this.opponent.heldById = null;
     this.kos += 1;
     if (ringOut) this.ringOutKos += 1;
     const pts = (ringOut ? 550 : 400) + this.round * 150;
@@ -936,6 +976,10 @@ export class RagdollFighterEngine {
   }
 
   private finishDefeat(reason: string): void {
+    this.player.holdingTargetId = null;
+    this.player.heldById = null;
+    this.opponent.holdingTargetId = null;
+    this.opponent.heldById = null;
     this.alive = false;
     this.roundPhase = 'match-over';
     this.player.move = 'ko';
@@ -992,6 +1036,9 @@ export class RagdollFighterEngine {
       propsSmashed: this.propsSmashed,
       catwalksCollapsed: 0,
       grappleThrows: this.throwsLanded,
+      parriesLanded: this.parriesLanded,
+      maxCombo: this.maxCombo,
+      victory: this.victory,
       durationSec: Math.round(this.elapsedSec),
     };
   }

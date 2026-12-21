@@ -110,10 +110,8 @@ function startRun(mode: ModeId, isRetry = false): void {
   const seed = `js-${mode}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   engine = new JungleSwingEngine({ mode, seed });
   sceneRef?.clearEffects();
-  pointerJumpQueued = false;
-  pointerJumpHeld = false;
-  pointerSlideQueued = false;
-  pointerSlideHeld = false;
+  clearTouchInputs();
+  input.clearTransient();
   activeModal = null;
   lastNewBest = false;
   lastUnlocks = [];
@@ -199,12 +197,14 @@ function pollShortcuts(): void {
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') {
       clearTouchInputs();
+      input.clearTransient();
       sound.stopJungleAmbience();
       lifecycle.transition('paused');
       appEl.setAttribute('data-state', 'paused');
       activeModal = 'paused';
       renderOverlay();
     } else if (lifecycle.getState() === 'paused') {
+      input.clearTransient();
       activeModal = null;
       lifecycle.transition('playing');
       appEl.setAttribute('data-state', 'playing');
@@ -436,45 +436,52 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Touch & Mouse click/hold-to-swing + vertical swipe slide support (pointerId-isolated!)
-document.getElementById('touch-swing')?.addEventListener('pointerdown', (e) => {
+// Touch & Mouse click/hold-to-swing + vertical swipe slide support (pointerId-isolated with pointer capture!)
+const touchSwingBtn = document.getElementById('touch-swing');
+touchSwingBtn?.addEventListener('pointerdown', (e) => {
+  if (lifecycle.getState() !== 'playing') return;
   e.stopPropagation();
-  (e.currentTarget as HTMLElement).blur();
+  touchSwingBtn.blur();
   audioBus.unlock();
+  if (jumpPointerId !== null) return;
   jumpPointerId = e.pointerId;
+  try { touchSwingBtn.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
   pointerJumpQueued = true;
   pointerJumpHeld = true;
 });
 const releaseJumpBtn = (e: PointerEvent) => {
   if (jumpPointerId === e.pointerId) {
     jumpPointerId = null;
-    pointerJumpHeld = false;
+    if (stagePointerId === null) pointerJumpHeld = false;
   }
 };
-document.getElementById('touch-swing')?.addEventListener('pointerup', releaseJumpBtn);
-document.getElementById('touch-swing')?.addEventListener('pointercancel', releaseJumpBtn);
-document.getElementById('touch-swing')?.addEventListener('pointerleave', releaseJumpBtn);
+touchSwingBtn?.addEventListener('pointerup', releaseJumpBtn);
+touchSwingBtn?.addEventListener('pointercancel', releaseJumpBtn);
 
-document.getElementById('touch-slide')?.addEventListener('pointerdown', (e) => {
+const touchSlideBtn = document.getElementById('touch-slide');
+touchSlideBtn?.addEventListener('pointerdown', (e) => {
+  if (lifecycle.getState() !== 'playing') return;
   e.stopPropagation();
-  (e.currentTarget as HTMLElement).blur();
+  touchSlideBtn.blur();
   audioBus.unlock();
+  if (slidePointerId !== null) return;
   slidePointerId = e.pointerId;
+  try { touchSlideBtn.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
   pointerSlideQueued = true;
   pointerSlideHeld = true;
 });
 const releaseSlideBtn = (e: PointerEvent) => {
   if (slidePointerId === e.pointerId) {
     slidePointerId = null;
-    pointerSlideHeld = false;
+    if (stagePointerId === null || swipeStartY === null) pointerSlideHeld = false;
   }
 };
-document.getElementById('touch-slide')?.addEventListener('pointerup', releaseSlideBtn);
-document.getElementById('touch-slide')?.addEventListener('pointercancel', releaseSlideBtn);
-document.getElementById('touch-slide')?.addEventListener('pointerleave', releaseSlideBtn);
+touchSlideBtn?.addEventListener('pointerup', releaseSlideBtn);
+touchSlideBtn?.addEventListener('pointercancel', releaseSlideBtn);
 
 stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
+  if (stagePointerId !== null) return;
   audioBus.unlock();
   stagePointerId = e.pointerId;
   swipeStartY = e.clientY;
@@ -497,11 +504,11 @@ const releasePointer = (e: PointerEvent) => {
   }
   if (e.pointerId === jumpPointerId) {
     jumpPointerId = null;
-    pointerJumpHeld = false;
+    if (stagePointerId === null) pointerJumpHeld = false;
   }
   if (e.pointerId === slidePointerId) {
     slidePointerId = null;
-    pointerSlideHeld = false;
+    if (stagePointerId === null || swipeStartY === null) pointerSlideHeld = false;
   }
 };
 stageWrap.addEventListener('pointerup', releasePointer);
@@ -514,12 +521,14 @@ document.getElementById('btn-pause')?.addEventListener('click', (e) => {
   (e.currentTarget as HTMLElement).blur();
   if (lifecycle.getState() === 'playing') {
     clearTouchInputs();
+    input.clearTransient();
     sound.stopJungleAmbience();
     lifecycle.transition('paused');
     appEl.setAttribute('data-state', 'paused');
     activeModal = 'paused';
     renderOverlay();
   } else if (lifecycle.getState() === 'paused') {
+    input.clearTransient();
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');

@@ -98,8 +98,13 @@ function showCaption(text: string): void {
   captionTimer = window.setTimeout(() => captionBanner.classList.remove('visible'), 1700);
 }
 
+let phaserGameRef: Phaser.Game | null = null;
+
 function setAppState(state: string): void {
   appEl.setAttribute('data-state', state);
+  requestAnimationFrame(() => {
+    phaserGameRef?.scale?.refresh();
+  });
 }
 
 function syncHubSummary(): void {
@@ -162,6 +167,9 @@ function clearTouchStick(): void {
 function pauseRun(): void {
   if (lifecycle.getState() !== 'playing') return;
   clearTouchStick();
+  queuedTapDir = null;
+  lastHeldDir = null;
+  input.clearTransient();
   sound.stopCorridorHum();
   lifecycle.transition('paused');
   setAppState('paused');
@@ -172,6 +180,9 @@ function pauseRun(): void {
 function resumeRun(): void {
   if (lifecycle.getState() !== 'paused') return;
   sound.playClick();
+  queuedTapDir = null;
+  lastHeldDir = null;
+  input.clearTransient();
   activeModal = null;
   lifecycle.transition('playing');
   setAppState('playing');
@@ -246,6 +257,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (lifecycle.getState() !== 'playing') return;
+  if (e.repeat) return;
   const map: Record<string, CardinalDir> = {
     ArrowUp: 'up', KeyW: 'up',
     ArrowDown: 'down', KeyS: 'down',
@@ -467,6 +479,10 @@ uiRoot.addEventListener('click', (ev) => {
   } else if (act === 'reset-save') {
     saveManager.clear();
     saveData = saveManager.load().data;
+    a11y.update(saveData.settings);
+    audioBus.setMuted(saveData.settings.muted);
+    audioBus.setVolume(saveData.settings.volume);
+    syncMuteButton();
     syncHubSummary();
     renderOverlay();
   }
@@ -536,6 +552,7 @@ stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
   audioBus.unlock();
   if (e.pointerType === 'touch') {
+    if (touchId !== null) return;
     touchId = e.pointerId;
     try {
       stageWrap.setPointerCapture(e.pointerId);
@@ -582,7 +599,11 @@ stageWrap.addEventListener('pointerup', releaseTouch);
 stageWrap.addEventListener('pointercancel', releaseTouch);
 window.addEventListener('pointerup', releaseTouch);
 window.addEventListener('pointercancel', releaseTouch);
-window.addEventListener('blur', clearTouchStick);
+window.addEventListener('blur', () => {
+  clearTouchStick();
+  queuedTapDir = null;
+  lastHeldDir = null;
+});
 
 lifecycle.bindVisibilityAutoPause(
   () => {
@@ -620,6 +641,7 @@ const phaserGame = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: WORLD_WIDTH, height: VIEW_HEIGHT },
   scene: [scene],
 });
+phaserGameRef = phaserGame;
 
 phaserRoot.dataset.renderer = phaserGame.renderer?.type === Phaser.WEBGL ? 'webgl' : 'canvas';
 lifecycle.transition('menu');

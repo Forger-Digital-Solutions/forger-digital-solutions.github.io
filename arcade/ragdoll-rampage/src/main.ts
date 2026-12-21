@@ -105,12 +105,8 @@ function startArena(isRetry = false): void {
   const seed = `rr3-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   engine = new RagdollFighterEngine({ seed });
   sceneRef?.clearEffects();
-  padMoveX = 0;
-  padJumpQueued = false;
-  padPunchQueued = false;
-  padKickQueued = false;
-  padGrabQueued = false;
-  padBlockHeld = false;
+  clearPadInputs();
+  input.clearTransient();
   activeModal = null;
   lastNewBest = false;
   lastUnlocks = [];
@@ -199,12 +195,14 @@ function pollShortcuts(): void {
   if (snap.pausePressed) {
     if (lifecycle.getState() === 'playing') {
       clearPadInputs();
+      input.clearTransient();
       sound.stopFoundryAmbience();
       lifecycle.transition('paused');
       appEl.setAttribute('data-state', 'paused');
       activeModal = 'paused';
       renderOverlay();
     } else if (lifecycle.getState() === 'paused') {
+      input.clearTransient();
       activeModal = null;
       lifecycle.transition('playing');
       appEl.setAttribute('data-state', 'playing');
@@ -437,15 +435,18 @@ stageWrap.addEventListener('pointerdown', (e) => {
 });
 stageWrap.addEventListener('contextmenu', (e) => e.preventDefault());
 
-// Mobile Arcade Fight Pad Bindings (independent pointerId tracking for true two-thumb play)
+// Mobile Arcade Fight Pad Bindings (independent pointerId tracking + pointer capture for true two-thumb play)
 const bindMoveHold = (id: string, dir: -1 | 1) => {
   const el = document.getElementById(id);
   if (!el) return;
   el.addEventListener('pointerdown', (e) => {
+    if (lifecycle.getState() !== 'playing') return;
     e.stopPropagation();
     el.blur();
     audioBus.unlock();
+    if (movePointerId !== null) return;
     movePointerId = e.pointerId;
+    try { el.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
     padMoveX = dir;
   });
   const release = (e: PointerEvent) => {
@@ -456,7 +457,6 @@ const bindMoveHold = (id: string, dir: -1 | 1) => {
   };
   el.addEventListener('pointerup', release);
   el.addEventListener('pointercancel', release);
-  el.addEventListener('pointerleave', release);
 };
 bindMoveHold('pad-left', -1);
 bindMoveHold('pad-right', 1);
@@ -464,10 +464,13 @@ bindMoveHold('pad-right', 1);
 const blockPad = document.getElementById('pad-block');
 if (blockPad) {
   blockPad.addEventListener('pointerdown', (e) => {
+    if (lifecycle.getState() !== 'playing') return;
     e.stopPropagation();
     blockPad.blur();
     audioBus.unlock();
+    if (blockPointerId !== null) return;
     blockPointerId = e.pointerId;
+    try { blockPad.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
     padBlockHeld = true;
   });
   const releaseBlock = (e: PointerEvent) => {
@@ -478,7 +481,6 @@ if (blockPad) {
   };
   blockPad.addEventListener('pointerup', releaseBlock);
   blockPad.addEventListener('pointercancel', releaseBlock);
-  blockPad.addEventListener('pointerleave', releaseBlock);
 }
 const releaseGlobalPad = (e: PointerEvent) => {
   if (e.pointerId === movePointerId) {
@@ -493,21 +495,23 @@ const releaseGlobalPad = (e: PointerEvent) => {
 window.addEventListener('pointerup', releaseGlobalPad);
 window.addEventListener('pointercancel', releaseGlobalPad);
 window.addEventListener('blur', clearPadInputs);
-document.getElementById('pad-jump')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padJumpQueued = true; });
-document.getElementById('pad-punch')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padPunchQueued = true; });
-document.getElementById('pad-kick')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padKickQueued = true; });
-document.getElementById('pad-grab')?.addEventListener('pointerdown', (e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padGrabQueued = true; });
+document.getElementById('pad-jump')?.addEventListener('pointerdown', (e) => { if (lifecycle.getState() !== 'playing') return; e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padJumpQueued = true; });
+document.getElementById('pad-punch')?.addEventListener('pointerdown', (e) => { if (lifecycle.getState() !== 'playing') return; e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padPunchQueued = true; });
+document.getElementById('pad-kick')?.addEventListener('pointerdown', (e) => { if (lifecycle.getState() !== 'playing') return; e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padKickQueued = true; });
+document.getElementById('pad-grab')?.addEventListener('pointerdown', (e) => { if (lifecycle.getState() !== 'playing') return; e.stopPropagation(); (e.currentTarget as HTMLElement).blur(); audioBus.unlock(); padGrabQueued = true; });
 
 document.getElementById('btn-pause')?.addEventListener('click', (e) => {
   (e.currentTarget as HTMLElement).blur();
   if (lifecycle.getState() === 'playing') {
     clearPadInputs();
+    input.clearTransient();
     sound.stopFoundryAmbience();
     lifecycle.transition('paused');
     appEl.setAttribute('data-state', 'paused');
     activeModal = 'paused';
     renderOverlay();
   } else if (lifecycle.getState() === 'paused') {
+    input.clearTransient();
     activeModal = null;
     lifecycle.transition('playing');
     appEl.setAttribute('data-state', 'playing');
@@ -579,6 +583,8 @@ loadingScreen?.remove();
   getRoundPhase: () => engine?.roundPhase ?? 'intro',
   getScore: () => engine?.score ?? 0,
   getPlayerHp: () => engine?.player.hp ?? 0,
+  getPlayerX: () => engine?.player.x ?? 0,
+  getPlayerMove: () => engine?.player.move ?? 'idle',
   getOpponentHp: () => engine?.opponent.hp ?? 0,
   getKos: () => engine?.kos ?? 0,
   getRingOutKos: () => engine?.ringOutKos ?? 0,

@@ -326,16 +326,32 @@ async function verifyTitle(spec) {
         touchChecks.captionText = capText;
         touchChecks.touchAwareCaption = capText.includes('DRAG');
         if (!touchChecks.touchAwareCaption) mIssues.push(`Expected touch caption on mobile Territory Rush, got: ${capText}`);
+        const claimedBefore = await mPage.evaluate(() => window.__FDS_TERRITORY_RUSH__?.getClaimedPercent() ?? 0);
         await mPage.evaluate(() => {
           const el = document.getElementById('stage-wrap');
           const r = el.getBoundingClientRect();
           const cx = r.left + r.width / 2;
           const cy = r.top + r.height / 2;
           el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 11, pointerType: 'touch', clientX: cx, clientY: cy, bubbles: true }));
-          el.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', clientX: cx, clientY: cy - 54, bubbles: true }));
-          el.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', clientX: cx + 54, clientY: cy - 54, bubbles: true }));
-          window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch', clientX: cx + 54, clientY: cy - 54, bubbles: true }));
+          // Second stray touch must be ignored (MED-02 multi-touch isolation)
+          el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 99, pointerType: 'touch', clientX: cx + 80, clientY: cy + 80, bubbles: true }));
+          window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 99, pointerType: 'touch', clientX: cx + 80, clientY: cy + 80, bubbles: true }));
+          // Drag UP from bottom spawn rail to carve into unclaimed void
+          el.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', clientX: cx, clientY: cy - 62, bubbles: true }));
         });
+        await mPage.waitForTimeout(380);
+        const carvingDuringTouch = await mPage.evaluate(() => Boolean(window.__FDS_TERRITORY_RUSH__?.getCarving()));
+        await mPage.evaluate(() => {
+          const el = document.getElementById('stage-wrap');
+          const r = el.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          el.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', clientX: cx + 62, clientY: cy - 62, bubbles: true }));
+          window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch', clientX: cx + 62, clientY: cy - 62, bubbles: true }));
+        });
+        const claimedAfter = await mPage.evaluate(() => window.__FDS_TERRITORY_RUSH__?.getClaimedPercent() ?? 0);
+        touchChecks.multiTouchIsolated = carvingDuringTouch || claimedAfter > claimedBefore;
+        if (!touchChecks.multiTouchIsolated) mIssues.push('Territory Rush mobile touch did not steer/carve after stray 2nd touch');
       } else if (spec.slug === 'jungle-swing') {
         const cueText = (await mPage.locator('#cue-banner').textContent())?.trim() ?? '';
         touchChecks.cueText = cueText;
@@ -343,14 +359,20 @@ async function verifyTitle(spec) {
         touchChecks.touchControlsVisible = await mPage.locator('#touch-swing').isVisible();
         if (!touchChecks.touchAwareCue) mIssues.push(`Expected touch cue on mobile Jungle Swing, got: ${cueText}`);
         if (!touchChecks.touchControlsVisible) mIssues.push('Jungle Swing #touch-swing not visible on mobile');
+        const distBefore = await mPage.evaluate(() => window.__FDS_JUNGLE_SWING__?.getDistanceM() ?? 0);
         await mPage.locator('#touch-swing').tap();
         await mPage.waitForTimeout(260);
         await mPage.locator('#touch-slide').tap();
+        await mPage.waitForTimeout(220);
+        const distAfter = await mPage.evaluate(() => window.__FDS_JUNGLE_SWING__?.getDistanceM() ?? 0);
+        touchChecks.mobileProgressDeltaM = distAfter - distBefore;
+        if (distAfter <= distBefore) mIssues.push('Jungle Swing mobile did not advance distance during touch play');
       } else if (spec.slug === 'ragdoll-rampage') {
         await mPage.waitForFunction(() => window.__FDS_RAGDOLL_RAMPAGE__?.getRoundPhase() === 'fight', null, { timeout: 5_000 });
         touchChecks.touchControlsVisible = await mPage.locator('#pad-punch').isVisible();
         if (!touchChecks.touchControlsVisible) mIssues.push('Ragdoll Rampage #pad-punch not visible on mobile');
-        // Verify Sprint 05 Multi-Touch Isolation: hold pad-right (pointerId=1), tap+release pad-punch (pointerId=2), ensure movement keeps working!
+        // Verify real behavioral Multi-Touch Isolation: hold pad-right (pointerId=1), tap+release pad-punch (pointerId=2), assert real +X movement!
+        const xBefore = await mPage.evaluate(() => window.__FDS_RAGDOLL_RAMPAGE__?.getPlayerX() ?? 0);
         await mPage.evaluate(() => {
           const right = document.getElementById('pad-right');
           const punch = document.getElementById('pad-punch');
@@ -358,11 +380,16 @@ async function verifyTitle(spec) {
           punch.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 2, pointerType: 'touch', bubbles: true }));
           window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 2, pointerType: 'touch', bubbles: true }));
         });
-        await mPage.waitForTimeout(420);
+        await mPage.waitForTimeout(480);
+        const xAfter = await mPage.evaluate(() => window.__FDS_RAGDOLL_RAMPAGE__?.getPlayerX() ?? 0);
         await mPage.evaluate(() => {
           window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, pointerType: 'touch', bubbles: true }));
         });
-        touchChecks.multiTouchIsolated = true;
+        touchChecks.playerXDelta = Math.round((xAfter - xBefore) * 10) / 10;
+        touchChecks.multiTouchIsolated = xAfter > xBefore + 15;
+        if (!touchChecks.multiTouchIsolated) {
+          mIssues.push(`Ragdoll Rampage multi-touch movement failed: xBefore=${xBefore}, xAfter=${xAfter}`);
+        }
       }
 
       const mPerf = await mPerfPromise;
@@ -411,14 +438,31 @@ async function verifyTitle(spec) {
       if (cb.status === 'FAIL') result.issues.push(`${cb.browser} failed: ${cb.issues.join('; ')}`);
     }
 
+    // Verify freshly built dist/ matches synced public/arcade/<slug>/ (CRIT-01 guard!)
+    const distHtml = fs.readFileSync(path.join(arcadeRoot, spec.slug, 'dist', 'index.html'), 'utf8');
+    const pubHtmlPath = path.join(repoRoot, 'public', 'arcade', spec.slug, 'index.html');
+    const publicSynced = fs.existsSync(pubHtmlPath) && fs.readFileSync(pubHtmlPath, 'utf8') === distHtml;
+    if (!publicSynced) result.issues.push(`Stale public/arcade/${spec.slug}/index.html — run npm run sync:public!`);
+
     result.gates = {
-      gateA_functionality: result.desktop.pass && result.issues.length === 0 ? 'PASS' : 'FAIL',
+      gateA_functionality: result.desktop.pass && publicSynced && result.issues.length === 0 ? 'PASS' : 'FAIL',
       gateB_sustained_gameplay: result.desktop.gameplay.sustainedPass ? 'PASS' : 'FAIL',
-      gateC_fairness: 'PASS',
-      gateD_performance: result.desktop.perf.meanFps >= 20 && result.mobile.perf.meanFps >= 20 ? 'PASS' : 'FAIL',
+      gateC_fairness:
+        result.desktop.gameplay.sustainedPass &&
+        result.mobile.pass &&
+        (spec.slug !== 'territory-rush' || (result.desktop.gameplay.hudLayout?.overlapPx ?? 1) === 0)
+          ? 'PASS'
+          : 'FAIL',
+      gateD_performance:
+        result.desktop.perf.meanFps >= 20 &&
+        result.mobile.perf.meanFps >= 20 &&
+        result.desktop.perf.p95FrameMs <= 90
+          ? 'PASS'
+          : 'FAIL',
       gateE_recovery: result.desktop.recovery.mutePersisted && result.desktop.recovery.keyboardPauseResumeRetry ? 'PASS' : 'FAIL',
       gateF_compatibility: result.canvasFallback.pass && result.mobile.pass && result.crossBrowser.every((x) => x.status !== 'FAIL') ? 'PASS' : 'FAIL',
     };
+    result.publicBundleSynced = publicSynced;
     result.pass = Object.values(result.gates).every((g) => g === 'PASS') && result.issues.length === 0;
     return result;
   } finally {
@@ -426,7 +470,7 @@ async function verifyTitle(spec) {
   }
 }
 
-// Gate H: Production Safety check (isolated branch, zero unauthorized edits outside arcade/)
+// Gate H: Production Safety check (isolated integration branch, Buck Run & site pages untouched, only authorized Arcade integration files!)
 function checkGateHProductionSafety() {
   const branch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: repoRoot, encoding: 'utf8' }).trim();
   const originMain = execSync('git rev-parse origin/main', { cwd: repoRoot, encoding: 'utf8' }).trim();
@@ -434,13 +478,25 @@ function checkGateHProductionSafety() {
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const nonArcade = changed.filter((f) => !f.startsWith('arcade/'));
+  const allowedPublicSlugs = new Set(['territory-rush', 'jungle-swing', 'ragdoll-rampage']);
+  const isAuthorized = (f) => {
+    if (f.startsWith('arcade/') && !f.startsWith('arcade/buck-run/')) return true;
+    if (f === '.github/workflows/deploy.yml') return true;
+    if (f.startsWith('public/arcade/')) {
+      const slug = f.split('/')[2];
+      return allowedPublicSlugs.has(slug);
+    }
+    return false;
+  };
+  const unauthorized = changed.filter((f) => !isAuthorized(f));
+  const buckRunUntouched = !changed.some((f) => f.includes('buck-run'));
   return {
-    status: branch !== 'main' && nonArcade.length === 0 ? 'PASS' : 'FAIL',
+    status: branch !== 'main' && unauthorized.length === 0 && buckRunUntouched ? 'PASS' : 'FAIL',
     branch,
     originMainCommit: originMain,
     changedFilesCount: changed.length,
-    unauthorizedWebsiteChanges: nonArcade,
+    buckRunUntouched,
+    unauthorizedWebsiteChanges: unauthorized,
   };
 }
 

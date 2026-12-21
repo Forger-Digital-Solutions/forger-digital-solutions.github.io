@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createRagdollAchievements } from '../src/game/achievements';
 import { RagdollFighterEngine, type FightInput } from '../src/game/fightingEngine';
 import { createRagdollSaveManager } from '../src/game/storage';
 
@@ -189,5 +190,82 @@ describe('Ragdoll Rampage V3 — Skill-Based Physics Fighting Game', () => {
       }
     }
     expect(chainedToPunch2).toBe(true);
+  });
+
+  it('prevents AI reactive blocks from triggering unfair Perfect Parries and stops grounded attack ice-skating', () => {
+    const eng = new RagdollFighterEngine({ seed: 'fair-ai-friction-v6' });
+    skipIntro(eng);
+    // Test 1: AI guard never triggers Perfect Parry against player attack
+    eng.player.x = 500;
+    eng.opponent.x = 565;
+    eng.opponent.move = 'block';
+    eng.opponent.blockHoldTime = 0.05; // Inside 0.19s window, but defender is AI
+    eng.opponent.facing = -1;
+    eng.player.facing = 1;
+    let parryEvents = 0;
+    eng.step({ ...idle(), punchPressed: true });
+    for (let i = 0; i < 12; i++) {
+      const evs = eng.step(idle());
+      parryEvents += evs.filter((e) => e.type === 'parry').length;
+    }
+    expect(parryEvents).toBe(0);
+    expect(eng.player.move).not.toBe('hitstun');
+
+    // Test 2: Grounded kick near right cliff edge decelerates cleanly and never self-Ring-Outs
+    eng.player.x = 955;
+    eng.player.y = 472;
+    eng.player.grounded = true;
+    eng.player.facing = 1;
+    eng.opponent.x = 200;
+    eng.step({ ...idle(), kickPressed: true });
+    for (let i = 0; i < 30; i++) eng.step(idle());
+    expect(eng.alive).toBe(true);
+    expect(eng.player.grounded).toBe(true);
+    expect(eng.player.x).toBeLessThanOrEqual(996);
+  });
+
+  it('clears transient buffers on round transition, releases grapples on time-over, and makes all 8 achievements unlockable', () => {
+    const eng = new RagdollFighterEngine({ seed: 'round-clean-v6' });
+    skipIntro(eng);
+    // Time-over while holding opponent must cleanly release grapple
+    eng.player.holdingTargetId = eng.opponent.id;
+    eng.opponent.heldById = eng.player.id;
+    eng.player.hp = 100;
+    eng.opponent.hp = 80;
+    eng.roundTimer = 0.01;
+    eng.step(idle());
+    expect(eng.player.holdingTargetId).toBeNull();
+    expect(eng.opponent.heldById).toBeNull();
+
+    // Stale buffered attack / hurtFlash must clear on Round 2 setup
+    eng.player.bufferedAttack = 'kick';
+    eng.player.attackBufferTimer = 0.15;
+    eng.player.hurtFlash = 0.18;
+    for (let i = 0; i < 130; i++) eng.step(idle());
+    expect(eng.round).toBe(2);
+    expect(eng.player.bufferedAttack).toBeNull();
+    expect(eng.player.hurtFlash).toBe(0);
+
+    // Verify all 8 achievements are achievable via real V3 tournament metrics
+    const achSvc = createRagdollAchievements();
+    const res = achSvc.evaluate([], {
+      run: {
+        score: 5000,
+        wave: 4,
+        kos: 4,
+        style: 'brawler',
+        vehicleKos: 0,
+        hazardKos: 1,
+        propsSmashed: 4,
+        catwalksCollapsed: 0,
+        grappleThrows: 1,
+        parriesLanded: 1,
+        maxCombo: 3,
+        victory: true,
+        durationSec: 120,
+      },
+      career: { runs: 1, bestScore: 5000, bestWave: 4, totalKos: 4, totalVehicleKos: 0, totalHazardKos: 1, totalPropsSmashed: 10 },
+    });
+    expect(res.allUnlocked.length).toBe(8);
   });
 });

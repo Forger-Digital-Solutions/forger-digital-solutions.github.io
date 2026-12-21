@@ -178,4 +178,54 @@ describe('Jungle Swing — Pendulum Vine Physics & Canopy Prototype', () => {
     // Passed platforms far behind camera must be pruned rather than growing unboundedly
     expect(eng.platforms.every((p) => p.x + p.w > eng.cameraX - 1800)).toBe(true);
   });
+
+  it('collides when standing into log-overhead and hornbill hazards, while sliding clears them cleanly', () => {
+    const standLog = new JungleSwingEngine({ mode: 'course', seed: 'overhead-stand-log' });
+    const logHz = standLog.hazards.find((h) => h.kind === 'log-overhead')!;
+    standLog.monkey.x = logHz.x - 24;
+    standLog.monkey.y = 440;
+    standLog.monkey.grounded = true;
+    standLog.monkey.state = 'run';
+    for (let i = 0; i < 20 && standLog.alive; i++) standLog.step(idle());
+    expect(standLog.alive).toBe(false);
+
+    const slideLog = new JungleSwingEngine({ mode: 'course', seed: 'overhead-slide-log' });
+    slideLog.monkey.x = logHz.x - 45;
+    slideLog.monkey.y = 440;
+    slideLog.monkey.grounded = true;
+    slideLog.step({ ...idle(), slidePressed: true, slideHeld: true });
+    for (let i = 0; i < 25; i++) slideLog.step({ ...idle(), slideHeld: true });
+    expect(slideLog.alive).toBe(true);
+
+    const standBird = new JungleSwingEngine({ mode: 'course', seed: 'overhead-stand-bird' });
+    const birdHz = standBird.hazards.find((h) => h.kind === 'hornbill')!;
+    birdHz.patrolSpan = 0;
+    standBird.monkey.x = birdHz.x;
+    standBird.monkey.y = 435;
+    standBird.monkey.grounded = true;
+    standBird.monkey.state = 'run';
+    standBird.step(idle());
+    expect(standBird.alive).toBe(false);
+  });
+
+  it('guarantees reachable vine spacing across endless chunks and Zone 6 finale', () => {
+    const course = new JungleSwingEngine({ mode: 'course', seed: 'z6-vines' });
+    const z6Vines = course.vines.filter((v) => v.ax > 10420 && v.ax < 11060);
+    expect(z6Vines.length).toBeGreaterThanOrEqual(2);
+
+    const endless = new JungleSwingEngine({ mode: 'endless', seed: 'endless-reach' });
+    for (let i = 0; i < 15; i++) {
+      endless.monkey.x += 1200;
+      endless.monkey.y = 110;
+      endless.monkey.vy = 0;
+      endless.monkey.state = 'fall';
+      endless.step(idle());
+    }
+    for (const wf of endless.waterfalls) {
+      if (wf.x > 11000 && wf.w > 520) {
+        const spanVines = endless.vines.filter((v) => v.ax >= wf.x && v.ax <= wf.x + wf.w);
+        expect(spanVines.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
 });

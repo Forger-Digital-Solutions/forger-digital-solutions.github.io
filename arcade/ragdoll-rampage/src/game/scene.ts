@@ -47,7 +47,7 @@ export class RagdollRampageScene extends Phaser.Scene {
     if (this.textures.exists('foundry-stage-bg')) {
       this.stageBg = this.add
         .image(VIEW_WIDTH / 2, VIEW_HEIGHT / 2 - 20, 'foundry-stage-bg')
-        .setDisplaySize(VIEW_WIDTH + 200, VIEW_HEIGHT + 120)
+        .setDisplaySize(VIEW_WIDTH + 440, VIEW_HEIGHT + 160)
         .setDepth(0);
     }
     this.worldGfx = this.add.graphics().setDepth(10);

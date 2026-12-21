@@ -522,7 +522,6 @@ export class TerritoryGridEngine {
             const cIdx = this.idx(this.gx, this.gy);
             this.grid[cIdx] = CELL_TRAIL;
             this.trailCells.push(cIdx);
-            this.gridRevision++;
           } else if (entered === CELL_CLAIMED) {
             // SNAP CLOSED & FLOOD-FILL CONQUEST!
             this.completeTerritoryCapture();
@@ -827,10 +826,14 @@ export class TerritoryGridEngine {
             const nextX = e.x + sx;
             const edgeX = nextX + Math.sign(sx) * e.radiusCells;
             const cxTest = Math.floor(edgeX);
-            const hitX =
-              this.cellAt(cxTest, Math.floor(e.y - probeSpan)) === CELL_CLAIMED ||
-              this.cellAt(cxTest, Math.floor(e.y)) === CELL_CLAIMED ||
-              this.cellAt(cxTest, Math.floor(e.y + probeSpan)) === CELL_CLAIMED;
+            const centerHitX = this.cellAt(cxTest, Math.floor(e.y)) === CELL_CLAIMED;
+            const topFlankHitX =
+              this.cellAt(cxTest, Math.floor(e.y - probeSpan)) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x), Math.floor(e.y - probeSpan)) !== CELL_CLAIMED;
+            const botFlankHitX =
+              this.cellAt(cxTest, Math.floor(e.y + probeSpan)) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x), Math.floor(e.y + probeSpan)) !== CELL_CLAIMED;
+            const hitX = centerHitX || topFlankHitX || botFlankHitX;
             if (hitX) {
               e.vx = -e.vx;
             } else {
@@ -843,10 +846,14 @@ export class TerritoryGridEngine {
             const nextY = e.y + sy;
             const edgeY = nextY + Math.sign(sy) * e.radiusCells;
             const cyTest = Math.floor(edgeY);
-            const hitY =
-              this.cellAt(Math.floor(e.x - probeSpan), cyTest) === CELL_CLAIMED ||
-              this.cellAt(Math.floor(e.x), cyTest) === CELL_CLAIMED ||
-              this.cellAt(Math.floor(e.x + probeSpan), cyTest) === CELL_CLAIMED;
+            const centerHitY = this.cellAt(Math.floor(e.x), cyTest) === CELL_CLAIMED;
+            const leftFlankHitY =
+              this.cellAt(Math.floor(e.x - probeSpan), cyTest) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x - probeSpan), Math.floor(e.y)) !== CELL_CLAIMED;
+            const rightFlankHitY =
+              this.cellAt(Math.floor(e.x + probeSpan), cyTest) === CELL_CLAIMED &&
+              this.cellAt(Math.floor(e.x + probeSpan), Math.floor(e.y)) !== CELL_CLAIMED;
+            const hitY = centerHitY || leftFlankHitY || rightFlankHitY;
             if (hitY) {
               e.vy = -e.vy;
             } else {
@@ -855,7 +862,7 @@ export class TerritoryGridEngine {
           }
         }
 
-        // Escape guard: if an enemy center ever gets corner-pinched inside claimed territory, nudge to nearest unclaimed cell
+        // Depenetration guard: keep surviving interior enemies clear of newly claimed concave L-corners
         const curCx = Math.floor(e.x);
         const curCy = Math.floor(e.y);
         if (this.cellAt(curCx, curCy) === CELL_CLAIMED) {
@@ -869,6 +876,22 @@ export class TerritoryGridEngine {
               e.y = curCy + oy! + 0.5;
               break;
             }
+          }
+        } else {
+          // Gently push away from overlapping adjacent claimed edges so concave corners never pin enemies
+          if (this.cellAt(curCx - 1, curCy) === CELL_CLAIMED && e.x - curCx < e.radiusCells) {
+            e.x = Math.min(curCx + 0.98, curCx + e.radiusCells);
+            if (e.vx < 0) e.vx = Math.abs(e.vx);
+          } else if (this.cellAt(curCx + 1, curCy) === CELL_CLAIMED && (curCx + 1) - e.x < e.radiusCells) {
+            e.x = Math.max(curCx + 0.02, curCx + 1 - e.radiusCells);
+            if (e.vx > 0) e.vx = -Math.abs(e.vx);
+          }
+          if (this.cellAt(curCx, curCy - 1) === CELL_CLAIMED && e.y - curCy < e.radiusCells) {
+            e.y = Math.min(curCy + 0.98, curCy + e.radiusCells);
+            if (e.vy < 0) e.vy = Math.abs(e.vy);
+          } else if (this.cellAt(curCx, curCy + 1) === CELL_CLAIMED && (curCy + 1) - e.y < e.radiusCells) {
+            e.y = Math.max(curCy + 0.02, curCy + 1 - e.radiusCells);
+            if (e.vy > 0) e.vy = -Math.abs(e.vy);
           }
         }
       }
