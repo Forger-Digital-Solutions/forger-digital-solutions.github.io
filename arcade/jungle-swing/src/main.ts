@@ -60,6 +60,9 @@ let pointerJumpQueued = false;
 let pointerJumpHeld = false;
 let pointerSlideQueued = false;
 let pointerSlideHeld = false;
+let jumpPointerId: number | null = null;
+let slidePointerId: number | null = null;
+let stagePointerId: number | null = null;
 let swipeStartY: number | null = null;
 
 const appEl = document.getElementById('app')!;
@@ -119,11 +122,19 @@ function startRun(mode: ModeId, isRetry = false): void {
   sound.startJungleAmbience();
   updateHud(engine);
   renderOverlay();
-  showCue('SPACE / CLICK TO JUMP & GRAB VINES · RELEASE AT PEAK TO LAUNCH!');
+  const isTouchUi = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  showCue(
+    isTouchUi
+      ? 'HOLD SWING TO GRAB VINES · RELEASE AT PEAK · HOLD SLIDE FOR LOW LOGS!'
+      : 'SPACE / CLICK TO JUMP & GRAB VINES · RELEASE AT PEAK TO LAUNCH!',
+  );
 }
 
 function clearTouchInputs(): void {
   swipeStartY = null;
+  jumpPointerId = null;
+  slidePointerId = null;
+  stagePointerId = null;
   pointerJumpQueued = false;
   pointerJumpHeld = false;
   pointerSlideQueued = false;
@@ -357,6 +368,7 @@ uiRoot.addEventListener('click', (ev) => {
   } else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
   else if (act === 'settings') { settingsMessage = ''; activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
+    clearTouchInputs();
     sound.stopJungleAmbience();
     lifecycle.transition('menu');
     appEl.setAttribute('data-state', 'menu');
@@ -424,56 +436,84 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Touch & Mouse click/hold-to-swing + vertical swipe slide support!
+// Touch & Mouse click/hold-to-swing + vertical swipe slide support (pointerId-isolated!)
 document.getElementById('touch-swing')?.addEventListener('pointerdown', (e) => {
   e.stopPropagation();
   (e.currentTarget as HTMLElement).blur();
   audioBus.unlock();
+  jumpPointerId = e.pointerId;
   pointerJumpQueued = true;
   pointerJumpHeld = true;
 });
-document.getElementById('touch-swing')?.addEventListener('pointerup', () => { pointerJumpHeld = false; });
-document.getElementById('touch-swing')?.addEventListener('pointercancel', () => { pointerJumpHeld = false; });
-document.getElementById('touch-swing')?.addEventListener('pointerleave', () => { pointerJumpHeld = false; });
+const releaseJumpBtn = (e: PointerEvent) => {
+  if (jumpPointerId === e.pointerId) {
+    jumpPointerId = null;
+    pointerJumpHeld = false;
+  }
+};
+document.getElementById('touch-swing')?.addEventListener('pointerup', releaseJumpBtn);
+document.getElementById('touch-swing')?.addEventListener('pointercancel', releaseJumpBtn);
+document.getElementById('touch-swing')?.addEventListener('pointerleave', releaseJumpBtn);
 
 document.getElementById('touch-slide')?.addEventListener('pointerdown', (e) => {
   e.stopPropagation();
   (e.currentTarget as HTMLElement).blur();
+  audioBus.unlock();
+  slidePointerId = e.pointerId;
   pointerSlideQueued = true;
   pointerSlideHeld = true;
 });
-document.getElementById('touch-slide')?.addEventListener('pointerup', () => { pointerSlideHeld = false; });
-document.getElementById('touch-slide')?.addEventListener('pointercancel', () => { pointerSlideHeld = false; });
-document.getElementById('touch-slide')?.addEventListener('pointerleave', () => { pointerSlideHeld = false; });
+const releaseSlideBtn = (e: PointerEvent) => {
+  if (slidePointerId === e.pointerId) {
+    slidePointerId = null;
+    pointerSlideHeld = false;
+  }
+};
+document.getElementById('touch-slide')?.addEventListener('pointerup', releaseSlideBtn);
+document.getElementById('touch-slide')?.addEventListener('pointercancel', releaseSlideBtn);
+document.getElementById('touch-slide')?.addEventListener('pointerleave', releaseSlideBtn);
 
 stageWrap.addEventListener('pointerdown', (e) => {
   if (lifecycle.getState() !== 'playing' || (e.target as HTMLElement).closest('button')) return;
   audioBus.unlock();
+  stagePointerId = e.pointerId;
   swipeStartY = e.clientY;
   pointerJumpQueued = true;
   pointerJumpHeld = true;
 });
 stageWrap.addEventListener('pointermove', (e) => {
-  if (swipeStartY !== null && e.clientY - swipeStartY > 42) {
+  if (stagePointerId === e.pointerId && swipeStartY !== null && e.clientY - swipeStartY > 42) {
     pointerJumpHeld = false;
     if (!pointerSlideHeld) pointerSlideQueued = true;
     pointerSlideHeld = true;
   }
 });
-const releasePointer = () => {
-  swipeStartY = null;
-  pointerJumpHeld = false;
-  pointerSlideHeld = false;
+const releasePointer = (e: PointerEvent) => {
+  if (e.pointerId === stagePointerId) {
+    stagePointerId = null;
+    swipeStartY = null;
+    if (jumpPointerId === null) pointerJumpHeld = false;
+    if (slidePointerId === null) pointerSlideHeld = false;
+  }
+  if (e.pointerId === jumpPointerId) {
+    jumpPointerId = null;
+    pointerJumpHeld = false;
+  }
+  if (e.pointerId === slidePointerId) {
+    slidePointerId = null;
+    pointerSlideHeld = false;
+  }
 };
 stageWrap.addEventListener('pointerup', releasePointer);
 stageWrap.addEventListener('pointercancel', releasePointer);
 window.addEventListener('pointerup', releasePointer);
 window.addEventListener('pointercancel', releasePointer);
-window.addEventListener('blur', releasePointer);
+window.addEventListener('blur', clearTouchInputs);
 
 document.getElementById('btn-pause')?.addEventListener('click', (e) => {
   (e.currentTarget as HTMLElement).blur();
   if (lifecycle.getState() === 'playing') {
+    clearTouchInputs();
     sound.stopJungleAmbience();
     lifecycle.transition('paused');
     appEl.setAttribute('data-state', 'paused');
@@ -504,6 +544,7 @@ if (backEl) backEl.href = FDS_ARCADE_HUB_URL;
 
 lifecycle.bindVisibilityAutoPause(
   () => {
+    clearTouchInputs();
     sound.stopJungleAmbience();
     activeModal = 'paused';
     appEl.setAttribute('data-state', 'paused');

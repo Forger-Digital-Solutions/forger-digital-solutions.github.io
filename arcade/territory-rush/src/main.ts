@@ -144,7 +144,12 @@ function startRun(mode: 'endless' | 'daily', isRetry = false): void {
   sound.startCorridorHum();
   updateHud(engine);
   renderOverlay();
-  showCaption('CARVE FROM THE CYAN BORDER · CLAIM 75% TO CLEAR SECTOR 1');
+  const isTouchUi = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  showCaption(
+    isTouchUi
+      ? 'DRAG ANYWHERE TO STEER · FAR DRAG TO BOOST · CLAIM 75% TO CLEAR SECTOR 1'
+      : 'CARVE FROM THE CYAN BORDER · CLAIM 75% TO CLEAR SECTOR 1',
+  );
 }
 
 function clearTouchStick(): void {
@@ -444,6 +449,7 @@ uiRoot.addEventListener('click', (ev) => {
   else if (act === 'achievements') { activeModal = 'achievements'; renderOverlay(); }
   else if (act === 'settings') { settingsMessage = ''; activeModal = 'settings'; renderOverlay(); }
   else if (act === 'menu') {
+    clearTouchStick();
     sound.stopCorridorHum();
     lifecycle.transition('menu');
     setAppState('menu');
@@ -580,6 +586,7 @@ window.addEventListener('blur', clearTouchStick);
 
 lifecycle.bindVisibilityAutoPause(
   () => {
+    clearTouchStick();
     sound.stopCorridorHum();
     activeModal = 'paused';
     setAppState('paused');
