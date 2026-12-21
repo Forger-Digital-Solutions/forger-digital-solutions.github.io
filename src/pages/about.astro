@@ -46,7 +46,11 @@ import { siteConfig } from '../config/site';
           <dd>New Jersey, United States</dd>
         </div>
         <div class="about-detail">
-          <dt>Contact</dt>
+          <dt>Partnerships &amp; Press</dt>
+          <dd><a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></dd>
+        </div>
+        <div class="about-detail">
+          <dt>Support</dt>
           <dd><a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a></dd>
         </div>
         <div class="about-detail">
@@ -76,11 +80,15 @@ import { siteConfig } from '../config/site';
     </section>
 
     <section class="about-support" aria-labelledby="support-heading">
-      <h2 id="support-heading">Support the work</h2>
+      <h2 id="support-heading">Partner with or support the work</h2>
       <p>
-        Support independent FDS research and development.
+        Explore institutional collaborations, review our verified studio fact sheet, or support independent FDS research and development.
       </p>
-      <a href="/support" class="btn btn-outline">Support FDS</a>
+      <div class="about-support__actions">
+        <a href="/partners/" class="btn btn-primary">Partnerships &amp; Grants</a>
+        <a href="/press/" class="btn btn-outline">Press &amp; Fact Sheet</a>
+        <a href="/support" class="btn btn-ghost">Support FDS</a>
+      </div>
     </section>
   </div>
 </BaseLayout>
@@ -247,5 +255,10 @@ import { siteConfig } from '../config/site';
   .about-support p {
     color: var(--color-text-muted);
     margin-bottom: 1.25rem;
+  }
+  .about-support__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 </style>

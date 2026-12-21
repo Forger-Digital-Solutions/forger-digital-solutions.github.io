@@ -5,18 +5,23 @@ import { solutionsData } from '../data/registry';
 const tracks = solutionsData.inquiryTracks;
 ---
 
-<div class="inquiry-builder" data-inquiry-builder data-support-email={siteConfig.supportEmail}>
+<div
+  class="inquiry-builder"
+  data-inquiry-builder
+  data-support-email={siteConfig.supportEmail}
+  data-contact-email={siteConfig.contactEmail}
+>
   <div class="inquiry-builder__head">
     <div>
-      <span class="inquiry-kicker">VERIFIED COMMERCIAL &amp; PREVIEW INQUIRY COMPOSER</span>
+      <span class="inquiry-kicker">VERIFIED COMMERCIAL, PARTNERSHIP &amp; PRESS INQUIRY COMPOSER</span>
       <h3>Prepare a structured inquiry directly for Forger Digital Solutions.</h3>
       <p>
-        This static website never collects hidden form submissions or discards your message into a fake database. Selecting a pathway below builds a ready-to-send email directly to <code>{siteConfig.supportEmail}</code> or copies a structured brief to your clipboard.
+        This static website runs entirely in your browser and never stores submissions in a hidden database. Selecting a pathway below builds a ready-to-send email directly to <code data-inquiry-recipient>{siteConfig.contactEmail}</code> (or <code>{siteConfig.supportEmail}</code> for support inquiries) or copies a structured brief to your clipboard.
       </p>
     </div>
   </div>
 
-  <div class="inquiry-tracks" role="radiogroup" aria-label="Select commercial inquiry track">
+  <div class="inquiry-tracks" role="radiogroup" aria-label="Select commercial or partnership inquiry track">
     {tracks.map((tr, idx) => (
       <button
         type="button"
@@ -27,6 +32,7 @@ const tracks = solutionsData.inquiryTracks;
         data-track-subject={tr.subjectPrefix}
         data-track-desc={tr.description}
         data-track-audience={tr.audience}
+        data-track-email={tr.id === 'general' ? siteConfig.supportEmail : siteConfig.contactEmail}
       >
         <span class="track-pill__label">{tr.label}</span>
         <span class="track-pill__aud">{tr.audience}</span>
@@ -37,7 +43,7 @@ const tracks = solutionsData.inquiryTracks;
   <div class="inquiry-form-grid">
     <div class="inquiry-field">
       <label for="inq-org">Name / Studio / Organization</label>
-      <input id="inq-org" type="text" placeholder="e.g. Independent Game Dev or Studio Name" autocomplete="organization" />
+      <input id="inq-org" type="text" maxlength="120" placeholder="e.g. Independent Game Dev, Publisher, or Sponsor Team" autocomplete="organization" />
     </div>
 
     <div class="inquiry-field">
@@ -45,13 +51,18 @@ const tracks = solutionsData.inquiryTracks;
       <select id="inq-focus">
         <option value="Studio Intelligence Hub — 4-Week Managed Pilot (Roblox / Unreal)">Studio Intelligence Hub — 4-Week Managed Pilot (Roblox / Unreal)</option>
         <option value="Founding Studio Pilot Program (50% Off — First 5 Studios)">Founding Studio Pilot Program (50% Off — First 5 Studios)</option>
+        <option value="Hardware Sponsorship & Studio Equipment Collaboration">Hardware Sponsorship &amp; Studio Equipment Collaboration</option>
+        <option value="AI Compute, Cloud Credits & Research Infrastructure">AI Compute, Cloud Credits &amp; Research Infrastructure</option>
+        <option value="Game Publishing, Grants & FDS Arcade Web Portals">Game Publishing, Grants &amp; FDS Arcade Web Portals</option>
+        <option value="Research Collaboration (Project Forge / Evaluation)">Research Collaboration (Project Forge / Evaluation)</option>
+        <option value="Software & Studio Partnerships (Jaspilite / ForgeUrWorld)">Software &amp; Studio Partnerships (Jaspilite / ForgeUrWorld)</option>
+        <option value="Media, Press & Creator Inquiries">Media, Press &amp; Creator Inquiries</option>
+        <option value="General Business Development">General Business Development</option>
         <option value="Hackmanite (Gaming AI / Studio Workforce)">Hackmanite (Gaming AI / Studio Workforce)</option>
         <option value="Cinnabar & BattleVerse Creator Studio">Cinnabar &amp; BattleVerse Creator Studio</option>
         <option value="BattleVerse Arena (Preview Interest)">BattleVerse Arena (Preview Interest)</option>
-        <option value="Jaspilite (Autonomous Engineering)">Jaspilite (Autonomous Engineering)</option>
-        <option value="Alexandrite / Project Forge Research">Alexandrite / Project Forge Research</option>
         <option value="Enterprise Private AI / Commercial Licensing">Enterprise Private AI / Commercial Licensing</option>
-        <option value="State Lines / Original Productions">State Lines / Original Productions</option>
+        <option value="Devils Country / State Lines Original Productions">Devils Country / State Lines Original Productions</option>
         <option value="General / Support / Accuracy Correction">General / Support / Accuracy Correction</option>
       </select>
     </div>
@@ -61,7 +72,8 @@ const tracks = solutionsData.inquiryTracks;
       <textarea
         id="inq-summary"
         rows="3"
-        placeholder="Briefly share your game engine (Roblox Studio / Unreal Engine), team size, codebase/doc scope, and preferred call times with time zone..."
+        maxlength="1200"
+        placeholder="Briefly share your organization, relevant FDS project (Studio Hub, Devils Country, FDS Arcade, Hackmanite, Jaspilite), goals, and preferred timing..."
       ></textarea>
     </div>
   </div>
@@ -72,7 +84,7 @@ const tracks = solutionsData.inquiryTracks;
 
   <div class="inquiry-actions">
     <a
-      href={`mailto:${siteConfig.supportEmail}?subject=${encodeURIComponent(tracks[0].subjectPrefix + ' Inquiry')}`}
+      href={`mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(tracks[0].subjectPrefix + ' Inquiry')}`}
       class="btn btn-primary"
       data-inquiry-mailto
     >
@@ -87,23 +99,32 @@ const tracks = solutionsData.inquiryTracks;
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-inquiry-builder]').forEach((root) => {
-    const email = root.dataset.supportEmail || 'forgerdigisolsupport@gmail.com';
+    const defaultSupportEmail = root.dataset.supportEmail || 'support@forgerdigitalsolutions.com';
+    const defaultContactEmail = root.dataset.contactEmail || 'contact@forgerdigitalsolutions.com';
     const trackBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-track-id]'));
     const orgInput = root.querySelector<HTMLInputElement>('#inq-org');
     const focusSelect = root.querySelector<HTMLSelectElement>('#inq-focus');
     const summaryInput = root.querySelector<HTMLTextAreaElement>('#inq-summary');
     const summaryBanner = root.querySelector<HTMLElement>('[data-track-summary]');
+    const recipientCode = root.querySelector<HTMLElement>('[data-inquiry-recipient]');
     const mailtoLink = root.querySelector<HTMLAnchorElement>('[data-inquiry-mailto]');
     const copyBtn = root.querySelector<HTMLButtonElement>('[data-inquiry-copy]');
     const statusEl = root.querySelector<HTMLElement>('[data-inquiry-status]');
 
     let activeBtn = trackBtns[0];
 
+    const getRecipient = () => activeBtn?.dataset.trackEmail || defaultContactEmail || defaultSupportEmail;
+
+    const sanitizeText = (value: string, maxLen: number) =>
+      value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+
     const buildBody = () => {
       const trackLabel = activeBtn?.querySelector('.track-pill__label')?.textContent?.trim() || 'FDS Inquiry';
-      const org = orgInput?.value.trim() || '(Not specified)';
+      const org = sanitizeText(orgInput?.value || '', 120) || '(Not specified)';
       const focus = focusSelect?.value || '(Not specified)';
-      const details = summaryInput?.value.trim() || '(Add studio engine, team size, project scope, or preferred call times here)';
+      const details =
+        sanitizeText(summaryInput?.value || '', 1200) ||
+        '(Add your organization, project scope, timeline, or preferred call times here)';
       return [
         `Inquiry Track: ${trackLabel}`,
         `Organization / Name: ${org}`,
@@ -118,6 +139,8 @@ const tracks = solutionsData.inquiryTracks;
 
     const syncMailto = () => {
       if (!activeBtn || !mailtoLink) return;
+      const email = getRecipient();
+      if (recipientCode) recipientCode.textContent = email;
       const prefix = activeBtn.dataset.trackSubject || '[FDS Inquiry]';
       const focus = focusSelect?.value || 'General';
       const subject = `${prefix} ${focus}`;
@@ -125,13 +148,30 @@ const tracks = solutionsData.inquiryTracks;
       mailtoLink.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     };
 
-    const selectTrack = (btn: HTMLButtonElement) => {
+    const TRACK_DEFAULT_FOCUS: Record<string, string> = {
+      'studio-intelligence-hub': 'Studio Intelligence Hub — 4-Week Managed Pilot (Roblox / Unreal)',
+      'developer-preview': 'Software & Studio Partnerships (Jaspilite / ForgeUrWorld)',
+      'studio-workforce': 'Hackmanite (Gaming AI / Studio Workforce)',
+      enterprise: 'Enterprise Private AI / Commercial Licensing',
+      licensing: 'Enterprise Private AI / Commercial Licensing',
+      'sponsorship-grants': 'Game Publishing, Grants & FDS Arcade Web Portals',
+      'research-partnership': 'Research Collaboration (Project Forge / Evaluation)',
+      'media-press': 'Media, Press & Creator Inquiries',
+      general: 'General / Support / Accuracy Correction',
+    };
+
+    const selectTrack = (btn: HTMLButtonElement, updateDefaultFocus = false) => {
       activeBtn = btn;
       trackBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-checked', active ? 'true' : 'false');
       });
+      if (updateDefaultFocus && focusSelect) {
+        const trackId = btn.dataset.trackId || '';
+        const preferred = TRACK_DEFAULT_FOCUS[trackId];
+        if (preferred) focusSelect.value = preferred;
+      }
       if (summaryBanner) {
         const label = btn.querySelector('.track-pill__label')?.textContent?.trim() || '';
         const desc = btn.dataset.trackDesc || '';
@@ -144,35 +184,45 @@ const tracks = solutionsData.inquiryTracks;
       syncMailto();
     };
 
-    // Preselect track from ?track= query parameter if valid
+    // Preselect track from ?track= query parameter (including graceful legacy aliases)
     try {
       const params = new URLSearchParams(window.location.search);
-      const requested = params.get('track');
+      const rawTrack = (params.get('track') || '').trim().toLowerCase();
+      const aliases: Record<string, string> = {
+        'studio-partnership': 'sponsorship-grants',
+        partnerships: 'sponsorship-grants',
+        sponsorship: 'sponsorship-grants',
+        grants: 'sponsorship-grants',
+        press: 'media-press',
+        media: 'media-press',
+      };
+      const requested = aliases[rawTrack] || rawTrack;
       if (requested === 'founding-studio') {
         const match = trackBtns.find((b) => b.dataset.trackId === 'studio-intelligence-hub');
         if (focusSelect) {
           focusSelect.value = 'Founding Studio Pilot Program (50% Off — First 5 Studios)';
         }
-        if (match) selectTrack(match);
+        if (match) selectTrack(match, false);
       } else if (requested) {
         const match = trackBtns.find((b) => b.dataset.trackId === requested);
-        if (match) selectTrack(match);
+        if (match) selectTrack(match, true);
       }
     } catch {
       /* ignore */
     }
 
-    trackBtns.forEach((btn) => btn.addEventListener('click', () => selectTrack(btn)));
+    trackBtns.forEach((btn) => btn.addEventListener('click', () => selectTrack(btn, true)));
     orgInput?.addEventListener('input', syncMailto);
     focusSelect?.addEventListener('change', syncMailto);
     summaryInput?.addEventListener('input', syncMailto);
 
     copyBtn?.addEventListener('click', async () => {
+      const email = getRecipient();
       const prefix = activeBtn?.dataset.trackSubject || '[FDS Inquiry]';
       const payload = `To: ${email}\nSubject: ${prefix} ${focusSelect?.value || ''}\n\n${buildBody()}`;
       try {
         await navigator.clipboard.writeText(payload);
-        if (statusEl) statusEl.textContent = 'Inquiry brief copied to clipboard.';
+        if (statusEl) statusEl.textContent = `Inquiry brief copied to clipboard (addressed to ${email}).`;
       } catch {
         if (statusEl) statusEl.textContent = `Direct email: ${email}`;
       }
@@ -302,6 +352,7 @@ const tracks = solutionsData.inquiryTracks;
   }
 
   .inquiry-track-summary {
+    min-height: 4.5rem;
     padding: 0.85rem 1rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);

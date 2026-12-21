@@ -31,9 +31,9 @@
     },
     {
       "name": "FDS Applications",
-      "flagships": ["Jaspilite", "Forge BattleVerse", "ForgeUrWorld", "ForgerEMS"],
+      "flagships": ["FDS Arcade", "Jaspilite", "Forge BattleVerse", "ForgeUrWorld", "ForgerEMS"],
       "route": "/products/",
-      "summary": "Commercial autonomous software engineering workspaces, fictional intelligence arenas, Roblox Studio worldbuilding plugins, and Windows technician tools."
+      "summary": "Playable browser arcade games, autonomous software engineering workspaces, fictional intelligence arenas, Roblox Studio worldbuilding plugins, and Windows technician tools."
     },
     {
       "name": "FDS Research",
@@ -45,7 +45,7 @@
       "name": "FDS Original Productions",
       "flagships": ["State Lines", "Devils Country"],
       "route": "/studio/",
-      "summary": "Original AAA-ambition open-world entertainment properties and long-form cinematic storytelling."
+      "summary": "Original AAA-ambition open-world games—including Unreal Engine 5 historical production Devils Country and flagship crime drama State Lines."
     }
   ]
 }

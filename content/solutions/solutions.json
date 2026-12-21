@@ -519,6 +519,13 @@
       "description": "Explore future commercial licensing pathways for certified Hackmanite or Cinnabar specialist models and upcoming SDK integrations."
     },
     {
+      "id": "sponsorship-grants",
+      "label": "Partnerships, Sponsorships & Grants",
+      "audience": "Grant programs, hardware OEMs, cloud providers & game publishers",
+      "subjectPrefix": "[FDS Partnership / Sponsorship]",
+      "description": "Connect regarding non-dilutive grants, cloud compute or developer credit programs, hardware/workstation collaborations, web-game distribution, or studio publishing."
+    },
+    {
       "id": "research-partnership",
       "label": "Research & Technology Partnerships",
       "audience": "AI researchers, academics & technical collaborators",
@@ -526,11 +533,18 @@
       "description": "Connect with Project Forge regarding evaluation methodology, open-weight domain adaptation, or scientific collaboration."
     },
     {
+      "id": "media-press",
+      "label": "Press, Media & Creator Inquiries",
+      "audience": "Journalists, showcases, podcasts & event organizers",
+      "subjectPrefix": "[FDS Press / Media]",
+      "description": "Request studio fact-sheet verification, interviews with founder Edward Schmidt, showcase materials, or official brand asset clearance."
+    },
+    {
       "id": "general",
-      "label": "General, Press, Security & Corrections",
-      "audience": "Media, security researchers & community members",
+      "label": "General, Support, Security & Corrections",
+      "audience": "Community members, security researchers & hardware donors",
       "subjectPrefix": "[FDS General Inquiry]",
-      "description": "Reach FDS for factual accuracy corrections, security disclosures, ForgerEMS feedback, press inquiries, or hardware donations."
+      "description": "Reach FDS for technical support, factual accuracy corrections, security disclosures, ForgerEMS feedback, or individual hardware donations."
     }
   ]
 }

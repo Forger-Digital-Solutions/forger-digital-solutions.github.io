@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "last_updated": "2026-12-03",
+  "last_updated": "2026-12-21",
   "entries": [
     {
       "id": "studio-intelligence-hub",
@@ -542,38 +542,78 @@
       "approved_for_publication": true
     },
     {
+      "id": "fds-arcade",
+      "name": "FDS Arcade",
+      "category": "application",
+      "division": "FDS Applications",
+      "flagship": false,
+      "version": "V2 Public Beta (4 Playable Browser Titles)",
+      "development_status": "public-release",
+      "availability": "public-release",
+      "base_architecture": "HTML5 / Phaser 3 / TypeScript browser gaming platform with local-first saves and privacy-first Cloudflare Worker feedback",
+      "parameter_count": null,
+      "modalities": ["Browser Arcade Games", "Desktop & Mobile Touch", "Zero-Account Play"],
+      "license_info": "Original FDS browser games — free to play on forgerdigitalsolutions.com",
+      "commercial_direction": "Public browser gaming showcase and web-portal distribution portfolio featuring Buck Run: Open Season alongside Public Beta experiments.",
+      "verified_capabilities": [
+        "Four playable browser games live today at /arcade/: Buck Run: Open Season (established release) plus Jungle Swing, Territory Rush, and Ragdoll Rampage (Public Beta)",
+        "Runs locally in modern desktop and mobile browsers with zero accounts, zero downloads, zero ad trackers, and localStorage high-score persistence",
+        "Integrated privacy-first Public Beta feedback and aggregate session telemetry routed to FDS Cloudflare Worker storage"
+      ],
+      "planned_capabilities": [
+        "Iterative gameplay refinement guided directly by Public Beta player feedback",
+        "Selective non-exclusive web-gaming portal distribution and indie showcase partnerships"
+      ],
+      "known_limitations": [
+        "Jungle Swing, Territory Rush, and Ragdoll Rampage are explicitly labeled Public Beta prototypes still evolving from player feedback",
+        "No public global leaderboards are active without server-side validation; progress is stored locally in the visitor's browser"
+      ],
+      "non_claims": [
+        "Public Beta games are not claimed as finished commercial launches",
+        "No real-money gambling, cash prizes, cryptocurrency deposits, or third-party ad networks operate in FDS Arcade"
+      ],
+      "public_summary": "Original HTML5 browser gaming hub live today with Buck Run: Open Season (established release) and three Public Beta titles—Jungle Swing, Territory Rush, and Ragdoll Rampage.",
+      "public_evidence": "FDS Arcade V2 Public Beta deployed live on forgerdigitalsolutions.com/arcade/ on December 21, 2026 with automated unit, static QA, and Playwright checks.",
+      "route": "/arcade/",
+      "accent": "battleverse",
+      "last_verified": "2026-12-21",
+      "approved_for_publication": true
+    },
+    {
       "id": "devils-country",
       "name": "Devils Country",
       "category": "original-production",
       "division": "FDS Original Productions",
       "flagship": false,
-      "version": "Private Development",
+      "version": "Private Development (Unreal Engine 5)",
       "development_status": "private-development",
       "availability": "private-development",
-      "base_architecture": "Original FDS interactive entertainment property",
+      "base_architecture": "Original historical open-world game in Unreal Engine 5",
       "parameter_count": null,
-      "modalities": ["Original Interactive World", "Narrative Production"],
+      "modalities": ["Historical Open World", "Unreal Engine 5", "Narrative Production"],
       "license_info": "Original FDS intellectual property",
-      "commercial_direction": "Original entertainment production under FDS Original Productions alongside flagship State Lines.",
+      "commercial_direction": "Original historical open-world PC production under FDS Original Productions alongside flagship State Lines, open to non-dilutive grant, hardware, audio/mocap, and future publishing discussions.",
       "verified_capabilities": [
-        "Approved FDS Original Productions title actively stewarded alongside flagship State Lines"
+        "Approved FDS Original Productions title in active private development using Unreal Engine 5",
+        "Grounded historical open-world vision set during the American Civil War era, stewarded alongside flagship State Lines"
       ],
       "planned_capabilities": [
-        "Original worldbuilding, interactive systems, and long-form narrative production developed under FDS studio honesty standards"
+        "Playable vertical-slice milestone built for independent evaluation, showcase submissions, and future publisher/grant review",
+        "Historically grounded environmental design, character systems, and long-form narrative craft under FDS studio honesty standards"
       ],
       "known_limitations": [
-        "Currently in private development; no playable build, release date, target platforms, or pricing have been announced",
-        "Story details, character dossiers, and in-engine visuals remain intentionally unpublished during private development"
+        "Currently in private development; no public playable build, release date, target platform list, or pricing have been announced",
+        "Plot details, character dossiers, and unapproved in-engine footage remain intentionally unpublished until formal studio reveal"
       ],
       "non_claims": [
         "Not a finished or playable game today and not an AI model",
-        "No unannounced plot details, gameplay screenshots, target release windows, or platform commitments are claimed"
+        "No unannounced story spoilers, premature launch dates, or exaggerated completion percentages are claimed"
       ],
-      "public_summary": "Original entertainment production in private development under FDS Original Productions alongside flagship State Lines.",
-      "public_evidence": "Owner-approved FDS Original Productions slate documented December 3, 2026; narrative and production materials remain private.",
+      "public_summary": "Original historical open-world game set in the American Civil War era, currently in private Unreal Engine 5 development under FDS Original Productions alongside State Lines.",
+      "public_evidence": "Owner-approved public scope for Devils Country (historical open-world, Unreal Engine 5, Civil War-era setting, private development) documented December 21, 2026; story and engine captures remain private.",
       "route": "/studio/devils-country/",
       "accent": "state-lines",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-21",
       "approved_for_publication": true
     }
   ]

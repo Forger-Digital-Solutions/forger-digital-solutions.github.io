@@ -117,9 +117,9 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     }
   });
 
-  test('passes serious WCAG 2.2 AA accessibility checks across homepage, Studio Intelligence Hub, Solutions, BattleVerse Arena, and Contact', async ({ page }) => {
+  test('passes serious WCAG 2.2 AA accessibility checks across homepage, Studio Intelligence Hub, Solutions, Partners, Press, Privacy, BattleVerse Arena, and Contact', async ({ page }) => {
     test.setTimeout(90_000);
-    for (const route of ['/', '/solutions/studio-intelligence-hub/', '/solutions/', '/products/battleverse/arena/', '/contact/']) {
+    for (const route of ['/', '/solutions/studio-intelligence-hub/', '/solutions/', '/partners/', '/press/', '/privacy', '/studio/devils-country/', '/products/battleverse/arena/', '/contact/']) {
       await page.goto(route);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa'])
@@ -161,7 +161,7 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     const hubTrack = page.locator('[data-track-id="studio-intelligence-hub"]');
     await expect(hubTrack).toHaveAttribute('aria-checked', 'true');
     const foundingMailto = await page.locator('[data-inquiry-mailto]').getAttribute('href');
-    expect(foundingMailto).toContain('mailto:forgerdigisolsupport@gmail.com');
+    expect(foundingMailto).toContain('mailto:contact@forgerdigitalsolutions.com');
     expect(foundingMailto).toContain('Founding');
 
     // Commercial Inquiry Composer honors ?track=enterprise query parameter
@@ -169,8 +169,15 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     const entTrack = page.locator('[data-track-id="enterprise"]');
     await expect(entTrack).toHaveAttribute('aria-checked', 'true');
     const mailtoHref = await page.locator('[data-inquiry-mailto]').getAttribute('href');
-    expect(mailtoHref).toContain('mailto:forgerdigisolsupport@gmail.com');
+    expect(mailtoHref).toContain('mailto:contact@forgerdigitalsolutions.com');
     expect(mailtoHref).toContain('Enterprise');
+
+    // Legacy ?track=studio-partnership alias resolves cleanly to sponsorship-grants
+    await page.goto('/contact/?track=studio-partnership');
+    await expect(page.locator('[data-track-id="sponsorship-grants"]')).toHaveAttribute('aria-checked', 'true');
+    const partnerMailto = await page.locator('[data-inquiry-mailto]').getAttribute('href');
+    expect(partnerMailto).toContain('mailto:contact@forgerdigitalsolutions.com');
+    expect(partnerMailto).toContain('Partnership');
   });
 
   test('integrated Frontier interactive flagship showcases respond cleanly across Hackmanite, Cinnabar, BattleVerse, and Project Forge', async ({ page }) => {

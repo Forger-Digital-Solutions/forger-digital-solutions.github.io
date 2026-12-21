@@ -105,6 +105,8 @@ const PAGE_ENTITIES: KaylaEntity[] = [
   { id: 'notes', kind: 'page', name: 'Notes', aliases: ['fds notes', 'build notes', 'build log'], route: '/notes' },
   { id: 'technology', kind: 'page', name: 'Technology', aliases: ['technology page', 'tech stack'], route: '/technology' },
   { id: 'support', kind: 'page', name: 'Support', aliases: ['support page', 'donations page'], route: '/support' },
+  { id: 'partners', kind: 'page', name: 'Partnerships & Sponsorships', aliases: ['partners page', 'partnerships', 'sponsorships', 'sponsors'], route: '/partners' },
+  { id: 'press', kind: 'page', name: 'Press & Media Kit', aliases: ['press page', 'press kit', 'media kit', 'studio fact sheet'], route: '/press' },
   { id: 'about', kind: 'page', name: 'About', aliases: ['about page', 'about fds'], route: '/about' },
   { id: 'projects', kind: 'page', name: 'Projects', aliases: ['projects page', 'all projects'], route: '/projects' }
 ];
@@ -147,6 +149,7 @@ const FLAGSHIP_ENTITIES: KaylaEntity[] = [
   { id: 'project-forge', kind: 'project', name: 'Project Forge', aliases: ['project-forge', 'project forge'], route: '/research/project-forge/' },
   { id: 'state-lines', kind: 'project', name: 'State Lines', aliases: ['state-lines', 'state lines'], route: '/studio/state-lines/' },
   { id: 'devils-country', kind: 'project', name: 'Devils Country', aliases: ['devils-country', 'devils country'], route: '/studio/devils-country/' },
+  { id: 'fds-arcade', kind: 'product', name: 'FDS Arcade', aliases: ['fds arcade', 'fds-arcade', 'buck run', 'jungle swing', 'territory rush', 'ragdoll rampage'], route: '/arcade/' },
 ];
 
 export const entities: KaylaEntity[] = [

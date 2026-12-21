@@ -175,6 +175,7 @@ function buildCanonicalEntities(): CanonicalEntity[] {
     'project-forge',
     'state-lines',
     'devils-country',
+    'fds-arcade',
   ]);
   const existingIds = new Set(result.map((entry) => entry.id));
   for (const entry of publicStatusRaw.entries) {

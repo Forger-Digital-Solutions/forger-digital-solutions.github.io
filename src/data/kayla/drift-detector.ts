@@ -174,6 +174,7 @@ export function runDriftCheck(options: DriftDetectorOptions = {}): DriftReport {
     'project-forge',
     'state-lines',
     'devils-country',
+    'fds-arcade',
   ]) {
     entityIds.add(flagshipId);
   }
