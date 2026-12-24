@@ -1,0 +1,45 @@
+---
+/**
+ * Shown wherever a ForgerEMS release can be downloaded, while any listed release
+ * has a Setup USB that removes or replaces files already on the drive.
+ */
+import { forgeremsVersion, setupKeepsUserFiles, setupFileLossVersions } from '../data/forgerems-release';
+
+const affected = setupFileLossVersions.length > 1
+  ? `${setupFileLossVersions.slice(0, -1).join(', ')} and ${setupFileLossVersions.at(-1)}`
+  : setupFileLossVersions[0];
+---
+
+{setupFileLossVersions.length > 0 && (
+  <aside class="fems-data-loss" data-forgerems-data-loss aria-label="ForgerEMS data-loss warning">
+    <p class="fems-data-loss__title">Warning: ForgerEMS Setup USB can delete or overwrite your files</p>
+    <p>
+      <strong>Affected: {affected}</strong> (Windows app). <strong>Setup USB</strong> may delete README.txt, rename your
+      Docs folder to _docs, and overwrite files under Drivers on the USB drive.
+    </p>
+    <p>
+      <strong>Back up your USB drive first. Do not use Setup USB on a drive that holds important files.</strong>
+      {setupKeepsUserFiles ? ` Fixed in ${forgeremsVersion}.` : ' A fixed release has not been published yet.'}
+    </p>
+  </aside>
+)}
+
+<style>
+  .fems-data-loss {
+    margin: 1.1rem 0;
+    padding: 0.9rem 1.1rem;
+    max-width: 48rem;
+    border: 1px solid #f59e0b;
+    border-left-width: 5px;
+    border-radius: var(--radius-md, 8px);
+    background: color-mix(in srgb, #f59e0b 12%, transparent);
+    color: var(--color-text);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .fems-data-loss p { margin: 0; }
+  .fems-data-loss p + p { margin-top: 0.45rem; }
+  .fems-data-loss__title { font-weight: 700; font-size: 1rem; }
+</style>

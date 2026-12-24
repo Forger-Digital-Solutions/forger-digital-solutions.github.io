@@ -4,7 +4,6 @@ import { siteConfig } from '../config/site';
 import {
   forgeremsRelease as release,
   detectsFakeCapacity,
-  setupKeepsUserFiles,
   forgeremsVersion as version,
   forgeremsIsPreview as isPreview,
   forgeremsPlatforms as platforms,
@@ -70,6 +69,7 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
     ],
   },
 ];
+import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.astro';
 ---
 
 <BaseLayout
@@ -91,6 +91,7 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
         Build a repair USB stick, {detectsFakeCapacity ? 'find out whether a drive is as big and as fast as it claims' : 'check a drive for errors and measure its speed'},
         and read what is inside the computer in front of you. It runs on your machine and uploads nothing on its own.
       </p>
+      <ForgerEmsDataLossWarning />
       <div class="fems-actions">
         {windowsPrimary && (
           <a class="btn btn-primary" href={windowsPrimary.downloadUrl} data-download="windows">
@@ -116,12 +117,6 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
           prepared as 1.3.1, which is not yet published.
         </p>
       )}
-      {!setupKeepsUserFiles && (
-        <p class="fems-warning" id="fems-setup-files-issue">
-          Known issue in {version}: Setup USB in the Windows app deletes README.txt from the drive, renames a Docs
-          folder and replaces README.txt files under Drivers. Move your own files off the drive first.
-        </p>
-      )}
       <p class="fems-warning" id="fems-unsupported" hidden>
         ForgerEMS runs on Windows and Linux computers. There is no version for this device; download it on the
         computer you will use it on.
@@ -142,6 +137,7 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
       </div>
       <a class="text-link" href={release.releaseUrl}>Release notes <span aria-hidden="true">→</span></a>
     </div>
+    <ForgerEmsDataLossWarning />
 
     {downloadGroups.map((group) => (
       <section class="fems-group" aria-labelledby={`dl-${group.id}`}>

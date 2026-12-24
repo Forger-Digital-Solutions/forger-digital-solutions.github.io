@@ -4,6 +4,7 @@ import StatusPill from '../../components/StatusPill.astro';
 import { publicReleasesData } from '../../data/registry';
 
 const formatBytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB (${bytes.toLocaleString('en-US')} B)`;
+import ForgerEmsDataLossWarning from '../../components/ForgerEmsDataLossWarning.astro';
 ---
 
 <BaseLayout
@@ -24,6 +25,8 @@ const formatBytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB
       Every public software package published by Forger Digital Solutions, indexed with exact build metadata, signing posture, and SHA-256 verification checksums.
     </p>
   </header>
+
+  <ForgerEmsDataLossWarning />
 
   <section class="page-section page-section--tight" aria-labelledby="rel-table-title">
     <div class="fds-section-head">

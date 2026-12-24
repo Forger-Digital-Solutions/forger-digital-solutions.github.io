@@ -1,4 +1,8 @@
-import { forgeremsVersion, hasLinuxBuild } from '../../forgerems-release';
+import { forgeremsVersion, hasLinuxBuild, setupFileLossVersions } from '../../forgerems-release';
+
+const dataLossWarning = setupFileLossVersions.length
+  ? `Data-loss warning: in ${setupFileLossVersions.join(' and ')}, Setup USB in the Windows app may delete README.txt, rename a Docs folder and overwrite files under Drivers. Back up the drive first and do not use Setup USB on a drive that holds important files.`
+  : '';
 import type { KaylaApp } from '../types';
 import { products } from '../../../data/products';
 const product = products.find((item) => item.slug === 'forgerems');
@@ -28,6 +32,7 @@ export const forgerems: KaylaApp = {
   relatedProducts: [],
   roadmap: 'Continued public-preview development across technician diagnostics, safe hardware intelligence, USB tooling, and local-first diagnostics. Later repository work is not represented as part of a published download until it is released.',
   limitations: [
+    ...(dataLossWarning ? [dataLossWarning] : []),
     'Preview release — may contain bugs or incomplete features.',
     `${forgeremsVersion} binaries are unsigned; Windows may show an unknown-publisher warning.`,
     'Installer lifecycle certification is not complete.',
@@ -37,8 +42,8 @@ export const forgerems: KaylaApp = {
     { q: 'What platform does ForgerEMS support?', a: hasLinuxBuild ? 'ForgerEMS runs on Windows 10/11 x64 and on 64-bit x86 Linux desktops. A few features are Windows only.' : 'ForgerEMS is built for Windows 10/11 x64.' },
     { q: 'Is it free?', a: 'The public preview is distributed at no cost.' },
     { q: 'Do I need to install it?', a: 'No — the portable ZIP runs without installation. A separate installer EXE is also available.' },
-    { q: 'How do I install ForgerEMS?', a: 'Download the ZIP archive from the official release page, verify the SHA-256, extract the contents, and run ForgerEMS.exe or START_HERE.bat on a Windows PC.' },
-    { q: 'Where is the latest download?', a: 'The official release is on GitHub at ' + releaseUrl }
+    { q: 'How do I install ForgerEMS?', a: 'Download the ZIP archive from the official release page, verify the SHA-256, extract the contents, and run ForgerEMS.exe or START_HERE.bat on a Windows PC.' + (dataLossWarning ? ` ${dataLossWarning}` : '') },
+    { q: 'Where is the latest download?', a: 'The official release is on GitHub at ' + releaseUrl + (dataLossWarning ? `. ${dataLossWarning}` : '') }
   ],
   lastUpdated: product?.version,
   url: '/forgerems'

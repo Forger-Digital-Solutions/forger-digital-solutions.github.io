@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { projects } from '../../src/data/projects';
 
 /** Newest ForgerEMS release, the one /forged lists first. Read from the data so publishing needs no test edit. */
+const setupFileLossVersions: string[] = JSON.parse(readFileSync(new URL('../../content/releases/releases.json', import.meta.url), 'utf8'))
+  .releases.filter((r: { product: string; setupKeepsUserFiles?: boolean }) => r.product === 'ForgerEMS' && r.setupKeepsUserFiles === false)
+  .map((r: { version: string }) => r.version);
 const currentForgerems = (
   JSON.parse(readFileSync(new URL('../../content/releases/releases.json', import.meta.url), 'utf8')) as {
     releases: Array<{ id: string; detectsFakeCapacity?: boolean; artifacts: Array<{ filename: string; sha256: string }> }>;
@@ -143,11 +146,18 @@ test.describe('Site release-critical surfaces', () => {
     }
   });
 
-  test('D3. every page offering a ForgerEMS download warns that Setup USB removes files', async ({ page }) => {
-    test.skip(currentForgerems.setupKeepsUserFiles !== false, 'the current release keeps the files on the drive');
-    for (const path of ['/forgerems/', '/downloads/', '/forged/', '/projects/forgerems/']) {
-      await page.goto(path);
-      await expect(page.locator('main'), path).toContainText(/deletes README\.txt from the drive/i);
+  test('D3. every page offering a ForgerEMS download shows the data-loss warning on desktop and phone', async ({ page }) => {
+    test.skip(setupFileLossVersions.length === 0, 'no listed release removes files');
+    for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      for (const path of ['/forgerems/', '/downloads/', '/forged/', '/projects/forgerems/', '/releases/', '/research/laboratory/']) {
+        await page.goto(path);
+        const warning = page.locator('[data-forgerems-data-loss]').first();
+        await expect(warning, path).toBeVisible();
+        for (const version of setupFileLossVersions) await expect(warning, path).toContainText(version);
+        await expect(warning, path).toContainText(/back up your usb drive first/i);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+      }
     }
   });
 

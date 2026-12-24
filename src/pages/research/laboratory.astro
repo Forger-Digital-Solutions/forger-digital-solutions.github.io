@@ -58,6 +58,7 @@ const evidence = [
     body: 'Kayla Copilot runs automated canonical drift detection and hundreds of golden-query regression tests to ensure answers stay anchored to published FDS records.',
   },
 ];
+import ForgerEmsDataLossWarning from '../../components/ForgerEmsDataLossWarning.astro';
 ---
 
 <BaseLayout
@@ -78,6 +79,8 @@ const evidence = [
       Execution is not evidence. Systems inside FDS earn permanent architectural status only after surviving repeatable experiments, failure-mode testing, and automated verification gates.
     </p>
   </header>
+
+  <ForgerEmsDataLossWarning />
 
   <section class="page-section page-section--tight">
     <div class="principles-grid">
