@@ -143,6 +143,14 @@ test.describe('Site release-critical surfaces', () => {
     }
   });
 
+  test('D3. every page offering a ForgerEMS download warns that Setup USB removes files', async ({ page }) => {
+    test.skip(currentForgerems.setupKeepsUserFiles !== false, 'the current release keeps the files on the drive');
+    for (const path of ['/forgerems/', '/downloads/', '/forged/', '/projects/forgerems/']) {
+      await page.goto(path);
+      await expect(page.locator('main'), path).toContainText(/deletes README\.txt from the drive/i);
+    }
+  });
+
   test('E. every consolidated flagship/core page and archived legacy route renders without 404', async ({ page }) => {
     test.setTimeout(90_000);
     const flagshipRoutes = [

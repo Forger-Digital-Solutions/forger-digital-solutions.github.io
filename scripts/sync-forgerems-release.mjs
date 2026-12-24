@@ -108,6 +108,7 @@ const hasManifest = fromDir
 const manifest = hasManifest ? JSON.parse(assetText('release-manifest.json')) : null;
 if (!manifest && compareCore(version, '1.3.0') > 0) fail(`${tag} has no release-manifest.json`);
 const detectsFakeCapacity = compareCore(version, '1.3.1') >= 0;
+const setupKeepsUserFiles = compareCore(version, '1.3.1') >= 0;
 const summary = manifest?.summary
   ?? 'First release with a native Linux app; rebuilt Windows interface; drive checks now read past the operating system cache.';
 const limitations = manifest?.knownLimitations ?? [
@@ -143,6 +144,7 @@ releases.releases = [
     notes: summary,
     limitations: limitations.join(' '),
     detectsFakeCapacity,
+    setupKeepsUserFiles,
     artifacts,
   },
   ...releases.releases.filter((r) => r.id !== id),

@@ -56,6 +56,7 @@ describe('recording a ForgerEMS release', () => {
     expect(entry.signingStatus).toContain('Unsigned');
     expect(entry.channel).toBe('Stable');
     expect(entry.detectsFakeCapacity).toBe(true);
+    expect(entry.setupKeepsUserFiles).toBe(true);
     const news = read('content/publications/updates.json').updates[0];
     expect(news.summary).toBe('A fix for the drive validator.');
   });

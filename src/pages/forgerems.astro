@@ -4,6 +4,7 @@ import { siteConfig } from '../config/site';
 import {
   forgeremsRelease as release,
   detectsFakeCapacity,
+  setupKeepsUserFiles,
   forgeremsVersion as version,
   forgeremsIsPreview as isPreview,
   forgeremsPlatforms as platforms,
@@ -113,6 +114,12 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
         <p class="fems-warning" id="fems-capacity-issue">
           Known issue in {version}: the drive check cannot detect a fake-capacity drive. A fix is being
           prepared as 1.3.1, which is not yet published.
+        </p>
+      )}
+      {!setupKeepsUserFiles && (
+        <p class="fems-warning" id="fems-setup-files-issue">
+          Known issue in {version}: Setup USB in the Windows app deletes README.txt from the drive, renames a Docs
+          folder and replaces README.txt files under Drivers. Move your own files off the drive first.
         </p>
       )}
       <p class="fems-warning" id="fems-unsupported" hidden>
