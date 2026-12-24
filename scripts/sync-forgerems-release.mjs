@@ -161,7 +161,7 @@ Object.assign(entry, {
   license_info: 'Proprietary (GitHub Releases)',
   verified_capabilities: [
     `Publicly downloadable Windows installer and portable ZIP, and Linux AppImage, .deb and .tar.gz on GitHub Releases (${tag})`,
-    'USB toolkit creation, drive capacity and speed checks, driver guidance and hardware information',
+    `USB toolkit creation, drive ${detectsFakeCapacity ? 'capacity' : 'read, write'} and speed checks, driver guidance and hardware information`,
     'Published SHA-256 verification checksums for every artifact',
   ],
   known_limitations: limitations,

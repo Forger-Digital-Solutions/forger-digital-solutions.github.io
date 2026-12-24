@@ -6,7 +6,7 @@ import { projects } from '../../src/data/projects';
 /** Newest ForgerEMS release, the one /forged lists first. Read from the data so publishing needs no test edit. */
 const currentForgerems = (
   JSON.parse(readFileSync(new URL('../../content/releases/releases.json', import.meta.url), 'utf8')) as {
-    releases: Array<{ id: string; artifacts: Array<{ filename: string; sha256: string }> }>;
+    releases: Array<{ id: string; detectsFakeCapacity?: boolean; artifacts: Array<{ filename: string; sha256: string }> }>;
   }
 ).releases.find((release) => release.id.startsWith('forgerems-'))!;
 
@@ -132,6 +132,15 @@ test.describe('Site release-critical surfaces', () => {
     // Direct CodeForge download URL must NOT be publicly served anymore (moved out of public/)
     const zip = await request.get('/downloads/codeforge/CodeForge-source-6b0770b.zip');
     expect(zip.status()).toBe(404);
+  });
+
+  // While the offered release cannot detect fake-capacity drives, every page with its downloads says so.
+  test('D2. every page offering a ForgerEMS download states the drive-check limitation', async ({ page }) => {
+    test.skip(currentForgerems.detectsFakeCapacity !== false, 'the current release detects fake capacity');
+    for (const path of ['/forgerems/', '/downloads/', '/forged/', '/projects/forgerems/']) {
+      await page.goto(path);
+      await expect(page.locator('main'), path).toContainText(/cannot detect a fake-capacity drive/i);
+    }
   });
 
   test('E. every consolidated flagship/core page and archived legacy route renders without 404', async ({ page }) => {
