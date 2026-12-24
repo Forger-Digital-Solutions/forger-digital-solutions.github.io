@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../data/forgerems-release';
 import { siteConfig } from '../config/site';
 import { getPilotBookingDestination } from '../lib/booking';
 import FlagshipMark, { type FlagshipMarkId } from './FlagshipMark.astro';
@@ -67,7 +68,7 @@ const navGroups: NavGroup[] = [
       { label: 'BattleVerse Arena', href: '/products/battleverse/arena/', meta: 'Evidence-audited combat simulation', accent: 'battleverse', mark: 'battleverse' },
       { label: 'BattleVerse Creator Studio', href: '/products/battleverse/creator-studio/', meta: 'Anime, manga & animation workflow direction', accent: 'cinnabar', mark: 'cinnabar' },
       { label: 'ForgeUrWorld Roblox Plugin', href: '/products/forgeurworld/', meta: 'Roblox Studio worldbuilding plugin (Active Dev)', accent: 'hackmanite', mark: 'forgeurworld' },
-      { label: 'ForgerEMS', href: '/forgerems/', meta: 'Windows technician workbench (v1.2.4-preview.1)', accent: 'fds-cobalt', mark: 'forgerems' },
+      { label: 'ForgerEMS', href: '/forgerems/', meta: `Windows technician workbench (${forgeremsVersion})`, accent: 'fds-cobalt', mark: 'forgerems' },
       { label: 'Downloads & Releases', href: '/downloads/', meta: 'ForgerEMS preview & SHA-256 verification' },
     ],
   },

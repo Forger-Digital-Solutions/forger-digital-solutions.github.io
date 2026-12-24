@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../src/data/forgerems-release';
 import { describe, it, expect } from 'vitest';
 import { createProvider } from '../src/lib/kayla/provider';
 import { kaylaKnowledge } from '../src/data/kayla/index';
@@ -103,7 +104,7 @@ describe('Kayla Ecosystem - ForgerEMS', () => {
     const results = await provider.search('Where can I download ForgerEMS?');
     expect(results.length).toBeGreaterThan(0);
     const combined = results.map(r => r.snippet.toLowerCase()).join(' ');
-    expect(combined).toContain('v1.2.4-preview.1');
+    expect(combined).toContain(forgeremsVersion);
   });
 
   it('knows ForgerEMS version', async () => {
@@ -111,7 +112,7 @@ describe('Kayla Ecosystem - ForgerEMS', () => {
     const results = await provider.search('What version is ForgerEMS?');
     expect(results.length).toBeGreaterThan(0);
     const combined = results.map(r => r.snippet.toLowerCase()).join(' ');
-    expect(combined).toContain('v1.2.4-preview.1');
+    expect(combined).toContain(forgeremsVersion);
   });
 });
 

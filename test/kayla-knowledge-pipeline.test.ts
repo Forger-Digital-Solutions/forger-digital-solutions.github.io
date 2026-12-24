@@ -1,3 +1,4 @@
+import { forgeremsVersion, hasLinuxBuild } from '../src/data/forgerems-release';
 import { describe, it, expect } from 'vitest';
 import { apps, appAliases, resolveAppId } from '../src/data/kayla/apps';
 import { forgerems } from '../src/data/kayla/apps/forgerems';
@@ -74,13 +75,13 @@ describe('Kayla Knowledge Pipeline - ForgerEMS', () => {
     expect(forgerems.name).toBe('ForgerEMS');
     expect(forgerems.status).toBe('public-beta');
     expect(forgerems.category).toBe('Technician Workbench');
-    expect(forgerems.platforms).toEqual(['Windows']);
+    expect(forgerems.platforms).toEqual(hasLinuxBuild ? ['Windows', 'Linux'] : ['Windows']);
     expect(forgerems.documentation).toBe('https://github.com/Forger-Digital-Solutions/ForgerEMS');
   });
 
   it('has download info', () => {
-    expect(forgerems.download).toBe('https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1');
-    expect(forgerems.downloads).toContain('https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1');
+    expect(forgerems.download).toBe(`https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`);
+    expect(forgerems.downloads).toContain(`https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`);
   });
 
   it('has changelog/FAQ data', () => {
@@ -104,13 +105,13 @@ describe('Kayla Knowledge Pipeline - Releases', () => {
   it('getLatestRelease returns correct release', () => {
     const latest = getLatestRelease('forgerems');
     expect(latest).toBeDefined();
-    expect(latest?.version).toBe('v1.2.4-preview.1');
+    expect(latest?.version).toBe(forgeremsVersion);
   });
 
   it('getReleaseForApp returns correct release', () => {
     const release = getReleaseForApp('forgerems');
     expect(release).toBeDefined();
-    expect(release?.version).toBe('v1.2.4-preview.1');
+    expect(release?.version).toBe(forgeremsVersion);
   });
 });
 
@@ -261,7 +262,7 @@ describe('Kayla Knowledge Pipeline - Source Authority', () => {
     const product = products.find(p => p.slug === 'forgerems');
     const release = releases.find(r => r.appId === 'forgerems');
     const download = downloads.find(d => d.appId === 'forgerems');
-    expect(product?.version).toBe('v1.2.4-preview.1');
+    expect(product?.version).toBe(forgeremsVersion);
     expect(release?.version).toBe(product?.version);
     expect(download?.version).toBe(product?.version);
     expect(release?.downloads?.[0]).toBe(product?.downloadUrl);

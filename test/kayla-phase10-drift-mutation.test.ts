@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../src/data/forgerems-release';
 import { describe, it, expect } from 'vitest';
 import { runDriftCheck, formatActionableDriftMessage } from '../src/data/kayla/drift-detector';
 import { projects } from '../src/data/projects';
@@ -22,7 +23,7 @@ describe('Phase 10 — Intentional Knowledge Drift Mutations', () => {
     expect(issue).toBeDefined();
     expect(issue?.entity).toBe('forgerems');
     expect(issue?.expected).toBe('v0.9.9');
-    expect(issue?.actual).toBe('v1.2.4-preview.1');
+    expect(issue?.actual).toBe(forgeremsVersion);
 
     const formatted = formatActionableDriftMessage(issue!);
     expect(formatted).toContain('KAYLA_CANONICAL_DRIFT');

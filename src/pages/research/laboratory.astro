@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../../data/forgerems-release';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { labPrinciples } from '../../data/lab';
 import { releases } from '../../data/kayla/releases';
@@ -42,7 +43,7 @@ const evidence = [
   },
   {
     title: 'Verified binary release discipline',
-    body: 'ForgerEMS v1.2.4-preview.1 ships on GitHub Releases with exact byte sizes, source commit hashes, unsigned SmartScreen disclosures, and published SHA-256 checksums for local verification.',
+    body: `ForgerEMS ${forgeremsVersion} ships on GitHub Releases with exact byte sizes, source commit hashes, unsigned SmartScreen disclosures, and published SHA-256 checksums for local verification.`,
   },
   {
     title: 'Read-only studio intelligence boundaries',

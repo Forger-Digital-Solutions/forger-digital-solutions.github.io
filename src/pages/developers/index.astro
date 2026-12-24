@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion, windowsZip } from '../../data/forgerems-release';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import { siteConfig } from '../../config/site';
@@ -119,7 +120,7 @@ const plannedInterfaces = [
       <article class="fds-panel dev-card">
         <span class="dev-card__kicker">VERIFIED BINARIES &amp; CHECKSUMS</span>
         <h3>Downloads &amp; Checksums</h3>
-        <p>Download ForgerEMS v1.2.4-preview.1 for Windows x64 (portable ZIP and installer) with published SHA-256 verification digests, or track ForgeUrWorld Roblox Plugin status.</p>
+        <p>Download ForgerEMS {forgeremsVersion} for Windows x64 (portable ZIP and installer) with published SHA-256 verification digests, or track ForgeUrWorld Roblox Plugin status.</p>
         <a href="/downloads/" class="text-link">Open Downloads Center <span aria-hidden="true">→</span></a>
       </article>
 
@@ -160,8 +161,8 @@ const plannedInterfaces = [
         <span>PowerShell (Windows) — SHA-256 Verification</span>
         <span>Verified against /downloads/</span>
       </div>
-      <pre><code>Get-FileHash .\ForgerEMS-v1.2.4.zip -Algorithm SHA256
-# Expected: 61A000203FD3E866C10221856322AD318A38562B5CE9E122626205997373B137</code></pre>
+      <pre><code>Get-FileHash .\{windowsZip!.filename} -Algorithm SHA256
+# Expected: {windowsZip!.sha256}</code></pre>
     </div>
   </section>
 </BaseLayout>

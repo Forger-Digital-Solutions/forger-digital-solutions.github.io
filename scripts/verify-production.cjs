@@ -3,8 +3,11 @@
 // Run after deployment: node scripts/verify-production.cjs [baseUrl]
 
 const BASE = (process.argv[2] || 'https://forgerdigitalsolutions.com').replace(/\/+$/, '');
-const FORGEREMS_ZIP_SHA = '61A000203FD3E866C10221856322AD318A38562B5CE9E122626205997373B137';
-const FORGEREMS_EXE_SHA = 'F7C3541860015A533D437CE80B8D0D8B70DD78F0DE9CF47091353C1175B8A9BB';
+// The current release, from the same file the pages are built from.
+const current = require('../content/releases/releases.json').releases.find((r) => r.product === 'ForgerEMS');
+const FORGEREMS_VERSION = current.version;
+const FORGEREMS_ZIP_SHA = current.artifacts.find((a) => a.filename.endsWith('.zip')).sha256;
+const FORGEREMS_EXE_SHA = current.artifacts.find((a) => a.filename.endsWith('.exe')).sha256;
 const REMOVED_ARCHIVE_URL = '/downloads/codeforge/CodeForge-source-6b0770b.zip';
 
 const activeRoutes = [
@@ -22,10 +25,10 @@ const activeRoutes = [
   ['/research/laboratory/', ['Engineering Laboratory', 'Question to iteration', '2026-10-08']],
   ['/studio/state-lines/', ['State Lines']],
   ['/studio/devils-country/', ['Devils Country']],
-  ['/forgerems/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
-  ['/forged/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
-  ['/downloads/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
-  ['/releases/', ['ForgerEMS', 'v1.2.4-preview.1', FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/forgerems/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/forged/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/downloads/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
+  ['/releases/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
   ['/projects/', ['ForgerEMS']],
   ['/technology/', ['Technology in context']],
   ['/company/', ['Studio Intelligence Hub', 'Forger Digital Solutions']],

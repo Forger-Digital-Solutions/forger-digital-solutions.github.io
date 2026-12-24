@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../data/forgerems-release';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../config/site';
 
@@ -39,7 +40,7 @@ const faqs = [
   },
   {
     q: 'What can I download and use right now?',
-    a: `The Downloads (/downloads/) and Forged (/forged) pages publish ForgerEMS v1.2.4-preview.1 for
+    a: `The Downloads (/downloads/) and Forged (/forged) pages publish ForgerEMS ${forgeremsVersion} for
         Windows x64 as a portable ZIP and EXE installer on GitHub Releases with full SHA-256 checksums.
         Game studios can also book an assessment call for the FDS Studio Intelligence Hub four-week
         managed pilot. Other products, model families, and original studio titles carry explicit status
@@ -60,7 +61,7 @@ const faqs = [
   },
   {
     q: 'How do I verify ForgerEMS downloads?',
-    a: `Every ForgerEMS v1.2.4-preview.1 download on /forgerems/, /downloads/, and /forged publishes
+    a: `Every ForgerEMS ${forgeremsVersion} download on /forgerems/, /downloads/, and /forged publishes
         its exact byte size, source commit, and full 64-character SHA-256 checksum with a copy button.
         After downloading, run Get-FileHash .\\FILENAME -Algorithm SHA256 (Windows PowerShell) or
         shasum -a 256 FILENAME (macOS/Linux) and compare the digest before running unsigned preview binaries.`

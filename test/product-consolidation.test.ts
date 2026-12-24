@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../src/data/forgerems-release';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,8 +88,10 @@ describe('Public Product Consolidation Governance', () => {
     }
   });
 
-  it('keeps ForgerEMS v1.2.4-preview.1 as the verified public release with intact SHA-256 digests and removes CodeForge from public/downloads/', () => {
-    expect(publicReleasesData.map((r) => r.id)).toEqual(['forgerems-v1.2.4-preview.1']);
+  it('keeps the current ForgerEMS release as the verified public release with intact SHA-256 digests and removes CodeForge from public/downloads/', () => {
+    // Newest first; earlier ForgerEMS releases stay listed so their downloads remain.
+    expect(publicReleasesData[0].id).toBe(`forgerems-${forgeremsVersion}`);
+    expect(publicReleasesData.every((r) => r.id.startsWith('forgerems-'))).toBe(true);
     expect(newsUpdatesData.some((u) => u.id === 'codeforge-v0-2-notes')).toBe(false);
     // CodeForge ZIP is removed from public web distribution and preserved outside public/
     expect(existsSync(join(repoRoot, 'public/downloads/codeforge/CodeForge-source-6b0770b.zip'))).toBe(false);
@@ -177,10 +180,10 @@ describe('Kayla Public Product Discovery Consolidation', () => {
     }
   });
 
-  it('keeps ForgerEMS v1.2.4-preview.1 as the sole verified downloadable build in Kayla discovery', async () => {
+  it('keeps ForgerEMS as the sole verified downloadable build in Kayla discovery', async () => {
     const response = await askKayla('What can I download right now?');
     expect(response.answer).toContain('ForgerEMS');
-    expect(response.answer).toContain('v1.2.4-preview.1');
+    expect(response.answer).toContain(forgeremsVersion);
     expect(response.answer).not.toMatch(/CodeForge/i);
   });
 });

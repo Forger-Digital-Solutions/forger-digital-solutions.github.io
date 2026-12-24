@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../../forgerems-release';
 import type { KaylaCompany } from '../types';
 import { siteConfig } from '../../../config/site';
 
@@ -22,7 +23,7 @@ export const fds: KaylaCompany = {
   ],
   productEcosystem: [
     'FDS Studio Intelligence Hub — managed four-week engineering intelligence pilot for Roblox Studio & Unreal Engine teams (in testing).',
-    'ForgerEMS — Windows technician workbench and engineering maintenance suite (public preview v1.2.4-preview.1, downloadable now).',
+    `ForgerEMS — Windows technician workbench and engineering maintenance suite (public preview ${forgeremsVersion}, downloadable now).`,
     'Jaspilite — autonomous multi-agent coding-agent environment (Auto, Meld, Solo; active development).',
     'Forge BattleVerse — fictional intelligence & creative-production platform (Arena & Creator Studio; active development).',
     'ForgeUrWorld Roblox Plugin — Roblox Studio worldbuilding & scene-assembly tooling (active development).',
@@ -33,7 +34,7 @@ export const fds: KaylaCompany = {
   ],
   currentProjects: [
     'FDS Studio Intelligence Hub (COMMERCIAL PILOT IN TESTING)',
-    'ForgerEMS (PUBLIC PREVIEW — v1.2.4-preview.1)',
+    `ForgerEMS (PUBLIC PREVIEW — ${forgeremsVersion})`,
     'Jaspilite (ACTIVE DEVELOPMENT)',
     'Forge BattleVerse (ACTIVE DEVELOPMENT)',
     'ForgeUrWorld Roblox Plugin (ACTIVE DEVELOPMENT)',
@@ -69,8 +70,8 @@ export const fds: KaylaCompany = {
   affordableTechnology: 'FDS is exploring ways technology and transparent systems could support more affordable, sustainable communities — from shared-resource planning to open tools.',
   affordableCommunityConcepts: 'Exploring ways technology and transparent systems could support more affordable, sustainable communities — from shared-resource planning to open tools that help people understand and manage shared infrastructure.',
   communityGardens: 'Community growing spaces, local food access, and shared infrastructure are on the long-term concept list. Ideas like sensor-driven growing data and open planning tools may connect FDS work with local food resilience.',
-  forged: 'Forged is the public shelf for FDS software that can be downloaded and verified today — currently featuring the ForgerEMS v1.2.4-preview.1 Windows preview with published SHA-256 checksums.',
-  downloads: 'ForgerEMS v1.2.4-preview.1 (Windows Portable ZIP and EXE Installer with published SHA-256 checksums) is the current publicly downloadable FDS release. Other approved FDS products and AI model programs are in active development, research, or private development with no public installer yet.',
+  forged: `Forged is the public shelf for FDS software that can be downloaded and verified today — currently featuring the ForgerEMS ${forgeremsVersion} Windows preview with published SHA-256 checksums.`,
+  downloads: `ForgerEMS ${forgeremsVersion} (Windows Portable ZIP and EXE Installer with published SHA-256 checksums) is the current publicly downloadable FDS release. Other approved FDS products and AI model programs are in active development, research, or private development with no public installer yet.`,
   supportContact: `Email is the primary contact method: ${siteConfig.supportEmail}. Community channels include GitHub, YouTube, Discord, and LinkedIn.`,
   githubUrl: siteConfig.githubUrl,
   youtubeUrl: siteConfig.youtubeUrl,

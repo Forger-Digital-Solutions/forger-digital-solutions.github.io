@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../../data/forgerems-release';
 import type { KaylaSafeAction, KaylaSource, KaylaPageContext, KaylaConversationMessage } from '../../data/kayla/types';
 import { type VisitorGoal, classifyVisitorGoal, type VisitorGoalMatch } from '../../data/kayla/goals';
 import { getKaylaEntity } from '../../data/kayla/entities';
@@ -72,7 +73,7 @@ export function buildTaskPlan(
     (/\b(ai|gems|model)\b/i.test(query) && /\b(download|run|use|install)\b/i.test(query) && !/codeforge/i.test(query)) ||
     (match.isMultiGoal && match.primaryGoal === 'FIND_RELEASED_SOFTWARE' && match.secondaryGoals?.includes('EXPLORE_AI_RESEARCH'))
   ) {
-    tradeoffExplanation = 'FDS AI model families (Alexandrite, Hackmanite, Cinnabar) and Project Forge do not offer downloadable binaries today. Forged and Downloads list ForgerEMS v1.2.4-preview.1 as the current public build.';
+    tradeoffExplanation = `FDS AI model families (Alexandrite, Hackmanite, Cinnabar) and Project Forge do not offer downloadable binaries today. Forged and Downloads list ForgerEMS ${forgeremsVersion} as the current public build.`;
     requiredFacts = ['Current public software releases', 'Current public project catalog'];
     recommendedSources = [{ label: 'Forged', kind: 'page', route: '/forged' }];
     recommendedActions = [
@@ -139,7 +140,7 @@ export function buildTaskPlan(
       const targetEntity = entities[0] || 'forgerems';
       const prod = product(targetEntity);
       if (prod?.distributionPaused) {
-        requiredFacts = ['CodeForge has been retired from public downloads', 'ForgerEMS v1.2.4-preview.1 is available on Downloads & Releases'];
+        requiredFacts = ['CodeForge has been retired from public downloads', `ForgerEMS ${forgeremsVersion} is available on Downloads & Releases`];
         recommendedSources = [{ label: 'Downloads & Releases', kind: 'page', route: '/downloads/' }];
         recommendedActions = [
           { type: 'OPEN_PAGE', label: 'Explore Jaspilite', href: '/products/jaspilite/' },
@@ -179,7 +180,7 @@ export function buildTaskPlan(
     }
 
     case 'VIEW_RELEASE':
-      requiredFacts = ['ForgerEMS v1.2.4-preview.1 with SHA-256 checksums', 'Forged and Downloads catalog'];
+      requiredFacts = [`ForgerEMS ${forgeremsVersion} with SHA-256 checksums`, 'Forged and Downloads catalog'];
       recommendedSources = [
         { label: 'Forged', kind: 'page', route: '/forged' },
         { label: 'Downloads', kind: 'page', route: '/downloads/' }
@@ -191,7 +192,7 @@ export function buildTaskPlan(
       break;
 
     case 'FIND_RELEASED_SOFTWARE':
-      requiredFacts = ['ForgerEMS v1.2.4-preview.1 public preview', 'Verified SHA-256 packages on Forged and Downloads'];
+      requiredFacts = [`ForgerEMS ${forgeremsVersion} public preview`, 'Verified SHA-256 packages on Forged and Downloads'];
       recommendedSources = [{ label: 'Forged', kind: 'page', route: '/forged' }];
       recommendedActions = [
         { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
@@ -199,7 +200,7 @@ export function buildTaskPlan(
       ];
       guidanceSteps = [
         'Open Forged (/forged) or Downloads (/downloads/), which list verified public FDS builds.',
-        'Download ForgerEMS v1.2.4-preview.1 (Portable ZIP or Windows EXE Installer).',
+        `Download ForgerEMS ${forgeremsVersion} (Portable ZIP or Windows EXE Installer).`,
         'Verify the file digest against the published SHA-256 checksum.'
       ];
       break;

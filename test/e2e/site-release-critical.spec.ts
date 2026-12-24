@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { projects } from '../../src/data/projects';
+
+/** Newest ForgerEMS release, the one /forged lists first. Read from the data so publishing needs no test edit. */
+const currentForgerems = (
+  JSON.parse(readFileSync(new URL('../../content/releases/releases.json', import.meta.url), 'utf8')) as {
+    releases: Array<{ id: string; artifacts: Array<{ filename: string; sha256: string }> }>;
+  }
+).releases.find((release) => release.id.startsWith('forgerems-'))!;
 
 /**
  * Release-critical site coverage for the CI deployment gate (Operation Digital Forge).
@@ -103,7 +111,10 @@ test.describe('Site release-critical surfaces', () => {
     const shaCode = page.locator('.archive-card__sha').first();
     const sha = await shaCode.textContent();
     expect(sha).toMatch(/^[0-9A-Fa-f]{64}$/);
-    expect(sha).toBe('61A000203FD3E866C10221856322AD318A38562B5CE9E122626205997373B137');
+    expect(sha).toBe(currentForgerems.artifacts[0].sha256);
+    for (const artifact of currentForgerems.artifacts) {
+      await expect(page.locator(`[id="sha-${artifact.filename}"]`)).toHaveText(artifact.sha256);
+    }
 
     // Copy SHA must put the exact full SHA on the clipboard — no truncation.
     const copyButton = page.locator('.archive-copy').first();

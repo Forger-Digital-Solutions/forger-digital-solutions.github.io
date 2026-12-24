@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../../data/forgerems-release';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { siteConfig } from '../../config/site';
 
@@ -6,7 +7,7 @@ const shortBoilerplate =
   'Forger Digital Solutions (FDS) is an independent New Jersey AI research, software engineering, and game studio founded in December 2025 by Edward Schmidt. FDS builds the FDS Studio Intelligence Hub, specialized AI model research (Hackmanite, Cinnabar, Alexandrite), developer software (Jaspilite, ForgerEMS, ForgeUrWorld), FDS Arcade browser games, and original worlds including Devils Country and State Lines.';
 
 const standardBoilerplate =
-  'Founded in December 2025 in New Jersey by independent software and AI engineer Edward Schmidt, Forger Digital Solutions (FDS) operates at the intersection of grounded game-engineering intelligence, practical developer software, and original interactive entertainment. Its active ecosystem spans four playable browser games on FDS Arcade (Buck Run: Open Season plus Public Beta releases Jungle Swing, Territory Rush, and Ragdoll Rampage), the Windows technician utility ForgerEMS (v1.2.4-preview.1 with published SHA-256 verification), the managed FDS Studio Intelligence Hub pilot direction for Roblox Studio and Unreal Engine teams, specialized AI research under Project Forge, and original productions including Unreal Engine 5 historical open-world game Devils Country and flagship crime drama State Lines.';
+  `Founded in December 2025 in New Jersey by independent software and AI engineer Edward Schmidt, Forger Digital Solutions (FDS) operates at the intersection of grounded game-engineering intelligence, practical developer software, and original interactive entertainment. Its active ecosystem spans four playable browser games on FDS Arcade (Buck Run: Open Season plus Public Beta releases Jungle Swing, Territory Rush, and Ragdoll Rampage), the Windows technician utility ForgerEMS (${forgeremsVersion} with published SHA-256 verification), the managed FDS Studio Intelligence Hub pilot direction for Roblox Studio and Unreal Engine teams, specialized AI research under Project Forge, and original productions including Unreal Engine 5 historical open-world game Devils Country and flagship crime drama State Lines.`;
 
 const studioFacts = [
   { label: 'Studio Name', value: 'Forger Digital Solutions (FDS)' },

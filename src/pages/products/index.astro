@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../../data/forgerems-release';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
@@ -100,7 +101,7 @@ const hackmanite = getRegistryEntry('hackmanite');
       <article class="fds-panel core-tool-card" data-accent="fds-cobalt">
         <div class="meta-row">
           <span class="kicker">Windows Technician Workbench</span>
-          <StatusPill status={forgerems.development_status} label="Public Preview · v1.2.4-preview.1" tone="preview" />
+          <StatusPill status={forgerems.development_status} label={`Public Preview · ${forgeremsVersion}`} tone="preview" />
         </div>
         <h2 class="product-title-mark"><FlagshipMark id="forgerems" size={24} /><a href="/forgerems/">ForgerEMS</a></h2>
         <p class="tagline">Diagnostics, USB toolkits, and drive validation in one local-first app.</p>
