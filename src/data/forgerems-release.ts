@@ -28,10 +28,16 @@ export const forgeremsReleaseUrl: string = release.releaseUrl;
 /** False for releases whose drive check could not reveal a fake-capacity drive (before 1.3.1). */
 export const detectsFakeCapacity: boolean = (release as { detectsFakeCapacity?: boolean }).detectsFakeCapacity !== false;
 export const setupKeepsUserFiles: boolean = (release as { setupKeepsUserFiles?: boolean }).setupKeepsUserFiles !== false;
-/** Every listed release, current or earlier, whose Setup USB or Update Toolkit removes or replaces files on the drive. */
-export const setupFileLossVersions: string[] = releasesRaw.releases
-  .filter((entry) => entry.product === 'ForgerEMS' && (entry as { setupKeepsUserFiles?: boolean }).setupKeepsUserFiles === false)
-  .map((entry) => entry.version);
+/**
+ * Every release whose Setup USB or Update Toolkit removes or replaces files on the drive: the
+ * ones listed here, and older ones still downloadable from GitHub Releases.
+ */
+export const setupFileLossVersions: string[] = [
+  ...releasesRaw.releases
+    .filter((entry) => entry.product === 'ForgerEMS' && (entry as { setupKeepsUserFiles?: boolean }).setupKeepsUserFiles === false)
+    .map((entry) => entry.version),
+  ...((releasesRaw as { setupFileLossAlsoAffects?: string[] }).setupFileLossAlsoAffects ?? []),
+];
 
 const artifacts = release.artifacts as ForgerEmsArtifact[];
 export const windowsArtifacts = artifacts.filter((a) => (a.platform ?? 'windows') === 'windows');

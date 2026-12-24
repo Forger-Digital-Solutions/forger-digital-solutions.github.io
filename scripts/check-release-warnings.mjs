@@ -5,10 +5,11 @@ import { join, relative } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
 const dist = join(root, 'dist');
-const { releases } = JSON.parse(readFileSync(join(root, 'content/releases/releases.json'), 'utf8'));
-const affected = releases
-  .filter((r) => r.product === 'ForgerEMS' && r.setupKeepsUserFiles === false)
-  .map((r) => r.version);
+const { releases, setupFileLossAlsoAffects = [] } = JSON.parse(readFileSync(join(root, 'content/releases/releases.json'), 'utf8'));
+const affected = [
+  ...releases.filter((r) => r.product === 'ForgerEMS' && r.setupKeepsUserFiles === false).map((r) => r.version),
+  ...setupFileLossAlsoAffects,
+];
 
 const pages = readdirSync(dist, { recursive: true }).filter((f) => String(f).endsWith('.html'));
 const problems = [];
