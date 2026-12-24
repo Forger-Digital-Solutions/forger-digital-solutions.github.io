@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../config/site';
 import {
   forgeremsRelease as release,
+  detectsFakeCapacity,
   forgeremsVersion as version,
   forgeremsIsPreview as isPreview,
   forgeremsPlatforms as platforms,
@@ -43,7 +44,9 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
     rows: [
       ['Find removable drives, never the system disk', true, true],
       ['Write and read speed check', true, true],
-      ['Capacity validation for fake or failing media', true, true, 'Windows adds a step-by-step wizard and region map.'],
+      detectsFakeCapacity
+        ? ['Full capacity test for fake or failing media', true, true, 'Fills the free space, so it can take hours.']
+        : ['Sample check for read and write errors', true, true, `${version} cannot detect a fake-capacity drive.`],
       ['Install or update Ventoy', true, false],
       ['Map which physical USB port is which', true, false],
     ],
@@ -84,8 +87,8 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
       <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Technician toolkit · {platforms}</p>
       <h1 id="forgerems-title" class="page-title">ForgerEMS</h1>
       <p class="fems-lead">
-        Build a repair USB stick, find out whether a drive is as big and as fast as it claims, and read what
-        is inside the computer in front of you. It runs on your machine and uploads nothing on its own.
+        Build a repair USB stick, {detectsFakeCapacity ? 'find out whether a drive is as big and as fast as it claims' : 'check a drive for errors and measure its speed'},
+        and read what is inside the computer in front of you. It runs on your machine and uploads nothing on its own.
       </p>
       <div class="fems-actions">
         {windowsPrimary && (
@@ -106,6 +109,12 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
       </p>
       <p class="fems-meta"><a href="#downloads">All files and SHA-256 checksums</a> · files come from GitHub Releases</p>
       <p class="fems-warning">{release.signingStatus}.{!hasLinuxBuild && ' No Linux download has been published.'}</p>
+      {!detectsFakeCapacity && (
+        <p class="fems-warning" id="fems-capacity-issue">
+          Known issue in {version}: the drive check cannot detect a fake-capacity drive. A fix is being
+          prepared as 1.3.1, which is not yet published.
+        </p>
+      )}
       <p class="fems-warning" id="fems-unsupported" hidden>
         ForgerEMS runs on Windows and Linux computers. There is no version for this device; download it on the
         computer you will use it on.

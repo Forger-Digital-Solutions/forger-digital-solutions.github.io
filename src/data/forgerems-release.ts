@@ -25,6 +25,8 @@ export const forgeremsRelease = release;
 export const forgeremsVersion: string = release.version;
 export const forgeremsIsPreview: boolean = /-/.test(release.version);
 export const forgeremsReleaseUrl: string = release.releaseUrl;
+/** False for releases whose drive check could not reveal a fake-capacity drive (before 1.3.1). */
+export const detectsFakeCapacity: boolean = (release as { detectsFakeCapacity?: boolean }).detectsFakeCapacity !== false;
 
 const artifacts = release.artifacts as ForgerEmsArtifact[];
 export const windowsArtifacts = artifacts.filter((a) => (a.platform ?? 'windows') === 'windows');
