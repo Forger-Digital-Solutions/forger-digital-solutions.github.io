@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../../data/forgerems-release';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { registryMeta } from '../../data/registry';
 
@@ -56,7 +57,7 @@ const trustPillars = [
   {
     code: '11',
     title: 'Release & Binary Verification',
-    body: 'Every publicly downloadable artifact (such as ForgerEMS v1.2.4-preview.1 portable ZIP and Windows installer) ships with published SHA-256 checksums, exact byte sizes, source commits, and explicit disclosure when prerelease binaries are unsigned.',
+    body: `Every publicly downloadable artifact (such as ForgerEMS ${forgeremsVersion} portable ZIP and Windows installer) ships with published SHA-256 checksums, exact byte sizes, source commits, and explicit disclosure when prerelease binaries are unsigned.`,
   },
   {
     code: '12',

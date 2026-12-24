@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../data/forgerems-release';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FlagshipMark, { type FlagshipMarkId } from '../components/FlagshipMark.astro';
 import StatusPill from '../components/StatusPill.astro';
@@ -89,7 +90,7 @@ const platformTechnologies: { id: string; mark: FlagshipMarkId; role: string }[]
       <p class="directory-tier__label">Public Preview · Available Now</p>
       <ProjectSpotlight
         project={forgerEms}
-        tier="Core FDS Windows technician workbench · v1.2.4-preview.1"
+        tier={`Core FDS Windows technician workbench · ${forgeremsVersion}`}
         secondaryCta={{ label: 'Download & Verify SHA-256', href: '/forgerems/' }}
       />
     </div>

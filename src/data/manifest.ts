@@ -1,3 +1,4 @@
+import { forgeremsVersion, forgeremsPlatforms, hasLinuxBuild } from './forgerems-release';
 import generatedArchives from './generated-archives.json' with { type: 'json' };
 
 /**
@@ -202,14 +203,14 @@ export const productManifest: ProductManifestEntry[] = [
     shortName: 'ForgerEMS',
     group: 'build',
     category: 'Technician Workbench',
-    tagline: 'Windows technician workbench for diagnostics, maintenance, and repair.',
+    tagline: `${forgeremsPlatforms} technician workbench for diagnostics, maintenance, and repair.`,
     oneLineDescription:
-      'USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics in one Windows application.',
+      `USB toolkit creation, drive validation, system information, driver guidance, and local-first diagnostics for ${forgeremsPlatforms}.`,
     canonicalStatus: 'public-preview',
     developmentStatus:
-      'v1.2.4-preview.1 is a public preview. Features and packaging may change between preview builds.',
+      `${forgeremsVersion} is a public preview. Features and packaging may change between preview builds.`,
     currentFocus: 'Technician workflows, recovery tooling, and repair-oriented utilities.',
-    version: 'v1.2.4-preview.1',
+    version: forgeremsVersion,
     homepageStrip: true,
     capabilities: [
       'USB toolkit creation',
@@ -219,20 +220,21 @@ export const productManifest: ProductManifestEntry[] = [
       'Driver Hub / vendor guidance',
       'Local-first diagnostics',
       'Portable and installer Windows packaging',
+      ...(hasLinuxBuild ? ['Native Linux app (AppImage, Debian package and portable archive)'] : []),
     ],
     limitations: [
-      'Windows only',
+      hasLinuxBuild ? 'Ventoy install, port mapping and support bundles are Windows only' : 'Windows only',
       'Public preview; capabilities may change between builds',
-      'v1.2.4-preview.1 binaries are unsigned; Windows SmartScreen may warn',
+      `${forgeremsVersion} binaries are unsigned; Windows SmartScreen may warn`,
       'Installer lifecycle certification is not complete',
     ],
     nonClaims: [
       'Preview software is not presented as a final release',
       'Not certified as production-ready or Microsoft Verified',
     ],
-    technologies: ['Windows', 'USB tooling', 'Diagnostics', 'WPF', '.NET 8'],
+    technologies: hasLinuxBuild ? ['Windows', 'Linux', 'USB tooling', 'Diagnostics', 'WPF', 'Avalonia', '.NET 10'] : ['Windows', 'USB tooling', 'Diagnostics', 'WPF', '.NET 8'],
     projectUrl: '/projects/forgerems',
-    releaseUrl: 'https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1',
+    releaseUrl: `https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`,
     githubUrl: 'https://github.com/Forger-Digital-Solutions/ForgerEMS',
     docsUrl: 'https://github.com/Forger-Digital-Solutions/ForgerEMS#readme',
     archive: archiveNotPublished(

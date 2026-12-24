@@ -1,8 +1,9 @@
+import { forgeremsVersion, hasLinuxBuild } from '../../forgerems-release';
 import type { KaylaApp } from '../types';
 import { products } from '../../../data/products';
 const product = products.find((item) => item.slug === 'forgerems');
 
-const releaseUrl = 'https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1';
+const releaseUrl = `https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`;
 
 export const forgerems: KaylaApp = {
   id: 'forgerems',
@@ -15,7 +16,8 @@ export const forgerems: KaylaApp = {
   summary: 'Windows technician workbench for diagnostics, repair, USB systems, and maintenance.',
   purpose: 'Give technicians one Windows application for system information, drive and USB checks, toolkit work, vendor guidance, and assisted troubleshooting.',
   platforms: product?.platform || ['Windows'],
-  requirements: 'Windows 10 build 19041 (20H1) or later, or Windows 11 x64. Some technician operations may require administrator approval or user-supplied media.',
+  requirements: 'Windows 10 build 19041 (20H1) or later, or Windows 11 x64. Some technician operations may require administrator approval or user-supplied media.'
+    + (hasLinuxBuild ? ' Linux x86-64 with util-linux 2.37 or newer; Fedora 45 or later also needs openssl3-libs.' : ''),
   release: product?.version,
   downloads: [...new Set([product?.downloadUrl ?? releaseUrl, releaseUrl])],
   download: product?.downloadUrl ?? releaseUrl,
@@ -27,12 +29,12 @@ export const forgerems: KaylaApp = {
   roadmap: 'Continued public-preview development across technician diagnostics, safe hardware intelligence, USB tooling, and local-first diagnostics. Later repository work is not represented as part of a published download until it is released.',
   limitations: [
     'Preview release — may contain bugs or incomplete features.',
-    'v1.2.4-preview.1 binaries are unsigned; Windows may show an unknown-publisher warning.',
+    `${forgeremsVersion} binaries are unsigned; Windows may show an unknown-publisher warning.`,
     'Installer lifecycle certification is not complete.',
   ],
   faq: [
     { q: 'What is ForgerEMS?', a: 'ForgerEMS is a Windows technician workbench for system information, drive validation, USB and port intelligence, toolkit creation, driver guidance, and local-first diagnostics.' },
-    { q: 'What platform does ForgerEMS support?', a: 'ForgerEMS is built for Windows 10/11 x64.' },
+    { q: 'What platform does ForgerEMS support?', a: hasLinuxBuild ? 'ForgerEMS runs on Windows 10/11 x64 and on 64-bit x86 Linux desktops. A few features are Windows only.' : 'ForgerEMS is built for Windows 10/11 x64.' },
     { q: 'Is it free?', a: 'The public preview is distributed at no cost.' },
     { q: 'Do I need to install it?', a: 'No — the portable ZIP runs without installation. A separate installer EXE is also available.' },
     { q: 'How do I install ForgerEMS?', a: 'Download the ZIP archive from the official release page, verify the SHA-256, extract the contents, and run ForgerEMS.exe or START_HERE.bat on a Windows PC.' },
@@ -46,7 +48,7 @@ export function getForgerEMSDownload(): { href: string; version: string; platfor
   const product = products.find((p) => p.slug === 'forgerems');
   return {
     href: product?.downloadUrl ?? releaseUrl,
-    version: product?.version ?? 'v1.2.4-preview.1',
+    version: product?.version ?? forgeremsVersion,
     platform: product?.platform?.join(', ') ?? 'Windows',
     kind: 'archive'
   };

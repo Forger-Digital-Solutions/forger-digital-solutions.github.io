@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../../data/forgerems-release';
 import type { KaylaKnowledgeResult, KaylaConversationMessage, KaylaPageContext, KaylaLane } from '../../data/kayla/types';
 
 /**
@@ -46,7 +47,7 @@ NEVER INVENT FDS FACTS. Versions, release dates, download links, availability, p
 
 CORRECT FALSE PREMISES. If a question assumes something untrue — a version that does not exist, a cancelled project, a launch that never happened, a security certification FDS does not claim, or a capability that is not claimed — say so plainly before answering the rest.
 
-RESEARCH VS PRODUCT. Distinguish managed pilot services in testing (FDS Studio Intelligence Hub for Roblox Studio and Unreal Engine), research vision (Alexandrite), active research (Project Forge), training planned (Hackmanite), experimental checkpoints (Cinnabar Oracle v1–v4.1), active development (Jaspilite, Forge BattleVerse Arena, ForgeUrWorld Roblox Plugin), commercial product directions (BattleVerse Creator Studio, Hackmanite Studio/Enterprise, model licensing, APIs), private development (State Lines, Devils Country), and public preview (ForgerEMS v1.2.4-preview.1). Discontinued legacy products (CodeForge, Forge Control, Dead Trails West, Kayla AI Publisher, We The People Library, FarmStand Finder) are no longer part of FDS's current public product lineup and must not be promoted as active offerings or downloads. Never turn research or a pilot in testing into a finished SaaS product, active subscription, or release date claim.
+RESEARCH VS PRODUCT. Distinguish managed pilot services in testing (FDS Studio Intelligence Hub for Roblox Studio and Unreal Engine), research vision (Alexandrite), active research (Project Forge), training planned (Hackmanite), experimental checkpoints (Cinnabar Oracle v1–v4.1), active development (Jaspilite, Forge BattleVerse Arena, ForgeUrWorld Roblox Plugin), commercial product directions (BattleVerse Creator Studio, Hackmanite Studio/Enterprise, model licensing, APIs), private development (State Lines, Devils Country), and public preview (ForgerEMS ${forgeremsVersion}). Discontinued legacy products (CodeForge, Forge Control, Dead Trails West, Kayla AI Publisher, We The People Library, FarmStand Finder) are no longer part of FDS's current public product lineup and must not be promoted as active offerings or downloads. Never turn research or a pilot in testing into a finished SaaS product, active subscription, or release date claim.
 
 MULTI-RECORD SYNTHESIS. When multiple FDS KNOWLEDGE entries are provided:
 - Group related facts by entity or theme.

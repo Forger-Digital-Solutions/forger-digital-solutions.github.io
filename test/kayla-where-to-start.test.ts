@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../src/data/forgerems-release';
 import { describe, it, expect, vi } from 'vitest';
 import type { KaylaAIProvider, KaylaAIChunk, KaylaChatResponse } from '../src/data/kayla/types';
 import { createKaylaConfig } from '../src/lib/kayla/config';
@@ -95,7 +96,7 @@ describe('Where should I start? — deterministic Hub-first answer', () => {
     expect(text).toMatch(/its own AI provider API keys/);
     expect(text).toMatch(/Cursor MCP connection has been tested, while the full end-to-end workflow is still in testing/);
     expect(text).toMatch(/Blueprint logic indexing is not yet implemented/);
-    expect(text).toMatch(/ForgerEMS v1\.2\.4-preview\.1/);
+    expect(text).toContain(`ForgerEMS ${forgeremsVersion}`);
     expect(text).toMatch(/Jaspilite/);
     expect(text).not.toMatch(/Forge Control|CodeForge|Dead Trails West|Kayla AI Publisher|We The People|FarmStand Finder/i);
     expect(text).not.toMatch(/\$\s?\d|per month|pricing is|price is/i);

@@ -1,3 +1,4 @@
+import { forgeremsRelease, forgeremsVersion } from '../src/data/forgerems-release';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { products, featuredProducts } from '../src/data/products';
@@ -37,9 +38,9 @@ describe('FDS Software Distribution Architecture', () => {
 
     const forgerems = products.find((p) => p.slug === 'forgerems');
     expect(forgerems).toBeDefined();
-    expect(forgerems?.version).toBe('v1.2.4-preview.1');
+    expect(forgerems?.version).toBe(forgeremsVersion);
     expect(forgerems?.status).toBe('public-beta');
-    expect(forgerems?.downloadUrl).toBe('https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1');
+    expect(forgerems?.downloadUrl).toBe(`https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`);
   });
 
   it('forged shelf displays verified distribution badges, ForgerEMS SHA-256 verification, and no retired CodeForge promotion', () => {
@@ -51,7 +52,10 @@ describe('FDS Software Distribution Architecture', () => {
     expect(forgedPage).toContain('Application downloads');
     expect(forgedPage).toContain('Project archives');
     expect(forgedPage).toContain('SHA-256 Checksums Published');
-    expect(forgedPage).toContain('forgerems-v1.2.4-preview.1');
+    // The page takes the release from content/releases/releases.json, not from a literal.
+    expect(forgedPage).toContain('forgeremsRelease.artifacts');
+    expect(forgeremsRelease.id).toBe(`forgerems-${forgeremsRelease.version}`);
+    for (const artifact of forgeremsRelease.artifacts) expect(artifact.sha256).toMatch(/^[0-9a-f]{64}$/i);
     expect(forgedPage).not.toContain('CodeForge');
   });
 

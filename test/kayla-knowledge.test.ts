@@ -1,3 +1,4 @@
+import { forgeremsVersion, hasLinuxBuild } from '../src/data/forgerems-release';
 import { describe, it, expect } from 'vitest';
 import { apps, appAliases, resolveAppId } from '../src/data/kayla/apps';
 import { forgerems, getForgerEMSDownload } from '../src/data/kayla/apps/forgerems';
@@ -22,9 +23,9 @@ describe('Kayla Knowledge - Apps', () => {
 
   it('ForgerEMS installer resolves correctly', () => {
     const dl = getForgerEMSDownload();
-    expect(dl.href).toBe('https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1');
-    expect(dl.version).toBe('v1.2.4-preview.1');
-    expect(dl.platform).toBe('Windows');
+    expect(dl.href).toBe(`https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`);
+    expect(dl.version).toBe(forgeremsVersion);
+    expect(dl.platform).toBe(hasLinuxBuild ? 'Windows, Linux' : 'Windows');
     expect(dl.kind).toBe('archive');
   });
 
@@ -47,7 +48,7 @@ describe('Kayla Knowledge - ForgerEMS', () => {
     expect(forgerems.id).toBe('forgerems');
     expect(forgerems.status).toBe('public-beta');
     expect(forgerems.category).toBe('Technician Workbench');
-    expect(forgerems.platforms).toEqual(['Windows']);
+    expect(forgerems.platforms).toEqual(hasLinuxBuild ? ['Windows', 'Linux'] : ['Windows']);
     expect(forgerems.documentation).toBe('https://github.com/Forger-Digital-Solutions/ForgerEMS');
   });
 });
@@ -92,7 +93,7 @@ describe('Kayla Knowledge - Downloads', () => {
   it('download registry includes ForgerEMS', () => {
     const emsDl = downloads.find(d => d.appId === 'forgerems');
     expect(emsDl).toBeDefined();
-    expect(emsDl?.href).toBe('https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1');
+    expect(emsDl?.href).toBe(`https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`);
   });
 });
 

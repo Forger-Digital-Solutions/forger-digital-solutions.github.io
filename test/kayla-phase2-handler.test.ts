@@ -1,3 +1,4 @@
+import { forgeremsVersion } from '../src/data/forgerems-release';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { checkRateLimit, clearRateLimit } from '../src/lib/kayla/rateLimit';
 import { handleKaylaChat, KaylaEndpointConfig } from '../src/lib/kayla/handler';
@@ -120,7 +121,7 @@ describe('Kayla Phase 2 - Handler Integration', () => {
     );
     expect(status).toBe(200);
     expect(response.answer.toLowerCase()).toContain('forgerems');
-    expect(response.answer).toContain('v1.2.4-preview.1');
+    expect(response.answer).toContain(forgeremsVersion);
   });
 
   it('handles conversation history', async () => {

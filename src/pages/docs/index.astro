@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { publicRegistry, statusDisplayLabels, availabilityDisplayLabels } from '../../data/registry';
+import { forgeremsVersion, formatMegabytes, hasLinuxBuild, windowsInstaller, windowsZip } from '../../data/forgerems-release';
 
 const docSections = [
   {
@@ -85,7 +86,7 @@ const docSections = [
     title: 'ForgerEMS Public Preview & ForgeUrWorld Roblox Plugin',
     summary: 'Documentation for FDS’s publicly downloadable Windows workbench and active Roblox Studio plugin.',
     bullets: [
-      'ForgerEMS v1.2.4-preview.1 is publicly available on GitHub Releases as an unsigned Windows x64 portable ZIP (81.7 MB) and EXE installer (61.8 MB) with verified SHA-256 digests.',
+      `ForgerEMS ${forgeremsVersion} is publicly available on GitHub Releases as an unsigned Windows x64 portable ZIP (${formatMegabytes(windowsZip!.sizeBytes)}) and EXE installer (${formatMegabytes(windowsInstaller!.sizeBytes)})${hasLinuxBuild ? ', plus Linux AppImage, .deb and .tar.gz packages,' : ''} with verified SHA-256 digests.`,
       'ForgeUrWorld Roblox Plugin is in active development for structured Roblox Studio worldbuilding workflows; no public Creator Store download or version is published yet.',
       'Always verify downloaded ForgerEMS SHA-256 checksums before running unsigned prerelease builds.',
     ],

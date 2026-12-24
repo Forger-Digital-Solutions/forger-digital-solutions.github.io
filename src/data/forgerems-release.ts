@@ -1,0 +1,42 @@
+/**
+ * The current ForgerEMS release, read from content/releases/releases.json.
+ *
+ * That file is the only place a release is recorded. Pages, the product manifest
+ * and Kayla's knowledge take the version, files, sizes and hashes from here, so
+ * publishing a release is one data change (scripts/sync-forgerems-release.mjs).
+ */
+import releasesRaw from '../../content/releases/releases.json' with { type: 'json' };
+
+export interface ForgerEmsArtifact {
+  name: string;
+  filename: string;
+  installerType: string;
+  sizeBytes: number;
+  sha256: string;
+  downloadUrl: string;
+  /** Omitted means Windows: records written before there was a Linux build. */
+  platform?: 'windows' | 'linux';
+}
+
+const release = releasesRaw.releases.find((entry) => entry.product === 'ForgerEMS');
+if (!release) throw new Error('content/releases/releases.json has no ForgerEMS release');
+
+export const forgeremsRelease = release;
+export const forgeremsVersion: string = release.version;
+export const forgeremsIsPreview: boolean = /-/.test(release.version);
+export const forgeremsReleaseUrl: string = release.releaseUrl;
+
+const artifacts = release.artifacts as ForgerEmsArtifact[];
+export const windowsArtifacts = artifacts.filter((a) => (a.platform ?? 'windows') === 'windows');
+export const linuxArtifacts = artifacts.filter((a) => a.platform === 'linux');
+export const hasLinuxBuild: boolean = linuxArtifacts.length > 0;
+export const forgeremsPlatforms: string = hasLinuxBuild ? 'Windows and Linux' : 'Windows';
+
+const find = (list: ForgerEmsArtifact[], extension: string) => list.find((a) => a.filename.endsWith(extension));
+export const windowsInstaller = find(windowsArtifacts, '.exe');
+export const windowsZip = find(windowsArtifacts, '.zip');
+export const linuxAppImage = find(linuxArtifacts, '.AppImage');
+export const linuxDeb = find(linuxArtifacts, '.deb');
+export const linuxTarball = find(linuxArtifacts, '.tar.gz');
+
+export const formatMegabytes = (bytes: number): string => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

@@ -1,4 +1,5 @@
 ---
+import { forgeremsVersion } from '../data/forgerems-release';
 import { getRegistryEntry, statusDisplayLabels, availabilityDisplayLabels } from '../data/registry';
 import FlagshipMark from './FlagshipMark.astro';
 
@@ -112,7 +113,7 @@ const nodes: EcoNodeDetail[] = [
     'FDS Applications · Technician Workbench',
     '#e0a63c',
     'Local-first Windows diagnostics & USB tooling.',
-    'Core FDS desktop utility publicly available today as v1.2.4-preview.1 on GitHub Releases with published SHA-256 checksums.',
+    `Core FDS desktop utility publicly available today as ${forgeremsVersion} on GitHub Releases with published SHA-256 checksums.`,
     'Public preview for Windows x64; unsigned binaries—verify SHA-256 before running.'
   ),
   buildNode(
