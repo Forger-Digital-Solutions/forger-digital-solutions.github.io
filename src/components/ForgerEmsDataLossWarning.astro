@@ -1,7 +1,7 @@
 ---
 /**
  * Shown wherever a ForgerEMS release can be downloaded, while any listed release
- * has a Setup USB that removes or replaces files already on the drive.
+ * has a Setup USB or Update Toolkit that removes or replaces files already on the drive.
  */
 import { forgeremsVersion, setupKeepsUserFiles, setupFileLossVersions } from '../data/forgerems-release';
 
@@ -12,13 +12,17 @@ const affected = setupFileLossVersions.length > 1
 
 {setupFileLossVersions.length > 0 && (
   <aside class="fems-data-loss" data-forgerems-data-loss aria-label="ForgerEMS data-loss warning">
-    <p class="fems-data-loss__title">Warning: ForgerEMS Setup USB can delete or overwrite your files</p>
+    <p class="fems-data-loss__title">Warning: ForgerEMS Setup USB and Update Toolkit can delete or overwrite your files</p>
+    <p><strong>Affected: {affected}</strong> (Windows app). On the USB drive:</p>
+    <ul>
+      <li><strong>Setup USB</strong> may delete README.txt, rename your Docs folder to _docs, and overwrite files under Drivers.</li>
+      <li>
+        <strong>Setup USB and Update Toolkit</strong> may overwrite README.html, move the files in folders named _logs
+        and _reports, and delete all but the newest 12 of them.
+      </li>
+    </ul>
     <p>
-      <strong>Affected: {affected}</strong> (Windows app). <strong>Setup USB</strong> may delete README.txt, rename your
-      Docs folder to _docs, and overwrite files under Drivers on the USB drive.
-    </p>
-    <p>
-      <strong>Back up your USB drive first. Do not use Setup USB on a drive that holds important files.</strong>
+      <strong>Back up your USB drive first. Do not use Setup USB or Update Toolkit on a drive that holds important files.</strong>
       {setupKeepsUserFiles ? ` Fixed in ${forgeremsVersion}.` : ' A fixed release has not been published yet.'}
     </p>
   </aside>
@@ -40,6 +44,8 @@ const affected = setupFileLossVersions.length > 1
     overflow-wrap: anywhere;
   }
   .fems-data-loss p { margin: 0; }
-  .fems-data-loss p + p { margin-top: 0.45rem; }
+  .fems-data-loss p + p, .fems-data-loss ul, .fems-data-loss ul + p { margin-top: 0.45rem; }
+  .fems-data-loss ul { margin-bottom: 0; padding-left: 1.15rem; }
+  .fems-data-loss li + li { margin-top: 0.3rem; }
   .fems-data-loss__title { font-weight: 700; font-size: 1rem; }
 </style>

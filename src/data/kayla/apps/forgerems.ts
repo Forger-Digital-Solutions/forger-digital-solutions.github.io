@@ -1,7 +1,7 @@
 import { forgeremsVersion, hasLinuxBuild, setupFileLossVersions } from '../../forgerems-release';
 
 const dataLossWarning = setupFileLossVersions.length
-  ? `Data-loss warning: in ${setupFileLossVersions.join(' and ')}, Setup USB in the Windows app may delete README.txt, rename a Docs folder and overwrite files under Drivers. Back up the drive first and do not use Setup USB on a drive that holds important files.`
+  ? `Data-loss warning: in ${setupFileLossVersions.join(' and ')}, the Windows app's Setup USB may delete README.txt, rename a Docs folder and overwrite files under Drivers, and Setup USB and Update Toolkit may overwrite README.html, move the files in _logs and _reports folders and delete all but the newest 12. Back up the drive first and do not use either on a drive that holds important files.`
   : '';
 import type { KaylaApp } from '../types';
 import { products } from '../../../data/products';
