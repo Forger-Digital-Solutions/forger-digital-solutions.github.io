@@ -473,34 +473,37 @@
       "category": "application",
       "division": "FDS Applications",
       "flagship": true,
-      "version": "v1.2.4-preview.1",
+      "version": "v1.3.0-preview.1",
       "development_status": "public-preview",
       "availability": "public-preview",
-      "base_architecture": "Windows desktop technician workbench (.NET 8 / WPF)",
+      "base_architecture": "Windows (WPF) and Linux (Avalonia) desktop applications on .NET 10",
       "parameter_count": null,
-      "modalities": ["Windows Desktop Application"],
-      "license_info": "Proprietary public preview (GitHub Releases)",
+      "modalities": [
+        "Windows Desktop Application",
+        "Linux Desktop Application"
+      ],
+      "license_info": "Proprietary (GitHub Releases)",
       "commercial_direction": "Core FDS desktop technician workbench demonstrating practical Windows diagnostics, USB toolkit engineering, and SHA-256 release verification discipline.",
       "verified_capabilities": [
-        "Publicly downloadable Windows portable ZIP and installer on GitHub Releases (v1.2.4-preview.1)",
-        "USB toolkit creation, drive validation, USB/port intelligence, system info, driver guidance, and local-first diagnostics",
-        "Published SHA-256 verification checksums for both artifacts"
+        "Publicly downloadable Windows installer and portable ZIP, and Linux AppImage, .deb and .tar.gz on GitHub Releases (v1.3.0-preview.1)",
+        "USB toolkit creation, drive capacity and speed checks, driver guidance and hardware information",
+        "Published SHA-256 verification checksums for every artifact"
       ],
       "planned_capabilities": [
         "Expanded technician recovery workflows and installer lifecycle certification"
       ],
       "known_limitations": [
-        "Windows only; prerelease public preview",
+        "Some features (Ventoy install, port mapping, support bundles) are Windows only",
         "Binaries are unsigned; Windows SmartScreen may show an unknown-publisher warning"
       ],
       "non_claims": [
         "Not a production-certified or Microsoft Verified release"
       ],
-      "public_summary": "Local-first Windows technician workbench for USB toolkit creation, drive validation, port intelligence, driver guidance, and hardware diagnostics.",
-      "public_evidence": "Verified GitHub Release v1.2.4-preview.1 (2026-10-08, commit fc54150844b36c2e6d6a4fd18d6ea9dd065fd4fb) with SHA-256 checksums.",
+      "public_summary": "Local-first technician workbench for Windows and Linux: USB toolkit creation, drive checks, driver guidance and hardware information.",
+      "public_evidence": "Verified GitHub Release v1.3.0-preview.1 (2026-12-24, commit e401e75d737a336efc525b8c5ee67896ae1728eb) with SHA-256 checksums.",
       "route": "/forgerems/",
       "accent": "fds-cobalt",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-24",
       "approved_for_publication": true
     },
     {

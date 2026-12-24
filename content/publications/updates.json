@@ -2,6 +2,18 @@
   "last_updated": "2026-12-21",
   "updates": [
     {
+      "id": "forgerems-v1-3-0-preview-1",
+      "date": "2026-12-24",
+      "category": "Releases",
+      "title": "ForgerEMS v1.3.0-preview.1 Public Preview Available for Windows and Linux",
+      "summary": "Adds a native Linux app, rebuilds the Windows interface and fixes drive checks that could read from memory instead of the drive.",
+      "readingTime": "3 min read",
+      "related": [
+        "ForgerEMS"
+      ],
+      "href": "/forgerems/"
+    },
+    {
       "id": "fds-arcade-v2-and-partnerships-hub",
       "date": "2026-12-21",
       "category": "Announcements",
