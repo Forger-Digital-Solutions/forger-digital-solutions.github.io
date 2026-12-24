@@ -15,8 +15,9 @@
       "releaseUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.3.0-preview.1",
       "pageUrl": "/forgerems/",
       "notes": "First release with a native Linux app; rebuilt Windows interface; drive checks now read past the operating system cache.",
-      "limitations": "Binaries are unsigned. Not yet tested with physical USB drives. The Linux app has no Ventoy install, port mapping or support bundles. The drive check cannot detect a fake-capacity drive.",
+      "limitations": "Binaries are unsigned. Not yet tested with physical USB drives. The Linux app has no Ventoy install, port mapping or support bundles. The drive check cannot detect a fake-capacity drive. In the Windows app, Setup USB may delete README.txt, rename a Docs folder and overwrite files under Drivers; Setup USB and Update Toolkit may overwrite README.html, move the files in _logs and _reports folders and delete all but the newest 12. Back up the drive first and do not use either on a drive that holds important files.",
       "detectsFakeCapacity": false,
+      "setupKeepsUserFiles": false,
       "artifacts": [
         {
           "platform": "windows",
@@ -79,8 +80,9 @@
       "releaseUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1",
       "pageUrl": "/forgerems/",
       "notes": "Windows technician workbench preview with USB toolkit creation, drive validation, USB/port intelligence, system info, driver guidance, and local-first diagnostics.",
-      "limitations": "Prerelease preview; binaries are unsigned and installer lifecycle certification is not complete. The drive check cannot detect a fake-capacity drive.",
+      "limitations": "Prerelease preview; binaries are unsigned and installer lifecycle certification is not complete. The drive check cannot detect a fake-capacity drive. In the Windows app, Setup USB may delete README.txt, rename a Docs folder and overwrite files under Drivers; Setup USB and Update Toolkit may overwrite README.html, move the files in _logs and _reports folders and delete all but the newest 12. Back up the drive first and do not use either on a drive that holds important files.",
       "detectsFakeCapacity": false,
+      "setupKeepsUserFiles": false,
       "artifacts": [
         {
           "name": "Portable ZIP",

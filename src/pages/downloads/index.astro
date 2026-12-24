@@ -9,6 +9,7 @@ const formatMb = (bytes: number) =>
 const privatePrograms = publicRegistry.filter(
   (entry) => entry.availability !== 'public-preview' && entry.availability !== 'public-release' && entry.availability !== 'downloads-paused'
 );
+import ForgerEmsDataLossWarning from '../../components/ForgerEmsDataLossWarning.astro';
 ---
 
 <BaseLayout
@@ -67,6 +68,10 @@ const privatePrograms = publicRegistry.filter(
               )}
             </div>
           </div>
+
+          {rel.product === 'ForgerEMS' && (rel as { setupKeepsUserFiles?: boolean }).setupKeepsUserFiles === false && (
+            <ForgerEmsDataLossWarning />
+          )}
 
           <p class="release-card__notes">{rel.notes}</p>
           <p class="release-card__signing">

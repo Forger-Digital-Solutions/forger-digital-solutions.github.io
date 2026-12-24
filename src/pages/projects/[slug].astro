@@ -176,6 +176,7 @@ const retiredNotice = RETIRED_MIGRATION_NOTICES[project.slug];
 const metaDescription = retiredNotice
   ? `${project.name} has been retired from Forger Digital Solutions’ active public product lineup. Explore our consolidated FDS ecosystem.`
   : projectMetaDescriptions[project.slug] ?? project.summary.slice(0, 157);
+import ForgerEmsDataLossWarning from '../../components/ForgerEmsDataLossWarning.astro';
 ---
 
 <BaseLayout title={retiredNotice ? `${project.name} — Archived Legacy Notice` : project.name} description={metaDescription} ogImage={retiredNotice ? undefined : ogImage} noindex={Boolean(retiredNotice)}>
@@ -288,6 +289,7 @@ const metaDescription = retiredNotice
           {productRecord?.version && <span class="release-strip__version">{productRecord.distributionPaused ? 'LAST LISTED' : ''} {productRecord.version}</span>}
           <span class="release-strip__platform">{productRecord?.platform.join(' · ')}</span>
         </p>
+        {project.slug === 'forgerems' && <ForgerEmsDataLossWarning />}
         <div class="release-strip__ctas">
           {releaseProduct && (
             <a href={releaseProduct.downloadUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
