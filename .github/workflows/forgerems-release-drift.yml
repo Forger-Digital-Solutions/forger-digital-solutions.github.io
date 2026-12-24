@@ -1,0 +1,24 @@
+name: ForgerEMS release drift
+
+# Fails when the website no longer matches the published ForgerEMS release: a newer release
+# that is not recorded, or a file whose size or hash differs. Record releases with
+# scripts/sync-forgerems-release.mjs.
+on:
+  schedule:
+    - cron: '23 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/sync-forgerems-release.mjs --check
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -2,13 +2,16 @@
 //
 //   node scripts/sync-forgerems-release.mjs v1.3.0-preview.1            (published release)
 //   node scripts/sync-forgerems-release.mjs v1.3.0-preview.1 --draft    (prepare before publishing)
+//   node scripts/sync-forgerems-release.mjs --check                      (has the site drifted?)
 //
 // Needs `gh` signed in with access to the repository. Every file's digest, as
 // GitHub reports it, must match the CHECKSUMS file shipped with the release, or
 // nothing is written. Earlier releases stay listed, so their downloads remain.
-// Option for tests: --from <dir> reads release.json and the CHECKSUMS files there.
+// Releases after 1.3.0 describe themselves in release-manifest.json: summary,
+// limitations and signing state come from there, not from this script.
+// Option for tests: --from <dir> reads release.json, CHECKSUMS and the manifest there.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
@@ -18,11 +21,42 @@ const args = process.argv.slice(2);
 const tag = args.find((a) => /^v\d+\.\d+\.\d+(-preview\.\d+)?$/.test(a));
 const allowDraft = args.includes('--draft');
 const fromDir = args.includes('--from') ? args[args.indexOf('--from') + 1] : null;
+const check = args.includes('--check');
 const fail = (message) => { console.error(`sync-forgerems-release: ${message}`); process.exit(1); };
-if (!tag) fail('give a release tag such as v1.3.0 or v1.3.0-preview.1');
+if (!tag && !check) fail('give a release tag such as v1.3.0 or v1.3.0-preview.1');
 
 const gh = (path, accept) =>
   execFileSync('gh', ['api', ...(accept ? ['-H', `Accept: ${accept}`] : []), path], { encoding: 'utf8', maxBuffer: 1 << 26 });
+
+/** -1, 0 or 1 comparing the numeric parts of two versions. */
+const compareCore = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.replace(/-.*$/, '').split('.').map(Number));
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return Math.sign(x[i] - y[i]);
+  return 0;
+};
+
+if (check) {
+  const recorded = JSON.parse(readFileSync(join(root, 'content/releases/releases.json'), 'utf8'))
+    .releases.find((r) => r.product === 'ForgerEMS');
+  const published = JSON.parse(gh(`repos/${repo}/releases?per_page=30`)).filter((r) => !r.draft);
+  const newest = [...published].sort((a, b) => b.published_at.localeCompare(a.published_at))[0];
+  const current = published.find((r) => r.tag_name === recorded.version);
+  const problems = [];
+  if (!current) problems.push(`the site offers ${recorded.version}, which is not a published release`);
+  if (newest && newest.tag_name !== recorded.version) {
+    problems.push(`${newest.tag_name} is published but the site still offers ${recorded.version}`);
+  }
+  for (const file of current ? recorded.artifacts : []) {
+    const asset = current.assets.find((a) => a.name === file.filename);
+    if (!asset) problems.push(`${file.filename} is no longer on the release`);
+    else if (asset.size !== file.sizeBytes || asset.digest?.toLowerCase() !== `sha256:${file.sha256.toLowerCase()}`) {
+      problems.push(`${file.filename} differs from what the site states`);
+    }
+  }
+  if (problems.length) fail(`the website and the releases disagree:\n  - ${problems.join('\n  - ')}`);
+  console.log(`The website matches ${recorded.version}: ${recorded.artifacts.length} files.`);
+  process.exit(0);
+}
 
 const release = fromDir
   ? JSON.parse(readFileSync(join(fromDir, 'release.json'), 'utf8'))
@@ -68,6 +102,25 @@ const commit = release.target_commitish;
 if (!/^[0-9a-f]{40}$/.test(commit)) fail(`release target '${commit}' is not a commit id`);
 const releaseUrl = `https://github.com/${repo}/releases/tag/${tag}`;
 
+const hasManifest = fromDir
+  ? existsSync(join(fromDir, 'release-manifest.json'))
+  : release.assets.some((a) => a.name === 'release-manifest.json');
+const manifest = hasManifest ? JSON.parse(assetText('release-manifest.json')) : null;
+if (!manifest && compareCore(version, '1.3.0') > 0) fail(`${tag} has no release-manifest.json`);
+const detectsFakeCapacity = compareCore(version, '1.3.1') >= 0;
+const summary = manifest?.summary
+  ?? 'First release with a native Linux app; rebuilt Windows interface; drive checks now read past the operating system cache.';
+const limitations = manifest?.knownLimitations ?? [
+  'Binaries are unsigned.',
+  'Not yet tested with physical USB drives.',
+  'The Linux app has no Ventoy install, port mapping or support bundles.',
+  'The drive check cannot detect a fake-capacity drive.',
+];
+const windowsSigned = manifest?.codeSigning?.windows === 'authenticode';
+const signingStatus = windowsSigned
+  ? 'Windows files are code-signed; Linux packages are checksummed, not signed'
+  : 'Unsigned binaries (Windows SmartScreen may warn)';
+
 const readJson = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const writeJson = (path, value) => writeFileSync(join(root, path), JSON.stringify(value, null, 2) + '\n');
 
@@ -82,13 +135,14 @@ releases.releases = [
     channel: preview ? 'Public Preview' : 'Stable',
     os: 'Windows 10 / 11 and Linux',
     architecture: 'x64',
-    signingStatus: 'Unsigned binaries (Windows SmartScreen may warn)',
+    signingStatus,
     availability: 'Available on GitHub Releases',
     sourceCommit: commit,
     releaseUrl,
     pageUrl: '/forgerems/',
-    notes: 'First release with a native Linux app; rebuilt Windows interface; drive checks now read past the operating system cache.',
-    limitations: 'Binaries are unsigned. Not yet tested with physical USB drives. The Linux app has no Ventoy install, port mapping or support bundles.',
+    notes: summary,
+    limitations: limitations.join(' '),
+    detectsFakeCapacity,
     artifacts,
   },
   ...releases.releases.filter((r) => r.id !== id),
@@ -107,13 +161,10 @@ Object.assign(entry, {
   license_info: 'Proprietary (GitHub Releases)',
   verified_capabilities: [
     `Publicly downloadable Windows installer and portable ZIP, and Linux AppImage, .deb and .tar.gz on GitHub Releases (${tag})`,
-    'USB toolkit creation, drive capacity and speed checks, driver guidance and hardware information',
+    `USB toolkit creation, drive ${detectsFakeCapacity ? 'capacity' : 'read, write'} and speed checks, driver guidance and hardware information`,
     'Published SHA-256 verification checksums for every artifact',
   ],
-  known_limitations: [
-    'Some features (Ventoy install, port mapping, support bundles) are Windows only',
-    'Binaries are unsigned; Windows SmartScreen may show an unknown-publisher warning',
-  ],
+  known_limitations: limitations,
   public_summary: 'Local-first technician workbench for Windows and Linux: USB toolkit creation, drive checks, driver guidance and hardware information.',
   public_evidence: `Verified GitHub Release ${tag} (${date}, commit ${commit}) with SHA-256 checksums.`,
   last_verified: date,
@@ -142,7 +193,7 @@ if (!JSON.parse(updatesText).updates.some((u) => u.id === newsId)) {
     date,
     category: 'Releases',
     title: `ForgerEMS ${tag} ${preview ? 'Public Preview ' : ''}Available for Windows and Linux`,
-    summary: 'Adds a native Linux app, rebuilds the Windows interface and fixes drive checks that could read from memory instead of the drive.',
+    summary,
     readingTime: '3 min read',
     related: ['ForgerEMS'],
     href: '/forgerems/',

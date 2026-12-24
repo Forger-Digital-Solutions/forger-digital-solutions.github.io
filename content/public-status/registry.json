@@ -486,7 +486,7 @@
       "commercial_direction": "Core FDS desktop technician workbench demonstrating practical Windows diagnostics, USB toolkit engineering, and SHA-256 release verification discipline.",
       "verified_capabilities": [
         "Publicly downloadable Windows installer and portable ZIP, and Linux AppImage, .deb and .tar.gz on GitHub Releases (v1.3.0-preview.1)",
-        "USB toolkit creation, drive capacity and speed checks, driver guidance and hardware information",
+        "USB toolkit creation, drive read, write and speed checks, driver guidance and hardware information",
         "Published SHA-256 verification checksums for every artifact"
       ],
       "planned_capabilities": [
@@ -494,7 +494,8 @@
       ],
       "known_limitations": [
         "Some features (Ventoy install, port mapping, support bundles) are Windows only",
-        "Binaries are unsigned; Windows SmartScreen may show an unknown-publisher warning"
+        "Binaries are unsigned; Windows SmartScreen may show an unknown-publisher warning",
+        "The drive check cannot detect a fake-capacity drive"
       ],
       "non_claims": [
         "Not a production-certified or Microsoft Verified release"

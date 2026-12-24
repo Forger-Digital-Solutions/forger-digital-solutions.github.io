@@ -15,7 +15,8 @@
       "releaseUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.3.0-preview.1",
       "pageUrl": "/forgerems/",
       "notes": "First release with a native Linux app; rebuilt Windows interface; drive checks now read past the operating system cache.",
-      "limitations": "Binaries are unsigned. Not yet tested with physical USB drives. The Linux app has no Ventoy install, port mapping or support bundles.",
+      "limitations": "Binaries are unsigned. Not yet tested with physical USB drives. The Linux app has no Ventoy install, port mapping or support bundles. The drive check cannot detect a fake-capacity drive.",
+      "detectsFakeCapacity": false,
       "artifacts": [
         {
           "platform": "windows",
@@ -78,7 +79,8 @@
       "releaseUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.2.4-preview.1",
       "pageUrl": "/forgerems/",
       "notes": "Windows technician workbench preview with USB toolkit creation, drive validation, USB/port intelligence, system info, driver guidance, and local-first diagnostics.",
-      "limitations": "Prerelease preview; binaries are unsigned and installer lifecycle certification is not complete.",
+      "limitations": "Prerelease preview; binaries are unsigned and installer lifecycle certification is not complete. The drive check cannot detect a fake-capacity drive.",
+      "detectsFakeCapacity": false,
       "artifacts": [
         {
           "name": "Portable ZIP",
