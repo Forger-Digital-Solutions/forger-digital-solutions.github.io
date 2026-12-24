@@ -3,10 +3,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { projects } from '../../src/data/projects';
 
+const releaseRecords = JSON.parse(readFileSync(new URL('../../content/releases/releases.json', import.meta.url), 'utf8')) as {
+  releases: Array<{ product: string; version: string; setupKeepsUserFiles?: boolean }>;
+  setupFileLossAlsoAffects?: string[];
+};
+const setupFileLossVersions: string[] = [
+  ...releaseRecords.releases.filter((r) => r.product === 'ForgerEMS' && r.setupKeepsUserFiles === false).map((r) => r.version),
+  ...(releaseRecords.setupFileLossAlsoAffects ?? []),
+];
+
 /** Newest ForgerEMS release, the one /forged lists first. Read from the data so publishing needs no test edit. */
-const setupFileLossVersions: string[] = JSON.parse(readFileSync(new URL('../../content/releases/releases.json', import.meta.url), 'utf8'))
-  .releases.filter((r: { product: string; setupKeepsUserFiles?: boolean }) => r.product === 'ForgerEMS' && r.setupKeepsUserFiles === false)
-  .map((r: { version: string }) => r.version);
 const currentForgerems = (
   JSON.parse(readFileSync(new URL('../../content/releases/releases.json', import.meta.url), 'utf8')) as {
     releases: Array<{ id: string; detectsFakeCapacity?: boolean; artifacts: Array<{ filename: string; sha256: string }> }>;
