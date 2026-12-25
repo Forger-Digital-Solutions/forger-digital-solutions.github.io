@@ -162,6 +162,7 @@ test.describe('Site release-critical surfaces', () => {
         await expect(warning, path).toBeVisible();
         for (const version of setupFileLossVersions) await expect(warning, path).toContainText(version);
         await expect(warning, path).toContainText(/back up your usb drive first/i);
+        await expect(warning, path).toContainText(/dedicated USB drive/i);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
       }
     }
