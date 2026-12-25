@@ -70,6 +70,32 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
   },
 ];
 import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.astro';
+
+const softwareJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'ForgerEMS',
+  alternateName: 'Forger Engineering Maintenance Suite',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: hasLinuxBuild ? 'Windows 10, Windows 11, Linux (x86-64)' : 'Windows 10, Windows 11',
+  softwareVersion: version,
+  datePublished: release.date,
+  url: new URL('/forgerems/', siteConfig.siteUrl).href,
+  downloadUrl: release.releaseUrl,
+  releaseNotes: release.releaseUrl,
+  screenshot: new URL(hero.src, siteConfig.siteUrl).href,
+  description: `Technician USB toolkit builder, drive speed and capacity checks, driver guidance, and local-first system diagnostics for ${platforms}.`,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  author: {
+    '@type': 'Organization',
+    name: siteConfig.name,
+    url: siteConfig.siteUrl,
+  },
+};
 ---
 
 <BaseLayout
@@ -77,6 +103,7 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
   description={`Download ForgerEMS ${version} for ${platforms}: technician USB toolkit, drive capacity and speed checks. SHA-256 for every file.`}
   ogImage={hero.src}
   accent="fds-cobalt"
+  jsonLd={softwareJsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">/</span>
@@ -109,7 +136,7 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
         {windowsPrimary && <> · Windows installer {formatMegabytes(windowsPrimary.sizeBytes)}</>}
         {linuxAppImage && <> · Linux AppImage {formatMegabytes(linuxAppImage.sizeBytes)}</>}
       </p>
-      <p class="fems-meta"><a href="#downloads">All files and SHA-256 checksums</a> · files come from GitHub Releases</p>
+      <p class="fems-meta"><a href="#downloads">All files and SHA-256 checksums</a> · <a href="#workflows">USB workflows &amp; roadmap</a> · files come from GitHub Releases</p>
       <p class="fems-warning">{release.signingStatus}.{!hasLinuxBuild && ' No Linux download has been published.'}</p>
       {!detectsFakeCapacity && (
         <p class="fems-warning" id="fems-capacity-issue">
@@ -123,7 +150,7 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
       </p>
     </div>
     <figure class="fems-shot">
-      <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="eager" decoding="async" />
+      <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="eager" fetchpriority="high" decoding="async" />
       <figcaption>{hero.caption}</figcaption>
     </figure>
   </header>
@@ -191,6 +218,7 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
     </div>
     <div class="fds-table-wrap" tabindex="0" role="region" aria-label="Capabilities by operating system">
       <table class="fds-table">
+        <caption class="fems-sr-only">ForgerEMS capabilities by operating system</caption>
         <thead>
           <tr>
             <th scope="col">Capability</th>
@@ -211,6 +239,58 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
           </tbody>
         ))}
       </table>
+    </div>
+  </section>
+
+  <section class="page-section" id="workflows" aria-labelledby="workflows-title">
+    <div class="fds-section-head">
+      <div class="fds-section-head__copy">
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>USB Workflows &amp; Roadmap</p>
+        <h2 id="workflows-title">How toolkit maintenance works — and what is coming next</h2>
+        <p>
+          Current downloads reflect {version}. Items labeled <strong>In development</strong> are active engineering work and are not part of the published {version} download.
+        </p>
+      </div>
+    </div>
+    <div class="fems-workflows">
+      <article class="fems-workflow-card">
+        <header>
+          <p class="fems-workflow-badge">Published in {version}</p>
+          <h3>Setup USB</h3>
+        </header>
+        <p>
+          Detects removable USB drives while blocking system disks, builds the technician folder structure, writes official-source shortcuts, and verifies downloaded tools by SHA-256.
+        </p>
+        <p class="fems-workflow-note">
+          <strong>Safety hardening (v1.3.1, in development):</strong> strict file-ownership tracking so unrelated files on a drive are preserved without being deleted, renamed, or overwritten.
+        </p>
+      </article>
+
+      <article class="fems-workflow-card">
+        <header>
+          <p class="fems-workflow-badge">Published in {version}</p>
+          <h3>Update Toolkit</h3>
+        </header>
+        <p>
+          Detects existing ForgerEMS toolkit installations, refreshes managed components, downloads missing verified utilities, and rotates application-generated logs.
+        </p>
+        <p class="fems-workflow-note">
+          <strong>Fake-capacity fix (v1.3.1, in development):</strong> full free-space validation and uncached read verification to detect counterfeit-capacity drives before shipping as stable.
+        </p>
+      </article>
+
+      <article class="fems-workflow-card">
+        <header>
+          <p class="fems-workflow-badge fems-workflow-badge--planned">Planned · v1.4.0 (Not yet published)</p>
+          <h3>Full Rebuild USB</h3>
+        </header>
+        <p>
+          Two separate modes in development: <strong>Rebuild toolkit only</strong> (recreates ForgerEMS-owned files while keeping user files) and <strong>Erase and rebuild entire USB</strong> (requires deliberate drive selection, device-identity revalidation, system-disk blocking, and explicit data-loss confirmation).
+        </p>
+        <p class="fems-workflow-note">
+          Kept separate from v1.3.1 so safety fixes are not delayed by new destructive-erase workflows.
+        </p>
+      </article>
     </div>
   </section>
 
@@ -278,6 +358,8 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
     </div>
     <ul class="fems-links">
       <li><a href={release.releaseUrl}>Release notes for {version}</a></li>
+      <li><a href="/downloads/">FDS Downloads &amp; SHA-256</a></li>
+      <li><a href="/releases/">Release Index</a></li>
       <li><a href={`${docs}/CHANGELOG.md`}>Changelog</a></li>
       <li><a href={`${docs}/docs/FAQ.md`}>FAQ</a></li>
       <li><a href={`${docs}/docs/TERMS_OF_USE.md`}>Terms of use</a></li>
@@ -291,20 +373,25 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
       </p>
     )}
   </section>
+  <p id="fems-copy-status" class="fems-sr-only" aria-live="polite" aria-atomic="true"></p>
 </BaseLayout>
 
 <script>
   const unsupported = /Android|iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
   if (unsupported) document.getElementById('fems-unsupported')?.removeAttribute('hidden');
 
+  const copyStatus = document.getElementById('fems-copy-status');
   document.querySelectorAll<HTMLButtonElement>('.fems-copy').forEach((button) => {
     button.addEventListener('click', async () => {
       const original = button.textContent;
+      const label = button.getAttribute('aria-label') ?? 'SHA-256';
       try {
         await navigator.clipboard.writeText(button.dataset.copy ?? '');
         button.textContent = 'Copied';
+        if (copyStatus) copyStatus.textContent = `Copied ${label.replace(/^Copy\s+/i, '')} to clipboard.`;
       } catch {
         button.textContent = 'Select the hash to copy it';
+        if (copyStatus) copyStatus.textContent = 'Clipboard unavailable. Select the SHA-256 text to copy it manually.';
       }
       setTimeout(() => { button.textContent = original; }, 2000);
     });
@@ -312,6 +399,17 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
 </script>
 
 <style>
+  .fems-sr-only {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+  }
   .fems-hero {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -342,6 +440,34 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
   .fems-file__actions .btn-secondary { max-width: 100%; overflow-wrap: anywhere; }
 
   .fems-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.75rem 1.25rem; }
+
+  .fems-workflows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: 1.25rem; }
+  .fems-workflow-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border-structural);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+  }
+  .fems-workflow-card h3 { margin: 0.3rem 0 0; font-size: 1.1rem; }
+  .fems-workflow-card p { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.58; }
+  .fems-workflow-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--color-accent-bright);
+  }
+  .fems-workflow-badge--planned { color: #f59e0b; }
+  .fems-workflow-note {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.82rem;
+    color: var(--color-text-subtle);
+  }
 
   .fems-group-row { color: var(--color-text-subtle); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; text-align: left; }
   .fems-note { display: block; margin-top: 0.2rem; color: var(--color-text-subtle); font-size: 0.8rem; font-weight: 400; }

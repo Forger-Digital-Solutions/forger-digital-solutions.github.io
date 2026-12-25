@@ -1,4 +1,4 @@
-import { forgeremsVersion, hasLinuxBuild } from './forgerems-release';
+import { forgeremsVersion, forgeremsPlatforms, hasLinuxBuild } from './forgerems-release';
 import type { ProjectImage } from '../types';
 import { visualAssets } from './visuals';
 import { manifestById, canonicalStatusLabels, type CanonicalStatus } from './manifest';
@@ -92,7 +92,7 @@ export const products: Product[] = [
   }),
   buildProduct('forgerems', {
     description:
-      'Forger Engineering Maintenance Suite brings USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics into one Windows technician application.',
+      `Forger Engineering Maintenance Suite brings USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics into one ${forgeremsPlatforms} technician application.`,
     platform: hasLinuxBuild ? ['Windows', 'Linux'] : ['Windows'],
     downloadUrl: `https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`,
     releaseNotesUrl: `https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`,

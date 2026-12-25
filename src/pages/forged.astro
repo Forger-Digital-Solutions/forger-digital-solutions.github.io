@@ -61,7 +61,7 @@ const unpublishedArchives = CONSOLIDATED_TABLE_IDS.map((id) => {
     status,
     statusLabel: isPublicPreview ? 'Binary Preview Only' : 'Private Source',
     reason: isPublicPreview
-      ? 'Compiled Windows packages published on GitHub Releases; source archive not redistributed'
+      ? `Compiled ${forgeremsPlatforms} packages published on GitHub Releases; source archive not redistributed`
       : 'Active development or private research; no public source snapshot distributed',
     policy:
       legacy?.archive.policy ??
@@ -93,7 +93,7 @@ import ForgerEmsDataLossWarning from '../components/ForgerEmsDataLossWarning.ast
         <span class="distribution-badge__check" aria-hidden="true">✓</span> Local-First Engineering
       </span>
       <span class="distribution-badge">
-        <span class="distribution-badge__check" aria-hidden="true">✓</span> Standalone Windows Binaries
+        <span class="distribution-badge__check" aria-hidden="true">✓</span> Standalone {forgeremsPlatforms} Binaries
       </span>
       <span class="distribution-badge">
         <span class="distribution-badge__check" aria-hidden="true">✓</span> SHA-256 Checksums Published
