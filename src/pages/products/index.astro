@@ -1,5 +1,5 @@
 ---
-import { forgeremsVersion } from '../../data/forgerems-release';
+import { forgeremsVersion, forgeremsPlatforms, hasLinuxBuild } from '../../data/forgerems-release';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
@@ -17,7 +17,7 @@ const hackmanite = getRegistryEntry('hackmanite');
 
 <BaseLayout
   title="Products & Platforms"
-  description="Explore FDS core software products: Jaspilite coding workspace, Forge BattleVerse, ForgeUrWorld Roblox Plugin, and ForgerEMS Windows preview."
+  description={`Explore FDS core software products: Jaspilite coding workspace, Forge BattleVerse, ForgeUrWorld Roblox Plugin, and ForgerEMS ${forgeremsPlatforms} preview.`}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Products</span>
@@ -100,14 +100,14 @@ const hackmanite = getRegistryEntry('hackmanite');
 
       <article class="fds-panel core-tool-card" data-accent="fds-cobalt">
         <div class="meta-row">
-          <span class="kicker">Windows Technician Workbench</span>
+          <span class="kicker">{forgeremsPlatforms} Technician Workbench</span>
           <StatusPill status={forgerems.development_status} label={`Public Preview · ${forgeremsVersion}`} tone="preview" />
         </div>
         <h2 class="product-title-mark"><FlagshipMark id="forgerems" size={24} /><a href="/forgerems/">ForgerEMS</a></h2>
         <p class="tagline">Diagnostics, USB toolkits, and drive validation in one local-first app.</p>
         <p class="desc">{forgerems.public_summary}</p>
         <p class="boundary">
-          <strong>Verified Download:</strong> Public Windows x64 portable ZIP &amp; installer available now on GitHub Releases with published SHA-256 verification checksums.
+          <strong>Verified Download:</strong> Public Windows x64 installer &amp; portable ZIP{hasLinuxBuild ? ' plus Linux x86-64 AppImage, .deb, and portable .tar.gz' : ''} available on GitHub Releases with published SHA-256 verification checksums.
         </p>
         <div class="actions">
           <a href="/forgerems/" class="btn btn-primary">Download ForgerEMS <span aria-hidden="true">→</span></a>

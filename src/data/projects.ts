@@ -1,4 +1,4 @@
-import { forgeremsVersion } from './forgerems-release';
+import { forgeremsVersion, forgeremsPlatforms, hasLinuxBuild } from './forgerems-release';
 import type { Project } from '../types';
 import { visualAssets } from './visuals';
 
@@ -55,32 +55,45 @@ export const projects: Project[] = [
   {
     id: 'forgerems', slug: 'forgerems', name: 'ForgerEMS',
     category: 'Technician Workbench', ecosystem: 'Engineering',
-    audience: 'PC technicians, repair shops, and Windows users who need diagnostics, maintenance, and recovery tooling in one place.',
+    audience: `PC technicians, repair shops, and ${forgeremsPlatforms} users who need diagnostics, maintenance, and USB recovery tooling in one place.`,
     problem: 'Technician work jumps between USB toolkit creation, drive validation, port intelligence, system inspection, driver guidance, and recovery tasks — usually across separate utilities with no shared workflow.',
-    differentiation: 'ForgerEMS brings those jobs into one local-first Windows workbench built around technician workflows rather than feature sprawl.',
-    summary: 'A Windows technician workbench for diagnostics, maintenance, and repair: USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics.',
-    description: `Forger Engineering Maintenance Suite is a local-first Windows application for diagnostics, maintenance, and repair-oriented work. It combines USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics in one technician application. The public release is a preview: capabilities and packaging may change between builds, and the ${forgeremsVersion} binaries are unsigned. Public preview builds are hosted on GitHub Releases.`,
+    differentiation: `ForgerEMS brings those jobs into one local-first ${forgeremsPlatforms} workbench built around technician workflows and safety guards rather than feature sprawl.`,
+    summary: `A ${forgeremsPlatforms} technician workbench for diagnostics, maintenance, and repair: USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics.`,
+    description: `Forger Engineering Maintenance Suite is a local-first ${forgeremsPlatforms} application for diagnostics, maintenance, and repair-oriented work. It combines USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics in one technician application. The public release is a preview: capabilities and packaging may change between builds, and the ${forgeremsVersion} binaries are unsigned. Public preview builds are hosted on GitHub Releases.`,
     status: 'PREVIEW / BETA', featured: false,
     stageLabel: 'Public preview',
-    tags: ['Windows', 'Diagnostics', 'USB Tooling', 'Drive Validation', 'Maintenance', 'Repair'],
+    tags: hasLinuxBuild
+      ? ['Windows', 'Linux', 'Diagnostics', 'USB Tooling', 'Drive Validation', 'Maintenance', 'Repair']
+      : ['Windows', 'Diagnostics', 'USB Tooling', 'Drive Validation', 'Maintenance', 'Repair'],
     focusAreas: ['USB toolkit creation', 'Drive validation', 'USB and port intelligence', 'System information', 'Driver guidance', 'Local-first diagnostics'],
     highlights: [
-      `${forgeremsVersion} is the current public preview for Windows.`,
+      `${forgeremsVersion} is the current public preview for ${forgeremsPlatforms}.`,
       'USB Builder, Drive Validator, USB and port intelligence, system information, driver guidance, and local-first diagnostics.',
-      'Published as a portable ZIP and an installer; both are unsigned preview artifacts.',
+      hasLinuxBuild
+        ? 'Published as Windows installer & portable ZIP plus Linux AppImage, Debian/Ubuntu .deb, and portable .tar.gz; all are unsigned preview artifacts.'
+        : 'Published as a portable ZIP and an installer; both are unsigned preview artifacts.',
       'Verify checksums before running; see the release page for SHA-256 hashes.'
     ],
     sections: [
-      { title: `Public Preview ${forgeremsVersion}`, body: `ForgerEMS ${forgeremsVersion} is available for Windows as a public preview. It includes USB Builder, Drive Validator, USB and port intelligence, system information, driver guidance, and local-first diagnostics. Download the portable ZIP or the installer from the release page; both are unsigned preview artifacts.`, items: ['Windows application', 'USB toolkit creation', 'Drive validation', 'USB and port intelligence', 'System information and driver guidance'] },
-      { title: 'In Development', body: 'Work continues on technician workflows, recovery tooling, and repair-oriented utilities. Features shown here as in development are not necessarily part of the public preview download until they are released.' },
+      {
+        title: `Public Preview ${forgeremsVersion}`,
+        body: `ForgerEMS ${forgeremsVersion} is available for ${forgeremsPlatforms} as a public preview. It includes USB toolkit setup, drive speed and validation checks, system information, and Driver Hub official vendor pages (with Ventoy setup, USB port mapping, and support bundles on Windows). Download verified packages from GitHub Releases; all preview artifacts are unsigned.`,
+        items: hasLinuxBuild
+          ? ['Windows 10/11 x64 installer & portable ZIP', 'Linux x86-64 AppImage, .deb & portable .tar.gz', 'USB toolkit creation and SHA-256 verified downloads', 'Drive speed and validation checks', 'System information and Driver Hub']
+          : ['Windows application', 'USB toolkit creation', 'Drive validation', 'USB and port intelligence', 'System information and driver guidance']
+      },
+      {
+        title: 'In Development (Not Yet Published)',
+        body: 'Active repository work includes v1.3.1 (user-file preservation fixes for Setup USB / Update Toolkit and full free-space fake-capacity detection) and v1.4.0 (Full Rebuild USB with separate Rebuild Toolkit Only and explicitly confirmed Erase & Rebuild Entire USB modes). These changes are not part of the published preview download until released.'
+      },
       { title: 'Built for Technicians', body: 'The workbench is organized around how repair work actually happens: inspect the machine, validate media, prepare toolkits, and keep guidance close while the job is in progress.' },
       { title: 'Local-First', body: 'ForgerEMS runs locally on the technician machine. Diagnostic data stays on the device unless you choose to export or share it.' },
-      { title: 'Preview Trust Notes', body: `The ${forgeremsVersion} binaries are unsigned, so Windows SmartScreen may show an unknown-publisher warning. Verify SHA-256 checksums against the release page before running. This preview is not production-certified or Microsoft Verified.` }
+      { title: 'Preview Trust Notes', body: `The ${forgeremsVersion} binaries are unsigned, so Windows SmartScreen may show an unknown-publisher warning. Verify SHA-256 checksums against the release page before running. In ${forgeremsVersion}, back up your USB drive before using Setup USB or Update Toolkit on Windows and do not use a drive holding irreplaceable files.` }
     ],
     githubUrl: 'https://github.com/Forger-Digital-Solutions/ForgerEMS',
     websiteUrl: '/forgerems',
     documentationUrl: 'https://github.com/Forger-Digital-Solutions/ForgerEMS#readme',
-    roadmap: 'Technician workflows, recovery tooling, and repair-oriented utilities across preview releases.',
+    roadmap: 'v1.3.1 USB safety & fake-capacity verification release, followed by v1.4.0 Full Rebuild USB (Mode C1 Rebuild Toolkit Only and Mode C2 Erase & Rebuild Entire USB).',
     accentColor: '#e0a63c', visualStyle: 'nodes', sortOrder: 2
   },
   {

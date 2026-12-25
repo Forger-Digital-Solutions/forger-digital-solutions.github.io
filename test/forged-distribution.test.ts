@@ -47,7 +47,7 @@ describe('FDS Software Distribution Architecture', () => {
     expect(forgedPage).toContain('class="distribution-badges"');
     expect(forgedPage).toContain('Verified Public Builds');
     expect(forgedPage).toContain('Local-First Engineering');
-    expect(forgedPage).toContain('Standalone Windows Binaries');
+    expect(forgedPage).toContain('Standalone {forgeremsPlatforms} Binaries');
     expect(forgedPage).toContain('<ProductCard');
     expect(forgedPage).toContain('Application downloads');
     expect(forgedPage).toContain('Project archives');
