@@ -1,6 +1,6 @@
-import { forgeremsVersion } from '../forgerems-release';
+import { forgeremsVersion, forgeremsPlatforms } from '../forgerems-release';
 import type { KaylaKnowledgeResult, KaylaSafeAction, KaylaPageContext, KaylaConversationMessage } from './types';
-import { forgerems, getForgerEMSDownload } from './apps/forgerems';
+import { forgerems, getForgerEMSDownload, installationGuidance } from './apps/forgerems';
 import { founder } from './company/founder';
 import { fds } from './company/fds';
 import { apps } from './apps';
@@ -34,7 +34,7 @@ function knownAnswer(query: string, _context?: KaylaPageContext): { text: string
 
   if (q.includes('what is forgerems') || q === 'forgerems') {
     return {
-      text: 'ForgerEMS is ' + forgerems.description.replace(/^Forger Engineering Maintenance Suite\s*/i, 'the Forger Engineering Maintenance Suite ').replace(/^ForgerEMS\s*/i, '') + ' It is currently in public preview and available for free on Windows.',
+      text: 'ForgerEMS is ' + forgerems.description.replace(/^Forger Engineering Maintenance Suite\s*/i, 'the Forger Engineering Maintenance Suite ').replace(/^ForgerEMS\s*/i, '') + ` It is currently in public preview and available for free on ${forgeremsPlatforms}.`,
       actions: [
         { type: 'OPEN_DOWNLOAD', label: 'Download ForgerEMS', href: forgerems.download! },
         { type: 'OPEN_GITHUB', label: 'View on GitHub', href: 'https://github.com/forger-digital-solutions/ForgerEMS' }
@@ -73,7 +73,7 @@ function knownAnswer(query: string, _context?: KaylaPageContext): { text: string
 
   if (q.includes('how do i install forgerems') || q.includes('install forgerems')) {
     return {
-      text: 'ForgerEMS offers portable and installer paths through GitHub Releases. Follow the release instructions, verify the published checksums, and review the preview notices before running it on Windows.',
+      text: installationGuidance(query),
       actions: [{ type: 'OPEN_GITHUB', label: 'View Docs on GitHub', href: 'https://github.com/forger-digital-solutions/ForgerEMS' }],
       sources: ['forgerems-download']
     };
@@ -81,7 +81,7 @@ function knownAnswer(query: string, _context?: KaylaPageContext): { text: string
 
   if (q.includes('what platform is forgerems') || q.includes('forgerems platform')) {
     return {
-      text: `ForgerEMS is built for Windows.`,
+      text: `ForgerEMS is built for ${forgeremsPlatforms}.`,
       actions: [{ type: 'OPEN_DOWNLOAD', label: 'Download ForgerEMS', href: forgerems.download! }],
       sources: ['forgerems-product']
     };
@@ -97,7 +97,7 @@ function knownAnswer(query: string, _context?: KaylaPageContext): { text: string
 
   if (q.includes('show me all apps') || q.includes('list all apps') || q.includes('what apps') || q.includes('all apps')) {
     return {
-      text: `FDS’s current public ecosystem covers:\n\n${fds.productEcosystem.map(item => `• ${item}`).join('\n')}\n\nForged and Downloads currently feature ForgerEMS ${forgeremsVersion} as the verified public build for Windows.`,
+      text: `FDS’s current public ecosystem covers:\n\n${fds.productEcosystem.map(item => `• ${item}`).join('\n')}\n\nForged and Downloads currently feature ForgerEMS ${forgeremsVersion} as the verified public build for ${forgeremsPlatforms}.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
         { type: 'SHOW_APPS', label: 'View All Projects' }
@@ -176,7 +176,7 @@ function knownAnswer(query: string, _context?: KaylaPageContext): { text: string
     return {
       text: `FDS builds a consolidated AI research, software engineering, and original studio ecosystem:\n\n` +
         fds.productEcosystem.map(item => `• ${item}`).join('\n') +
-        `\n\nForged and Downloads host verified software you can download and run today — currently ForgerEMS ${forgeremsVersion} for Windows.`,
+        `\n\nForged and Downloads host verified software you can download and run today — currently ForgerEMS ${forgeremsVersion} for ${forgeremsPlatforms}.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
         { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }
@@ -265,7 +265,7 @@ function recommendApp(query: string): { text: string; title?: string; actions?: 
   }
 
   return {
-    text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles Windows technician diagnostics and maintenance. For other active FDS tracks, explore FDS Studio Intelligence Hub, Jaspilite, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Project Forge, on Products (/products/) and Projects (/projects).`,
+    text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles ${forgeremsPlatforms} technician diagnostics and maintenance. For other active FDS tracks, explore FDS Studio Intelligence Hub, Jaspilite, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Project Forge, on Products (/products/) and Projects (/projects).`,
     actions: [
       { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
       { type: 'OPEN_PAGE', label: 'View Projects', href: '/projects' }
@@ -280,14 +280,14 @@ function compareApps(query: string): { text: string; title?: string; actions?: K
   if (q.includes('forgerems') && q.includes('forged')) {
     return {
       text: `ForgerEMS is a specific product available through Forged:\n\n` +
-        `• ForgerEMS is a Windows technician workbench for diagnostics, USB systems, drive validation, driver guidance, and maintenance.\n` +
+        `• ForgerEMS is a ${forgeremsPlatforms} technician workbench for diagnostics, USB systems, drive validation, driver guidance, and maintenance.\n` +
         `• Forged is the public shelf for verified FDS software that can be downloaded and run today — currently featuring ForgerEMS ${forgeremsVersion}.`,
       sources: ['forgerems-product', 'forged-page']
     };
   }
 
   return {
-    text: 'FDS’s current public ecosystem covers distinct layers: FDS Studio Intelligence Hub (managed pilots for game studios), ForgerEMS (downloadable Windows technician workbench), Jaspilite (autonomous software engineering) (combat simulation & creative studio), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), Alexandrite / Hackmanite (AI model families), Project Forge (research infrastructure), / Devils Country (original studio productions).',
+    text: 'FDS’s current public ecosystem covers distinct layers: FDS Studio Intelligence Hub (managed pilots for game studios), ForgerEMS (downloadable Windows and Linux technician workbench), Jaspilite (autonomous software engineering), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), Alexandrite / Hackmanite (AI model families), Project Forge (research infrastructure), / Devils Country (original studio productions).',
     sources: ['fds-ecosystem']
   };
 }
@@ -297,7 +297,7 @@ function synthesizeEcosystem(): { text: string; title?: string; actions?: KaylaS
     text: `Forger Digital Solutions (FDS) is an independent AI research lab, specialized model developer, autonomous software engineering company, and original entertainment studio.\n\n` +
       `Current public ecosystem:\n` +
       fds.productEcosystem.map(item => `• ${item}`).join('\n') +
-      `\n\nForged and Downloads host verified FDS software ready to run today — currently ForgerEMS ${forgeremsVersion} for Windows with published SHA-256 checksums.`,
+      `\n\nForged and Downloads host verified FDS software ready to run today — currently ForgerEMS ${forgeremsVersion} for ${forgeremsPlatforms} with published SHA-256 checksums.`,
     actions: [
       { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
       { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' }

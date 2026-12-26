@@ -1,4 +1,4 @@
-import { forgeremsVersion } from '../forgerems-release';
+import { forgeremsVersion, forgeremsRelease, forgeremsPlatforms } from '../forgerems-release';
 import type { KaylaRelease } from './types';
 import { products } from '../products';
 
@@ -19,10 +19,10 @@ export const releases: KaylaRelease[] = [
     appId: 'forgerems',
     version: forgeremsProduct?.version || 'Public Preview',
     status: 'preview',
-    date: '2026-10-08',
-    notes: `ForgerEMS ${forgeremsVersion} public preview: Windows technician diagnostics, USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics.`,
+    date: forgeremsRelease.date,
+    notes: `ForgerEMS ${forgeremsVersion} public preview: ${forgeremsPlatforms} technician diagnostics, USB toolkit creation, drive validation, USB and port intelligence, system information, driver guidance, and local-first diagnostics.`,
     downloads: forgeremsProduct?.downloadUrl ? [forgeremsProduct.downloadUrl] : [],
-    changelog: 'Canonical version, Portable ZIP, Installer EXE, and SHA-256 checksums are maintained on GitHub Releases.'
+    changelog: 'Release packages and SHA-256 checksums are maintained on GitHub Releases.'
   }
 ];
 

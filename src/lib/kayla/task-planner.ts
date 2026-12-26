@@ -1,4 +1,4 @@
-import { forgeremsVersion } from '../../data/forgerems-release';
+import { forgeremsVersion, forgeremsPlatforms } from '../../data/forgerems-release';
 import type { KaylaSafeAction, KaylaSource, KaylaPageContext, KaylaConversationMessage } from '../../data/kayla/types';
 import { type VisitorGoal, classifyVisitorGoal, type VisitorGoalMatch } from '../../data/kayla/goals';
 import { getKaylaEntity } from '../../data/kayla/entities';
@@ -200,13 +200,13 @@ export function buildTaskPlan(
       ];
       guidanceSteps = [
         'Open Forged (/forged) or Downloads (/downloads/), which list verified public FDS builds.',
-        `Download ForgerEMS ${forgeremsVersion} (Portable ZIP or Windows EXE Installer).`,
+        `Download ForgerEMS ${forgeremsVersion} for ${forgeremsPlatforms}.`,
         'Verify the file digest against the published SHA-256 checksum.'
       ];
       break;
 
     case 'FIND_DEVELOPER_PROJECTS':
-      requiredFacts = ['FDS Studio Intelligence Hub managed pilots', 'Jaspilite autonomous software engineering platform', 'ForgerEMS Windows preview'];
+      requiredFacts = ['FDS Studio Intelligence Hub managed pilots', 'Jaspilite autonomous software engineering platform', `ForgerEMS ${forgeremsPlatforms} preview`];
       recommendedSources = [
         { label: 'Products', kind: 'page', route: '/products/' },
         { label: 'Forged', kind: 'page', route: '/forged' }
