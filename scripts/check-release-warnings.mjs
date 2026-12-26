@@ -3,7 +3,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const root = new URL('..', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 const { releases, setupFileLossAlsoAffects = [] } = JSON.parse(readFileSync(join(root, 'content/releases/releases.json'), 'utf8'));
 const affected = [

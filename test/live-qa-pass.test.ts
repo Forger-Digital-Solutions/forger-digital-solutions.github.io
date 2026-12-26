@@ -51,8 +51,8 @@ describe('Live QA Pass Regression Suite', () => {
     expect(baseLayout).toContain('property="og:image:type"');
     expect(baseLayout).toContain('property="og:image:width" content="1200"');
     expect(baseLayout).toContain('property="og:image:height" content="630"');
-    expect(homepage).toContain('ogImage="/images/og/studio-intelligence-hub.jpg"');
-    expect(homepage).toContain('ogImageWebp={hub.hero.image}');
+    expect(homepage).toContain('ogImage="/images/og/fds-default.jpg"');
+    expect(homepage).toContain('ogImageWebp="/images/devils-country.webp"');
     expect(hubPage).toContain('ogImage="/images/og/studio-intelligence-hub.jpg"');
     expect(hubPage).toContain('ogImageWebp={hub.hero.image}');
   });

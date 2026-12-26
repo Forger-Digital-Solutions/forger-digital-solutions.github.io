@@ -23,8 +23,8 @@ const currentForgerems = (
  * Release-critical site coverage for the CI deployment gate (Operation Digital Forge).
  *
  * Certifies the six institutional primary navigation pillars, mobile menu aria
- * contract, interactive EcosystemGraph keyboard inspection, Forged archive
- * integrity flow (exact full SHA display, Copy SHA, Download ZIP), all 7
+ * contract, keyboard navigation of the six projects, Forged archive
+ * integrity flow (exact full SHA display, Copy SHA, Download ZIP), all six
  * flagship ecosystem pages, every preserved legacy project detail route, and
  * WCAG 2.2 AA accessibility smoke checks.
  */
@@ -74,40 +74,34 @@ test.describe('Site release-critical surfaces', () => {
     await expect(nav).not.toHaveClass(/active/);
   });
 
-  test('C. interactive ecosystem graph nodes are keyboard-inspectable and update live inspector', async ({ page }) => {
-    await page.addInitScript(() => {
-      try { window.localStorage.setItem('fds_support_dismissed_at', String(Date.now())); } catch { /* ignore */ }
-    });
+  test('C. company portfolio exposes keyboard-accessible links to all six products', async ({ page }) => {
     await page.goto('/company/');
+    const links = page.getByRole('navigation', { name: 'Flagship products' }).getByRole('link');
+    const routes = [
+      '/studio/devils-country/', '/models/hackmanite/', '/products/jaspilite/',
+      '/models/alexandrite/', '/products/forgeurworld/', '/forgerems/',
+    ];
+    await expect(links).toHaveCount(routes.length);
+    await links.first().focus();
+    for (const [index, href] of routes.entries()) {
+      await expect(links.nth(index)).toBeFocused();
+      await expect(links.nth(index)).toHaveAttribute('href', href);
+      if (index < routes.length - 1) await page.keyboard.press('Tab');
+    }
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/forgerems\/?$/);
+  });
 
-    const graph = page.locator('.eco-arch');
-    await expect(graph).toBeVisible();
-    const nodes = graph.locator('.eco-node');
-    await expect(nodes).toHaveCount(11);
-    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('FDS Studio Intelligence Hub');
-
-    const hackNode = graph.locator('.eco-node[data-eco-id="hackmanite"]');
-    await hackNode.focus();
-    await expect(hackNode).toBeFocused();
-    await hackNode.click();
-    await expect(hackNode).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('Hackmanite');
-    await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/models/hackmanite/');
-
-    const fuwNode = graph.locator('.eco-node[data-eco-id="forgeurworld"]');
-    await fuwNode.click();
-    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('ForgeUrWorld Roblox Plugin');
-    await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/products/forgeurworld/');
-
-    const stateLinesNode = graph.locator('.eco-node[data-eco-id="state-lines"]');
-    await stateLinesNode.click();
-    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('State Lines');
-    await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/studio/state-lines/');
-
-    const dcNode = graph.locator('.eco-node[data-eco-id="devils-country"]');
-    await dcNode.click();
-    await expect(page.locator('#eco-inspector [data-field="name"]')).toHaveText('Devils Country');
-    await expect(page.locator('#eco-inspector [data-field="cta"]')).toHaveAttribute('href', '/studio/devils-country/');
+  test('legacy product bookmarks redirect to the six-project catalog', async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const path of [
+      '/studio/state-lines/', '/models/cinnabar/', '/models/cinnabar/oracle/', '/products/battleverse/',
+      '/products/battleverse/arena/', '/products/battleverse/creator-studio/',
+    ]) {
+      await page.goto(path, { waitUntil: 'commit' });
+      await expect(page).toHaveURL(/\/products\/$/);
+      await expect(page.locator('main [data-flagship]')).toHaveCount(6);
+    }
   });
 
   test('D. Forged & Downloads SHA-256 verification flow: ForgerEMS present, CodeForge download completely removed', async ({ page, request }) => {
@@ -173,11 +167,7 @@ test.describe('Site release-critical surfaces', () => {
     const flagshipRoutes = [
       { path: '/models/alexandrite/', text: 'Alexandrite' },
       { path: '/models/hackmanite/', text: 'Hackmanite' },
-      { path: '/models/cinnabar/', text: 'Cinnabar' },
       { path: '/products/jaspilite/', text: 'Jaspilite' },
-      { path: '/products/battleverse/', text: 'BattleVerse' },
-      { path: '/products/battleverse/arena/', text: 'BattleVerse Arena' },
-      { path: '/products/battleverse/creator-studio/', text: 'Creator Studio' },
       { path: '/products/forgeurworld/', text: 'ForgeUrWorld Roblox Plugin' },
       { path: '/forgerems/', text: 'ForgerEMS' },
       { path: '/solutions/', text: 'Personalized AI workforces' },
@@ -185,8 +175,7 @@ test.describe('Site release-critical surfaces', () => {
       { path: '/solutions/gaming-studios/', text: 'Gaming Studios' },
       { path: '/solutions/enterprise-private-ai/', text: 'Enterprise' },
       { path: '/research/project-forge/', text: 'Project Forge' },
-      { path: '/studio/state-lines/', text: 'State Lines' },
-      { path: '/studio/devils-country/', text: 'Devils Country' },
+      { path: '/studio/devils-country/', text: 'Devil’s Country' },
       { path: '/evaluations/', text: 'Evaluations' },
       { path: '/trust/', text: 'Trust' },
       { path: '/docs/', text: 'Documentation' },

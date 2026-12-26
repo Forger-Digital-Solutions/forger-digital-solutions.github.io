@@ -25,7 +25,6 @@ const researchDirections = [
 
 const readinessTiers = [
   { label: 'Existing Infrastructure', status: 'Active', detail: 'Project Forge 15-division research taxonomy, source-provenance governance, and public status validation gates.' },
-  { label: 'Experimental Systems', status: 'In Progress', detail: 'Cinnabar Oracle text-model research lineages (v1–v4.1) and evaluation harness refinement.' },
   { label: 'Planned Specialist Models', status: 'Training Planned', detail: 'Hackmanite Prime (Apache-2.0 Qwen/Qwen3.8-27B target) and Hackmanite Reasoning (Apache-2.0 openai/gpt-oss-120b target).' },
   { label: 'Collective Training & Distillation', status: 'Not Started', detail: 'Multi-teacher distillation into Alexandrite begins only after specialist models clear independent verification.' },
   { label: 'Certified Commercial Deployment', status: 'Long-Term Vision', detail: 'No certified collective model, public inference endpoint, or commercial offering exists today.' },
@@ -34,7 +33,7 @@ const readinessTiers = [
 
 <BaseLayout
   title="Alexandrite — Collective Intelligence Flagship Program"
-  description="Alexandrite is FDS's long-term collective intelligence research vision synthesizing validated Hackmanite, Cinnabar, and Project Forge skills."
+  description="Alexandrite is FDS's long-term collective intelligence research vision synthesizing validated Hackmanite, and Project Forge skills."
   accent="alexandrite"
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -51,9 +50,10 @@ const readinessTiers = [
         <StatusPill status={entry.development_status} />
       </div>
       <h1 class="page-title">Alexandrite</h1>
+      <p class="page-description">The internal lab coordinates specialist experiments and tracks model provenance. Combining specialists into one evaluated system remains a research goal.</p>
       <p class="model-hero__tagline">Intelligence, converged.</p>
       <p class="page-description">
-        Alexandrite is Forger Digital Solutions' long-term collective intelligence research flagship—designed to synthesize independently validated, appropriately licensed specialist capabilities developed across Hackmanite, Cinnabar, and Project Forge.
+        Alexandrite is Forger Digital Solutions' long-term collective intelligence research flagship—designed to synthesize independently validated, appropriately licensed specialist capabilities developed across Hackmanite, and Project Forge.
       </p>
       <div class="hero-actions">
         <a href="/contact/?track=research-partnership" class="btn btn-primary">Explore Research Partnerships <span aria-hidden="true">→</span></a>
@@ -146,7 +146,6 @@ const readinessTiers = [
     <ModelCardPanel entry={entry} showLink={false} />
     <div class="next-links">
       <a href="/models/hackmanite/" class="btn btn-outline">Explore Hackmanite <span aria-hidden="true">→</span></a>
-      <a href="/models/cinnabar/" class="btn btn-outline">Explore Cinnabar <span aria-hidden="true">→</span></a>
       <a href="/research/project-forge/" class="btn btn-outline">Inspect Project Forge <span aria-hidden="true">→</span></a>
       <a href="/contact/?track=research-partnership" class="btn btn-primary">Discuss Research Partnerships <span aria-hidden="true">→</span></a>
     </div>

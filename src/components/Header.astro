@@ -1,12 +1,10 @@
 ---
 import { forgeremsVersion } from '../data/forgerems-release';
 import { siteConfig } from '../config/site';
-import { getPilotBookingDestination } from '../lib/booking';
 import FlagshipMark, { type FlagshipMarkId } from './FlagshipMark.astro';
 
 const { githubUrl } = siteConfig;
 const pathname = Astro.url.pathname;
-const pilotBooking = getPilotBookingDestination('pilot');
 
 interface NavLinkItem {
   label: string;
@@ -35,8 +33,8 @@ const navGroups: NavGroup[] = [
       { label: 'Solutions Overview', href: '/solutions/', meta: 'Commercial offerings & data segregation layers', accent: 'fds-cobalt' },
       { label: 'Game Developers', href: '/solutions/game-developers/', meta: 'Solo & indie engine, shader & code workflows', accent: 'hackmanite' },
       { label: 'Gaming Studios', href: '/solutions/gaming-studios/', meta: 'Private game-engineering intelligence pathways', accent: 'hackmanite' },
-      { label: 'Anime & Manga Creators', href: '/solutions/anime-manga-creators/', meta: 'Creator-owned story, panel & continuity tools', accent: 'cinnabar' },
-      { label: 'Animation Studios', href: '/solutions/animation-studios/', meta: 'Pre-production & pipeline orchestration', accent: 'battleverse' },
+      { label: 'Anime & Manga Creators', href: '/solutions/anime-manga-creators/', meta: 'Creator-owned story, panel & continuity tools', accent: 'fds-cobalt' },
+      { label: 'Animation Studios', href: '/solutions/animation-studios/', meta: 'Pre-production & pipeline orchestration', accent: 'fds-cobalt' },
       { label: 'Software Engineering Teams', href: '/solutions/software-engineering/', meta: 'Jaspilite local models & BYOK orchestration', accent: 'jaspilite' },
       { label: 'Enterprise & Private AI', href: '/solutions/enterprise-private-ai/', meta: 'Segregated deployment & commercial licensing', accent: 'fds-cobalt' },
     ],
@@ -48,7 +46,6 @@ const navGroups: NavGroup[] = [
     lead: 'Specialized AI model families & collective intelligence research.',
     items: [
       { label: 'Hackmanite', href: '/models/hackmanite/', meta: 'Universal gaming AI specialization (Training Planned)', accent: 'hackmanite', mark: 'hackmanite' },
-      { label: 'Cinnabar', href: '/models/cinnabar/', meta: 'Anime, manga, animation & Oracle lineages', accent: 'cinnabar', mark: 'cinnabar' },
       { label: 'Alexandrite', href: '/models/alexandrite/', meta: 'Collective intelligence flagship vision', accent: 'alexandrite', mark: 'alexandrite' },
       { label: 'Model Catalog', href: '/models/', meta: 'Overview, licenses & provenance' },
       { label: 'Model Cards', href: '/model-cards/', meta: 'Base architectures, status & limitations' },
@@ -61,14 +58,11 @@ const navGroups: NavGroup[] = [
     href: '/products/',
     lead: 'FDS software, original browser games, Roblox tools & developer utilities.',
     items: [
-      { label: 'FDS Arcade', href: '/arcade/', meta: '4 playable browser games — Buck Run + 3 Public Beta titles', accent: 'battleverse' },
-      { label: 'Buck Run: Open Season', href: '/arcade/buck-run/', meta: "Free arcade survival — it's hunting season; you're the target", accent: 'battleverse' },
+      { label: 'FDS Arcade', href: '/arcade/', meta: '4 playable browser games — Buck Run + 3 Public Beta titles', accent: 'fds-cobalt' },
+      { label: 'Buck Run: Open Season', href: '/arcade/buck-run/', meta: "Free arcade survival — it's hunting season; you're the target", accent: 'fds-cobalt' },
       { label: 'Jaspilite', href: '/products/jaspilite/', meta: 'AI coding-agent environment (Auto · Meld · Solo)', accent: 'jaspilite', mark: 'jaspilite' },
-      { label: 'Forge BattleVerse', href: '/products/battleverse/', meta: 'Fictional intelligence & creative platform', accent: 'battleverse', mark: 'battleverse' },
-      { label: 'BattleVerse Arena', href: '/products/battleverse/arena/', meta: 'Evidence-audited combat simulation', accent: 'battleverse', mark: 'battleverse' },
-      { label: 'BattleVerse Creator Studio', href: '/products/battleverse/creator-studio/', meta: 'Anime, manga & animation workflow direction', accent: 'cinnabar', mark: 'cinnabar' },
       { label: 'ForgeUrWorld Roblox Plugin', href: '/products/forgeurworld/', meta: 'Roblox Studio worldbuilding plugin (Active Dev)', accent: 'hackmanite', mark: 'forgeurworld' },
-      { label: 'ForgerEMS', href: '/forgerems/', meta: `Windows technician workbench (${forgeremsVersion})`, accent: 'fds-cobalt', mark: 'forgerems' },
+      { label: 'ForgerEMS', href: '/forgerems/', meta: `Windows & Linux technician workbench (${forgeremsVersion})`, accent: 'fds-cobalt', mark: 'forgerems' },
       { label: 'Downloads & Releases', href: '/downloads/', meta: 'ForgerEMS preview & SHA-256 verification' },
     ],
   },
@@ -106,11 +100,9 @@ const navGroups: NavGroup[] = [
     id: 'studio',
     label: 'Studio',
     href: '/studio/',
-    lead: 'Original AAA-ambition open-world games and cinematic entertainment.',
+    lead: 'Historical game development in Unreal Engine 5.',
     items: [
-      { label: 'State Lines', href: '/studio/state-lines/', meta: 'AAA-ambition open-world crime drama (Preproduction)', accent: 'state-lines', mark: 'state-lines' },
-      { label: 'Devils Country', href: '/studio/devils-country/', meta: 'Civil War-era historical open-world (UE5 · Private Dev)', accent: 'state-lines', mark: 'devils-country' },
-      { label: 'Original Productions', href: '/studio/productions/', meta: 'State Lines, Devils Country & studio slate' },
+      { label: 'Devil’s Country', href: '/studio/devils-country/', meta: 'Civil War-era historical open-world (UE5 · Private Dev)', accent: 'fds-cobalt', mark: 'devils-country' },
       { label: 'Studio Overview', href: '/studio/', meta: 'Creative philosophy & asset honesty standards' },
     ],
   },
@@ -235,12 +227,10 @@ const isGroupActive = (group: NavGroup): boolean => {
           )}
           <a href="/downloads/" class="nav-cta nav-cta--ghost">Releases</a>
           <a
-            href={pilotBooking.href}
+            href="/partners/"
             class="nav-cta"
-            target={pilotBooking.external ? '_blank' : undefined}
-            rel={pilotBooking.external ? 'noopener noreferrer' : undefined}
           >
-            Book a Pilot Call
+            Partnerships
           </a>
         </li>
       </ul>

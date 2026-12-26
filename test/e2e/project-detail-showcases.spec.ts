@@ -5,7 +5,7 @@ const retiredLegacyRoutes = [
   { route: '/projects/codeforge', name: 'CodeForge', replacementHref: '/products/jaspilite/' },
   { route: '/projects/forge-control', name: 'Forge Control', replacementHref: '/products/jaspilite/' },
   { route: '/projects/dead-trails-west', name: 'Dead Trails West', replacementHref: '/studio/productions/' },
-  { route: '/projects/kayla-ai-publisher', name: 'Kayla AI Publisher', replacementHref: '/models/cinnabar/' },
+  { route: '/projects/kayla-ai-publisher', name: 'Kayla AI Publisher', replacementHref: '/products/' },
   { route: '/projects/we-the-people', name: 'We The People Library', replacementHref: '/products/' },
   { route: '/projects/farmstand-finder', name: 'FarmStand Finder', replacementHref: '/products/' },
 ];
@@ -13,7 +13,7 @@ const retiredLegacyRoutes = [
 const consolidatedCoreRoutes = [
   { route: '/projects/forgerems', heading: /ForgerEMS/ },
   { route: '/products/forgeurworld/', heading: /ForgeUrWorld Roblox Plugin/ },
-  { route: '/studio/devils-country/', heading: /Devils Country/ },
+  { route: '/studio/devils-country/', heading: /Devil’s Country/ },
 ];
 
 test.describe('Consolidated product pages & retired legacy migration notices', () => {

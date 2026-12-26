@@ -17,13 +17,10 @@ const CONSOLIDATED_DISCOVERY_IDS = [
   'studio-intelligence-hub',
   'forgerems',
   'jaspilite',
-  'battleverse',
   'forgeurworld',
   'hackmanite',
   'alexandrite',
-  'cinnabar',
   'project-forge',
-  'state-lines',
   'devils-country',
 ] as const;
 
@@ -45,14 +42,14 @@ const RETIRED_PUBLIC_REPLACEMENTS: Record<string, { label: string; href: string;
     note: 'Forge Control has been retired from Forger Digital Solutions’ public product lineup with no public download, and is superseded by Jaspilite (/products/jaspilite/), our autonomous software engineering and multi-agent orchestration platform (Auto, Meld, and Solo modes).',
   },
   'dead-trails-west': {
-    label: 'Explore State Lines',
-    href: '/studio/state-lines/',
-    note: 'Dead Trails West (previously in private development) has been retired from Forger Digital Solutions’ current public product lineup and has no public download. For current FDS Original Productions, explore State Lines (/studio/state-lines/) and the Studio portfolio (/studio/productions/).',
+    label: 'Explore Devils Country',
+    href: '/studio/devils-country/',
+    note: 'Dead Trails West (previously in private development) has been retired from Forger Digital Solutions’ current public product lineup and has no public download. For current FDS Original Productions, explore Devils Country (/studio/devils-country/) and the Studio portfolio (/studio/productions/).',
   },
   'kayla-ai-publisher': {
-    label: 'Explore Cinnabar',
-    href: '/models/cinnabar/',
-    note: 'Kayla AI Publisher has been retired as a separate standalone product from Forger Digital Solutions’ public lineup with no public download. On this website, Kayla is FDS’s embedded read-only website assistant. For current creative-production AI and workflows, explore Cinnabar (/models/cinnabar/) and BattleVerse Creator Studio (/products/battleverse/creator-studio/).',
+    label: 'Explore products',
+    href: '/products/',
+    note: 'Kayla AI Publisher has been retired as a separate standalone product from Forger Digital Solutions’ public lineup with no public download. On this website, Kayla is FDS’s embedded read-only website assistant. For current creative-production AI and workflows, explore products (/products/).',
   },
   'we-the-people': {
     label: 'Explore Products',
@@ -835,9 +832,8 @@ function comparisonAnswer(entityIds: string[]): CanonicalAnswer | undefined {
 
   if ([first, second].includes('kayla-copilot') && [first, second].includes('kayla-ai-publisher')) {
     return {
-      text: 'No — Kayla Copilot and Kayla AI Publisher share a name only. I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone product from FDS’s current public lineup; for current creative-production AI and tools, explore Cinnabar (/models/cinnabar/) and BattleVerse Creator Studio (/products/battleverse/creator-studio/).',
+      text: 'No — Kayla Copilot and Kayla AI Publisher share a name only. I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone product from FDS’s current public lineup; for current creative-production AI and tools, explore products (/products/).',
       actions: [
-        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
         { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
       ],
       sources: ['kayla-copilot'],
@@ -884,17 +880,23 @@ const CONSOLIDATED_RECOMMENDATION_HINTS: Record<string, string[]> = {
   'studio-intelligence-hub': ['game studio', 'roblox studio', 'unreal engine', 'pilot', 'codebase', 'mcp', 'cursor', 'luau', 'cpp'],
   forgerems: ['computer repair', 'technician', 'diagnostics', 'maintenance', 'usb', 'drive', 'windows', 'pc', 'hardware', 'toolkit'],
   jaspilite: ['software engineering', 'autonomous coding', 'coding', 'developer', 'programming', 'repository', 'multi agent', 'agents', 'auto', 'meld', 'solo', 'ide'],
-  battleverse: ['battle', 'combat', 'simulation', 'fictional', 'arena', 'creator studio', 'storyboard', 'character', 'anime', 'manga'],
   forgeurworld: ['roblox', 'roblox studio', 'plugin', 'worldbuilding', 'world', 'scene', 'game development'],
   hackmanite: ['game development', 'game engine', 'gaming', 'gameplay', 'shader', 'multiplayer', 'unreal', 'unity', 'godot', 'model'],
   alexandrite: ['collective intelligence', 'distillation', 'convergence', 'flagship research', 'research'],
-  cinnabar: ['anime', 'manga', 'webtoon', 'animation', 'storytelling', 'narrative', 'continuity', 'creative', 'writing', 'oracle'],
   'project-forge': ['research', 'evaluation', 'knowledge graph', 'governance', 'dataset', 'training', 'benchmark'],
-  'state-lines': ['original game', 'open world', 'crime', 'story', 'production', 'entertainment'],
   'devils-country': ['original game', 'production', 'entertainment', 'studio'],
 };
 
 function recommendationAnswer(query: string): CanonicalAnswer | undefined {
+  if (/\b(?:writing|manuscripts?|storytelling)\b/i.test(query)) {
+    return {
+      text: 'We do not offer a public manuscript editor. Explore the FDS portfolio for our current software and games.',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' }],
+      sources: ['fds-ecosystem'],
+      intent: 'recommendation',
+      settled: true,
+    };
+  }
   const normalizedQuery = normalize(query);
   if (/\b(local food|farm\s?stand|growers?|roadside stands?)\b/.test(normalizedQuery)) {
     return {
@@ -937,7 +939,7 @@ function recommendationAnswer(query: string): CanonicalAnswer | undefined {
   const baseWords = distinctive(normalize(query)).filter((word) => !QUESTION_WORDS.has(word));
   if (baseWords.length === 0) {
     return {
-      text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles Windows technician diagnostics and maintenance. For other active FDS tracks (not yet publicly downloadable): choose FDS Studio Intelligence Hub for managed game-studio codebase pilots, Jaspilite for autonomous software engineering and multi-agent orchestration, Forge BattleVerse for fictional combat simulation and creative production, ForgeUrWorld Roblox Plugin for Roblox Studio worldbuilding, Hackmanite / Cinnabar / Alexandrite for specialized AI model families, Project Forge for research infrastructure, or State Lines for FDS Original Productions.`,
+      text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles Windows technician diagnostics and maintenance. For other active FDS tracks (not yet publicly downloadable): choose FDS Studio Intelligence Hub for managed game-studio codebase pilots, Jaspilite for autonomous software engineering and multi-agent orchestration, ForgeUrWorld Roblox Plugin for Roblox Studio worldbuilding, Hackmanite / Alexandrite for specialized AI model families, Project Forge for research infrastructure, or Devils Country for FDS Original Productions.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
         { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
@@ -1040,7 +1042,7 @@ function navigationAnswer(entityId?: string, query?: string): CanonicalAnswer | 
   }
   if (query && /\b(start here|where (should|do) i start|new (here|to fds)|newcomer|give me a tour|best place to start|tour of fds)\b/i.test(query)) {
     return {
-      text: `Welcome to Forger Digital Solutions. Here is the best way to get oriented:\n\n• Lead commercial offering: FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/) — our managed four-week engineering intelligence pilot for Roblox Studio and Unreal Engine studios (currently in testing on FDS’s own projects).\n• Core products: Products (/products/) covers ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, and Hackmanite.\n• AI models & research: Models (/models/) and Project Forge (/research/project-forge/) document Alexandrite, Hackmanite, and Cinnabar alongside our Trust Center (/trust/).\n• Downloads & original worlds: Forged (/forged) and Downloads (/downloads/) host verified ForgerEMS ${forgeremsVersion} packages with SHA-256 checksums, and Studio (/studio/) presents State Lines and Devils Country.`,
+      text: `Welcome to Forger Digital Solutions. Here is the best way to get oriented:\n\n• Lead commercial offering: FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/) — our managed four-week engineering intelligence pilot for Roblox Studio and Unreal Engine studios (currently in testing on FDS’s own projects).\n• Core products: Products (/products/) covers ForgerEMS, Jaspilite, ForgeUrWorld Roblox Plugin, and Hackmanite.\n• AI models & research: Models (/models/) and Project Forge (/research/project-forge/) document Alexandrite, Hackmanite, alongside our Trust Center (/trust/).\n• Downloads & original worlds: Forged (/forged) and Downloads (/downloads/) host verified ForgerEMS ${forgeremsVersion} packages with SHA-256 checksums, and Studio (/studio/) presents Devils Country.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
         { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
@@ -1095,9 +1097,8 @@ function assistantIdentityAnswer(query: string): CanonicalAnswer {
   const publisherConfusion = /\b(kayla ai publisher|kayla publisher|the publisher|publish|manuscript|book|novel|chapter)\b/.test(text);
   if (publisherConfusion) {
     return {
-      text: 'No — Kayla Copilot and Kayla AI Publisher share a name only. I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone product from FDS’s current public lineup, and I cannot edit or publish manuscripts for you. For current creative-production AI and tools, explore Cinnabar (/models/cinnabar/) and BattleVerse Creator Studio (/products/battleverse/creator-studio/).',
+      text: 'No — Kayla Copilot and Kayla AI Publisher share a name only. I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone product from FDS’s current public lineup, and I cannot edit or publish manuscripts for you. For current creative-production AI and tools, explore products (/products/).',
       actions: [
-        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
         { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
       ],
       sources: ['kayla-copilot'],
@@ -1106,7 +1107,7 @@ function assistantIdentityAnswer(query: string): CanonicalAnswer {
     };
   }
   return {
-    text: 'I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. I help visitors explore public information about FDS — including the FDS Studio Intelligence Hub pilot, ForgerEMS downloads with SHA-256 verification, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, State Lines, Trust Center disclosures, and support.',
+    text: 'I am Kayla, the embedded read-only AI assistant on the Forger Digital Solutions website. I help visitors explore public information about FDS — including the FDS Studio Intelligence Hub pilot, ForgerEMS downloads with SHA-256 verification, Jaspilite, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Project Forge, Trust Center disclosures, and support.',
     actions: [
       { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
       { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
@@ -1329,7 +1330,7 @@ function premiseAnswer(query: string, entityIds: string[], history: KaylaConvers
   const hasSpecificNonGemProject = entityIds.some((id) => !id.startsWith(GEM_PREFIX) && id !== 'gems-training-grounds' && Boolean(project(id)));
   if (!hasSpecificNonGemProject && /\b(ai|gems|model)\b/i.test(text) && /\b(download|run|install)\b/i.test(text) && !/codeforge/i.test(text)) {
     return {
-      text: `Forger Digital Solutions AI model families (Alexandrite, Hackmanite, and Cinnabar) and Project Forge research infrastructure do not have publicly downloadable model binaries or weights today. For verified downloadable FDS software right now, ForgerEMS ${forgeremsVersion} is available on Forged (/forged) and Downloads (/downloads/).`,
+      text: `Forger Digital Solutions AI model families (Alexandrite, Hackmanite,) and Project Forge research infrastructure do not have publicly downloadable model binaries or weights today. For verified downloadable FDS software right now, ForgerEMS ${forgeremsVersion} is available on Forged (/forged) and Downloads (/downloads/).`,
       actions: [
         { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
         { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' }
@@ -1586,7 +1587,7 @@ const WHERE_TO_START_PATTERN = new RegExp(
 function whereToStartAnswer(query: string): CanonicalAnswer | undefined {
   if (!WHERE_TO_START_PATTERN.test(normalize(query))) return undefined;
   return {
-    text: `Start with the FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/), our lead offering: a managed four-week pilot for Roblox Studio (Luau) and Unreal Engine (C++) studios. It is currently in testing on FDS’s own projects, not a finished self-serve product.\n\n• Read-only by design: the Hub cannot modify your repository, and your studio uses its own AI provider API keys.\n• It works through existing MCP-compatible tools: the Cursor MCP connection has been tested, while the full end-to-end workflow is still in testing.\n• Unreal Blueprint logic indexing is not yet implemented.\n• Next steps: book a pilot assessment call (/contact/?track=studio-intelligence-hub) and review our governance disclosures in the Trust Center (/trust/).\n\nFor downloadable software today, ForgerEMS ${forgeremsVersion} is available on Forged (/forged) and Downloads (/downloads/). For the rest of our active ecosystem — Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, and State Lines — explore Products (/products/) and Projects (/projects).`,
+    text: `Start with the FDS Studio Intelligence Hub (/solutions/studio-intelligence-hub/), our lead offering: a managed four-week pilot for Roblox Studio (Luau) and Unreal Engine (C++) studios. It is currently in testing on FDS’s own projects, not a finished self-serve product.\n\n• Read-only by design: the Hub cannot modify your repository, and your studio uses its own AI provider API keys.\n• It works through existing MCP-compatible tools: the Cursor MCP connection has been tested, while the full end-to-end workflow is still in testing.\n• Unreal Blueprint logic indexing is not yet implemented.\n• Next steps: book a pilot assessment call (/contact/?track=studio-intelligence-hub) and review our governance disclosures in the Trust Center (/trust/).\n\nFor downloadable software today, ForgerEMS ${forgeremsVersion} is available on Forged (/forged) and Downloads (/downloads/). For the rest of our active ecosystem — Jaspilite, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Project Forge, — explore Products (/products/) and Projects (/projects).`,
     title: 'Where to Start',
     actions: [
       { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
@@ -1609,7 +1610,7 @@ function offTopicRedirectAnswer(query: string): CanonicalAnswer | undefined {
   const q = normalize(query);
   // Never intercept queries that mention an FDS entity, product, or Hub topic.
   if (matchEntities(query).length > 0) return undefined;
-  if (/\b(fds|forger|studio\s+intelligence\s+hub|pilot|project\s+forge|hackmanite|cinnabar|alexandrite|jaspilite|battle\s?verse|forgeurworld|forge\s+ur\s+world|state\s+lines|devils\s+country|codeforge|forgerems|forge\s+control|dead\s+trails|kayla\s+ai\s+publisher|farmstand|we\s+the\s+people|roblox|unreal|cursor|mcp|soc\s*2|trust\s+center)\b/.test(q)) {
+  if (/\b(fds|forger|studio\s+intelligence\s+hub|pilot|project\s+forge|hackmanite|alexandrite|jaspilite|forgeurworld|forge\s+ur\s+world|devils\s+country|codeforge|forgerems|forge\s+control|dead\s+trails|kayla\s+ai\s+publisher|farmstand|we\s+the\s+people|roblox|unreal|cursor|mcp|soc\s*2|trust\s+center)\b/.test(q)) {
     return undefined;
   }
 
@@ -1769,19 +1770,6 @@ function flagshipPortfolioAnswer(
     };
   }
 
-  if (/\bcinnabar\b/.test(q) && /\bbattle\s?verse\b/.test(q)) {
-    return {
-      text: 'Cinnabar is FDS’s anime, manga, animation craft, and fictional-intelligence AI model family (including the documented Oracle v1–v4.1 text lineages). Forge BattleVerse is a separate, independent commercial application platform—spanning BattleVerse Arena and BattleVerse Creator Studio—designed to integrate with Cinnabar models while running simulation and workflow orchestration independently.',
-      actions: [
-        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
-        { type: 'OPEN_PAGE', label: 'Explore Forge BattleVerse', href: '/products/battleverse/' }
-      ],
-      sources: ['registry-cinnabar', 'registry-battleverse'],
-      intent: 'comparison',
-      entityId: 'cinnabar',
-      settled: true
-    };
-  }
 
   // Do not let single-entity flagship blocks hijack multi-entity comparisons (e.g. "ForgerEMS vs Jaspilite").
   const nonCompanyEntities = matchEntities(query).filter((m) => getKaylaEntity(m.entityId)?.kind !== 'company');
@@ -1792,7 +1780,7 @@ function flagshipPortfolioAnswer(
   // 2. Alexandrite
   if (/\balexandrite\b/.test(q)) {
     return {
-      text: 'Alexandrite is Forger Digital Solutions’ long-term collective intelligence flagship research program. It is designed to synthesize independently validated, rights-cleared specialist capabilities from Hackmanite, Cinnabar, and Project Forge via multi-teacher distillation rather than naive weight merging. Alexandrite is a research vision: no collective checkpoint has completed training, and no public model weights, API, or commercial offering exist today.',
+      text: 'Alexandrite is Forger Digital Solutions’ long-term collective intelligence flagship research program. It is designed to synthesize independently validated, rights-cleared specialist capabilities from Hackmanite, and Project Forge via multi-teacher distillation rather than naive weight merging. Alexandrite is a research vision: no collective checkpoint has completed training, and no public model weights, API, or commercial offering exist today.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Alexandrite', href: '/models/alexandrite/' },
         { type: 'OPEN_PAGE', label: 'Evaluation Standards', href: '/evaluations/' }
@@ -1828,63 +1816,6 @@ function flagshipPortfolioAnswer(
       sources: ['registry-hackmanite'],
       intent: 'identity',
       entityId: 'hackmanite',
-      settled: true
-    };
-  }
-
-  // 4. Cinnabar & Oracle (explicit anime/video generation boundary)
-  if (/\bcinnabar\b/.test(q) || (/\boracle\b/.test(q) && /\b(v1|v2|v3|v4|model|lineage|fds|anime|manga|battleverse)\b/.test(q))) {
-    if (/\b(generate|render|make|create|draw)\b.{0,30}\b(anime|video|animation|episodes?|frames?|footage)\b/.test(q)) {
-      return {
-        text: 'No — Cinnabar is not a native video or animation generator. Cinnabar’s documented Oracle checkpoints (v1 through v4.1) and creative-intelligence models are text-based models focused on anime and manga storytelling craft, storyboarding plans, character bibles, fight choreography, and continuity auditing. Visual, animation, and audio rendering rely on specialized external creative tools coordinated under human creative direction.',
-        actions: [
-          { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
-          { type: 'OPEN_PAGE', label: 'BattleVerse Creator Studio', href: '/products/battleverse/creator-studio/' }
-        ],
-        sources: ['registry-cinnabar'],
-        intent: 'capability',
-        entityId: 'cinnabar',
-        settled: true
-      };
-    }
-    return {
-      text: 'Cinnabar is FDS’s specialized AI model family for anime, manga, webtoon, animation production craft, cinematic storytelling, narrative continuity, and fictional intelligence. It preserves the documented Oracle v1–v4.1 fictional-intelligence text lineages alongside a broader 8-role creative production vision. Cinnabar models are experimental research checkpoints—not native video generators and not publicly released as weights or an API today.',
-      actions: [
-        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
-        { type: 'OPEN_PAGE', label: 'Inspect Oracle Lineages', href: '/models/cinnabar/oracle/' }
-      ],
-      sources: ['registry-cinnabar'],
-      intent: 'identity',
-      entityId: 'cinnabar',
-      settled: true
-    };
-  }
-
-  // 5. Forge BattleVerse — Arena & Creator Studio
-  if (/\bcreator\s+studio\b/.test(q) || (/\bbattle\s?verse\b/.test(q) && /\b(studio|creator|anime|manga|storyboard)\b/.test(q))) {
-    return {
-      text: 'BattleVerse Creator Studio is a proposed commercial application direction inside the Forge BattleVerse platform, powered by Cinnabar intelligence for anime studios, manga artists, independent animators, webtoon creators, publishers, and game studios. Planned workflows cover story development, character bibles, chapter planning, storyboarding, choreography, continuity auditing, and coordinating external creative tools. It is currently a commercial product direction with no released build yet.',
-      actions: [
-        { type: 'OPEN_PAGE', label: 'Explore Creator Studio', href: '/products/battleverse/creator-studio/' },
-        { type: 'OPEN_PAGE', label: 'Register Studio Interest', href: '/contact/?track=studio-workforce' }
-      ],
-      sources: ['registry-battleverse-creator-studio'],
-      intent: 'identity',
-      entityId: 'battleverse-creator-studio',
-      settled: true
-    };
-  }
-
-  if (/\bbattle\s?verse\b/.test(q)) {
-    return {
-      text: 'BattleVerse Arena is the consumer and researcher direction inside Forge BattleVerse, an independent application platform architected to integrate with Cinnabar Oracle. Arena focuses on version-specific character profiles, canonical evidence verification, feat analysis, fictional physics, and probability-based combat simulation with explicit uncertainty intervals—never treating simulated outcomes as canonical fact. Forge BattleVerse is in active development with no public download or live web simulator yet.',
-      actions: [
-        { type: 'OPEN_PAGE', label: 'Explore BattleVerse Arena', href: '/products/battleverse/arena/' },
-        { type: 'OPEN_PAGE', label: 'Forge BattleVerse Hub', href: '/products/battleverse/' }
-      ],
-      sources: ['registry-battleverse-arena', 'registry-battleverse'],
-      intent: /\b(available|download|release|play|use|try)\b/.test(q) ? 'availability' : 'identity',
-      entityId: 'battleverse-arena',
       settled: true
     };
   }
@@ -1932,21 +1863,6 @@ function flagshipPortfolioAnswer(
     };
   }
 
-  // 7. State Lines
-  if (/\bstate\s+lines\b/.test(q)) {
-    return {
-      text: 'No — State Lines is not playable today. It is Forger Digital Solutions’ flagship original AAA-ambition open-world organized-crime game inspired by New York, New Jersey, and Pennsylvania, currently in preproduction and private development. No release date, target platforms, pricing, or playable build have been announced, and public visuals are explicitly labeled as work-in-progress concept art rather than gameplay.',
-      actions: [
-        { type: 'OPEN_PAGE', label: 'Explore State Lines', href: '/studio/state-lines/' },
-        { type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' }
-      ],
-      sources: ['registry-state-lines'],
-      intent: /\b(playable|play|available|download|release|when|platform|buy)\b/.test(q) ? 'availability' : 'identity',
-      entityId: 'state-lines',
-      settled: true
-    };
-  }
-
   // 7b. ForgeUrWorld Roblox Plugin
   if (/\b(forgeurworld|forge\s+ur\s+world)\b/.test(q)) {
     return {
@@ -1965,7 +1881,7 @@ function flagshipPortfolioAnswer(
   // 7c. Devils Country
   if (/\bdevils\s+country\b/.test(q)) {
     return {
-      text: 'No — Devils Country is not playable today. It is an original Civil War-era historical open-world game currently in private development using Unreal Engine 5 under Forger Digital Solutions Original Productions alongside flagship State Lines. No release date, target platforms, pricing, playable build, or unannounced story details have been published.',
+      text: 'No — Devils Country is not playable today. It is an original Civil War-era historical open-world game currently in private development using Unreal Engine 5 under Forger Digital Solutions Original Productions. No release date, target platforms, pricing, playable build, or unannounced story details have been published.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Devils Country', href: '/studio/devils-country/' },
         { type: 'OPEN_PAGE', label: 'Partnerships & Grants', href: '/partners/' }
@@ -1995,7 +1911,7 @@ function flagshipPortfolioAnswer(
   // 8. Project Forge
   if (/\bproject\s+forge\b/.test(q)) {
     return {
-      text: 'Project Forge is FDS’s permanent 15-division research and engineering foundation—not a public inference model. It governs source verification, retrieval, controlled training, and independent evaluation across Hackmanite, Cinnabar, and Alexandrite under four strict non-conflation principles: Research ≠ Training, Training ≠ Evaluation, Evaluation ≠ Certification, and Certification ≠ Public Availability.',
+      text: 'Project Forge is FDS’s permanent 15-division research and engineering foundation—not a public inference model. It governs source verification, retrieval, controlled training, and independent evaluation across Hackmanite and Alexandrite under four strict non-conflation principles: Research ≠ Training, Training ≠ Evaluation, Evaluation ≠ Certification, and Certification ≠ Public Availability.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Project Forge', href: '/research/project-forge/' },
         { type: 'OPEN_PAGE', label: 'Public Trust Center', href: '/trust/' }
@@ -2023,7 +1939,7 @@ function flagshipPortfolioAnswer(
   }
 
   // 10. Commercial Model Licensing
-  if (/\blicen[cs]e\b.{0,30}\b(fds|your|hackmanite|cinnabar|alexandrite)?\s*models?\b/.test(q)
+  if (/\blicen[cs]e\b.{0,30}\b(fds|your|hackmanite|alexandrite)?\s*models?\b/.test(q)
     || /\bcommercial\s+licen[cs]ing\b/.test(q)) {
     return {
       text: 'Commercial model licensing is a planned offering, and no FDS-trained models are commercially licensed yet. Hackmanite’s target foundations (Qwen/Qwen3.8-27B and openai/gpt-oss-120b) carry permissive Apache 2.0 upstream licenses; studios and publishers can register early licensing interest on the Contact page.',
@@ -2041,7 +1957,7 @@ function flagshipPortfolioAnswer(
   if (/\b(offer|have|provide|public|access|use)\b.{0,25}\b(an?\s+)?(api|apis|sdk|sdks|inference\s+endpoint)\b/.test(q)
     || /\b(fds|your)\s+(api|sdk)\b/.test(q)) {
     return {
-      text: 'No — Forger Digital Solutions does not currently operate a public inference API, commercial API key portal, or metered billing console. Programmatic APIs and engine/pipeline SDKs for Hackmanite, Cinnabar, and Jaspilite are planned commercial developer surfaces that will launch only after independent certification. You can inspect documentation and register for future developer previews on the Developers or Contact pages.',
+      text: 'No — Forger Digital Solutions does not currently operate a public inference API, commercial API key portal, or metered billing console. Programmatic APIs and engine/pipeline SDKs for Hackmanite, and Jaspilite are planned commercial developer surfaces that will launch only after independent certification. You can inspect documentation and register for future developer previews on the Developers or Contact pages.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Developer Hub', href: '/developers/' },
         { type: 'OPEN_PAGE', label: 'Developer Preview Interest', href: '/contact/?track=developer-preview' }
@@ -2055,7 +1971,7 @@ function flagshipPortfolioAnswer(
   // 12. Preview Tester / Early Access Interest
   if (/\b(preview\s+tester|beta\s+tester|early\s+access|developer\s+preview|test\s+your|join\s+the\s+preview)\b/.test(q)) {
     return {
-      text: `You can register developer preview interest for upcoming Jaspilite, Hackmanite, BattleVerse Arena, or FDS SDK releases through the structured inquiry composer on the Contact page (sent directly to ${siteConfig.supportEmail}). If you want to test publicly downloadable FDS software right now, ForgerEMS ${forgeremsVersion} is available for Windows on Downloads & Releases with published SHA-256 checksums.`,
+      text: `You can register developer preview interest for upcoming Jaspilite, Hackmanite, or FDS SDK releases through the structured inquiry composer on the Contact page (sent directly to ${siteConfig.supportEmail}). If you want to test publicly downloadable FDS software right now, ForgerEMS ${forgeremsVersion} is available for Windows on Downloads & Releases with published SHA-256 checksums.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Register Preview Interest', href: '/contact/?track=developer-preview' },
         { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }
@@ -2117,16 +2033,16 @@ function flagshipPortfolioAnswer(
 
   // 15. "What games does FDS make?" / Original Productions & Arcade discovery
   if (/\b(?:what|which|list|tell\s+me\s+about)\b.{0,30}\b(?:original\s+)?(?:games?|productions?)\b/.test(q)
-    && !/\b(state\s+lines|devils\s+country|dead\s+trails|kyrablox|battle\s?verse|hackmanite|forgeurworld)\b/.test(q)) {
+    && !/\b(devils\s+country|dead\s+trails|kyrablox|hackmanite|forgeurworld)\b/.test(q)) {
     return {
-      text: 'Playable right now in your browser on FDS Arcade (/arcade/): Buck Run: Open Season (established release) plus three Public Beta games — Jungle Swing, Territory Rush, and Ragdoll Rampage. Under FDS Original Productions, we are also developing State Lines (flagship AAA-ambition open-world crime drama in preproduction) and Devils Country (Civil War-era historical open-world game in private Unreal Engine 5 development). Neither PC production has a playable build or release date yet. For game-development technology, FDS also builds FDS Studio Intelligence Hub, ForgeUrWorld Roblox Plugin, and Hackmanite.',
+      text: 'Playable right now in your browser on FDS Arcade (/arcade/): Buck Run: Open Season (established release) plus three Public Beta games — Jungle Swing, Territory Rush, and Ragdoll Rampage. Under FDS Original Productions, we are developing Devils Country (Civil War-era historical open-world game in private Unreal Engine 5 development). The game does not have a playable build or release date yet. For game-development technology, FDS also builds FDS Studio Intelligence Hub, ForgeUrWorld Roblox Plugin, and Hackmanite.',
       title: 'FDS Arcade & Original Productions',
       actions: [
         { type: 'OPEN_PAGE', label: 'Play FDS Arcade', href: '/arcade/' },
         { type: 'OPEN_PAGE', label: 'Original Productions', href: '/studio/productions/' },
         { type: 'OPEN_PAGE', label: 'Explore Devils Country', href: '/studio/devils-country/' },
       ],
-      sources: ['registry-fds-arcade', 'registry-state-lines', 'registry-devils-country', 'registry-forgeurworld'],
+      sources: ['registry-fds-arcade', 'registry-devils-country', 'registry-forgeurworld'],
       intent: 'list',
       settled: true,
     };
@@ -2184,7 +2100,7 @@ export function canonicalAnswer(
     && /\b(research|training|work|program)\b/i.test(query)
     && !mentionsCurrentProject) {
     return {
-      text: 'Forger Digital Solutions conducts specialized AI research through Project Forge (our permanent 15-division research foundation), developing three flagship model families: Alexandrite (collective intelligence research vision), Hackmanite (universal gaming AI, training planned on Apache-2.0 Qwen/Qwen3.8-27B and openai/gpt-oss-120b), and Cinnabar (anime, manga, animation, and Oracle v1–v4.1 experimental checkpoints). None have publicly downloadable weights or a public API today.',
+      text: 'Forger Digital Solutions conducts specialized AI research through Project Forge (our permanent 15-division research foundation), developing three flagship model families: Alexandrite (collective intelligence research vision), Hackmanite (universal gaming AI, training planned on Apache-2.0 Qwen/Qwen3.8-27B and openai/gpt-oss-120b). None have publicly downloadable weights or a public API today.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' },
         { type: 'OPEN_PAGE', label: 'Explore Project Forge', href: '/research/project-forge/' }

@@ -2,42 +2,29 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
-  test('leads homepage with Studio Intelligence Hub while preserving the FDS ecosystem strip and heritage slogan', async ({ page }) => {
+  test('homepage introduces six projects and labels the ForgerEMS preview', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#hero-heading')).toContainText("Your Game Studio's Knowledge.");
-    await expect(page.locator('#hero-heading')).toContainText('Connected.');
-    await expect(page.locator('.hero__heritage')).toContainText('Build the tools. Build the worlds.');
-    await expect(page.locator('[data-pilot-booking-cta]').first()).toBeVisible();
-
     const main = page.locator('main');
-    for (const term of [
-      'Studio Intelligence Hub',
-      'Roblox Studio',
-      'Unreal Engine',
-      'Founding Studio',
-      'Also from FDS',
-      'Hackmanite',
-      'BattleVerse',
-      'Jaspilite',
-      'Project Forge',
-      'Alexandrite',
-      'Cinnabar',
-      'Newsroom',
-    ]) {
-      await expect(main).toContainText(term);
-    }
+    await expect(main.locator('h1')).toContainText('Tools for builders.');
+    await expect(main.locator('.release')).toContainText(/unsigned preview/i);
+    await expect(main.locator('figure')).toContainText(/development still/i);
+    await expect(main.locator('[data-flagship="forgerems"]')).toContainText(/public preview/i);
+    await expect(main.locator('a[href="#portfolio"]')).toBeVisible();
+    await expect(main.locator('#portfolio [data-flagship] strong')).toHaveText([
+      'Devil’s Country', 'Hackmanite', 'Jaspilite', 'Alexandrite', 'ForgeUrWorld', 'ForgerEMS',
+    ]);
+    await expect(main).not.toContainText(/state[ -]?lines|cinnabar|battle[ -]?verse/i);
     // Verify internal pilot prices never appear on the rendered homepage
     const bodyText = await main.innerText();
     expect(bodyText).not.toMatch(/\$(?:1,500|750|2,500|1,250|3,500|1,750)\b/);
 
-    // Verify moved model provenance and State Lines concept art disclosures on their dedicated pages
+    // Verify model provenance on the dedicated page
     await page.goto('/models/hackmanite/');
     await expect(page.locator('main')).toContainText('Qwen/Qwen3.8-27B');
     await expect(page.locator('main')).toContainText('openai/gpt-oss-120b');
 
-    await page.goto('/studio/state-lines/');
-    await expect(page.locator('main')).toContainText('State Lines');
-    await expect(page.locator('main')).toContainText(/Concept Art/i);
+    await page.goto('/studio/devils-country/');
+    await expect(page.locator('main')).toContainText('Devil’s Country');
   });
 
   test('Studio Intelligence Hub investigation explorer switches between Roblox Luau and Unreal C++ questions cleanly', async ({ page }) => {
@@ -64,7 +51,7 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     await page.addInitScript(() => {
       try { window.localStorage.setItem('fds_support_dismissed_at', String(Date.now())); } catch { /* ignore */ }
     });
-    await page.goto('/products/');
+    await page.goto('/products/jaspilite/');
     const bench = page.locator('[data-jasp-bench]').first();
     await expect(bench).toBeVisible();
 
@@ -92,9 +79,9 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     const count = page.locator('#docs-filter-count');
     await expect(input).toBeVisible();
 
-    await input.fill('BattleVerse');
+    await input.fill('ForgeUrWorld');
     await expect(count).toContainText('Showing 1 of');
-    await expect(page.locator('#battleverse')).toBeVisible();
+    await expect(page.locator('#forgerems-forgeurworld')).toBeVisible();
 
     await input.fill('zzzz-no-match');
     await expect(page.locator('#docs-empty-state')).toBeVisible();
@@ -107,7 +94,7 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     test.setTimeout(90_000);
     for (const route of ['/', '/solutions/studio-intelligence-hub/']) {
       await page.goto(route);
-      for (const width of [360, 390, 768, 1024, 1280, 1440, 1920]) {
+      for (const width of [320, 360, 375, 390, 768, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -117,9 +104,9 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     }
   });
 
-  test('passes serious WCAG 2.2 AA accessibility checks across homepage, Studio Intelligence Hub, Solutions, Partners, Press, Privacy, BattleVerse Arena, and Contact', async ({ page }) => {
+  test('passes serious WCAG 2.2 AA accessibility checks across homepage, Studio Intelligence Hub, Solutions, Partners, Press, Privacy, Products, and Contact', async ({ page }) => {
     test.setTimeout(90_000);
-    for (const route of ['/', '/solutions/studio-intelligence-hub/', '/solutions/', '/partners/', '/press/', '/privacy', '/studio/devils-country/', '/products/battleverse/arena/', '/contact/']) {
+    for (const route of ['/', '/solutions/studio-intelligence-hub/', '/solutions/', '/partners/', '/press/', '/privacy', '/studio/devils-country/', '/products/', '/contact/']) {
       await page.goto(route);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa'])
@@ -132,7 +119,7 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     }
   });
 
-  test('interactive Alexandrite convergence, Hackmanite & Cinnabar workforces, BattleVerse Arena, and Commercial Inquiry Composer work cleanly', async ({ page }) => {
+  test('interactive Alexandrite convergence, Hackmanite workforce, and Commercial Inquiry Composer work cleanly', async ({ page }) => {
     test.setTimeout(90_000);
 
     // Alexandrite 7-stage explorer
@@ -144,17 +131,6 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     await page.goto('/models/hackmanite/');
     await page.locator('#hack-wf-tab-multiplayer-engineer').click();
     await expect(page.locator('#hack-wf-panel [data-wf-field="role"]')).toHaveText('Multiplayer Engineer');
-
-    // Cinnabar 8-role creative workforce explorer
-    await page.goto('/models/cinnabar/');
-    await page.locator('#cin-wf-tab-continuity-specialist').click();
-    await expect(page.locator('#cin-wf-panel [data-wf-field="role"]')).toHaveText('Continuity Specialist');
-
-    // BattleVerse Arena illustrative scenario switcher
-    await page.goto('/products/battleverse/arena/');
-    await page.locator('#arena-tab-kestrel-vs-aegis').click();
-    await expect(page.locator('#arena-panel-kestrel-vs-aegis')).toBeVisible();
-    await expect(page.locator('#arena-panel-aegis-vs-vesper')).toBeHidden();
 
     // Commercial Inquiry Composer honors ?track=founding-studio query parameter
     await page.goto('/contact/?track=founding-studio');
@@ -180,7 +156,7 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     expect(partnerMailto).toContain('Partnership');
   });
 
-  test('integrated Frontier interactive flagship showcases respond cleanly across Hackmanite, Cinnabar, BattleVerse, and Project Forge', async ({ page }) => {
+  test('integrated Frontier interactive flagship showcases respond cleanly across Hackmanite and Project Forge', async ({ page }) => {
     test.setTimeout(90_000);
 
     // Hackmanite wireframe-to-PBR discipline selector & focal callout frame
@@ -192,16 +168,6 @@ test.describe('Phase III-C Studio Intelligence Hub & FDS visual system', () => {
     await expect(page.locator('[data-hack-focus]')).toContainText('Materials, shaders');
     await expect(page.locator('[data-hack-tag]')).toContainText('Lighting & PBR');
     await expect(page.locator('[data-hack-frame]')).toHaveCSS('width', /.+/);
-
-    // Cinnabar interactive storytelling stage explorer
-    await page.goto('/models/cinnabar/');
-    await page.locator('[data-cin-tab="oracle"]').click();
-    await expect(page.locator('[data-cin-title]')).toContainText('Canonical memory');
-
-    // BattleVerse analytical lens & probability curve explorer
-    await page.goto('/products/battleverse/');
-    await page.locator('[data-bv-tab="physics"]').click();
-    await expect(page.locator('[data-bv-headline]')).toContainText('Energy, velocity, and durability');
 
     // Project Forge interactive 8-stage progression rail
     await page.goto('/research/project-forge/');

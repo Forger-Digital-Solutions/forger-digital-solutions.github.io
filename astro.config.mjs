@@ -19,6 +19,15 @@ function staticArcadeDevIndexPlugin() {
       server.middlewares.use((req, res, next) => {
         if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) return next();
         const [pathname, query] = req.url.split('?');
+        // GitHub Pages serves directory indexes for the legacy portfolio bookmarks.
+        if (/^\/(models|products|studio)\/[a-z-]+(?:\/[a-z-]+)?\/$/.test(pathname)) {
+          const index = fileURLToPath(new URL('./public' + pathname + 'index.html', import.meta.url));
+          if (fs.existsSync(index)) {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.end(fs.readFileSync(index));
+            return;
+          }
+        }
         if (!pathname.startsWith('/arcade/') || pathname === '/arcade/') return next();
         const sub = pathname.slice('/arcade/'.length).replace(/\/+$/, '');
         if (!sub || path.extname(sub)) return next();

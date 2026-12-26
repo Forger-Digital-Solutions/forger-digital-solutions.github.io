@@ -39,24 +39,17 @@ test.describe('FDS Website R2 — Visual Identity, Distribution & Commerce E2E',
     await expect(page.getByRole('link', { name: /Explore Jaspilite/ })).toBeVisible();
   });
 
-  test('C. Homepage Software Distribution & Also from FDS Strip', async ({ page }) => {
+  test('C. Homepage portfolio and partnership links', async ({ page }) => {
     await page.goto('/');
 
     // Verify raw available list is gone
     const rawList = page.locator('.available__list');
     await expect(rawList).toHaveCount(0);
 
-    // Verify compact Also from FDS strip links to models, products, research, newsroom, and /forged
-    const strip = page.locator('#also-from-fds');
-    await expect(strip).toBeVisible();
-    await expect(strip.locator('a[href="/models/"]')).toBeVisible();
-    await expect(strip.locator('a[href="/products/"]')).toBeVisible();
-    await expect(strip.locator('a[href="/research/"]')).toBeVisible();
-    await expect(strip.locator('a[href="/news/"]')).toBeVisible();
-
-    // Link must route to /forged
-    const forgedLink = strip.locator('a[href="/forged"]');
-    await expect(forgedLink).toBeVisible();
+    await expect(page.locator('#portfolio [data-flagship]')).toHaveCount(6);
+    for (const href of ['/partners/', '/press/', '/contact/', '/solutions/studio-intelligence-hub/']) {
+      await expect(page.locator(`.collab a[href="${href}"]`)).toBeVisible();
+    }
   });
 
   test('D. Forged Shelf Public Releases & Retired Product Consolidation', async ({ page }) => {
@@ -155,7 +148,7 @@ test.describe('FDS Website R2 — Visual Identity, Distribution & Commerce E2E',
       await expect(page.locator('.distribution-badges')).toBeVisible();
 
       await page.goto('/');
-      await expect(page.locator('#also-from-fds')).toBeVisible();
+      await expect(page.locator('#portfolio')).toBeVisible();
     }
   });
 });

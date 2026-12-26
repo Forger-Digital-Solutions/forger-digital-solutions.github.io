@@ -153,12 +153,12 @@ describe('Phase 10 — Intentional Knowledge Drift Mutations', () => {
 
   it('detects a missing retrieval document for a public project', () => {
     const allDocs = getAllDocuments();
-    // Filter out all documents referencing active consolidated project State Lines
-    const mutatedDocs = allDocs.filter(d => d.entityId !== 'state-lines' && d.id !== 'app-state-lines' && d.id !== 'registry-state-lines');
+    // Filter out all documents referencing active consolidated project Jaspilite
+    const mutatedDocs = allDocs.filter(d => d.entityId !== 'jaspilite' && d.id !== 'app-jaspilite' && d.id !== 'registry-jaspilite');
 
     const report = runDriftCheck({ retrievalDocs: mutatedDocs });
     expect(report.passed).toBe(false);
-    const issue = report.errors.find(e => e.code === 'MISSING_RETRIEVAL_DOCUMENT' && e.entity === 'state-lines');
+    const issue = report.errors.find(e => e.code === 'MISSING_RETRIEVAL_DOCUMENT' && e.entity === 'jaspilite');
     expect(issue).toBeDefined();
   });
 

@@ -32,9 +32,9 @@ describe('Operation Digital Forge — Governance & Truthfulness Guards', () => {
     }
   });
 
-  it('registers all seven flagship technologies with approved publication status', () => {
+  it('registers all six flagship technologies with approved publication status', () => {
     const flagshipIds = flagshipEntries.map((e) => e.id);
-    for (const required of ['alexandrite', 'hackmanite', 'cinnabar', 'jaspilite', 'battleverse', 'project-forge', 'state-lines']) {
+    for (const required of ['alexandrite', 'hackmanite', 'jaspilite', 'forgeurworld', 'forgerems', 'devils-country']) {
       expect(flagshipIds, `${required} must be a flagship registry entry`).toContain(required);
       const entry = getRegistryEntry(required);
       expect(entry.approved_for_publication).toBe(true);
@@ -55,14 +55,6 @@ describe('Operation Digital Forge — Governance & Truthfulness Guards', () => {
     expect(reasoning.base_architecture).toContain('openai/gpt-oss-120b');
   });
 
-  it('keeps Cinnabar and Forge BattleVerse explicitly separated and honestly qualified', () => {
-    const cinnabar = getRegistryEntry('cinnabar');
-    expect(cinnabar.non_claims.join(' ')).toMatch(/video|animation generator/i);
-
-    const battleverse = getRegistryEntry('battleverse');
-    expect(battleverse.category).toBe('application');
-    expect(battleverse.non_claims.join(' ')).toMatch(/canonical fact|Cinnabar/i);
-  });
 
   it('preserves verified ForgerEMS SHA-256 checksums in releases registry, removes discontinued CodeForge from public shelves, and preserves historical artifact on disk', () => {
     const ems = publicReleasesData.find((r) => r.id === 'forgerems-v1.2.4-preview.1');
@@ -99,6 +91,6 @@ describe('Operation Digital Forge — Governance & Truthfulness Guards', () => {
       expect(content, `Private path leak in ${file}`).not.toMatch(/Z:\\My Drive|C:\\Users\\Daddy_FDS|D:\\|E:\\|Daddy_FDS/i);
       expect(content, `Unverified certification claim in ${file}`).not.toMatch(/SOC\s*2\s*(Type\s*II|certified|compliant)|ISO\s*27001\s*certified|HIPAA\s*compliant/i);
     }
-    expect(publicRegistry.length).toBeGreaterThanOrEqual(12);
+    expect(flagshipEntries).toHaveLength(6);
   });
 });

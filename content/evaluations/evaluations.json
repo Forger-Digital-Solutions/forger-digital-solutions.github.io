@@ -30,20 +30,6 @@
       "status": "Verified in Public Repository CI"
     },
     {
-      "id": "cinnabar-oracle-pending",
-      "model": "Cinnabar Oracle (v1–v4.1 Lineages)",
-      "benchmark": "Canonical Grounding & Fictional Analysis Suite",
-      "testCases": null,
-      "conditions": "Raw generation vs. guarded citation/verification evaluation",
-      "rawResult": "Pending owner-approved public export",
-      "guardedResult": "Pending owner-approved public export",
-      "baseline": "Base open-weight checkpoint under identical prompt conditions",
-      "uncertainty": "To be reported with confidence intervals upon public export",
-      "limitations": "Private evaluation holdouts remain isolated outside this public website repository until approved for publication.",
-      "date": "2026-11-26",
-      "status": "Pending Public Export"
-    },
-    {
       "id": "hackmanite-specialist-pending",
       "model": "Hackmanite Prime (Qwen/Qwen3.8-27B target) & Reasoning (openai/gpt-oss-120b target)",
       "benchmark": "Game-Engine Implementation & Architecture Diagnostics Suite",
@@ -65,7 +51,7 @@
       "conditions": "Multi-domain holdout verification across gaming, software, and storytelling reasoning",
       "rawResult": "Not trained",
       "guardedResult": "Not trained",
-      "baseline": "Individual FDS specialist models (Hackmanite, Cinnabar)",
+      "baseline": "Individual FDS specialist models (Hackmanite)",
       "uncertainty": "Not applicable prior to training",
       "limitations": "Alexandrite is a long-term research vision; no collective checkpoint exists to evaluate.",
       "date": "2026-11-26",

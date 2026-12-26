@@ -16,13 +16,13 @@ describe('Kayla Phase 2 - Conversation Context', () => {
   it('handles "what is this" with context', async () => {
     const { retrieveKnowledge } = await import('../src/data/kayla/retrieval');
     const context = {
-      route: '/studio/state-lines/',
+      route: '/studio/devils-country/',
       pageType: 'project' as const,
-      entity: 'state-lines'
+      entity: 'devils-country'
     };
-    const results = retrieveKnowledge('state-lines', context);
+    const results = retrieveKnowledge('devils-country', context);
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].doc.entityId).toBe('state-lines');
+    expect(results[0].doc.entityId).toBe('devils-country');
   });
 
   it('handles "download this" with context', async () => {

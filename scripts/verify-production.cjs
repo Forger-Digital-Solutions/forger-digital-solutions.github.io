@@ -11,19 +11,16 @@ const FORGEREMS_EXE_SHA = current.artifacts.find((a) => a.filename.endsWith('.ex
 const REMOVED_ARCHIVE_URL = '/downloads/codeforge/CodeForge-source-6b0770b.zip';
 
 const activeRoutes = [
-  ['/', ['Forger Digital Solutions', 'Studio Intelligence Hub', 'Build the tools. Build the worlds.']],
+  ['/', ['Forger Digital Solutions', 'Studio Intelligence Hub', 'Our six projects']],
   ['/solutions/studio-intelligence-hub/', ['Studio Intelligence Hub', 'read-only']],
-  ['/products/', ['Jaspilite', 'BattleVerse', 'ForgeUrWorld', 'ForgerEMS']],
+  ['/products/', ['Jaspilite', 'ForgeUrWorld', 'ForgerEMS']],
   ['/products/jaspilite/', ['Jaspilite']],
-  ['/products/battleverse/', ['Forge BattleVerse']],
   ['/products/forgeurworld/', ['ForgeUrWorld Roblox Plugin']],
-  ['/models/', ['Hackmanite', 'Alexandrite', 'Cinnabar']],
+  ['/models/', ['Hackmanite', 'Alexandrite']],
   ['/models/hackmanite/', ['Hackmanite']],
   ['/models/alexandrite/', ['Alexandrite']],
-  ['/models/cinnabar/', ['Cinnabar']],
   ['/research/project-forge/', ['Project Forge']],
   ['/research/laboratory/', ['Engineering Laboratory', 'Question to iteration', '2026-10-08']],
-  ['/studio/state-lines/', ['State Lines']],
   ['/studio/devils-country/', ['Devils Country']],
   ['/forgerems/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
   ['/forged/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],

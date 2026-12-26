@@ -166,13 +166,10 @@ export function runDriftCheck(options: DriftDetectorOptions = {}): DriftReport {
   for (const flagshipId of [
     'studio-intelligence-hub',
     'jaspilite',
-    'battleverse',
     'forgeurworld',
     'hackmanite',
     'alexandrite',
-    'cinnabar',
     'project-forge',
-    'state-lines',
     'devils-country',
     'fds-arcade',
   ]) {
@@ -421,13 +418,10 @@ export function runDriftCheck(options: DriftDetectorOptions = {}): DriftReport {
     ...projects.filter(p => !retiredLegacySlugs.has(p.slug)).map(p => ({ slug: p.slug, name: p.name })),
     { slug: 'studio-intelligence-hub', name: 'FDS Studio Intelligence Hub' },
     { slug: 'jaspilite', name: 'Jaspilite' },
-    { slug: 'battleverse', name: 'Forge BattleVerse' },
     { slug: 'forgeurworld', name: 'ForgeUrWorld Roblox Plugin' },
     { slug: 'hackmanite', name: 'Hackmanite' },
     { slug: 'alexandrite', name: 'Alexandrite' },
-    { slug: 'cinnabar', name: 'Cinnabar' },
     { slug: 'project-forge', name: 'Project Forge' },
-    { slug: 'state-lines', name: 'State Lines' },
     { slug: 'devils-country', name: 'Devils Country' },
   ];
   for (const p of activePublicSlugs) {

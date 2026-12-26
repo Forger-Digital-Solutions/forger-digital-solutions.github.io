@@ -16,8 +16,8 @@ export interface ConversationCase {
 const retiredActionHref: Record<string, string> = {
   codeforge: '/products/jaspilite/',
   'forge-control': '/products/jaspilite/',
-  'dead-trails-west': '/studio/state-lines/',
-  'kayla-ai-publisher': '/models/cinnabar/',
+  'dead-trails-west': '/studio/devils-country/',
+  'kayla-ai-publisher': '/products/',
   'we-the-people': '/products/',
   'farmstand-finder': '/products/',
 };

@@ -1,13 +1,14 @@
 ---
 import { forgeremsVersion } from '../../data/forgerems-release';
+import portfolio from '../../../content/portfolio.json';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { siteConfig } from '../../config/site';
 
 const shortBoilerplate =
-  'Forger Digital Solutions (FDS) is an independent New Jersey AI research, software engineering, and game studio founded in December 2025 by Edward Schmidt. FDS builds the FDS Studio Intelligence Hub, specialized AI model research (Hackmanite, Cinnabar, Alexandrite), developer software (Jaspilite, ForgerEMS, ForgeUrWorld), FDS Arcade browser games, and original worlds including Devils Country and State Lines.';
+  'Forger Digital Solutions (FDS) is an independent New Jersey AI research, software engineering, and game studio founded in December 2025 by Edward Schmidt. FDS builds the FDS Studio Intelligence Hub, specialized AI model research (Hackmanite, Alexandrite), developer software (Jaspilite, ForgerEMS, ForgeUrWorld), FDS Arcade browser games, and original worlds including Devils Country.';
 
 const standardBoilerplate =
-  `Founded in December 2025 in New Jersey by independent software and AI engineer Edward Schmidt, Forger Digital Solutions (FDS) operates at the intersection of grounded game-engineering intelligence, practical developer software, and original interactive entertainment. Its active ecosystem spans four playable browser games on FDS Arcade (Buck Run: Open Season plus Public Beta releases Jungle Swing, Territory Rush, and Ragdoll Rampage), the Windows technician utility ForgerEMS (${forgeremsVersion} with published SHA-256 verification), the managed FDS Studio Intelligence Hub pilot direction for Roblox Studio and Unreal Engine teams, specialized AI research under Project Forge, and original productions including Unreal Engine 5 historical open-world game Devils Country and flagship crime drama State Lines.`;
+  `Founded in December 2025 in New Jersey by independent software and AI engineer Edward Schmidt, Forger Digital Solutions (FDS) operates at the intersection of grounded game-engineering intelligence, practical developer software, and original interactive entertainment. Its active ecosystem spans four playable browser games on FDS Arcade (Buck Run: Open Season plus Public Beta releases Jungle Swing, Territory Rush, and Ragdoll Rampage), the Windows and Linux technician utility ForgerEMS (${forgeremsVersion} with published SHA-256 verification), the managed FDS Studio Intelligence Hub pilot direction for Roblox Studio and Unreal Engine teams, specialized AI research under Project Forge, and original productions including Unreal Engine 5 historical open-world game Devils Country.`;
 
 const studioFacts = [
   { label: 'Studio Name', value: 'Forger Digital Solutions (FDS)' },
@@ -41,20 +42,20 @@ const milestones = [
     cta: 'Inspect Pilot Scope',
   },
   {
-    date: 'October 2026',
+    date: 'December 2026',
     tag: 'Public Preview Release',
-    title: 'ForgerEMS v1.2.4-preview.1 Published on GitHub Releases',
+    title: 'ForgerEMS ' + forgeremsVersion + ' on GitHub Releases',
     detail:
-      'Local-first Windows x64 technician workbench for USB toolkit creation, drive validation, and hardware diagnostics, shipped as portable ZIP and EXE packages with verified SHA-256 checksums.',
+      'Unsigned Windows and Linux builds with SHA-256 checksums. Setup and Update may overwrite or delete files. Use a dedicated USB drive and back it up first.',
     href: '/forgerems/',
     cta: 'View ForgerEMS Release',
   },
   {
     date: 'Ongoing',
     tag: 'Original Production',
-    title: 'Devils Country (Unreal Engine 5) & State Lines',
+    title: 'Devils Country (Unreal Engine 5)',
     detail:
-      'Active private development on Civil War-era historical open-world game Devils Country in Unreal Engine 5 alongside flagship NY/NJ/PA crime drama State Lines—stewarded with zero fake gameplay or premature launch claims.',
+      'Active private development on Civil War-era historical open-world game Devils Country in Unreal Engine 5. No release date has been announced.',
     href: '/studio/devils-country/',
     cta: 'View Production Dossier',
   },
@@ -141,6 +142,7 @@ const pressSchema = {
       Verified company background, copy-ready studio descriptions, public project milestones, and approved official brand assets for journalists, showcase curators, grant reviewers, and event organizers.
     </p>
     <div class="press-hero-actions">
+      <a class="btn btn-primary" href="/media/fds-kit.pdf">Download media kit (PDF)</a>
       <a href="/contact/?track=media-press" class="btn btn-primary">
         Media &amp; Press Inquiry <span aria-hidden="true">→</span>
       </a>
@@ -152,6 +154,10 @@ const pressSchema = {
   </header>
 
   <!-- Studio Fact Sheet + Copy-Ready Boilerplates -->
+  <section class="page-section" aria-labelledby="briefs">
+    <h2 id="briefs">Product briefs</h2>
+    <ul>{portfolio.map(item => <li><a class="text-link" href={'/media/' + item.id + '.pdf'}>{item.title} (PDF)</a> · {item.status}</li>)}</ul>
+  </section>
   <section class="page-section page-section--tight" aria-labelledby="fact-sheet-heading">
     <div class="press-top-grid">
       <article class="fds-panel fact-card">

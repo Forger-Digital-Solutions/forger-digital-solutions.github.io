@@ -7,13 +7,18 @@
       "name": "FDS Studio Intelligence Hub",
       "category": "commercial-direction",
       "division": "FDS Commercial Solutions",
-      "flagship": true,
+      "flagship": false,
       "version": "Managed Four-Week Pilot Service",
       "development_status": "commercial-direction",
       "availability": "early-interest-open",
       "base_architecture": "Project Forge retrieval & indexing pipeline connected to external MCP-compatible developer tools",
       "parameter_count": null,
-      "modalities": ["Source Code (Luau / Unreal C++)", "Technical & Design Docs", "MCP Investigation Workflows", "Scoped Engine References (In Development)"],
+      "modalities": [
+        "Source Code (Luau / Unreal C++)",
+        "Technical & Design Docs",
+        "MCP Investigation Workflows",
+        "Scoped Engine References (In Development)"
+      ],
       "license_info": "Managed four-week pilot engagement (exact scope and pricing confirmed during pilot assessment; Founding Studio cohort receives 50% off applicable pilot fee)",
       "commercial_direction": "FDS's lead commercial offering: a managed four-week engineering intelligence pilot for independent Roblox Studio and Unreal Engine game studios.",
       "verified_capabilities": [
@@ -57,11 +62,15 @@
       "availability": "not-publicly-available",
       "base_architecture": "Multi-teacher specialist distillation target (research program)",
       "parameter_count": null,
-      "modalities": ["Text", "Code", "Structured Reasoning", "Multimodal Workflow Coordination (Planned)"],
+      "modalities": [
+        "Text",
+        "Code",
+        "Structured Reasoning",
+        "Multimodal Workflow Coordination (Planned)"
+      ],
       "license_info": "Research program — commercial & public licensing terms finalized only upon certification",
       "commercial_direction": "Long-term flagship collective intelligence powering cross-domain enterprise, studio, and developer capabilities after independent certification.",
       "verified_capabilities": [
-        "Documented 7-stage multi-specialist convergence architecture connecting Project Forge, Hackmanite, and Cinnabar research streams",
         "Explicit architectural distinction between multi-model runtime orchestration and separately trained collective weights"
       ],
       "planned_capabilities": [
@@ -79,7 +88,7 @@
         "Not claiming artificial general intelligence or superiority from naive weight merging",
         "Does not imply every FDS application depends on Alexandrite"
       ],
-      "public_summary": "FDS's long-term collective intelligence research vision designed to converge independently verified specialist capabilities from Hackmanite, Cinnabar, and Project Forge over time.",
+      "public_summary": "FDS's long-term collective intelligence research vision designed to converge independently verified specialist capabilities from Hackmanite, and Project Forge over time.",
       "public_evidence": "Public architectural program documented in Operation Digital Forge I & II; no trained collective weights are publicly verified.",
       "route": "/models/alexandrite/",
       "accent": "alexandrite",
@@ -97,7 +106,11 @@
       "availability": "early-interest-open",
       "base_architecture": "Apache-2.0 open-weight foundations (Qwen/Qwen3.8-27B & openai/gpt-oss-120b planned)",
       "parameter_count": "27B (Prime planned) · 120B (Reasoning planned)",
-      "modalities": ["Text", "Code", "Game Engine Workflows (Planned)"],
+      "modalities": [
+        "Text",
+        "Code",
+        "Game Engine Workflows (Planned)"
+      ],
       "license_info": "Proposed third-party foundations are Apache-2.0 licensed (verified on Hugging Face); FDS specialist adaptation & commercial licensing terms published upon release",
       "commercial_direction": "Universal gaming intelligence product family spanning Hackmanite Game Engineer, Gaming Assistant, Studio, Enterprise, and Model API/SDK.",
       "verified_capabilities": [
@@ -137,7 +150,11 @@
       "availability": "not-publicly-available",
       "base_architecture": "Qwen/Qwen3.8-27B (Apache-2.0 open-weight foundation)",
       "parameter_count": "27B (base architecture)",
-      "modalities": ["Text", "Code", "Vision-Language Base Capable"],
+      "modalities": [
+        "Text",
+        "Code",
+        "Vision-Language Base Capable"
+      ],
       "license_info": "Upstream base Qwen/Qwen3.8-27B is Apache-2.0 (verified on Hugging Face); FDS adaptation release license finalized upon release",
       "commercial_direction": "Fast implementation specialist targeting interactive game-engine coding, developer workstations, and Hackmanite Game Engineer.",
       "verified_capabilities": [
@@ -174,7 +191,11 @@
       "availability": "not-publicly-available",
       "base_architecture": "openai/gpt-oss-120b (Apache-2.0 open-weight foundation)",
       "parameter_count": "120B (base architecture)",
-      "modalities": ["Text", "Code", "Long-Horizon Technical Reasoning"],
+      "modalities": [
+        "Text",
+        "Code",
+        "Long-Horizon Technical Reasoning"
+      ],
       "license_info": "Upstream base openai/gpt-oss-120b is Apache-2.0 (verified on Hugging Face); FDS adaptation release license finalized upon release",
       "commercial_direction": "High-depth architecture and debugging specialist targeting studio engineering teams, netcode/physics reasoning, and Hackmanite Studio/Enterprise.",
       "verified_capabilities": [
@@ -201,46 +222,6 @@
       "approved_for_publication": true
     },
     {
-      "id": "cinnabar",
-      "name": "Cinnabar",
-      "category": "ai-model-family",
-      "division": "FDS Intelligence",
-      "flagship": true,
-      "version": "Oracle Lineages (v1–v4.1 documented)",
-      "development_status": "experimental-checkpoint",
-      "availability": "research-only",
-      "base_architecture": "Adapted open-weight language foundations (Oracle text lineages & broader creative family)",
-      "parameter_count": "Lineage-dependent (published per verified export)",
-      "modalities": ["Text", "Structured Narrative, Craft & Canonical Analysis"],
-      "license_info": "Internal research checkpoints; commercial licensing & studio terms finalized upon release",
-      "commercial_direction": "Professional anime, manga, webtoon, and animation creative-production intelligence powering BattleVerse Arena and BattleVerse Creator Studio.",
-      "verified_capabilities": [
-        "Historically documented Oracle text-model lineage progression across v1, v2, v3, v4, and v4.1",
-        "Documented 17-domain creative R&D taxonomy and 8-role professional creative workforce architecture spanning story, storyboarding, choreography, audio direction, and continuity"
-      ],
-      "planned_capabilities": [
-        "Creator-controlled anime, manga, and webtoon pre-production assistance coordinated with external visual/animation/audio tools",
-        "Studio-specific continuity bibles and commercial creative licensing",
-        "Published raw vs. guarded evaluation exports through the FDS Evaluation Center"
-      ],
-      "known_limitations": [
-        "Cinnabar Oracle models are text-based analytical and storytelling models, NOT native video or animation generators",
-        "Visual, animation, and audio rendering depend on explicitly identified external creative tools",
-        "Public fresh-inference and confirmation evaluation exports await owner-approved release"
-      ],
-      "non_claims": [
-        "Not a native video or animation rendering model",
-        "Not the same entity as the standalone Forge BattleVerse application",
-        "Does not distribute or claim rights over copyrighted anime or manga franchises"
-      ],
-      "public_summary": "Specialized AI model family for anime, manga, animation craft, cinematic storytelling, narrative continuity, worldbuilding, and canonical fictional intelligence.",
-      "public_evidence": "Oracle v1–v4.1 historical lineage and creative workforce architecture documented in Operation Digital Forge II; private checkpoint weights and confirmation evaluations remain unpublished pending export.",
-      "route": "/models/cinnabar/",
-      "accent": "cinnabar",
-      "last_verified": "2026-11-26",
-      "approved_for_publication": true
-    },
-    {
       "id": "jaspilite",
       "name": "Jaspilite",
       "category": "application",
@@ -251,7 +232,11 @@
       "availability": "early-interest-open",
       "base_architecture": "Standalone autonomous development & multi-agent orchestration application",
       "parameter_count": null,
-      "modalities": ["Repository Context", "Multi-Agent Orchestration", "Code & Tool Workflows"],
+      "modalities": [
+        "Repository Context",
+        "Multi-Agent Orchestration",
+        "Code & Tool Workflows"
+      ],
       "license_info": "Proprietary FDS commercial software direction (licensing terms published upon release)",
       "commercial_direction": "Commercial autonomous software engineering workspace for individual developers, engineering teams, independent studios, and enterprises.",
       "verified_capabilities": [
@@ -282,126 +267,22 @@
       "approved_for_publication": true
     },
     {
-      "id": "battleverse",
-      "name": "Forge BattleVerse",
-      "category": "application",
-      "division": "FDS Applications",
-      "flagship": true,
-      "version": "Active Platform Development",
-      "development_status": "active-development",
-      "availability": "early-interest-open",
-      "base_architecture": "Independent fictional intelligence, simulation & creative-production application platform",
-      "parameter_count": null,
-      "modalities": ["Canonical Research", "Physics Calculations", "Probabilistic Simulation", "Creative Production Workflows"],
-      "license_info": "Proprietary FDS commercial application platform",
-      "commercial_direction": "Dual commercial product platform spanning BattleVerse Arena (consumer & creator community) and BattleVerse Creator Studio (anime, manga & animation production).",
-      "verified_capabilities": [
-        "Evidence-first analytical methodology separating canonical citations, physical modeling, claim auditing, and statistical uncertainty",
-        "Independent application platform architected to integrate with Cinnabar intelligence across Arena and Creator Studio directions"
-      ],
-      "planned_capabilities": [
-        "BattleVerse Arena for version-specific character profiles, feat analysis, probabilistic combat simulation, and shareable reports",
-        "BattleVerse Creator Studio for story development, character bibles, storyboarding, choreography, and creative pipeline orchestration"
-      ],
-      "known_limitations": [
-        "No public downloadable release or live web simulation engine is currently published on this site",
-        "Fictional combat simulations model stated assumptions and carry inherent interpretative uncertainty",
-        "Authorized benchmark and production exports await owner publication approval"
-      ],
-      "non_claims": [
-        "Fictional simulation results are probabilistic analytical models, NOT objective canonical facts",
-        "Not the name of the Cinnabar model family",
-        "Does not claim universal third-party scientific certification or use protected franchise art as branding"
-      ],
-      "public_summary": "Independent commercial application platform spanning BattleVerse Arena (evidence-audited fictional combat simulation) and BattleVerse Creator Studio (Cinnabar-powered anime, manga, and animation production).",
-      "public_evidence": "Dual commercial architecture and scientific integrity boundaries documented in Operation Digital Forge II; public builds remain pending.",
-      "route": "/products/battleverse/",
-      "accent": "battleverse",
-      "last_verified": "2026-11-26",
-      "approved_for_publication": true
-    },
-    {
-      "id": "battleverse-arena",
-      "name": "BattleVerse Arena",
-      "category": "application",
-      "division": "FDS Applications",
-      "flagship": false,
-      "version": "Active Development · Consumer Direction",
-      "development_status": "active-development",
-      "availability": "early-interest-open",
-      "base_architecture": "Consumer fictional intelligence, canonical evidence & probabilistic combat simulation application",
-      "parameter_count": null,
-      "modalities": ["Character Profiles", "Canonical Verification", "Fictional Physics", "Probabilistic Simulation"],
-      "license_info": "Proprietary FDS application direction",
-      "commercial_direction": "Consumer and creator-community application for anime/manga fans, powerscaling researchers, YouTube channels, and debate communities.",
-      "verified_capabilities": [
-        "Structured separation of canonical evidence, mathematical assumptions, statistical win bands, and explicit uncertainty ranges"
-      ],
-      "planned_capabilities": [
-        "Version-specific character profiles, configurable cross-universe rules, multi-character scenarios, and shareable matchup briefs"
-      ],
-      "known_limitations": [
-        "No live public simulation engine runs on this static website; on-page Arena showcase uses explicitly labeled illustrative scenarios with original FDS silhouettes",
-        "No public release date or consumer subscription checkout is active today"
-      ],
-      "non_claims": [
-        "No simulation result becomes canonical fact simply because BattleVerse generated it",
-        "Illustrative website showcase is not a live backend physics solver"
-      ],
-      "public_summary": "Consumer-facing fictional intelligence and probability-based combat simulation direction inside Forge BattleVerse built on canonical evidence and transparent uncertainty.",
-      "public_evidence": "Product direction and illustrative methodology documented in Operation Digital Forge II.",
-      "route": "/products/battleverse/arena/",
-      "accent": "battleverse",
-      "last_verified": "2026-11-26",
-      "approved_for_publication": true
-    },
-    {
-      "id": "battleverse-creator-studio",
-      "name": "BattleVerse Creator Studio",
-      "category": "commercial-direction",
-      "division": "FDS Applications",
-      "flagship": false,
-      "version": "Commercial Product Direction",
-      "development_status": "commercial-direction",
-      "availability": "early-interest-open",
-      "base_architecture": "Cinnabar-integrated anime, manga, and animation pre-production & workflow orchestration suite",
-      "parameter_count": null,
-      "modalities": ["Story Development", "Character Bibles", "Storyboarding", "Continuity Auditing", "External Tool Orchestration"],
-      "license_info": "Proprietary FDS commercial product direction",
-      "commercial_direction": "Professional creative-production software direction for anime studios, manga artists, webtoon creators, publishers, and game studios.",
-      "verified_capabilities": [
-        "Defined creator-first workflow scope keeping human directors and artists in full control of original IP and external rendering pipelines"
-      ],
-      "planned_capabilities": [
-        "Character bibles, chapter planning, scene direction, animation planning, fight choreography, continuity auditing, and creative tool coordination"
-      ],
-      "known_limitations": [
-        "Explicitly a commercial product direction — implementation and public availability are not yet verified or released",
-        "Coordinates external visual, animation, and audio software rather than claiming native video generation from text models"
-      ],
-      "non_claims": [
-        "Not currently an available commercial software download",
-        "Does not claim native AI video synthesis or unlicensed franchise generation"
-      ],
-      "public_summary": "Proposed commercial application inside Forge BattleVerse empowering anime studios, manga artists, and animators with Cinnabar-backed storyboarding, continuity, and production orchestration.",
-      "public_evidence": "Commercial direction and workflow scope documented in Operation Digital Forge II; implementation remains pending verification.",
-      "route": "/products/battleverse/creator-studio/",
-      "accent": "cinnabar",
-      "last_verified": "2026-11-26",
-      "approved_for_publication": true
-    },
-    {
       "id": "project-forge",
       "name": "Project Forge",
       "category": "research-infrastructure",
       "division": "FDS Research",
-      "flagship": true,
+      "flagship": false,
       "version": "Active Research Infrastructure",
       "development_status": "active-research",
       "availability": "research-only",
       "base_architecture": "15-division research, verification, retrieval, controlled training & evaluation foundation",
       "parameter_count": null,
-      "modalities": ["Research Indexes", "Source Verification", "Retrieval Pipelines", "Controlled Training & Evals"],
+      "modalities": [
+        "Research Indexes",
+        "Source Verification",
+        "Retrieval Pipelines",
+        "Controlled Training & Evals"
+      ],
       "license_info": "Internal FDS research foundation with public methodology documentation",
       "commercial_direction": "Permanent scientific foundation supplying verified provenance, evaluation discipline, and customer-safe research partnerships across all FDS products.",
       "verified_capabilities": [
@@ -425,45 +306,6 @@
       "public_evidence": "15-division structure, 8-stage lifecycle, and 4 non-conflation axioms documented in Operation Digital Forge I & II; private research stores remain isolated.",
       "route": "/research/project-forge/",
       "accent": "project-forge",
-      "last_verified": "2026-11-26",
-      "approved_for_publication": true
-    },
-    {
-      "id": "state-lines",
-      "name": "State Lines",
-      "category": "original-production",
-      "division": "FDS Original Productions",
-      "flagship": true,
-      "version": "Preproduction / Private Development",
-      "development_status": "private-development",
-      "availability": "private-development",
-      "base_architecture": "Original AAA-ambition open-world narrative entertainment property",
-      "parameter_count": null,
-      "modalities": ["Interactive Open World", "Long-Form Narrative", "Cinematic Production"],
-      "license_info": "Original FDS intellectual property",
-      "commercial_direction": "Flagship original entertainment IP designed to anchor FDS Original Productions alongside future commercial publishing and studio partnerships.",
-      "verified_capabilities": [
-        "Approved creative direction: original organized-crime narrative rooted in New York, New Jersey, and Pennsylvania regional atmospheres",
-        "Original characters, living-world ambition, and research-driven regional worldbuilding direction"
-      ],
-      "planned_capabilities": [
-        "Large-scale open-world interactive environments and prestige long-form narrative campaigns",
-        "Character-driven storytelling supported by FDS original production standards"
-      ],
-      "known_limitations": [
-        "Currently in preproduction / private development — not a finished or playable game",
-        "No release date, target platforms, pricing, completed gameplay hours, or system requirements have been announced",
-        "Concept imagery represents creative atmosphere only and is not in-engine gameplay"
-      ],
-      "non_claims": [
-        "Not an AI model and not a playable build today",
-        "Concept art is never represented as actual gameplay or in-engine capture",
-        "No confidential story spoilers, character dossiers, plot twists, or internal mission documents are disclosed"
-      ],
-      "public_summary": "Original AAA-ambition open-world organized-crime narrative game inspired by the New York, New Jersey, and Pennsylvania corridor, focused on cinematic storytelling and grounded worlds.",
-      "public_evidence": "Owner-approved creative direction documented in Operation Digital Forge I & II; confidential narrative and engine production documents remain private.",
-      "route": "/studio/state-lines/",
-      "accent": "state-lines",
       "last_verified": "2026-11-26",
       "approved_for_publication": true
     },
@@ -518,7 +360,11 @@
       "availability": "not-publicly-available",
       "base_architecture": "Roblox Studio plugin (Luau / Studio creator tooling)",
       "parameter_count": null,
-      "modalities": ["Roblox Studio Plugin", "Worldbuilding Workflows", "Scene Assembly"],
+      "modalities": [
+        "Roblox Studio Plugin",
+        "Worldbuilding Workflows",
+        "Scene Assembly"
+      ],
       "license_info": "Proprietary FDS software (distribution and licensing terms published upon release)",
       "commercial_direction": "Core FDS creator tool for Roblox Studio worldbuilding and development workflows alongside FDS Studio Intelligence Hub and Hackmanite.",
       "verified_capabilities": [
@@ -556,7 +402,11 @@
       "availability": "public-release",
       "base_architecture": "HTML5 / Phaser 3 / TypeScript browser gaming platform with local-first saves and privacy-first Cloudflare Worker feedback",
       "parameter_count": null,
-      "modalities": ["Browser Arcade Games", "Desktop & Mobile Touch", "Zero-Account Play"],
+      "modalities": [
+        "Browser Arcade Games",
+        "Desktop & Mobile Touch",
+        "Zero-Account Play"
+      ],
       "license_info": "Original FDS browser games — free to play on forgerdigitalsolutions.com",
       "commercial_direction": "Public browser gaming showcase and web-portal distribution portfolio featuring Buck Run: Open Season alongside Public Beta experiments.",
       "verified_capabilities": [
@@ -579,7 +429,7 @@
       "public_summary": "Original HTML5 browser gaming hub live today with Buck Run: Open Season (established release) and three Public Beta titles—Jungle Swing, Territory Rush, and Ragdoll Rampage.",
       "public_evidence": "FDS Arcade V2 Public Beta deployed live on forgerdigitalsolutions.com/arcade/ on December 21, 2026 with automated unit, static QA, and Playwright checks.",
       "route": "/arcade/",
-      "accent": "battleverse",
+      "accent": "fds-cobalt",
       "last_verified": "2026-12-21",
       "approved_for_publication": true
     },
@@ -588,18 +438,21 @@
       "name": "Devils Country",
       "category": "original-production",
       "division": "FDS Original Productions",
-      "flagship": false,
+      "flagship": true,
       "version": "Private Development (Unreal Engine 5)",
       "development_status": "private-development",
       "availability": "private-development",
       "base_architecture": "Original historical open-world game in Unreal Engine 5",
       "parameter_count": null,
-      "modalities": ["Historical Open World", "Unreal Engine 5", "Narrative Production"],
+      "modalities": [
+        "Historical Open World",
+        "Unreal Engine 5",
+        "Narrative Production"
+      ],
       "license_info": "Original FDS intellectual property",
-      "commercial_direction": "Original historical open-world PC production under FDS Original Productions alongside flagship State Lines, open to non-dilutive grant, hardware, audio/mocap, and future publishing discussions.",
+      "commercial_direction": "Original historical open-world PC production under FDS Original Productions, open to non-dilutive grant, hardware, audio/mocap, and future publishing discussions.",
       "verified_capabilities": [
-        "Approved FDS Original Productions title in active private development using Unreal Engine 5",
-        "Grounded historical open-world vision set during the American Civil War era, stewarded alongside flagship State Lines"
+        "Approved FDS Original Productions title in active private development using Unreal Engine 5"
       ],
       "planned_capabilities": [
         "Playable vertical-slice milestone built for independent evaluation, showcase submissions, and future publisher/grant review",
@@ -613,10 +466,10 @@
         "Not a finished or playable game today and not an AI model",
         "No unannounced story spoilers, premature launch dates, or exaggerated completion percentages are claimed"
       ],
-      "public_summary": "Original historical open-world game set in the American Civil War era, currently in private Unreal Engine 5 development under FDS Original Productions alongside State Lines.",
+      "public_summary": "Original historical open-world game set in the American Civil War era, currently in private Unreal Engine 5 development under FDS Original Productions.",
       "public_evidence": "Owner-approved public scope for Devils Country (historical open-world, Unreal Engine 5, Civil War-era setting, private development) documented December 21, 2026; story and engine captures remain private.",
       "route": "/studio/devils-country/",
-      "accent": "state-lines",
+      "accent": "fds-cobalt",
       "last_verified": "2026-12-21",
       "approved_for_publication": true
     }

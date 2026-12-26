@@ -20,18 +20,13 @@
       "title": "FDS Arcade V2 Public Beta Launches Alongside Dedicated Partnerships & Press Hubs",
       "summary": "Forger Digital Solutions launches FDS Arcade V2 with four browser-playable games—Buck Run: Open Season plus Public Beta releases Jungle Swing, Territory Rush, and Ragdoll Rampage—alongside dedicated Partnerships (/partners/) and Press & Studio Fact Sheet (/press/) hubs, verified domain email routing, and updated privacy disclosures.",
       "readingTime": "3 min read",
-      "related": ["FDS Arcade", "Devils Country", "Partnerships", "Press"],
+      "related": [
+        "FDS Arcade",
+        "Devils Country",
+        "Partnerships",
+        "Press"
+      ],
       "href": "/arcade/"
-    },
-    {
-      "id": "public-product-consolidation",
-      "date": "2026-12-03",
-      "category": "Announcements",
-      "title": "Consolidated FDS Product Lineup: ForgerEMS, Jaspilite, BattleVerse, ForgeUrWorld & Original Worlds",
-      "summary": "Forger Digital Solutions streamlines its public product ecosystem around FDS Studio Intelligence Hub, ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, State Lines, Devils Country, and Kayla—retiring obsolete legacy product listings from public shelves.",
-      "readingTime": "3 min read",
-      "related": ["ForgerEMS", "Jaspilite", "Forge BattleVerse", "ForgeUrWorld", "Devils Country"],
-      "href": "/products/"
     },
     {
       "id": "studio-intelligence-hub-pilot",
@@ -40,28 +35,11 @@
       "title": "Introducing FDS Studio Intelligence Hub — Four-Week Managed Pilots for Game Studios",
       "summary": "Forger Digital Solutions introduces its first commercial offering: a managed four-week engineering intelligence pilot powered by Project Forge—currently in testing on FDS's own Roblox and Unreal projects—connecting Roblox Studio (Luau) and Unreal Engine (C++) codebases with technical documentation and design specs (scoped engine references in development). Founding Studio cohort open for the first five studio partners.",
       "readingTime": "3 min read",
-      "related": ["FDS Studio Intelligence Hub", "Project Forge"],
+      "related": [
+        "FDS Studio Intelligence Hub",
+        "Project Forge"
+      ],
       "href": "/solutions/studio-intelligence-hub/"
-    },
-    {
-      "id": "operation-digital-forge-ii",
-      "date": "2026-11-26",
-      "category": "Announcements",
-      "title": "Operation Digital Forge II: Commercial AI Solutions, Studio Workforces & BattleVerse Sub-Platforms",
-      "summary": "Forger Digital Solutions expands its public identity with dedicated commercial solutions hubs for gaming studios, anime and animation teams, software teams, and private enterprise AI—alongside BattleVerse Arena, BattleVerse Creator Studio, Apache-2.0 upstream model disclosures, and expanded Kayla Copilot portfolio guidance.",
-      "readingTime": "4 min read",
-      "related": ["Hackmanite", "Cinnabar", "Jaspilite", "Forge BattleVerse"],
-      "href": "/solutions/"
-    },
-    {
-      "id": "operation-digital-forge",
-      "date": "2026-11-26",
-      "category": "Announcements",
-      "title": "Operation Digital Forge: Establishing FDS's AI Research & Ecosystem Architecture",
-      "summary": "Forger Digital Solutions reorganizes its public architecture around interconnected flagship technologies—Alexandrite, Hackmanite, Cinnabar, Jaspilite, Forge BattleVerse, Project Forge, and State Lines—backed by permanent design governance and strict publication truthfulness.",
-      "readingTime": "4 min read",
-      "related": ["Alexandrite", "Project Forge", "Jaspilite"],
-      "href": "/company/"
     },
     {
       "id": "forgerems-v1-2-4-preview",
@@ -70,18 +48,10 @@
       "title": "ForgerEMS v1.2.4-preview.1 Public Preview Available for Windows",
       "summary": "Local-first Windows technician workbench published on GitHub Releases as unsigned portable ZIP and installer packages with SHA-256 checksums.",
       "readingTime": "3 min read",
-      "related": ["ForgerEMS"],
+      "related": [
+        "ForgerEMS"
+      ],
       "href": "/forgerems/"
-    },
-    {
-      "id": "evidence-over-assumptions",
-      "date": "2026-08-20",
-      "category": "Research",
-      "title": "Evidence Over Assumptions: Separating Execution from Proof",
-      "summary": "Why FDS treats 'it ran' and 'it worked' as fundamentally different claims—a principle now encoded across Project Forge, BattleVerse, and the FDS Evaluation Center.",
-      "readingTime": "4 min read",
-      "related": ["Project Forge", "Forge BattleVerse"],
-      "href": "/notes/evidence-over-assumptions"
     },
     {
       "id": "introducing-fds-notes",
@@ -90,7 +60,9 @@
       "title": "Introducing FDS Engineering Field Notes",
       "summary": "Public build logs, methodology write-ups, and state-labeled technical notes documenting real changes across the studio.",
       "readingTime": "2 min read",
-      "related": ["Project Forge"],
+      "related": [
+        "Project Forge"
+      ],
       "href": "/notes/introducing-fds-notes"
     }
   ]

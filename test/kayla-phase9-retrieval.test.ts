@@ -23,7 +23,7 @@ describe('availability-grouping canonical answers', () => {
     expect(answer!.text).toMatch(/publicly listed/i);
     // Must name multiple active consolidated non-released programs and zero discontinued ones
     const text = answer!.text;
-    const mentionsAny = ['Jaspilite', 'Forge BattleVerse', 'ForgeUrWorld Roblox Plugin', 'Hackmanite', 'Alexandrite', 'Cinnabar', 'Project Forge', 'State Lines']
+    const mentionsAny = ['Jaspilite', 'ForgeUrWorld Roblox Plugin', 'Hackmanite', 'Alexandrite', 'Project Forge', 'Devils Country']
       .filter(name => text.includes(name));
     expect(mentionsAny.length).toBeGreaterThanOrEqual(4);
     expect(text).not.toMatch(/CodeForge|Forge Control|Dead Trails West|Kayla AI Publisher|We The People|FarmStand Finder/i);
@@ -142,7 +142,7 @@ describe('Phase 9 retrieval: provider grounding includes expected entities', () 
     // It must be a settled canonical answer about non-released projects
     expect(top.settled).toBe(true);
     // The snippet must name multiple active consolidated non-released programs
-    const names = ['Jaspilite', 'Forge BattleVerse', 'ForgeUrWorld Roblox Plugin', 'Hackmanite', 'Alexandrite', 'Cinnabar', 'Project Forge', 'State Lines'];
+    const names = ['Jaspilite', 'ForgeUrWorld Roblox Plugin', 'Hackmanite', 'Alexandrite', 'Project Forge', 'Devils Country'];
     const mentioned = names.filter(n => top.snippet.includes(n));
     expect(mentioned.length).toBeGreaterThanOrEqual(4);
     expect(top.snippet).not.toMatch(/CodeForge|Forge Control|Dead Trails West|Kayla AI Publisher|We The People|FarmStand Finder/i);

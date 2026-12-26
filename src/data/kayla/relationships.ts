@@ -20,12 +20,6 @@ export const productRelationships: KaylaProductRelationship[] = [
     description: 'Jaspilite is FDS’s autonomous software engineering workbench (Auto, Meld, Solo modes) using local models, customer-provided API keys, and verified provider integrations alongside FDS’s long-horizon Alexandrite research direction.'
   },
   {
-    from: 'battleverse',
-    to: 'cinnabar',
-    relation: 'companionTo',
-    description: 'Forge BattleVerse (Arena and Creator Studio) pairs structured fictional combat simulation with Cinnabar’s anime, manga, and visual storytelling research direction.'
-  },
-  {
     from: 'forgeurworld',
     to: 'hackmanite',
     relation: 'companionTo',

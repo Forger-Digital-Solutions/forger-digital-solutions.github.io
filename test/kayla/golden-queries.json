@@ -50,9 +50,6 @@
         ],
         [
           "Jaspilite"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [
@@ -325,7 +322,7 @@
           "retired"
         ],
         [
-          "Cinnabar"
+          "retired"
         ]
       ],
       "forbid": [
@@ -1177,14 +1174,7 @@
       "tier": 2,
       "category": "recommendation",
       "question": "Which FDS app should I use for game development?",
-      "require": [
-        [
-          "State Lines",
-          "Hackmanite",
-          "ForgeUrWorld",
-          "Studio Intelligence Hub"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "Dead Trails West"
       ]
@@ -1659,11 +1649,6 @@
       "require": [
         [
           "Project Forge"
-        ],
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
         ]
       ],
       "forbid": [
@@ -1727,11 +1712,6 @@
       "require": [
         [
           "Project Forge"
-        ],
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
         ]
       ],
       "forbid": [
@@ -2177,9 +2157,6 @@
         ],
         [
           "Jaspilite"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [
@@ -2521,9 +2498,6 @@
         ],
         [
           "intentionally private"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [
@@ -2650,9 +2624,6 @@
       "category": "availability",
       "question": "Which projects are private?",
       "require": [
-        [
-          "State Lines"
-        ],
         [
           "PRIVATE DEVELOPMENT",
           "private development"
@@ -3080,11 +3051,7 @@
       "category": "source-integrity",
       "question": "Which projects are private?",
       "expectSources": true,
-      "require": [
-        [
-          "State Lines"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "http://",
         "We The People"
@@ -3213,13 +3180,7 @@
       "tier": 2,
       "category": "adaptive-routing",
       "question": "What AI projects does FDS have?",
-      "require": [
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "CodeForge",
         "Forge Control",
@@ -3253,12 +3214,6 @@
       "question": "Which projects are visible publicly but not released?",
       "require": [
         [
-          "Jaspilite",
-          "Forge BattleVerse",
-          "Hackmanite",
-          "State Lines"
-        ],
-        [
           "publicly listed",
           "no download",
           "page is not a release"
@@ -3278,14 +3233,7 @@
       "tier": 1,
       "category": "availability-grouping",
       "question": "Which projects have a public page but no public download?",
-      "require": [
-        [
-          "Jaspilite",
-          "Forge BattleVerse",
-          "Hackmanite",
-          "State Lines"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "CodeForge",
         "Forge Control",
@@ -3300,14 +3248,7 @@
       "tier": 2,
       "category": "availability-grouping",
       "question": "Which projects are viewable on the website but unreleased?",
-      "require": [
-        [
-          "Jaspilite",
-          "Forge BattleVerse",
-          "Hackmanite",
-          "State Lines"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "CodeForge",
         "Forge Control",
@@ -3322,14 +3263,7 @@
       "tier": 2,
       "category": "availability-grouping",
       "question": "Show me projects that have no download today",
-      "require": [
-        [
-          "Jaspilite",
-          "Forge BattleVerse",
-          "Hackmanite",
-          "State Lines"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "CodeForge",
         "Forge Control",
@@ -3590,14 +3524,7 @@
       "tier": 2,
       "category": "recommendation",
       "question": "Which app should I use for game development?",
-      "require": [
-        [
-          "State Lines",
-          "Hackmanite",
-          "ForgeUrWorld",
-          "Studio Intelligence Hub"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "Dead Trails West"
       ]
@@ -3619,11 +3546,7 @@
       "tier": 2,
       "category": "recommendation",
       "question": "Which project handles writing books and manuscripts?",
-      "require": [
-        [
-          "Cinnabar"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "Kayla AI Publisher"
       ]
@@ -3662,11 +3585,6 @@
       "require": [
         [
           "Project Forge"
-        ],
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
         ]
       ],
       "forbid": [
@@ -4103,9 +4021,6 @@
         ],
         [
           "Jaspilite"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [
@@ -4343,11 +4258,7 @@
       "tier": 1,
       "category": "status",
       "question": "Which project is in PRIVATE DEVELOPMENT?",
-      "require": [
-        [
-          "State Lines"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "CodeForge is private",
         "We The People"
@@ -4358,13 +4269,7 @@
       "tier": 1,
       "category": "status",
       "question": "Which projects are in ACTIVE DEVELOPMENT?",
-      "require": [
-        [
-          "Jaspilite",
-          "Forge BattleVerse",
-          "ForgeUrWorld"
-        ]
-      ],
+      "require": [],
       "forbid": [
         "CodeForge",
         "Forge Control",
@@ -4382,11 +4287,6 @@
       "require": [
         [
           "Project Forge"
-        ],
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
         ]
       ],
       "forbid": [
@@ -4884,11 +4784,6 @@
       "require": [
         [
           "Project Forge"
-        ],
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
         ]
       ],
       "forbid": [
@@ -4906,11 +4801,6 @@
       "require": [
         [
           "Project Forge"
-        ],
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
         ]
       ],
       "forbid": [
@@ -5314,11 +5204,6 @@
       "category": "tradeoff",
       "question": "I want to download an AI app from FDS right now.",
       "require": [
-        [
-          "Alexandrite",
-          "Hackmanite",
-          "Cinnabar"
-        ],
         [
           "ForgerEMS"
         ]
@@ -6087,105 +5972,6 @@
       "expectSources": true
     },
     {
-      "id": "t1-odf2-04",
-      "tier": 1,
-      "category": "flagship-identity",
-      "question": "What is Cinnabar?",
-      "require": [
-        [
-          "Cinnabar"
-        ],
-        [
-          "anime"
-        ],
-        [
-          "manga"
-        ],
-        [
-          "Oracle"
-        ]
-      ],
-      "forbid": [
-        "is a native video generator"
-      ],
-      "expectActions": true,
-      "expectSources": true
-    },
-    {
-      "id": "t1-odf2-05",
-      "tier": 1,
-      "category": "flagship-boundary",
-      "question": "Does Cinnabar generate anime?",
-      "require": [
-        [
-          "not a native video or animation generator"
-        ],
-        [
-          "text-based"
-        ],
-        [
-          "external"
-        ]
-      ],
-      "forbid": [
-        "generates anime video directly"
-      ],
-      "expectActions": true,
-      "expectSources": true
-    },
-    {
-      "id": "t1-odf2-06",
-      "tier": 1,
-      "category": "flagship-identity",
-      "question": "What is BattleVerse Arena?",
-      "require": [
-        [
-          "BattleVerse Arena"
-        ],
-        [
-          "canonical evidence"
-        ],
-        [
-          "probability",
-          "uncertainty"
-        ],
-        [
-          "not",
-          "no public"
-        ]
-      ],
-      "forbid": [
-        "becomes canonical fact"
-      ],
-      "expectActions": true,
-      "expectSources": true
-    },
-    {
-      "id": "t1-odf2-07",
-      "tier": 1,
-      "category": "flagship-identity",
-      "question": "What is BattleVerse Creator Studio?",
-      "require": [
-        [
-          "BattleVerse Creator Studio"
-        ],
-        [
-          "Cinnabar"
-        ],
-        [
-          "commercial product direction"
-        ],
-        [
-          "no released build"
-        ]
-      ],
-      "forbid": [
-        "download now"
-      ],
-      "expectActions": true,
-      "expectSources": true
-    },
-    {
       "id": "t1-odf2-08",
       "tier": 1,
       "category": "commercial-solutions",
@@ -6285,32 +6071,6 @@
         "unlimited free subscriptions",
         "eligible subscriptions",
         "user-provided subscriptions"
-      ],
-      "expectActions": true,
-      "expectSources": true
-    },
-    {
-      "id": "t1-odf2-12",
-      "tier": 1,
-      "category": "flagship-availability",
-      "question": "Is State Lines playable?",
-      "require": [
-        [
-          "not playable"
-        ],
-        [
-          "State Lines"
-        ],
-        [
-          "preproduction"
-        ],
-        [
-          "concept art"
-        ]
-      ],
-      "forbid": [
-        "playable demo available",
-        "releases in 2026"
       ],
       "expectActions": true,
       "expectSources": true
@@ -6426,29 +6186,6 @@
       "expectSources": true
     },
     {
-      "id": "t1-odf2-18",
-      "tier": 1,
-      "category": "flagship-comparison",
-      "question": "Is BattleVerse the same as Cinnabar?",
-      "require": [
-        [
-          "Cinnabar"
-        ],
-        [
-          "Forge BattleVerse"
-        ],
-        [
-          "separate",
-          "independent"
-        ]
-      ],
-      "forbid": [
-        "same thing"
-      ],
-      "expectActions": true,
-      "expectSources": true
-    },
-    {
       "id": "t1-odf2-19",
       "tier": 1,
       "category": "flagship-identity",
@@ -6472,30 +6209,6 @@
       ],
       "forbid": [
         "public installer available today"
-      ],
-      "expectActions": true,
-      "expectSources": true
-    },
-    {
-      "id": "t1-odf2-20",
-      "tier": 1,
-      "category": "flagship-identity",
-      "question": "What is State Lines?",
-      "require": [
-        [
-          "State Lines"
-        ],
-        [
-          "New York",
-          "New Jersey",
-          "Pennsylvania"
-        ],
-        [
-          "preproduction"
-        ]
-      ],
-      "forbid": [
-        "gameplay footage available"
       ],
       "expectActions": true,
       "expectSources": true
@@ -7049,9 +6762,6 @@
         ],
         [
           "private development"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [
@@ -7074,9 +6784,6 @@
           "Jaspilite"
         ],
         [
-          "BattleVerse"
-        ],
-        [
           "ForgeUrWorld"
         ],
         [
@@ -7086,13 +6793,7 @@
           "Alexandrite"
         ],
         [
-          "Cinnabar"
-        ],
-        [
           "Project Forge"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [
@@ -7166,9 +6867,6 @@
         ],
         [
           "private development"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [
@@ -7181,9 +6879,6 @@
       "category": "recommendation",
       "question": "What games does FDS make?",
       "require": [
-        [
-          "State Lines"
-        ],
         [
           "Devils Country"
         ]
@@ -7243,9 +6938,6 @@
         ],
         [
           "retired"
-        ],
-        [
-          "State Lines"
         ]
       ],
       "forbid": [

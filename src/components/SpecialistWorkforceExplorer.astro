@@ -9,13 +9,13 @@ export interface WorkforceRole {
 interface Props {
   idPrefix: string;
   eyebrow: string;
-  accent: 'hackmanite' | 'cinnabar';
+  accent: 'hackmanite';
   roles: WorkforceRole[];
   architectureNote: string;
 }
 
 const { idPrefix, eyebrow, accent, roles, architectureNote } = Astro.props;
-const accentColor = accent === 'hackmanite' ? 'var(--accent-hackmanite)' : 'var(--accent-cinnabar)';
+const accentColor = 'var(--accent-hackmanite)';
 const accentSoft = accent === 'hackmanite' ? 'rgba(168, 85, 247, 0.11)' : 'rgba(242, 106, 94, 0.11)';
 const accentBorder = accent === 'hackmanite' ? 'rgba(168, 85, 247, 0.42)' : 'rgba(242, 106, 94, 0.42)';
 ---
