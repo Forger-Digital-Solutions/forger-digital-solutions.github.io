@@ -95,7 +95,7 @@ describe('December 2026 Website Modernization — Governance, Disclosure & Routi
     expect(dcPage).toContain('/contact/?track=sponsorship-grants');
     expect(dcPage).toContain('Unreal Engine 5');
     expect(dcPage).toContain('Civil War');
-    expect(dcPage).toContain('No Spoilers, No Fake Gameplay');
+    expect(dcPage).toContain('development still');
   });
 
   it('routes Kayla inquiries accurately to /partners/, /press/, and /arcade/ with honest sponsor disclosures', async () => {

@@ -22,7 +22,7 @@ describe('Phase III-C — FDS Studio Intelligence Hub Governance & Commercial In
     const entry = getRegistryEntry('studio-intelligence-hub');
     expect(entry.approved_for_publication).toBe(true);
     expect(entry.route).toBe('/solutions/studio-intelligence-hub/');
-    expect(entry.flagship).toBe(true);
+    expect(entry.flagship).toBe(false);
     expect(entry.non_claims.join(' ')).toMatch(/SaaS|Blueprint|SOC 2/i);
   });
 

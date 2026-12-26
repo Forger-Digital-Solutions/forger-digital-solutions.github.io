@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { entry, showLink = true } = Astro.props;
-const markIds: FlagshipMarkId[] = ['alexandrite', 'hackmanite', 'cinnabar', 'jaspilite', 'battleverse', 'project-forge', 'state-lines'];
+const markIds: FlagshipMarkId[] = ['alexandrite', 'hackmanite', 'jaspilite', 'project-forge'];
 const markId = markIds.includes(entry.accent as FlagshipMarkId) ? (entry.accent as FlagshipMarkId) : undefined;
 ---
 

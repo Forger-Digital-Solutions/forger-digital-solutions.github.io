@@ -22,12 +22,11 @@ const docSections = [
   {
     id: 'model-families',
     category: 'FDS Intelligence',
-    title: 'Model Families Overview (Alexandrite, Hackmanite, Cinnabar)',
+    title: 'Model Families Overview (Alexandrite, Hackmanite)',
     summary: 'Technical positioning, base-model transparency, and strict separation across FDS specialist model programs.',
     bullets: [
       'Alexandrite: Long-term collective intelligence research vision. Not trained; no public weights or API.',
       'Hackmanite: Gaming & game-development specialist family targeting Hackmanite Prime (Qwen/Qwen3.8-27B base) and Hackmanite Reasoning (openai/gpt-oss-120b base). Base model availability does not equal completed FDS fine-tuning.',
-      'Cinnabar: Anime, manga, animation craft, and fictional intelligence family including documented Oracle text lineages (v1–v4.1). Explicitly not a native video or animation generator.',
     ],
     links: [
       { label: 'Models Hub', href: '/models/' },
@@ -63,21 +62,6 @@ const docSections = [
     links: [
       { label: 'Jaspilite Platform', href: '/products/jaspilite/' },
       { label: 'Software Engineering Solutions', href: '/solutions/software-engineering/' },
-    ],
-  },
-  {
-    id: 'battleverse',
-    category: 'FDS Applications',
-    title: 'Forge BattleVerse Intelligence & Simulation',
-    summary: 'How BattleVerse structures canonical research, character profiles, evidence graphs, and probabilistic combat simulations.',
-    bullets: [
-      'BattleVerse is a standalone FDS application—separate from the Cinnabar model family, though designed to integrate with Cinnabar Oracle capabilities.',
-      'Separates primary canonical citations from analytical modeling and quantitative simulation assumptions.',
-      'Simulation outputs represent structured probability estimates, never claims of objective canonical truth.',
-    ],
-    links: [
-      { label: 'Forge BattleVerse', href: '/products/battleverse/' },
-      { label: 'Cinnabar Oracle', href: '/models/cinnabar/oracle/' },
     ],
   },
   {
@@ -131,7 +115,7 @@ const docSections = [
 
 <BaseLayout
   title="Documentation — Technical Guides & System Reference"
-  description="Technical documentation for Forger Digital Solutions model families, Jaspilite, BattleVerse, Project Forge, ForgerEMS, and releases."
+  description="Technical documentation for Forger Digital Solutions model families, Jaspilite, Project Forge, ForgerEMS, and releases."
   accent="fds-cobalt"
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -155,7 +139,7 @@ const docSections = [
         id="docs-filter-input"
         type="search"
         class="docs-search-input"
-        placeholder="Filter docs (e.g. Hackmanite, Auto, SHA-256, BattleVerse, ForgerEMS, Oracle)..."
+        placeholder="Filter docs (e.g. Hackmanite, Auto, SHA-256, ForgerEMS)..."
         autocomplete="off"
       />
       <span id="docs-filter-count" class="docs-search-count" aria-live="polite">

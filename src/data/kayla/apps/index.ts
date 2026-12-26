@@ -69,13 +69,10 @@ function mapProduct(prod: typeof products[number]): KaylaApp {
 const FLAGSHIP_APP_IDS = new Set([
   'studio-intelligence-hub',
   'jaspilite',
-  'battleverse',
   'forgeurworld',
   'hackmanite',
   'alexandrite',
-  'cinnabar',
   'project-forge',
-  'state-lines',
   'devils-country',
 ]);
 
@@ -115,14 +112,10 @@ export const appAliases: Record<string, string> = {
   'code forge': 'codeforge',
   'software engineering': 'jaspilite',
   'jaspilite': 'jaspilite',
-  'battleverse': 'battleverse',
-  'forge battleverse': 'battleverse',
   'forgeurworld': 'forgeurworld',
   'hackmanite': 'hackmanite',
   'alexandrite': 'alexandrite',
-  'cinnabar': 'cinnabar',
   'project forge': 'project-forge',
-  'state lines': 'state-lines',
   'devils country': 'devils-country',
   'forge control': 'forge-control',
   'dead trails west': 'dead-trails-west',

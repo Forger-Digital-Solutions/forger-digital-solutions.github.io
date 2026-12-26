@@ -1,0 +1,56 @@
+[
+  {
+    "id": "devils-country",
+    "title": "Devil’s Country",
+    "status": "Private development",
+    "category": "Historical game",
+    "summary": "An open-world game set during the American Civil War. The team is building environments and characters in Unreal Engine 5.",
+    "next": "Environment reviews, performance profiling and accessible controls. No public build or release date.",
+    "needs": "Game hardware, motion capture and audio production"
+  },
+  {
+    "id": "hackmanite",
+    "title": "Hackmanite",
+    "status": "Research",
+    "category": "Game development AI",
+    "summary": "A research program for developers working with engine code, shaders and gameplay systems. The team is preparing domain data and evaluation tasks.",
+    "next": "Compare adapted models with their third-party foundations on reproducible engine tasks. No public weights or performance claims.",
+    "needs": "GPU time, storage and independent evaluation"
+  },
+  {
+    "id": "jaspilite",
+    "title": "Jaspilite",
+    "status": "Private beta",
+    "category": "Developer software",
+    "summary": "A Windows workspace for developers using coding agents and local models. Use Solo for one model, Auto for routing or Meld for coordinated work.",
+    "next": "Validate provider compatibility, review changes in isolated Git worktrees and test recovery. Access is limited to private builds.",
+    "needs": "Developer tools, Windows testing and code signing"
+  },
+  {
+    "id": "alexandrite",
+    "title": "Alexandrite",
+    "status": "Internal research",
+    "category": "AI infrastructure",
+    "summary": "A shared laboratory for organizing specialist AI experiments. Researchers track training inputs, evaluation records and the provenance of model artifacts.",
+    "next": "Test whether independently evaluated specialists can work together. A combined model remains a research goal.",
+    "needs": "Compute credits, experiment storage and reproducibility reviews"
+  },
+  {
+    "id": "forgeurworld",
+    "title": "ForgeUrWorld",
+    "status": "Release on hold",
+    "category": "Roblox Studio plugin",
+    "summary": "Worldbuilding tools for Roblox creators working with terrain, scene layouts and reusable assets inside Studio.",
+    "next": "Version 0.7.0 remains on hold pending moderation. Internal Studio checks covered 13 editors and 992 runtime assets. No public download is offered here.",
+    "needs": "Creator workflow testing and workstation access"
+  },
+  {
+    "id": "forgerems",
+    "title": "ForgerEMS",
+    "status": "Public preview",
+    "category": "Technician software",
+    "summary": "Prepare a dedicated USB drive, update toolkit files and inspect diagnostics on Windows and Linux. Manage tools, drivers and ISO images.",
+    "next": "Verify preservation and recovery on more USB controllers. The preview is unsigned. Setup and Update may delete or overwrite files. Use a dedicated, backed-up drive. Full Rebuild remains in development.",
+    "needs": "USB media, SSDs, accessibility testing and signing support"
+  }
+]

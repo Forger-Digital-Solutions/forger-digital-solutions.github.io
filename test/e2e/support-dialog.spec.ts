@@ -62,6 +62,6 @@ test('support dialog dismisses via ESC', async ({ page }) => {
 
 test('products catalog and site footer link ForgerEMS to its project page', async ({ page }) => {
   await page.goto('/products/', { waitUntil: 'networkidle' });
-  const link = page.locator('a[href="/projects/forgerems"]').first();
-  await expect(link).toHaveAttribute('href', '/projects/forgerems');
+  await expect(page.locator('main [data-flagship="forgerems"]')).toHaveAttribute('href', '/forgerems/');
+  await expect(page.locator('footer a[href="/forgerems/"]').first()).toBeVisible();
 });

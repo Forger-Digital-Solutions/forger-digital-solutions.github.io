@@ -154,7 +154,7 @@ export function resolveConversation(message: string, supplied: KaylaConversation
       if (other.length === 1) ids = other;
       else candidates = other.length ? other : recent;
     } else if (!ids.length && /\b(?:the )?ai (?:one|thing|side|project)\b/i.test(query)) {
-      const ai = [...new Set([...active, ...recent])].filter(id => ['jaspilite', 'alexandrite', 'hackmanite', 'cinnabar', 'project-forge', 'kayla-copilot', 'codeforge', 'kayla-ai-publisher'].includes(id));
+      const ai = [...new Set([...active, ...recent])].filter(id => ['jaspilite', 'alexandrite', 'hackmanite', 'project-forge', 'kayla-copilot', 'codeforge', 'kayla-ai-publisher'].includes(id));
       if (ai.length === 1) ids = ai;
       else candidates = ai.length ? ai : ['jaspilite'];
     } else if (!ids.length && followUp) {

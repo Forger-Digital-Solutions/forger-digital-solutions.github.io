@@ -4,14 +4,14 @@ test.describe('Animation Performance & Lifecycle Regression Gates', () => {
   test('flagship surfaces and ecosystem architecture do not run continuous background animations', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const animationNames = await page
-      .locator('.hero, .hub-trace, .founding-banner, .hub-final-cta, .also-grid, .engines-grid')
+      .locator('.front header, .front figure, #portfolio, .folio, [data-flagship], .collab')
       .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).animationName));
     expect(animationNames.length).toBeGreaterThanOrEqual(6);
     expect(animationNames.every((name) => name === 'none')).toBe(true);
 
     await page.goto('/company/', { waitUntil: 'networkidle' });
-    await page.locator('.eco-arch').scrollIntoViewIfNeeded();
-    const restored = await page.locator('.eco-arch').evaluate((element) => getComputedStyle(element).animationName);
+    await page.locator('.folio').scrollIntoViewIfNeeded();
+    const restored = await page.locator('.folio').evaluate((element) => getComputedStyle(element).animationName);
     expect(restored).toBe('none');
   });
 
@@ -44,12 +44,12 @@ test.describe('Animation Performance & Lifecycle Regression Gates', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const motionStyles = await page.evaluate(() => ({
       visitorDot: getComputedStyle(document.querySelector('.visitor-counter__dot')!).animationName,
-      hubTrace: getComputedStyle(document.querySelector('.hub-trace')!).animationName,
-      hero: getComputedStyle(document.querySelector('.hero')!).animationName,
+      portfolio: getComputedStyle(document.querySelector('#portfolio')!).animationName,
+      hero: getComputedStyle(document.querySelector('.front header')!).animationName,
     }));
     expect(motionStyles).toEqual({
       visitorDot: 'none',
-      hubTrace: 'none',
+      portfolio: 'none',
       hero: 'none',
     });
     await context.close();
@@ -59,16 +59,16 @@ test.describe('Animation Performance & Lifecycle Regression Gates', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    const engineCols = await page
-      .locator('.engines-grid')
+    const projectCols = await page
+      .locator('.folio')
       .evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
-    expect(engineCols).toBe(1);
+    expect(projectCols).toBe(1);
 
-    const problemCols = await page
-      .locator('.problem-ledger__row')
+    const introCols = await page
+      .locator('.front header')
       .first()
       .evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
-    expect(problemCols).toBe(1);
+    expect(introCols).toBe(1);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);

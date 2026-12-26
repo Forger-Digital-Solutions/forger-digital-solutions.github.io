@@ -167,13 +167,10 @@ function buildCanonicalEntities(): CanonicalEntity[] {
   const flagshipIds = new Set([
     'studio-intelligence-hub',
     'jaspilite',
-    'battleverse',
     'forgeurworld',
     'hackmanite',
     'alexandrite',
-    'cinnabar',
     'project-forge',
-    'state-lines',
     'devils-country',
     'fds-arcade',
   ]);

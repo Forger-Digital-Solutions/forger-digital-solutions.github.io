@@ -28,10 +28,10 @@ describe('Kayla Phase 2 - Fuzzy Retrieval', () => {
     expect(combined).toContain('forgeurworld');
   });
 
-  it('handles BattleVerse typo', () => {
-    const results = retrieveKnowledge('BatleVerse');
+  it('handles Jaspilite name', () => {
+    const results = retrieveKnowledge('Jaspilite');
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].doc.text.toLowerCase()).toContain('battleverse');
+    expect(results[0].doc.text.toLowerCase()).toContain('jaspilite');
   });
 
   it('handles Kayla assistant retrieval without promoting retired standalone publisher', () => {

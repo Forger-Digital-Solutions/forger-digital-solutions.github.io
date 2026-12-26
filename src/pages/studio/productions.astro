@@ -1,83 +1,19 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import StatusPill from '../../components/StatusPill.astro';
-import { getRegistryEntry } from '../../data/registry';
-
-const stateLines = getRegistryEntry('state-lines');
-const devilsCountry = getRegistryEntry('devils-country');
 ---
-
-<BaseLayout
-  title="Original Productions — Interactive Worlds Portfolio"
-  description="Original games and interactive worlds in development at Forger Digital Solutions Studio, including State Lines and Devils Country."
-  accent="state-lines"
->
-  <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="/">Home</a><span aria-hidden="true">/</span>
-    <a href="/studio/">Studio</a><span aria-hidden="true">/</span>
-    <span aria-current="page">Productions</span>
-  </nav>
-
-  <header class="page-head">
-    <p class="page-eyebrow">FDS Original Productions // Portfolio</p>
-    <h1 class="page-title">Original Productions</h1>
-    <p class="page-description">
-      Every original world developed under Forger Digital Solutions carries clear development labeling, zero fabricated release promises, and direct technical synergy with our engineering and AI research divisions.
-    </p>
-  </header>
-
-  <section class="page-section page-section--tight" aria-labelledby="prod-ledger-title">
-    <h2 id="prod-ledger-title" class="sr-only">Productions Ledger</h2>
-
-    <ul class="fds-ledger" role="list">
-      <li class="fds-ledger__row">
-        <span class="prod-tag">FLAGSHIP</span>
-        <div>
-          <h3 class="prod-name"><a href="/studio/state-lines/">State Lines</a></h3>
-          <p class="prod-sub">Open-World Organized-Crime Drama · NY / NJ / PA Inspired</p>
-        </div>
-        <p class="prod-desc">{stateLines.public_summary}</p>
-        <div class="prod-right">
-          <StatusPill status={stateLines.development_status} label="Preproduction" tone="private" />
-          <a href="/studio/state-lines/" class="text-link">Open Dossier →</a>
-        </div>
-      </li>
-
-      <li class="fds-ledger__row">
-        <span class="prod-tag">ORIGINAL IP</span>
-        <div>
-          <h3 class="prod-name"><a href="/studio/devils-country/">Devils Country</a></h3>
-          <p class="prod-sub">Historical Open-World Game · Unreal Engine 5 · Civil War Era</p>
-        </div>
-        <p class="prod-desc">{devilsCountry.public_summary}</p>
-        <div class="prod-right">
-          <StatusPill status={devilsCountry.development_status} label="Private Development" tone="private" />
-          <a href="/studio/devils-country/" class="text-link">View Dossier →</a>
-        </div>
-      </li>
-    </ul>
-
-    <div class="fds-callout prod-note">
-      <strong>Production Honesty Rule:</strong> FDS Original Productions publishes playable builds only when they exist and have cleared verification. Concept artwork is always labeled <em>Concept Art — Work in Progress (Not Gameplay)</em>.
-    </div>
-  </section>
+<BaseLayout title="Original productions" description="Devil’s Country is in private development. Our browser games are available on FDS Arcade.">
+  <div class="directory">
+    <h1 class="page-title">Original productions</h1>
+    <p class="page-description">Devil’s Country is in private development. Our browser games are available on FDS Arcade.</p>
+    <h2><a href="/studio/devils-country/">Devil’s Country →</a></h2><p>Our historical game explores the American Civil War era. No playable build or release date has been announced.</p>
+    <nav aria-label="Studio resources">
+      <a href="/downloads/">Downloads</a><a href="/arcade/">FDS Arcade</a><a href="/developers/">Developer resources</a><a href="/research/project-forge/">Project Forge</a><a href="/solutions/studio-intelligence-hub/">Studio Intelligence Hub</a><a href="/partners/">Partnerships</a>
+    </nav>
+  </div>
 </BaseLayout>
-
 <style>
-  .prod-tag {
-    color: var(--accent-state-lines);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-  }
-  .prod-name { margin: 0; font-size: 1.3rem; }
-  .prod-name a { color: var(--color-text); }
-  .prod-name a:hover { color: var(--accent-state-lines); }
-  .prod-sub { margin: 0.3rem 0 0; color: var(--color-text-subtle); font-family: var(--font-mono); font-size: 0.74rem; }
-  .prod-desc { margin: 0; color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.62; }
-  .prod-right { display: grid; gap: 0.65rem; justify-items: end; }
-  .prod-note { margin-top: 2.25rem; }
-
-  @media (max-width: 860px) { .prod-right { justify-items: start; margin-top: 0.5rem; } }
+.directory{width:min(90%,1200px);margin:4rem auto}
+p{margin:1rem 0 3rem;color:#c5ccda}
+nav{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:3rem}
+a{color:#adceff}
 </style>

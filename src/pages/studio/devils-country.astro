@@ -1,4 +1,5 @@
 ---
+import ProjectBrief from '../../components/ProjectBrief.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
@@ -10,7 +11,7 @@ const entry = getRegistryEntry('devils-country');
 <BaseLayout
   title="Devils Country — FDS Original Productions"
   description="Devils Country is an original Civil War-era historical open-world game in private Unreal Engine 5 development at Forger Digital Solutions."
-  accent="state-lines"
+  accent="fds-cobalt"
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">/</span>
@@ -18,28 +19,29 @@ const entry = getRegistryEntry('devils-country');
     <span aria-current="page">Devils Country</span>
   </nav>
 
-  <header class="dc-hero" data-accent="state-lines">
+  <header class="dc-hero" data-accent="fds-cobalt">
     <div class="meta-bar">
       <FlagshipMark id="devils-country" size={28} />
       <span class="page-eyebrow">FDS Original Productions // Unreal Engine 5 · Private Development</span>
       <StatusPill status={entry.development_status} label="Private Development" tone="private" />
     </div>
-    <h1 class="dc-title">Devils Country</h1>
+    <h1 class="dc-title">Devil’s Country</h1>
     <p class="dc-lead">
-      {entry.public_summary} Built under the same human-authored storytelling discipline and strict public honesty standards that guide our flagship production, <a href="/studio/state-lines/">State Lines</a>.
+      {entry.public_summary}
     </p>
     <div class="dc-actions">
       <a href="/partners/" class="btn btn-primary">Production &amp; Sponsorship Partnerships <span aria-hidden="true">→</span></a>
       <a href="/contact/?track=sponsorship-grants" class="btn btn-outline">Studio &amp; Grant Inquiries</a>
       <a href="/studio/productions/" class="btn btn-ghost">All Original Productions</a>
     </div>
+    <figure style="margin:2rem auto 0;max-width:960px"><img src="/images/devils-country.webp" width="1920" height="1080" style="width:100%;height:auto" alt="Mounted rider in a woodland environment" /><figcaption>Unreal Engine 5 development still · Mounted character and forest environment</figcaption></figure>
   </header>
 
   <section class="page-section page-section--surface" aria-labelledby="dc-status-heading">
     <div class="fds-section-head">
       <div class="fds-section-head__copy">
         <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Production Scope &amp; Vision</p>
-        <h2 id="dc-status-heading">Historical open-world ambition, grounded in verifiable progress.</h2>
+        <h2 id="dc-status-heading">Building a Civil War-era world</h2>
         <p>
           Forger Digital Solutions shares confirmed high-level scope while withholding story spoilers, speculative release windows, and unverified visual claims until a build is cleared for formal reveal.
         </p>
@@ -99,9 +101,10 @@ const entry = getRegistryEntry('devils-country');
     </div>
 
     <div class="fds-callout dc-note">
-      <strong>No Spoilers, No Fake Gameplay:</strong> Narrative direction, character dossiers, and unapproved engine captures for <em>Devils Country</em> remain intentionally private while in active development. Official visual reveals and production milestones will be announced through the <a href="/news/">FDS Newsroom</a> only when cleared by the studio.
+      <strong>Development footage:</strong> Narrative direction, character dossiers, and unapproved engine captures for <em>Devils Country</em> remain intentionally private while in active development. Official visual reveals and production milestones will be announced through the <a href="/news/">FDS Newsroom</a> only when cleared by the studio.
     </div>
   </section>
+  <ProjectBrief id="devils-country" />
 </BaseLayout>
 
 <style>

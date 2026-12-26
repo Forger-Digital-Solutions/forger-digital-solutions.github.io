@@ -344,11 +344,6 @@ export function getStartersForContext(): string[] {
         'What are Auto, Meld, and Solo?',
         'Is Jaspilite downloadable yet?'
       ],
-      'battleverse': [
-        'What is Forge BattleVerse?',
-        'How does BattleVerse relate to Cinnabar?',
-        'Explore the projects'
-      ],
       'forgeurworld': [
         'What is ForgeUrWorld Roblox Plugin?',
         'Is ForgeUrWorld available yet?',
@@ -364,24 +359,13 @@ export function getStartersForContext(): string[] {
         'What is Project Forge?',
         'Explore the projects'
       ],
-      'cinnabar': [
-        'What is Cinnabar?',
-        'Can Cinnabar generate anime videos?',
-        'Explore the projects'
-      ],
       'project-forge': [
         'What is Project Forge?',
         'What models is FDS researching?',
         'What is the Studio Intelligence Hub?'
       ],
-      'state-lines': [
-        'What is State Lines?',
-        'Is State Lines playable today?',
-        'Explore the projects'
-      ],
       'devils-country': [
         'What is Devils Country?',
-        'What is State Lines?',
         'Explore the projects'
       ]
     };
@@ -420,7 +404,7 @@ function computeFollowUpSuggestions(q: string, actions?: KaylaSafeAction[]): str
   if (q.includes('start') || q.includes('new here') || q.includes('what is fds') || q.includes('mission')) {
     return ['What is the Studio Intelligence Hub?', 'What can I use now?', 'Explore the projects'];
   }
-  if (q.includes('forgerems') || q.includes('jaspilite') || q.includes('battleverse') || q.includes('forgeurworld') || q.includes('hackmanite') || q.includes('alexandrite') || q.includes('cinnabar')) {
+  if (q.includes('forgerems') || q.includes('jaspilite') || q.includes('forgeurworld') || q.includes('hackmanite') || q.includes('alexandrite')) {
     return ['Is it publicly downloadable?', 'How does it compare?', 'Explore the projects'];
   }
   if (q.includes('download') || q.includes('release') || q.includes('use now') || q.includes('available')) {

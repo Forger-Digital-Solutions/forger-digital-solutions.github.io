@@ -1,4 +1,5 @@
 ---
+import ProjectBrief from '../../../components/ProjectBrief.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../../components/FlagshipMark.astro';
 import StatusPill from '../../../components/StatusPill.astro';
@@ -35,6 +36,7 @@ const { offerings, targetCustomers, workforceRoles, studioPersonalization } = so
       <h1 class="page-title">Hackmanite</h1>
       <p class="model-hero__tagline">Intelligence built for games.</p>
       <p class="page-description">{hackData.summary}</p>
+      <p class="page-description">Local checks covered dataset validation, retrieval and prompt formatting with both target tokenizers. Those checks do not establish GPU training or benchmark performance.</p>
       <div class="hero-actions">
         <a href="/contact/?track=developer-preview" class="btn btn-primary">Express Preview Interest <span aria-hidden="true">→</span></a>
         <a href="/solutions/gaming-studios/" class="btn btn-outline">Gaming Studio Solutions</a>
@@ -168,6 +170,7 @@ const { offerings, targetCustomers, workforceRoles, studioPersonalization } = so
       ))}
     </ul>
   </section>
+  <ProjectBrief id="hackmanite" />
 </BaseLayout>
 
 <style>

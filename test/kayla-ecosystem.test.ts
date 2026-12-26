@@ -181,7 +181,7 @@ describe('Kayla Ecosystem - Product Relationships', () => {
     const results = await provider.search('Which FDS app should I use for game development?');
     expect(results.length).toBeGreaterThan(0);
     const combined = results.map(r => r.snippet.toLowerCase()).join(' ');
-    expect(combined).toMatch(/state lines|hackmanite|forgeurworld|studio intelligence hub/);
+    expect(combined).toMatch(/hackmanite|forgeurworld|studio intelligence hub/);
     expect(combined).not.toContain('dead trails west');
   });
 

@@ -13,11 +13,11 @@ export const forgerems: KaylaApp = {
   id: 'forgerems',
   name: 'ForgerEMS',
   aliases: ['forgerems', 'ems', 'forger ems', 'technician workbench', 'diagnostics', 'usb toolkit'],
-  tagline: product?.tagline || 'Windows technician workbench for diagnostics, repair, USB systems, and maintenance.',
+  tagline: product?.tagline || 'Windows and Linux technician workbench for diagnostics, repair, USB systems, and maintenance.',
   description: product?.description || 'ForgerEMS brings diagnostics, USB tooling, drive validation, driver guidance, system information, and local-first diagnostics into one Windows technician application.',
   status: 'public-beta',
   category: 'Technician Workbench',
-  summary: 'Windows technician workbench for diagnostics, repair, USB systems, and maintenance.',
+  summary: 'Windows and Linux technician workbench for diagnostics, repair, USB systems, and maintenance.',
   purpose: 'Give technicians one Windows application for system information, drive and USB checks, toolkit work, vendor guidance, and assisted troubleshooting.',
   platforms: product?.platform || ['Windows'],
   requirements: 'Windows 10 build 19041 (20H1) or later, or Windows 11 x64. Some technician operations may require administrator approval or user-supplied media.'
@@ -38,7 +38,7 @@ export const forgerems: KaylaApp = {
     'Installer lifecycle certification is not complete.',
   ],
   faq: [
-    { q: 'What is ForgerEMS?', a: 'ForgerEMS is a Windows technician workbench for system information, drive validation, USB and port intelligence, toolkit creation, driver guidance, and local-first diagnostics.' },
+    { q: 'What is ForgerEMS?', a: 'ForgerEMS is a Windows and Linux technician workbench for system information, drive validation, USB and port intelligence, toolkit creation, driver guidance, and local-first diagnostics.' },
     { q: 'What platform does ForgerEMS support?', a: hasLinuxBuild ? 'ForgerEMS runs on Windows 10/11 x64 and on 64-bit x86 Linux desktops. A few features are Windows only.' : 'ForgerEMS is built for Windows 10/11 x64.' },
     { q: 'Is it free?', a: 'The public preview is distributed at no cost.' },
     { q: 'Do I need to install it?', a: 'No — the portable ZIP runs without installation. A separate installer EXE is also available.' },

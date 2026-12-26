@@ -14,12 +14,28 @@
       "imageSm": "/images/forge/alexandrite-architecture-sm.webp",
       "imageAlt": "Abstract computational architecture diagram showing distinct specialist neural topologies converging through emerald, violet, and crimson-plum distillation streams into a unified multi-layered intelligence lattice.",
       "imageLabel": "Collective Intelligence Concept Visualization — Research Program",
-      "summary": "Alexandrite is FDS's long-term research program for collective intelligence: synthesizing independently verified capabilities from specialist families like Hackmanite and Cinnabar through Project Forge's distillation, retrieval, and certification discipline.",
+      "summary": "Alexandrite is FDS's long-term research program for collective intelligence: synthesizing independently verified capabilities from specialist families like Hackmanite through Project Forge's distillation, retrieval, and certification discipline.",
       "architecture_layers": [
-        { "stage": "01", "title": "Certified Knowledge Base", "detail": "Source-verified research and structured engineering evidence curated through Project Forge." },
-        { "stage": "02", "title": "Specialist Model Mastery", "detail": "Independent domain specialists (Hackmanite for game engineering; Cinnabar for narrative and creative intelligence) evaluated on domain-specific rubrics." },
-        { "stage": "03", "title": "Multi-Teacher Distillation", "detail": "Planned transfer of verified reasoning traces and specialist strengths without naive unverified weight merging." },
-        { "stage": "04", "title": "Independent Certification", "detail": "Holdout evaluation, uncertainty auditing, and capability certification before any production or public release." }
+        {
+          "stage": "01",
+          "title": "Certified Knowledge Base",
+          "detail": "Source-verified research and structured engineering evidence curated through Project Forge."
+        },
+        {
+          "stage": "02",
+          "title": "Specialist Model Mastery",
+          "detail": "Independent domain specialists (Hackmanite for game engineering) evaluated on domain-specific rubrics."
+        },
+        {
+          "stage": "03",
+          "title": "Multi-Teacher Distillation",
+          "detail": "Planned transfer of verified reasoning traces and specialist strengths without naive unverified weight merging."
+        },
+        {
+          "stage": "04",
+          "title": "Independent Certification",
+          "detail": "Holdout evaluation, uncertainty auditing, and capability certification before any production or public release."
+        }
       ]
     },
     {
@@ -73,58 +89,6 @@
         "NPC behavior trees, utility AI & tactical simulation",
         "Multiplayer netcode, replication & lag compensation",
         "Asset validation pipelines & autonomous build verification"
-      ]
-    },
-    {
-      "id": "cinnabar",
-      "name": "Cinnabar",
-      "tagline": "Intelligence for the art of storytelling.",
-      "role": "Anime, Manga, Animation & Fictional Intelligence Model Family",
-      "accent": "cinnabar",
-      "route": "/models/cinnabar/",
-      "status": "Experimental Research · Oracle Lineages Documented",
-      "availability": "Research checkpoints only — no public model endpoint or weights release",
-      "image": "/images/forge/cinnabar-animation.webp",
-      "imageSm": "/images/forge/cinnabar-animation-sm.webp",
-      "imageAlt": "Original anime and manga production artwork transitioning from black-and-white ink storyboard frames and keyframe roughs into a cel-shaded rooftop twilight scene with warm vermilion lanterns.",
-      "imageLabel": "Original Creative Production Concept — Not Model Output",
-      "summary": "A specialized research model family built around anime, manga, animation craft, long-form worldbuilding, cinematography, canonical consistency, and structured fictional combat analysis — including the documented Cinnabar Oracle text-model lineages.",
-      "oracle_lineages": [
-        {
-          "version": "Oracle v1",
-          "stage": "Historical Lineage",
-          "role": "Initial fictional-universe & canonical text analysis exploration",
-          "evalState": "Historical internal baseline; not an active public default"
-        },
-        {
-          "version": "Oracle v2",
-          "stage": "Historical Lineage",
-          "role": "Expanded canonical attribution and structured character-comparison prompts",
-          "evalState": "Superseded by later research iterations"
-        },
-        {
-          "version": "Oracle v3",
-          "stage": "Historical Lineage",
-          "role": "Refined evidence-grounding discipline and reduced unsupported scaling claims",
-          "evalState": "Internal research checkpoint; private holdout evaluations unpublished"
-        },
-        {
-          "version": "Oracle v4",
-          "stage": "Experimental Lineage",
-          "role": "Structured analytical reasoning for fictional physics, canonical versioning, and claim auditing",
-          "evalState": "Distinguishes raw generation from guarded verification; public benchmark export pending owner approval"
-        },
-        {
-          "version": "Oracle v4.1",
-          "stage": "Latest Documented Research Lineage",
-          "role": "Iterative refinement of canonical evidence discipline and BattleVerse integration compatibility",
-          "evalState": "Experimental — guarded vs. raw public evaluation tables await approved internal export"
-        }
-      ],
-      "capability_boundaries": [
-        "Cinnabar Oracle models are text-based analytical and storytelling specialists — they are NOT native video or animation generators.",
-        "Any animation, rigging, storyboard rendering, or video generation workflows rely on explicitly identified external tools and creative pipelines.",
-        "FDS never uses copyrighted anime footage, unlicensed manga scans, or protected franchise characters as commercial branding."
       ]
     }
   ]

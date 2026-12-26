@@ -6,7 +6,7 @@ export const founder: KaylaFounder = {
   role: 'Founder & Developer',
   publicBio:
     siteConfig.author +
-    ' founded Forger Digital Solutions as an independent AI engineering, specialized model, developer software, and original entertainment company. The work spans the FDS Studio Intelligence Hub pilot for game studios, specialized model families (Alexandrite, Hackmanite, Cinnabar), Project Forge research, ForgerEMS, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, and original studio productions (State Lines and Devils Country).',
+    ' founded Forger Digital Solutions as an independent AI engineering, specialized model, developer software, and original entertainment company. The work spans the FDS Studio Intelligence Hub pilot for game studios, specialized model families (Alexandrite, Hackmanite), Project Forge research, ForgerEMS, Jaspilite, ForgeUrWorld Roblox Plugin, and original studio productions (Devils Country).',
   foundingStory:
     'Forger Digital Solutions was founded by ' +
     siteConfig.author +
@@ -31,13 +31,10 @@ export const founder: KaylaFounder = {
     'FDS Studio Intelligence Hub',
     'ForgerEMS',
     'Jaspilite',
-    'Forge BattleVerse',
     'ForgeUrWorld Roblox Plugin',
     'Hackmanite',
     'Alexandrite',
-    'Cinnabar',
     'Project Forge',
-    'State Lines',
     'Devils Country'
   ],
   publicLinks: [

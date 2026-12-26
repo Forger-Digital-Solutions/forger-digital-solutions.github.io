@@ -76,17 +76,10 @@ const notDownloadable = new Set<string>([
   'hackmanite',
   'hackmanite prime',
   'hackmanite reasoning',
-  'cinnabar',
-  'cinnabar oracle',
   'jaspilite',
-  'forge battleverse',
-  'battleverse',
-  'battleverse arena',
-  'battleverse creator studio',
   'forgeurworld',
   'forgeurworld roblox plugin',
   'project forge',
-  'state lines',
   'devils country',
   'kyrablox',
   'gems',
@@ -145,17 +138,10 @@ const entityNames: string[] = Array.from(new Set([
   'Hackmanite',
   'Hackmanite Prime',
   'Hackmanite Reasoning',
-  'Cinnabar',
-  'Cinnabar Oracle',
   'Jaspilite',
-  'Forge BattleVerse',
-  'BattleVerse',
-  'BattleVerse Arena',
-  'BattleVerse Creator Studio',
   'ForgeUrWorld',
   'ForgeUrWorld Roblox Plugin',
   'Project Forge',
-  'State Lines',
   'Devils Country',
   'KyraBlox',
   'GEMS',
@@ -191,9 +177,7 @@ function checkVersions(sentence: string, violations: CanonViolation[]): void {
   // Version-shaped mentions: "v0.2.0", "version 9.0", "release 2.1", "CodeForge 9.0".
   // Bare decimals are left alone unless preceded by an FDS entity name, so model names
   // like Qwen3.8-27B and platform names like Windows 10/11 do not trip the check.
-  // Documented Cinnabar Oracle historical lineage labels (v1-v4.1) are permitted when
-  // the sentence refers to Oracle / Cinnabar lineages.
-  const mentionsOracleLineage = /\b(?:cinnabar|oracle)\b/i.test(sentence);
+  const mentionsOracleLineage = /\boracle\b/i.test(sentence);
   const matches = [
     ...sentence.matchAll(/\bv(\d+(?:\.\d+){1,3}[a-z0-9.\-]*)/gi),
     ...sentence.matchAll(/\b(?:version|release|build)\s+v?(\d+(?:\.\d+){0,3}[a-z0-9.\-]*)/gi),

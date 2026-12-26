@@ -38,16 +38,16 @@
   --accent-hackmanite: #be7eff;
   --accent-hackmanite-alt: #ec4899;
   --accent-hackmanite-blue: #60a5fa;
-  --accent-cinnabar: #f26a5e;
-  --accent-cinnabar-alt: #e0824f;
+  --accent-ink-red: #f26a5e;
+  --accent-ink-red-alt: #e0824f;
   --accent-jaspilite: #f87171;
   --accent-jaspilite-silver: #cbd5e1;
-  --accent-battleverse: #3b82f6;
-  --accent-battleverse-alt: #818cf8;
+  --accent-arcade-blue: #3b82f6;
+  --accent-arcade-blue-alt: #818cf8;
   --accent-project-forge: #e59f2a;
   --accent-project-forge-alt: #f2c94c;
-  --accent-state-lines: #c5a059;
-  --accent-state-lines-alt: #9e8248;
+  --accent-studio-gold: #c5a059;
+  --accent-studio-gold-alt: #9e8248;
 
   /* Semantic Status Colors */
   --color-status-active: #60a5fa;
@@ -103,11 +103,11 @@
 /* Scoped Mineral Accent Overrides */
 [data-accent='alexandrite'] { --page-accent: var(--accent-alexandrite); --page-accent-soft: rgba(16, 185, 129, 0.1); }
 [data-accent='hackmanite'] { --page-accent: var(--accent-hackmanite); --page-accent-soft: rgba(168, 85, 247, 0.1); }
-[data-accent='cinnabar'] { --page-accent: var(--accent-cinnabar); --page-accent-soft: rgba(224, 67, 56, 0.1); }
+[data-accent='ink-red'] { --page-accent: var(--accent-ink-red); --page-accent-soft: rgba(224, 67, 56, 0.1); }
 [data-accent='jaspilite'] { --page-accent: var(--accent-jaspilite); --page-accent-soft: rgba(220, 38, 38, 0.1); }
-[data-accent='battleverse'] { --page-accent: var(--accent-battleverse); --page-accent-soft: rgba(59, 130, 246, 0.1); }
+[data-accent='arcade-blue'] { --page-accent: var(--accent-arcade-blue); --page-accent-soft: rgba(59, 130, 246, 0.1); }
 [data-accent='project-forge'] { --page-accent: var(--accent-project-forge); --page-accent-soft: rgba(229, 159, 42, 0.1); }
-[data-accent='state-lines'] { --page-accent: var(--accent-state-lines); --page-accent-soft: rgba(197, 160, 89, 0.1); }
+[data-accent='studio-gold'] { --page-accent: var(--accent-studio-gold); --page-accent-soft: rgba(197, 160, 89, 0.1); }
 [data-accent='fds-cobalt'] { --page-accent: var(--color-accent-bright); --page-accent-soft: rgba(59, 123, 248, 0.1); }
 [data-accent='neutral'] { --page-accent: var(--color-brand-silver); --page-accent-soft: rgba(212, 218, 228, 0.08); }
 

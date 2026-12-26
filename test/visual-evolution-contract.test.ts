@@ -35,18 +35,16 @@ describe('product portfolio visual contract', () => {
     const pagesById: Record<string, string> = {
       alexandrite: readFileSync(new URL('../src/pages/models/alexandrite.astro', import.meta.url), 'utf8'),
       hackmanite: readFileSync(new URL('../src/pages/models/hackmanite/index.astro', import.meta.url), 'utf8'),
-      cinnabar: readFileSync(new URL('../src/pages/models/cinnabar/index.astro', import.meta.url), 'utf8'),
       jaspilite: readFileSync(new URL('../src/pages/products/jaspilite.astro', import.meta.url), 'utf8'),
-      battleverse: readFileSync(new URL('../src/pages/products/battleverse/index.astro', import.meta.url), 'utf8'),
-      'state-lines': readFileSync(new URL('../src/pages/studio/state-lines.astro', import.meta.url), 'utf8'),
+      'devils-country': readFileSync(new URL('../src/pages/studio/devils-country.astro', import.meta.url), 'utf8'),
     };
 
-    expect(homepage).toContain("getRegistryEntry('studio-intelligence-hub')");
-    expect(homepage).toContain('<StatusPill');
+    expect(homepage).toContain("getRegistryEntry('devils-country')");
+    expect(homepage).toContain('Unsigned preview');
     for (const [id, content] of Object.entries(pagesById)) {
       expect(content, `${id} page`).toContain(`getRegistryEntry('${id}')`);
     }
-    expect(pagesById['state-lines']).toMatch(/Concept Art/i);
+    expect(pagesById['devils-country']).toMatch(/Private Development/i);
   });
 
   it('labels conceptual art and unverified integrations instead of presenting them as evidence', () => {

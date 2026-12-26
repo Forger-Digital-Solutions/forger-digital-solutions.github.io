@@ -53,26 +53,6 @@
       ]
     },
     {
-      "id": "battleverse",
-      "name": "Forge BattleVerse",
-      "tagline": "Beyond opinion. Built on evidence.",
-      "category": "Fictional Intelligence, Simulation & Combat Analysis Platform",
-      "status": "Active Development · No Public Release",
-      "route": "/products/battleverse/",
-      "accent": "battleverse",
-      "image": "/images/forge/battleverse-combat-sim.webp",
-      "imageSm": "/images/forge/battleverse-combat-sim-sm.webp",
-      "imageAlt": "Two original dark metallic armored silhouettes mid-clash in an abstract spatial physics arena overlaid with electric cobalt trajectory vectors, impact rings, and Gaussian probability envelopes.",
-      "imageLabel": "Illustrative Simulation Concept — Original FDS Silhouettes",
-      "relationshipToCinnabar": "Forge BattleVerse is an independent application platform — NOT the name of the Cinnabar model family. BattleVerse is architected to integrate with Cinnabar Oracle text models for canonical extraction and evidence structuring while running deterministic physics calculations, claim auditing, and statistical simulation separately.",
-      "pillars": [
-        { "title": "Canonical Version Tracking", "detail": "Separates distinct source continuities, timelines, and narrative eras so feats from incompatible versions are never conflated." },
-        { "title": "Evidence Validation & Claim Auditing", "detail": "Every asserted capability requires an explicit source reference, context check, and independent claim audit flagging outliers or hyperbolic statements." },
-        { "title": "Fictional Physics & Scaling Calculations", "detail": "Applies transparent mathematical assumptions, energy/kinematics bounds, and documented parameter ranges rather than opaque fan-consensus tiers." },
-        { "title": "Statistical Uncertainty & Multi-Format Simulation", "detail": "Models 1v1 and multi-character scenarios with explicit win-probability distributions, sensitivity bounds, and replay diagnostics — never presenting simulated outcomes as objective canonical fact." }
-      ]
-    },
-    {
       "id": "forgeurworld",
       "name": "ForgeUrWorld Roblox Plugin",
       "tagline": "Worldbuilding & studio tooling built for Roblox creators.",
@@ -81,10 +61,22 @@
       "route": "/products/forgeurworld/",
       "accent": "hackmanite",
       "pillars": [
-        { "title": "Roblox Studio Integration Focus", "detail": "Engineered specifically as a Roblox Studio plugin to support structured worldbuilding, scene assembly, and repeatable creator workflows." },
-        { "title": "Aligned with FDS Gaming Ecosystem", "detail": "Designed as a standalone core product alongside FDS Studio Intelligence Hub (Roblox Luau pilots) and Hackmanite gaming intelligence research." },
-        { "title": "Creator-Controlled Editing", "detail": "Keeps Roblox developers in direct control of workspace assets, hierarchy organization, and project files inside Roblox Studio." },
-        { "title": "Verification Before Publication", "detail": "Public version numbers, Creator Store distribution links, and exact packaged capabilities will be published only once verified and cleared for release." }
+        {
+          "title": "Roblox Studio Integration Focus",
+          "detail": "Engineered specifically as a Roblox Studio plugin to support structured worldbuilding, scene assembly, and repeatable creator workflows."
+        },
+        {
+          "title": "Aligned with FDS Gaming Ecosystem",
+          "detail": "Designed as a standalone core product alongside FDS Studio Intelligence Hub (Roblox Luau pilots) and Hackmanite gaming intelligence research."
+        },
+        {
+          "title": "Creator-Controlled Editing",
+          "detail": "Keeps Roblox developers in direct control of workspace assets, hierarchy organization, and project files inside Roblox Studio."
+        },
+        {
+          "title": "Verification Before Publication",
+          "detail": "The 0.7.0 candidate has passed internal Studio checks. Public distribution remains on hold pending moderation."
+        }
       ]
     }
   ]

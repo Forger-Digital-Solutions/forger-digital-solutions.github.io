@@ -21,11 +21,8 @@ export type RegistryCategory =
 export type RegistryAccent =
   | 'alexandrite'
   | 'hackmanite'
-  | 'cinnabar'
   | 'jaspilite'
-  | 'battleverse'
   | 'project-forge'
-  | 'state-lines'
   | 'fds-cobalt'
   | 'neutral';
 

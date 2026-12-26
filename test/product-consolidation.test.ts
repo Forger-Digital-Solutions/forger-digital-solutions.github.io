@@ -71,13 +71,10 @@ describe('Public Product Consolidation Governance', () => {
       'studio-intelligence-hub',
       'forgerems',
       'jaspilite',
-      'battleverse',
       'forgeurworld',
       'hackmanite',
       'alexandrite',
-      'cinnabar',
       'project-forge',
-      'state-lines',
       'devils-country',
     ]) {
       expect(ids.has(required), `Missing required registry entry: ${required}`).toBe(true);
@@ -107,7 +104,7 @@ describe('Public Product Consolidation Governance', () => {
     const dc = read('src/pages/studio/devils-country.astro');
     expect(dc).toContain('Devils Country');
     expect(dc).toContain('Private Development');
-    expect(dc).toContain('No Spoilers, No Fake Gameplay');
+    expect(dc).toContain('development still');
   });
 });
 
@@ -161,8 +158,8 @@ describe('Kayla Public Product Discovery Consolidation', () => {
     const retiredQueries: [string, string][] = [
       ['CodeForge', '/products/jaspilite/'],
       ['Forge Control', '/products/jaspilite/'],
-      ['Dead Trails West', '/studio/state-lines/'],
-      ['Kayla AI Publisher', '/models/cinnabar/'],
+      ['Dead Trails West', '/studio/devils-country/'],
+      ['Kayla AI Publisher', '/products/'],
       ['We The People Library', '/products/'],
       ['FarmStand Finder', '/products/'],
     ];

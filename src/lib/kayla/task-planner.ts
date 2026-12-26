@@ -73,7 +73,7 @@ export function buildTaskPlan(
     (/\b(ai|gems|model)\b/i.test(query) && /\b(download|run|use|install)\b/i.test(query) && !/codeforge/i.test(query)) ||
     (match.isMultiGoal && match.primaryGoal === 'FIND_RELEASED_SOFTWARE' && match.secondaryGoals?.includes('EXPLORE_AI_RESEARCH'))
   ) {
-    tradeoffExplanation = `FDS AI model families (Alexandrite, Hackmanite, Cinnabar) and Project Forge do not offer downloadable binaries today. Forged and Downloads list ForgerEMS ${forgeremsVersion} as the current public build.`;
+    tradeoffExplanation = `FDS AI model families (Alexandrite, Hackmanite) and Project Forge do not offer downloadable binaries today. Forged and Downloads list ForgerEMS ${forgeremsVersion} as the current public build.`;
     requiredFacts = ['Current public software releases', 'Current public project catalog'];
     recommendedSources = [{ label: 'Forged', kind: 'page', route: '/forged' }];
     recommendedActions = [

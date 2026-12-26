@@ -11,18 +11,12 @@ const FLAGSHIP_ROUTE_ENTITY: Record<string, string> = {
   '/solutions/studio-intelligence-hub': 'studio-intelligence-hub',
   '/forgerems': 'forgerems',
   '/products/jaspilite': 'jaspilite',
-  '/products/battleverse': 'battleverse',
-  '/products/battleverse/arena': 'battleverse',
-  '/products/battleverse/creator-studio': 'battleverse',
   '/products/forgeurworld': 'forgeurworld',
   '/models/hackmanite': 'hackmanite',
   '/models/hackmanite/prime': 'hackmanite',
   '/models/hackmanite/reasoning': 'hackmanite',
   '/models/alexandrite': 'alexandrite',
-  '/models/cinnabar': 'cinnabar',
-  '/models/cinnabar/oracle': 'cinnabar',
   '/research/project-forge': 'project-forge',
-  '/studio/state-lines': 'state-lines',
   '/studio/devils-country': 'devils-country',
 };
 

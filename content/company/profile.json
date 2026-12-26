@@ -19,33 +19,47 @@
   "divisions": [
     {
       "name": "FDS Commercial Solutions",
-      "flagships": ["FDS Studio Intelligence Hub"],
+      "flagships": [
+        "FDS Studio Intelligence Hub"
+      ],
       "route": "/solutions/studio-intelligence-hub/",
       "summary": "Managed four-week game-studio engineering intelligence pilots connecting Roblox Studio and Unreal Engine source code, documentation, and design records."
     },
     {
       "name": "FDS Intelligence",
-      "flagships": ["Alexandrite", "Hackmanite", "Cinnabar"],
+      "flagships": [
+        "Alexandrite",
+        "Hackmanite"
+      ],
       "route": "/models/",
       "summary": "Specialized AI model families for universal game development, anime & animation craft, and long-term collective intelligence."
     },
     {
       "name": "FDS Applications",
-      "flagships": ["FDS Arcade", "Jaspilite", "Forge BattleVerse", "ForgeUrWorld", "ForgerEMS"],
+      "flagships": [
+        "FDS Arcade",
+        "Jaspilite",
+        "ForgeUrWorld",
+        "ForgerEMS"
+      ],
       "route": "/products/",
-      "summary": "Playable browser arcade games, autonomous software engineering workspaces, fictional intelligence arenas, Roblox Studio worldbuilding plugins, and Windows technician tools."
+      "summary": "Playable browser arcade games, autonomous software engineering workspaces, Roblox Studio worldbuilding plugins, and Windows technician tools."
     },
     {
       "name": "FDS Research",
-      "flagships": ["Project Forge"],
+      "flagships": [
+        "Project Forge"
+      ],
       "route": "/research/project-forge/",
       "summary": "Permanent 15-division research, source verification, retrieval, controlled training, and independent evaluation foundation."
     },
     {
       "name": "FDS Original Productions",
-      "flagships": ["State Lines", "Devils Country"],
+      "flagships": [
+        "Devils Country"
+      ],
       "route": "/studio/",
-      "summary": "Original AAA-ambition open-world games—including Unreal Engine 5 historical production Devils Country and flagship crime drama State Lines."
+      "summary": "Original AAA-ambition open-world games—including Unreal Engine 5 historical production Devils Country."
     }
   ]
 }

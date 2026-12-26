@@ -33,16 +33,12 @@ describe('Operation Digital Forge II — Commercial & Kayla Verification Suite',
     expect(solutionsData.personalizationLayers).toHaveLength(5);
     expect(solutionsData.hackmaniteCommercial.workforceRoles).toHaveLength(10);
     expect(solutionsData.hackmaniteCommercial.offerings).toHaveLength(5);
-    expect(solutionsData.cinnabarCommercial.workforceRoles).toHaveLength(8);
-    expect(solutionsData.cinnabarCommercial.domains).toHaveLength(17);
     expect(solutionsData.jaspiliteCommercial.providerMaturityLadder).toHaveLength(5);
     expect(solutionsData.alexandriteConvergence.stages).toHaveLength(7);
   });
 
-  it('registers BattleVerse Arena and BattleVerse Creator Studio with Apache-2.0 Hackmanite base verification', () => {
-    expect(publicRegistry.length).toBeGreaterThanOrEqual(14);
-    expect(getRegistryEntry('battleverse-arena').route).toBe('/products/battleverse/arena/');
-    expect(getRegistryEntry('battleverse-creator-studio').development_status).toBe('commercial-direction');
+  it('retains Apache-2.0 Hackmanite base verification', () => {
+    expect(publicRegistry.filter(entry => entry.flagship)).toHaveLength(6);
     expect(getRegistryEntry('hackmanite-prime').license_info).toMatch(/Apache-2\.0/i);
     expect(getRegistryEntry('hackmanite-reasoning').license_info).toMatch(/Apache-2\.0/i);
   });
@@ -51,7 +47,6 @@ describe('Operation Digital Forge II — Commercial & Kayla Verification Suite',
     for (const base of [
       'solutions-studio-workforce',
       'jaspilite-orchestration',
-      'battleverse-creator-studio',
       'project-forge-lab',
     ]) {
       expect(existsSync(join(repoRoot, `public/images/forge/${base}.webp`))).toBe(true);
@@ -93,15 +88,10 @@ describe('Operation Digital Forge II — Commercial & Kayla Verification Suite',
       'Can you do my algebra homework?',
       'What is Alexandrite?',
       'Is Hackmanite available?',
-      'What is Cinnabar?',
-      'Does Cinnabar generate anime?',
-      'What is BattleVerse Arena?',
-      'What is BattleVerse Creator Studio?',
       'Can FDS build a private AI for my gaming studio?',
       'What is the difference between Jaspilite and Hackmanite?',
       'Can I download Jaspilite?',
       'Can I connect my existing AI subscriptions?',
-      'Is State Lines playable?',
       'Can my studio license FDS models?',
       'Does FDS offer an API?',
       'How can I become a preview tester?',

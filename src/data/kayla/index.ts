@@ -45,9 +45,9 @@ function knownAnswer(query: string, _context?: KaylaPageContext): { text: string
 
   if ((q.includes('kayla copilot') && q.includes('publisher')) || q.includes('difference between kayla')) {
     return {
-      text: 'Kayla is the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone public product from the FDS lineup; for current creative-production AI research, explore Cinnabar (/models/cinnabar/).',
-      actions: [{ type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' }],
-      sources: ['fds-company', 'registry-cinnabar']
+      text: 'Kayla is the embedded read-only AI assistant on the Forger Digital Solutions website. Kayla AI Publisher has been retired as a separate standalone public product from the FDS lineup; for current creative-production AI research, explore products (/products/).',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore products', href: '/products/' }],
+      sources: ['fds-company']
     };
   }
 
@@ -215,7 +215,7 @@ function recommendApp(query: string): { text: string; title?: string; actions?: 
 
   if (q.includes('game') || q.includes('unreal') || q.includes('unity') || q.includes('roblox')) {
     return {
-      text: 'For game studios, FDS leads with the FDS Studio Intelligence Hub (managed four-week engineering intelligence pilot for Roblox Studio and Unreal Engine teams), alongside Hackmanite (specialized game-development AI model family), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), and Original Productions State Lines and Devils Country.',
+      text: 'For game studios, FDS leads with the FDS Studio Intelligence Hub (managed four-week engineering intelligence pilot for Roblox Studio and Unreal Engine teams), alongside Hackmanite (specialized game-development AI model family), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), and Original Productions Devils Country.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Studio Intelligence Hub', href: '/solutions/studio-intelligence-hub/' },
         { type: 'OPEN_PAGE', label: 'Explore Hackmanite', href: '/models/hackmanite/' }
@@ -224,20 +224,18 @@ function recommendApp(query: string): { text: string; title?: string; actions?: 
     };
   }
 
-  if (q.includes('anime') || q.includes('manga') || q.includes('writing') || q.includes('editing') || q.includes('story') || q.includes('creative')) {
+
+  if (/\b(writing|manuscripts?|storytelling|manga|anime)\b/.test(q)) {
     return {
-      text: 'For anime, manga, and visual storytelling AI research, explore Cinnabar (/models/cinnabar/), or Forge BattleVerse Creator Studio (/products/battleverse/) for structured character-combat simulation and creative production.',
-      actions: [
-        { type: 'OPEN_PAGE', label: 'Explore Cinnabar', href: '/models/cinnabar/' },
-        { type: 'OPEN_PAGE', label: 'Explore BattleVerse', href: '/products/battleverse/' }
-      ],
-      sources: ['registry-cinnabar', 'registry-battleverse']
+      text: 'For creative work, see the FDS portfolio. We do not offer a public manuscript editor.',
+      actions: [{ type: 'OPEN_PAGE', label: 'Explore products', href: '/products/' }],
+      sources: ['fds-company']
     };
   }
 
   if (q.includes('research') || q.includes('training') || q.includes('evaluation') || q.includes('ai model') || q.includes('adaptive compute')) {
     return {
-      text: 'Explore Project Forge (/research/project-forge/) for FDS research methodology, evaluation governance, and structured knowledge graphs, alongside our model families Alexandrite, Hackmanite, and Cinnabar on Models (/models/).',
+      text: 'Explore Project Forge (/research/project-forge/) for FDS research methodology, evaluation governance, and structured knowledge graphs, alongside our model families Alexandrite and Hackmanite on Models (/models/).',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Project Forge', href: '/research/project-forge/' },
         { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' }
@@ -267,7 +265,7 @@ function recommendApp(query: string): { text: string; title?: string; actions?: 
   }
 
   return {
-    text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles Windows technician diagnostics and maintenance. For other active FDS tracks, explore FDS Studio Intelligence Hub, Jaspilite, Forge BattleVerse, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Cinnabar, Project Forge, and State Lines on Products (/products/) and Projects (/projects).`,
+    text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles Windows technician diagnostics and maintenance. For other active FDS tracks, explore FDS Studio Intelligence Hub, Jaspilite, ForgeUrWorld Roblox Plugin, Hackmanite, Alexandrite, Project Forge, on Products (/products/) and Projects (/projects).`,
     actions: [
       { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
       { type: 'OPEN_PAGE', label: 'View Projects', href: '/projects' }
@@ -289,7 +287,7 @@ function compareApps(query: string): { text: string; title?: string; actions?: K
   }
 
   return {
-    text: 'FDS’s current public ecosystem covers distinct layers: FDS Studio Intelligence Hub (managed pilots for game studios), ForgerEMS (downloadable Windows technician workbench), Jaspilite (autonomous software engineering), Forge BattleVerse (combat simulation & creative studio), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), Alexandrite / Hackmanite / Cinnabar (AI model families), Project Forge (research infrastructure), and State Lines / Devils Country (original studio productions).',
+    text: 'FDS’s current public ecosystem covers distinct layers: FDS Studio Intelligence Hub (managed pilots for game studios), ForgerEMS (downloadable Windows technician workbench), Jaspilite (autonomous software engineering) (combat simulation & creative studio), ForgeUrWorld Roblox Plugin (Roblox Studio worldbuilding), Alexandrite / Hackmanite (AI model families), Project Forge (research infrastructure), / Devils Country (original studio productions).',
     sources: ['fds-ecosystem']
   };
 }

@@ -1,14 +1,14 @@
 ---
+import ProjectBrief from '../../components/ProjectBrief.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
-import SpecimenMedia from '../../components/SpecimenMedia.astro';
 import JaspiliteWorkbench from '../../components/JaspiliteWorkbench.astro';
 import { getRegistryEntry, flagshipAppsData, solutionsData } from '../../data/registry';
 
 const entry = getRegistryEntry('jaspilite');
 const jaspData = flagshipAppsData.find((p) => p.id === 'jaspilite')!;
-const { image, imageSm, imageAlt, imageLabel, providerMaturityLadder, architecturePillars, targetMarkets } = solutionsData.jaspiliteCommercial;
+const { providerMaturityLadder, architecturePillars, targetMarkets } = solutionsData.jaspiliteCommercial;
 ---
 
 <BaseLayout
@@ -43,13 +43,7 @@ const { image, imageSm, imageAlt, imageLabel, providerMaturityLadder, architectu
       </div>
     </div>
     <div class="jasp-hero__visual">
-      <SpecimenMedia
-        src={image}
-        mobileSrc={imageSm}
-        alt={imageAlt}
-        label={imageLabel}
-        eager
-      />
+      <figure><img src="/images/jaspilite-qa.png" alt="Jaspilite new conversation in a disposable test repository" style="width:100%;height:auto" /><figcaption>Earlier Windows beta · QA fixture with simulated providers. Prime is now called Solo.</figcaption></figure>
     </div>
   </header>
 
@@ -154,6 +148,7 @@ const { image, imageSm, imageAlt, imageLabel, providerMaturityLadder, architectu
       </table>
     </div>
   </section>
+  <ProjectBrief id="jaspilite" />
 </BaseLayout>
 
 <style>

@@ -1,0 +1,22 @@
+---
+import portfolio from '../../content/portfolio.json';
+interface Props { id: string }
+const item = portfolio.find(p => p.id === Astro.props.id);
+if (!item) throw new Error('Missing product brief');
+---
+<section class="brief" aria-label="Product brief and contact">
+  <h2>Work with us on {item.title}</h2>
+  <p>We welcome help with {item.needs.charAt(0).toLowerCase() + item.needs.slice(1)}.</p>
+  <div>
+    <a href={'/media/' + item.id + '.pdf'}>Product brief (PDF)</a>
+    <a href="/partners/">Partnerships</a>
+    <a href="/contact/">Contact and support</a>
+  </div>
+</section>
+<style>
+  .brief { width:min(90%,1150px); margin:3rem auto; padding:2rem 0; border-top:1px solid #42536e; }
+  h2 { font-size:clamp(1.4rem,3vw,2rem); color:#fff; line-height:1.3; }
+  p { margin:1rem 0; color:#c6d0df; }
+  div { display:flex; gap:1.5rem; flex-wrap:wrap; }
+  a { color:#adceff; text-decoration:underline; text-underline-offset:4px; }
+</style>
