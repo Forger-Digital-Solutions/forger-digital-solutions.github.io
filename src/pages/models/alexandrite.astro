@@ -1,4 +1,5 @@
 ---
+import ProjectBrief from '../../components/ProjectBrief.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
@@ -150,6 +151,7 @@ const readinessTiers = [
       <a href="/contact/?track=research-partnership" class="btn btn-primary">Discuss Research Partnerships <span aria-hidden="true">→</span></a>
     </div>
   </section>
+  <ProjectBrief id="alexandrite" />
 </BaseLayout>
 
 <style>

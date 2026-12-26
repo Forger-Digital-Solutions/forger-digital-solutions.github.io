@@ -41,7 +41,7 @@
     "status": "Release on hold",
     "category": "Roblox Studio plugin",
     "summary": "Worldbuilding tools for Roblox creators working with terrain, scene layouts and reusable assets inside Studio.",
-    "next": "Complete security review and verify publication status before directing creators to the Creator Store.",
+    "next": "Version 0.7.0 remains on hold pending moderation. Internal Studio checks covered 13 editors and 992 runtime assets. No public download is offered here.",
     "needs": "Creator workflow testing and workstation access"
   },
   {

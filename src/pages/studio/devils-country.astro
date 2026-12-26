@@ -1,4 +1,5 @@
 ---
+import ProjectBrief from '../../components/ProjectBrief.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
@@ -103,6 +104,7 @@ const entry = getRegistryEntry('devils-country');
       <strong>Development footage:</strong> Narrative direction, character dossiers, and unapproved engine captures for <em>Devils Country</em> remain intentionally private while in active development. Official visual reveals and production milestones will be announced through the <a href="/news/">FDS Newsroom</a> only when cleared by the studio.
     </div>
   </section>
+  <ProjectBrief id="devils-country" />
 </BaseLayout>
 
 <style>

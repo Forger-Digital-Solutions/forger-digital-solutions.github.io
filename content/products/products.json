@@ -75,7 +75,7 @@
         },
         {
           "title": "Verification Before Publication",
-          "detail": "Public version numbers, Creator Store distribution links, and exact packaged capabilities will be published only once verified and cleared for release."
+          "detail": "The 0.7.0 candidate has passed internal Studio checks. Public distribution remains on hold pending moderation."
         }
       ]
     }

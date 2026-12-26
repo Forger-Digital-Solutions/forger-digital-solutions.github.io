@@ -1866,7 +1866,7 @@ function flagshipPortfolioAnswer(
   // 7b. ForgeUrWorld Roblox Plugin
   if (/\b(forgeurworld|forge\s+ur\s+world)\b/.test(q)) {
     return {
-      text: 'ForgeUrWorld Roblox Plugin is a core Forger Digital Solutions Roblox Studio plugin currently in active development for structured worldbuilding and scene-assembly workflows. No public Roblox Creator Store listing, downloadable plugin package, release version, or pricing is published on this website yet, and FDS is independent and does not claim official endorsement or partnership with Roblox Corporation.',
+      text: 'ForgeUrWorld Roblox Plugin is a core Forger Digital Solutions Roblox Studio plugin currently in active development for structured worldbuilding and scene-assembly workflows. The 0.7.0 candidate is awaiting moderation. No public Roblox Creator Store download is offered here. FDS is independent and does not claim official endorsement or partnership with Roblox Corporation.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore ForgeUrWorld', href: '/products/forgeurworld/' },
         { type: 'OPEN_PAGE', label: 'Explore Core Products', href: '/products/' }

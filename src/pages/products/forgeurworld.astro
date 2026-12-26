@@ -1,4 +1,5 @@
 ---
+import ProjectBrief from '../../components/ProjectBrief.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlagshipMark from '../../components/FlagshipMark.astro';
 import StatusPill from '../../components/StatusPill.astro';
@@ -37,7 +38,7 @@ const pluginData = flagshipAppsData.find((p) => p.id === 'forgeurworld');
         <a href="/products/" class="btn btn-ghost">All Core Products</a>
       </div>
       <div class="fds-callout">
-        <strong>Publication on hold for security review.</strong> ForgeUrWorld Roblox Plugin is in <strong>active development</strong>. No public Roblox Creator Store listing, downloadable plugin archive, release version, or pricing is published on this website yet. Forger Digital Solutions is independent and does not claim official endorsement or partnership with Roblox Corporation.
+        <strong>Creator Store distribution on hold.</strong> ForgeUrWorld Roblox Plugin is in <strong>active development</strong>. Version 0.7.0 is a development candidate. Moderation is pending and no public download is available here. Forger Digital Solutions is independent and does not claim official endorsement or partnership with Roblox Corporation.
       </div>
     </div>
   </header>
@@ -47,10 +48,15 @@ const pluginData = flagshipAppsData.find((p) => p.id === 'forgeurworld');
       <div class="fds-section-head__copy">
         <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Core Direction</p>
         <h2 id="fuw-pillars-heading">Engineered for structured Roblox Studio worldbuilding.</h2>
-        <p>Every public capability listed here reflects approved product direction; exact packaged toolbars, APIs, and version metadata will be documented upon verified public release.</p>
+        <p>Internal Roblox Studio 0.751 checks covered repeated launches, opening all 13 editors and docks, Terrain Wand sculpting, undo and redo, and reopening a saved test place.</p>
       </div>
     </div>
 
+    <figure style="max-width:880px;margin:0 auto 2rem">
+      <img src="/images/forgeurworld-terrain.webp" alt="Faceted green terrain with a cluster of trees in a Roblox Studio test place" loading="lazy" style="width:100%;height:auto" />
+      <figcaption>Terrain Wand · Low-poly brush test in Roblox Studio</figcaption>
+    </figure>
+    <p>Of 994 catalog entries, 992 load into the tested plugin. Two vehicles remain source-only. The library includes FDS assets under CC BY 4.0 and five adaptations of CC0 assets from <a class="text-link" href="https://polyhaven.com/">Poly Haven</a>.</p>
     <div class="pillar-grid">
       {(pluginData?.pillars ?? []).map((item, idx) => (
         <article class="pillar-cell">
@@ -66,7 +72,7 @@ const pluginData = flagshipAppsData.find((p) => p.id === 'forgeurworld');
     <div class="fds-section-head">
       <div class="fds-section-head__copy">
         <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Ecosystem Boundaries &amp; Status</p>
-        <h2 id="fuw-boundary-heading">Clear separation across FDS Roblox tooling.</h2>
+        <h2 id="fuw-boundary-heading">What the candidate includes</h2>
       </div>
     </div>
 
@@ -84,7 +90,7 @@ const pluginData = flagshipAppsData.find((p) => p.id === 'forgeurworld');
       </article>
 
       <article class="fds-panel boundary-card">
-        <h3>Known Limitations &amp; Non-Claims</h3>
+        <h3>Availability and limits</h3>
         <ul>
           {entry.known_limitations.map((item) => (
             <li>{item}</li>
@@ -104,6 +110,7 @@ const pluginData = flagshipAppsData.find((p) => p.id === 'forgeurworld');
       </p>
     </div>
   </section>
+  <ProjectBrief id="forgeurworld" />
 </BaseLayout>
 
 <style>

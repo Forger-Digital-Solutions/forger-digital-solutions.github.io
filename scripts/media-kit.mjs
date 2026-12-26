@@ -12,12 +12,12 @@ const logo = asset('brand/fds-logo-sm.png');
 const visuals = {
   'devils-country': ['devils-country.webp', 'Unreal Engine 5 development still · Mounted character study'],
   jaspilite: ['jaspilite-qa.png', 'Earlier Windows QA build · Simulated providers · Prime is now Solo'],
+  forgeurworld: ['forgeurworld-terrain.webp', 'Terrain Wand · Low-poly brush test in Roblox Studio'],
   forgerems: ['forgerems/1.3/windows-overview.webp', 'Windows desktop · ForgerEMS 1.3 preview']
 };
 const studies = {
   hackmanite: ['Evaluation design', 'A useful engineering evaluation starts with a versioned engine task, a reference implementation and a test the generated change must pass. The proposed comparison measures build success and behavior separately.'],
-  alexandrite: ['Research question', 'Can a coordinator select a specialist for a task and preserve a trace of the sources it used? A useful trial would compare the combined result with each specialist alone on the same held-out tasks.'],
-  forgeurworld: ['Creator review', 'A representative review would open a test place, change terrain, place reusable assets and verify undo behavior. Asset permissions and attribution need checking before external distribution.']
+  alexandrite: ['Research question', 'Can a coordinator select a specialist for a task and preserve a trace of the sources it used? A useful trial would compare the combined result with each specialist alone on the same held-out tasks.']
 };
 const link = p => domain + entries.find(e => e.id === p.id).route;
 const frame = body => `<section><header><img width="38" src="${logo}">Forger Digital Solutions <small>25 DEC 2026</small></header>${body}<footer><a href="mailto:edward@forgerdigitalsolutions.com">edward@forgerdigitalsolutions.com</a><a href="${domain}/partners/">Partnerships ↗</a></footer></section>`;

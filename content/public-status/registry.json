@@ -355,7 +355,7 @@
       "category": "application",
       "division": "FDS Applications",
       "flagship": true,
-      "version": "Active Plugin Development",
+      "version": "0.7.0 candidate",
       "development_status": "active-development",
       "availability": "not-publicly-available",
       "base_architecture": "Roblox Studio plugin (Luau / Studio creator tooling)",
@@ -365,19 +365,20 @@
         "Worldbuilding Workflows",
         "Scene Assembly"
       ],
-      "license_info": "Proprietary FDS software (distribution and licensing terms published upon release)",
+      "license_info": "Plugin source under Apache 2.0. Asset licenses and attribution apply separately.",
       "commercial_direction": "Core FDS creator tool for Roblox Studio worldbuilding and development workflows alongside FDS Studio Intelligence Hub and Hackmanite.",
       "verified_capabilities": [
-        "Approved FDS core product track dedicated to Roblox Studio worldbuilding and creator-workflow tooling",
-        "Independent Roblox Studio plugin application—separate from FDS Studio Intelligence Hub pilots and Hackmanite AI model research"
+        "Terrain Wand sculpting, scene assembly and undo/redo in Roblox Studio",
+        "13 editors and docks, including Asset Factory, Animation and Material & Branding",
+        "992 runtime assets in the tested candidate. Two source-only entries are excluded."
       ],
       "planned_capabilities": [
         "Structured Roblox Studio worldbuilding, layout organization, and scene-assembly utilities",
         "Repeatable developer workflow acceleration inside Roblox Studio while preserving creator ownership of place files and assets"
       ],
       "known_limitations": [
-        "In active development; no public Roblox Creator Store listing, downloadable RBXM/RBXMX package, version number, or pricing is published on this website yet",
-        "Exact packaged feature lists and compatibility requirements will be published only after verification"
+        "Creator Store availability is suspended pending moderation. No public download is offered here.",
+        "Studio tests cover the development candidate. They do not establish store approval."
       ],
       "non_claims": [
         "Not currently shipping as a publicly downloadable Roblox Creator Store plugin on this website",
@@ -385,10 +386,10 @@
         "Not an AI foundation model and not required to run an FDS Studio Intelligence Hub pilot"
       ],
       "public_summary": "Core Forger Digital Solutions Roblox Studio plugin in active development to streamline structured worldbuilding, scene assembly, and repeatable creator workflows.",
-      "public_evidence": "Owner-approved core FDS product ecosystem consolidation documented December 3, 2026; public package distribution awaits verification and release.",
+      "public_evidence": "December 2026 Studio 0.751 test report and Terrain Wand development capture.",
       "route": "/products/forgeurworld/",
       "accent": "hackmanite",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-25",
       "approved_for_publication": true
     },
     {
