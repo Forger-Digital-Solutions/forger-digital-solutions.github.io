@@ -1,4 +1,4 @@
-import { forgeremsVersion, forgeremsPlatforms, setupKeepsUserFiles, forgeremsRelease } from '../forgerems-release';
+import { forgeremsVersion, forgeremsChannel, windowsUnsigned, forgeremsPlatforms, setupKeepsUserFiles, forgeremsRelease } from '../forgerems-release';
 import { installationGuidance, packageChoices, dataLossWarning } from './apps/forgerems';
 import type { KaylaSafeAction, KaylaPageContext, KaylaConversationMessage } from './types';
 import { projects } from '../projects';
@@ -181,7 +181,7 @@ function availabilityAnswer(entityId: string): CanonicalAnswer | undefined {
   if (productRecord?.downloadUrl && !productRecord.comingSoon) {
     if (entityId === 'forgerems') {
       return {
-        text: `Yes. ForgerEMS ${forgeremsVersion} is publicly available and free. This preview supports ${forgeremsPlatforms}. Choose ${packageChoices} on Downloads and verify the SHA-256 before running it. ${forgeremsRelease.signingStatus}.`,
+        text: `Yes. ForgerEMS ${forgeremsVersion} is publicly available and free. This release supports ${forgeremsPlatforms}. Choose ${packageChoices} on Downloads and verify the SHA-256 before running it. ${forgeremsRelease.signingStatus}.`,
         actions: [
           { type: 'OPEN_DOWNLOAD', label: 'Download ForgerEMS', href: productRecord.downloadUrl },
           { type: 'OPEN_PAGE', label: 'Packages & checksums', href: '/forgerems/#downloads' }
@@ -621,7 +621,7 @@ function statusTaxonomyAnswer(query: string): CanonicalAnswer {
   const metaMatch = Object.entries(statusMeta).find(([key]) => text.includes(normalize(key)) || (key === 'PREVIEW / BETA' && /\b(preview|beta)\b/.test(text)));
   if (metaMatch) {
     const [statusKey, meta] = metaMatch;
-    const projectMention = statusKey === 'PREVIEW / BETA'
+    const projectMention = statusKey === 'PREVIEW / BETA' && forgeremsChannel === 'public preview'
       ? ' Currently, ForgerEMS is in public preview.'
       : ` No published FDS project is currently in ${statusKey.toLowerCase()}.`;
     return {
@@ -2101,13 +2101,15 @@ export function canonicalAnswer(
   if (whereToStart) return whereToStart;
 
   // Operation Digital Forge II flagship models, applications, studio solutions & commercial inquiries.
-  if (/\bforger\s?ems\b/i.test(query) && /\b(rebuild|erase|delete|overwrite|safety|data loss|signed|signing|authenticode|verify|checksum|sha-?256|toolkit|latest version|latest release)\b/i.test(query)
+  if (/\bforger\s?ems\b/i.test(query) && /\b(rebuild|erase|delete|overwrite|safety|data loss|signed|signing|authenticode|verify|checksum|sha-?256|toolkit|latest version|latest release|updater|update security|unsigned installer|installer blocked)\b/i.test(query)
     && !/\b(vs|versus|compare|difference|uninstall)\b/i.test(query)) {
     const question = query.toLowerCase();
     const safety = setupKeepsUserFiles
-      ? 'This preview checks file ownership and requires consent for automatic benchmark writes.'
+      ? 'This release checks file ownership and requires consent for automatic benchmark writes.'
       : 'The current Windows preview has a data-loss risk.';
-    const answer = /rebuild|erase/.test(question)
+    const answer = windowsUnsigned && /installer|updater|update security/.test(question)
+      ? 'The Windows installer is unsigned. The in-app updater refuses unsigned installers. Use the portable ZIP or open the official release page and verify the SHA-256. Keep Windows security protections enabled.'
+      : /rebuild|erase/.test(question)
       ? 'Full Rebuild USB, including whole-drive erase, is still in development. Ventoy installation can erase a drive. Back up your files first. ' + safety
       : /signed|signing|authenticode/.test(question)
         ? forgeremsRelease.signingStatus + '. Verify the published SHA-256. A checksum verifies the downloaded bytes.'
@@ -2117,7 +2119,7 @@ export function canonicalAnswer(
             ? safety + ' ' + dataLossWarning
             : 'Setup USB creates a toolkit and Update Toolkit refreshes managed files. ' + safety + ' Use a dedicated, backed-up drive. ' + forgeremsRelease.notes;
     return {
-      text: `ForgerEMS ${forgeremsVersion} is the current public preview for ${forgeremsPlatforms}. ${answer}`,
+      text: `ForgerEMS ${forgeremsVersion} is the current ${forgeremsChannel} for ${forgeremsPlatforms}. ${answer}`,
       actions: [{ type: 'OPEN_PAGE', label: 'ForgerEMS and release notes', href: '/forgerems/' },
         { type: 'OPEN_PAGE', label: 'Downloads & checksums', href: '/downloads/' }],
       sources: ['forgerems-download'],

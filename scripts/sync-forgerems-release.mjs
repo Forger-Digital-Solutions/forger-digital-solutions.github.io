@@ -31,10 +31,20 @@ const gh = (path, accept) =>
 
 /** -1, 0 or 1 comparing the numeric parts of two versions. */
 const compareCore = (a, b) => {
-  const [x, y] = [a, b].map((v) => v.replace(/-.*$/, '').split('.').map(Number));
+  const [x, y] = [a, b].map((v) => v.replace(/^v/, '').replace(/-.*$/, '').split('.').map(Number));
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return Math.sign(x[i] - y[i]);
   return 0;
 };
+
+function compareRelease(a, b) {
+  const stage = v => v.includes('-preview.') ? Number(v.split('-preview.')[1]) : Infinity;
+  return compareCore(a, b) || (stage(a) === stage(b) ? 0 : Math.sign(stage(a) - stage(b)));
+}
+
+function rejectDuplicates(entries) {
+  if (!Array.isArray(entries) || new Set(entries.map(a => a.name)).size !== entries.length)
+    fail('missing or duplicate release assets');
+}
 
 if (check) {
   const recorded = JSON.parse(readFileSync(join(root, 'content/releases/releases.json'), 'utf8'))
@@ -62,7 +72,9 @@ if (check) {
     const text = gh(`repos/${repo}/releases/assets/${manifestAsset.id}`, 'application/octet-stream');
     if (manifestAsset.digest !== 'sha256:' + createHash('sha256').update(text).digest('hex')) fail('published manifest digest mismatch');
     const manifest = JSON.parse(text);
-    if (manifest.commit !== recorded.sourceCommit || manifest.tag !== recorded.version || manifest.version !== recorded.version.slice(1)
+    rejectDuplicates(manifest.assets);
+    rejectDuplicates(current.assets);
+    if (manifest.schema !== 1 || manifest.product !== 'ForgerEMS' || manifest.commit !== recorded.sourceCommit || manifest.tag !== recorded.version || manifest.version !== recorded.version.slice(1)
         || manifest.channel !== (current.prerelease ? 'preview' : 'stable')) problems.push('published manifest identity mismatch');
     const signing = manifest.codeSigning?.windows;
     if (manifest.codeSigning?.linux !== 'unsigned' || !['unsigned', 'authenticode'].includes(signing)
@@ -102,6 +114,7 @@ const checksums = new Map();
 for (const file of ['CHECKSUMS.sha256', 'CHECKSUMS-linux.sha256']) {
   for (const line of assetText(file).split(/\r?\n/)) {
     const match = /^([0-9a-f]{64})\s+\*?(.+)$/i.exec(line.trim());
+    if (match && checksums.has(match[2])) fail('duplicate checksum entry');
     if (match) checksums.set(match[2], match[1].toLowerCase());
   }
 }
@@ -137,6 +150,8 @@ const hasManifest = fromDir
 const manifestText = hasManifest ? assetText('release-manifest.json') : null;
 const manifest = manifestText ? JSON.parse(manifestText) : null;
 if (manifest) {
+  rejectDuplicates(release.assets);
+  rejectDuplicates(manifest.assets);
   const manifestAsset = release.assets.find(a => a.name === 'release-manifest.json');
   if (!manifestAsset || manifestAsset.digest !== 'sha256:' + createHash('sha256').update(manifestText).digest('hex')) fail('manifest digest mismatch');
   if (manifest.schema !== 1 || manifest.product !== 'ForgerEMS' || manifest.commit !== commit ||
@@ -167,6 +182,8 @@ const readJson = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const writeJson = (path, value) => writeFileSync(join(root, path), JSON.stringify(value, null, 2) + '\n');
 
 const releases = readJson('content/releases/releases.json');
+const active = releases.releases.find(r => r.product === 'ForgerEMS');
+if (active && compareRelease(tag, active.version) < 0) fail('refusing to downgrade the public release');
 const id = `forgerems-${tag}`;
 releases.releases = [
   {

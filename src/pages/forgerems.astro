@@ -7,7 +7,7 @@ import {
   detectsFakeCapacity,
   setupKeepsUserFiles,
   forgeremsVersion as version,
-  forgeremsIsPreview as isPreview,
+  forgeremsIsPreview as isPreview, windowsUnsigned,
   forgeremsPlatforms as platforms,
   windowsArtifacts,
   linuxArtifacts,
@@ -299,7 +299,7 @@ const softwareJsonLd = {
           Two separate modes in development: <strong>Rebuild toolkit only</strong> (recreates ForgerEMS-owned files while keeping user files) and <strong>Erase and rebuild entire USB</strong> (requires deliberate drive selection, device-identity revalidation, system-disk blocking, and explicit data-loss confirmation).
         </p>
         <p class="fems-workflow-note">
-          Use Setup USB or Update Toolkit for the current preview. A whole-drive erase requires separate confirmation in the planned rebuild workflow.
+          Use Setup USB or Update Toolkit for the current release. A whole-drive erase requires separate confirmation in the planned rebuild workflow.
         </p>
       </article>
     </div>
@@ -318,7 +318,8 @@ const softwareJsonLd = {
         <ol>
           {windowsInstaller && <li>Run <code>{windowsInstaller.filename}</code> and approve the administrator prompt.</li>}
           {windowsZip && <li>Or unpack <code>{windowsZip.filename}</code> to a short path and run <code>ForgerEMS.exe</code>.</li>}
-          <li>If SmartScreen appears, check the SHA-256 first. The files are not signed.</li>
+          <li>Verify the SHA-256 before running the installer. {release.signingStatus}.</li>
+          {windowsUnsigned && <li>The in-app updater refuses unsigned installers. Choose the portable ZIP or use the official installer link above. Keep Windows security protections enabled.</li>}
           <li>Accept the terms shown on first launch.</li>
         </ol>
         {windowsPrimary && <pre tabindex="0" aria-label="PowerShell command to check the SHA-256"><code>Get-FileHash .\{windowsPrimary.filename} -Algorithm SHA256</code></pre>}
