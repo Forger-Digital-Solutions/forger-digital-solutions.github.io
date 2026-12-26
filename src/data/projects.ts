@@ -1,4 +1,4 @@
-import { forgeremsVersion, forgeremsPlatforms, hasLinuxBuild } from './forgerems-release';
+import { forgeremsVersion, forgeremsPlatforms, hasLinuxBuild, setupKeepsUserFiles } from './forgerems-release';
 import type { Project } from '../types';
 import { visualAssets } from './visuals';
 
@@ -84,7 +84,9 @@ export const projects: Project[] = [
       },
       {
         title: 'In Development (Not Yet Published)',
-        body: 'Active repository work includes v1.3.1 (user-file preservation fixes for Setup USB / Update Toolkit and full free-space fake-capacity detection) and v1.4.0 (Full Rebuild USB with separate Rebuild Toolkit Only and explicitly confirmed Erase & Rebuild Entire USB modes). These changes are not part of the published preview download until released.'
+        body: setupKeepsUserFiles
+          ? 'Full Rebuild USB is planned. Its toolkit-only and whole-device erase modes are still in development.'
+          : 'Upcoming safety changes cover USB file preservation and full free-space capacity checks. Full Rebuild USB remains in development.'
       },
       { title: 'Built for Technicians', body: 'The workbench is organized around how repair work actually happens: inspect the machine, validate media, prepare toolkits, and keep guidance close while the job is in progress.' },
       { title: 'Local-First', body: 'ForgerEMS runs locally on the technician machine. Diagnostic data stays on the device unless you choose to export or share it.' },
@@ -93,7 +95,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/Forger-Digital-Solutions/ForgerEMS',
     websiteUrl: '/forgerems',
     documentationUrl: 'https://github.com/Forger-Digital-Solutions/ForgerEMS#readme',
-    roadmap: 'v1.3.1 USB safety & fake-capacity verification release, followed by v1.4.0 Full Rebuild USB (Mode C1 Rebuild Toolkit Only and Mode C2 Erase & Rebuild Entire USB).',
+    roadmap: setupKeepsUserFiles ? 'Full Rebuild USB in development for v1.4.0.' : 'v1.3.1 USB safety & fake-capacity verification release, followed by v1.4.0 Full Rebuild USB (Mode C1 Rebuild Toolkit Only and Mode C2 Erase & Rebuild Entire USB).',
     accentColor: '#e0a63c', visualStyle: 'nodes', sortOrder: 2
   },
   {

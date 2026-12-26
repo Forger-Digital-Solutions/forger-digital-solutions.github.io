@@ -1,6 +1,6 @@
-import { forgeremsVersion, hasLinuxBuild, forgeremsPlatforms, linuxAppImage, linuxDeb, linuxTarball, setupFileLossVersions } from '../../forgerems-release';
+import { forgeremsVersion, hasLinuxBuild, forgeremsPlatforms, linuxAppImage, linuxDeb, linuxTarball, setupFileLossVersions, setupKeepsUserFiles } from '../../forgerems-release';
 
-const dataLossWarning = setupFileLossVersions.length
+export const dataLossWarning = setupFileLossVersions.length
   ? `Data-loss warning: in ${setupFileLossVersions.join(', ')}, the Windows app's Setup USB may delete README.txt, rename a Docs folder and overwrite files under Drivers, and Setup USB and Update Toolkit may overwrite README.html, move the files in _logs and _reports folders and delete all but the newest 12. Back up the drive first and do not use either on a drive that holds important files. A dedicated USB drive is recommended.`
   : '';
 import type { KaylaApp } from '../types';
@@ -21,7 +21,7 @@ export function installationGuidance(query: string): string {
   const linux = 'On Linux x86-64, use the AppImage or Debian package, or extract the portable archive and run ./app/forgerems. Run ./install.sh for a per-user installation.';
   const instructions = hasLinuxBuild && /linux|ubuntu|debian|fedora|appimage/i.test(query) ? linux
     : !hasLinuxBuild || /windows|win11|win10/i.test(query) ? windows : windows + ' ' + linux;
-  return `ForgerEMS ${forgeremsVersion} is an unsigned public preview. Verify the SHA-256 on Downloads before running it. ${instructions} Use a dedicated, backed-up USB drive. Setup and Update can overwrite or delete files.`;
+  return `ForgerEMS ${forgeremsVersion} is an unsigned public preview. Verify the SHA-256 on Downloads before running it. ${instructions} Use a dedicated, backed-up USB drive. ${setupKeepsUserFiles ? 'Earlier Windows previews could delete files during Setup and Update.' : 'Setup and Update can overwrite or delete files.'}`;
 }
 
 export const forgerems: KaylaApp = {

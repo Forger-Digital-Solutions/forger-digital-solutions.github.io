@@ -20,7 +20,7 @@ const activeRoutes = [
   ['/models/hackmanite/', ['Hackmanite']],
   ['/models/alexandrite/', ['Alexandrite']],
   ['/research/project-forge/', ['Project Forge']],
-  ['/research/laboratory/', ['Engineering Laboratory', 'Question to iteration', '2026-10-08']],
+  ['/research/laboratory/', ['Engineering Laboratory', 'Question to iteration', current.date, FORGEREMS_VERSION]],
   ['/studio/devils-country/', ['Devils Country']],
   ['/forgerems/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],
   ['/forged/', ['ForgerEMS', FORGEREMS_VERSION, FORGEREMS_ZIP_SHA, FORGEREMS_EXE_SHA]],

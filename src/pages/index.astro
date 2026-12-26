@@ -5,7 +5,7 @@ import Portfolio from '../components/EcosystemGraph.astro';
 import SupportDialog from '../components/SupportDialog.astro';
 import VisitorCounter from '../components/VisitorCounter.astro';
 import BuckRunSpotlight from '../components/BuckRunSpotlight.astro';
-import { forgeremsVersion } from '../data/forgerems-release';
+import { forgeremsVersion, setupKeepsUserFiles } from '../data/forgerems-release';
 ---
 <BaseLayout ogImage="/images/og/fds-default.jpg" ogImageWebp="/images/devils-country.webp" title="Independent software, AI research and games" description="Explore six projects from Forger Digital Solutions, from a Windows and Linux USB toolkit to an original historical game in Unreal Engine 5.">
   <div class="front">
@@ -22,7 +22,7 @@ import { forgeremsVersion } from '../data/forgerems-release';
       </figure>
     </header>
     <section id="portfolio"><h2>Our six projects</h2>
-      <p class="release"><a href="/forgerems/">ForgerEMS {forgeremsVersion}</a> · Unsigned preview for Windows and Linux. Use a dedicated USB drive. Setup and Update can delete files.</p><Portfolio /></section>
+      <p class="release"><a href="/forgerems/">ForgerEMS {forgeremsVersion}</a> · Unsigned preview for Windows and Linux. Use a dedicated, backed-up USB drive. {!setupKeepsUserFiles && 'Setup and Update can delete files.'} <a href="/forgerems/#downloads">Download packages</a></p><Portfolio /></section>
     <section id="also-from-fds" class="collab"><h2>Work with the studio</h2>
       <p>We’re looking for USB test hardware, GPU access and partners in game production. We can share test procedures and discuss results with your engineering team.</p>
       <div class="links"><a href="/partners/">Partnerships →</a><a href="/products/">Products</a><a href="/forged">Releases (Forged)</a><a href="/press/">Media kit →</a><a href="/contact/">Contact FDS →</a><a href="/solutions/studio-intelligence-hub/">Studio Intelligence Hub pilot →</a></div>

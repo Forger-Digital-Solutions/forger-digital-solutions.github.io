@@ -12,7 +12,7 @@ let dir: string;
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 const read = (path: string) => JSON.parse(readFileSync(join(dir, path), 'utf8'));
 
-function release(version: string, manifest?: object) {
+function release(version: string, manifest?: object, draft = false) {
   const names = [
     `ForgerEMS-Setup-v${version}.exe`,
     `ForgerEMS-v${version}.zip`,
@@ -25,12 +25,20 @@ function release(version: string, manifest?: object) {
   const lines = names.map((n) => `${sha(n)}  ${n}`);
   writeFileSync(join(from, 'CHECKSUMS.sha256'), lines.slice(0, 2).join('\n') + '\n');
   writeFileSync(join(from, 'CHECKSUMS-linux.sha256'), lines.slice(2).join('\n') + '\n');
-  if (manifest) writeFileSync(join(from, 'release-manifest.json'), JSON.stringify(manifest));
+
   const assets = names.map((n, i) => ({ id: i + 1, name: n, size: 1000 + i, digest: `sha256:${sha(n)}` }));
-  if (manifest) assets.push({ id: 99, name: 'release-manifest.json', size: 1, digest: 'sha256:' + 'a'.repeat(64) });
+  if (manifest) {
+    const text = JSON.stringify({
+      schema: 1, product: 'ForgerEMS', tag: `v${version}`, version, channel: 'stable', commit: 'b'.repeat(40),
+      assets: assets.map((a, i) => ({ name: a.name, size: a.size, sha256: sha(a.name), platform: i < 2 ? 'windows' : 'linux' })),
+      ...manifest,
+    });
+    writeFileSync(join(from, 'release-manifest.json'), text);
+    assets.push({ id: 99, name: 'release-manifest.json', size: text.length, digest: 'sha256:' + sha(text) });
+  }
   writeFileSync(
     join(from, 'release.json'),
-    JSON.stringify({ tag_name: `v${version}`, draft: false, published_at: '2027-02-01T00:00:00Z', target_commitish: 'b'.repeat(40), assets }),
+    JSON.stringify({ tag_name: `v${version}`, draft, prerelease: false, published_at: draft ? null : '2027-02-01T00:00:00Z', target_commitish: 'b'.repeat(40), assets }),
   );
   execFileSync('node', [join(dir, 'scripts/sync-forgerems-release.mjs'), `v${version}`, '--from', from], { stdio: 'pipe' });
   return read('content/releases/releases.json').releases[0];
@@ -44,6 +52,20 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('recording a ForgerEMS release', () => {
+  it('rejects unpublished drafts without changing the catalog', () => {
+    const before = read('content/releases/releases.json');
+    expect(() => release('1.3.1', { codeSigning: { windows: 'unsigned', linux: 'unsigned' } }, true)).toThrow(/still a draft/);
+    expect(read('content/releases/releases.json')).toEqual(before);
+  });
+
+  it('rejects a manifest with an inconsistent channel', () => {
+    expect(() => release('1.3.1', { channel: 'preview', codeSigning: { windows: 'unsigned', linux: 'unsigned' } })).toThrow(/identity mismatch/);
+  });
+
+  it('rejects a package digest mismatch in the manifest', () => {
+    expect(() => release('1.3.1', { assets: [{ name: 'ForgerEMS-Setup-v1.3.1.exe', sha256: '0'.repeat(64) }], codeSigning: { windows: 'unsigned', linux: 'unsigned' } })).toThrow(/manifest mismatch/);
+  });
+
   it('takes the summary, limitations and signing state from the release manifest', () => {
     const entry = release('1.3.1', {
       summary: 'A fix for the drive validator.',
@@ -69,6 +91,16 @@ describe('recording a ForgerEMS release', () => {
     });
 
     expect(entry.signingStatus).toContain('Windows files are code-signed');
+  });
+
+  it('rejects a manifest from another commit before changing the catalog', () => {
+    const before = read('content/releases/releases.json');
+    expect(() => release('1.3.1', { commit: 'c'.repeat(40) })).toThrow();
+    expect(read('content/releases/releases.json')).toEqual(before);
+  });
+
+  it('rejects an incomplete package manifest', () => {
+    expect(() => release('1.3.1', { assets: [], codeSigning: { windows: 'unsigned', linux: 'unsigned' } })).toThrow();
   });
 
   it('requires a manifest for releases after 1.3.0, rather than inventing a description', () => {

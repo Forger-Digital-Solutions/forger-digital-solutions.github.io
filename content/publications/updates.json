@@ -2,6 +2,18 @@
   "last_updated": "2026-12-21",
   "updates": [
     {
+      "id": "forgerems-v1-3-1-preview-2",
+      "date": "2026-12-26",
+      "category": "Releases",
+      "title": "ForgerEMS v1.3.1-preview.2 Public Preview Available for Windows and Linux",
+      "summary": "Safety fixes for Windows and Linux: earlier versions could delete or overwrite files on a USB drive, and could not detect a fake-capacity drive.",
+      "readingTime": "3 min read",
+      "related": [
+        "ForgerEMS"
+      ],
+      "href": "/forgerems/"
+    },
+    {
       "id": "forgerems-v1-3-0-preview-1",
       "date": "2026-12-24",
       "category": "Releases",

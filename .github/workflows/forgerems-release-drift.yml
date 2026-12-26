@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '23 14 * * 1'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Published ForgerEMS tag to prepare for review
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -19,6 +24,22 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Prepare a catalog update for review
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?$ ]] || exit 1
+          node scripts/sync-forgerems-release.mjs "$TAG"
       - run: node scripts/sync-forgerems-release.mjs --check
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Save the reviewed catalog changes without deploying
+        if: inputs.tag != ''
+        run: git diff -- content/releases/releases.json content/public-status/registry.json content/publications/updates.json > forgerems-catalog.patch
+      - uses: actions/upload-artifact@v4
+        if: inputs.tag != ''
+        with:
+          name: forgerems-catalog
+          path: forgerems-catalog.patch

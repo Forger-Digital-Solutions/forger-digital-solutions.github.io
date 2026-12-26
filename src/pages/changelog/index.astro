@@ -1,8 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusPill from '../../components/StatusPill.astro';
+import { forgeremsRelease, forgeremsIsPreview } from '../../data/forgerems-release';
 
 const changelogEntries = [
+  {
+    date: forgeremsRelease.date,
+    tag: forgeremsRelease.channel,
+    tone: forgeremsIsPreview ? 'preview' as const : 'release' as const,
+    title: `ForgerEMS ${forgeremsRelease.version} for ${forgeremsRelease.os}`,
+    items: [forgeremsRelease.notes, forgeremsRelease.signingStatus, 'See /forgerems/ for installation instructions and SHA-256 checksums.'],
+  },
   {
     date: '2026-12-03',
     tag: 'Ecosystem Consolidation',

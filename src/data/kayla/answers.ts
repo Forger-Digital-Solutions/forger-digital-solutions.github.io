@@ -1,5 +1,5 @@
-import { forgeremsVersion, forgeremsPlatforms } from '../forgerems-release';
-import { installationGuidance, packageChoices } from './apps/forgerems';
+import { forgeremsVersion, forgeremsPlatforms, setupKeepsUserFiles, forgeremsRelease } from '../forgerems-release';
+import { installationGuidance, packageChoices, dataLossWarning } from './apps/forgerems';
 import type { KaylaSafeAction, KaylaPageContext, KaylaConversationMessage } from './types';
 import { projects } from '../projects';
 import { products } from '../products';
@@ -179,6 +179,18 @@ function availabilityAnswer(entityId: string): CanonicalAnswer | undefined {
   }
 
   if (productRecord?.downloadUrl && !productRecord.comingSoon) {
+    if (entityId === 'forgerems') {
+      return {
+        text: `Yes. ForgerEMS ${forgeremsVersion} is publicly available and free. This preview supports ${forgeremsPlatforms}. Choose ${packageChoices} on Downloads and verify the SHA-256 before running it. ${forgeremsRelease.signingStatus}.`,
+        actions: [
+          { type: 'OPEN_DOWNLOAD', label: 'Download ForgerEMS', href: productRecord.downloadUrl },
+          { type: 'OPEN_PAGE', label: 'Packages & checksums', href: '/forgerems/#downloads' }
+        ],
+        sources: ['product-forgerems', 'forgerems-download'],
+        intent: 'availability',
+        entityId
+      };
+    }
     const version = productRecord.version ? ` The current public version is ${productRecord.version}.` : '';
     const platform = productRecord.platform.length ? ` It runs on ${productRecord.platform.join(', ')}.` : '';
     return {
@@ -1211,11 +1223,6 @@ function entitiesFromHistory(history: KaylaConversationMessage[]): string[] {
   return found;
 }
 
-/** Pull a named section straight out of the project record, so wording stays canonical. */
-function sectionText(slug: string, title: string): string | undefined {
-  return project(slug)?.sections?.find((section) => section.title.toLowerCase() === title.toLowerCase())?.body;
-}
-
 /**
  * False-premise correction.
  *
@@ -2094,6 +2101,31 @@ export function canonicalAnswer(
   if (whereToStart) return whereToStart;
 
   // Operation Digital Forge II flagship models, applications, studio solutions & commercial inquiries.
+  if (/\bforger\s?ems\b/i.test(query) && /\b(rebuild|erase|delete|overwrite|safety|data loss|signed|signing|authenticode|verify|checksum|sha-?256|toolkit|latest version|latest release)\b/i.test(query)
+    && !/\b(vs|versus|compare|difference|uninstall)\b/i.test(query)) {
+    const question = query.toLowerCase();
+    const safety = setupKeepsUserFiles
+      ? 'This preview checks file ownership and requires consent for automatic benchmark writes.'
+      : 'The current Windows preview has a data-loss risk.';
+    const answer = /rebuild|erase/.test(question)
+      ? 'Full Rebuild USB, including whole-drive erase, is still in development. Ventoy installation can erase a drive. Back up your files first. ' + safety
+      : /signed|signing|authenticode/.test(question)
+        ? forgeremsRelease.signingStatus + '. Verify the published SHA-256. A checksum verifies the downloaded bytes.'
+        : /verify|checksum|sha-?256/.test(question)
+          ? 'Compare the full SHA-256 on Downloads with the result of Get-FileHash -Algorithm SHA256 -Path <filename> on Windows or sha256sum <filename> on Linux. If they differ, discard the download.'
+          : /safety|delete|overwrite|data loss/.test(question)
+            ? safety + ' ' + dataLossWarning
+            : 'Setup USB creates a toolkit and Update Toolkit refreshes managed files. ' + safety + ' Use a dedicated, backed-up drive. ' + forgeremsRelease.notes;
+    return {
+      text: `ForgerEMS ${forgeremsVersion} is the current public preview for ${forgeremsPlatforms}. ${answer}`,
+      actions: [{ type: 'OPEN_PAGE', label: 'ForgerEMS and release notes', href: '/forgerems/' },
+        { type: 'OPEN_PAGE', label: 'Downloads & checksums', href: '/downloads/' }],
+      sources: ['forgerems-download'],
+      intent: 'availability',
+      entityId: 'forgerems',
+      settled: true
+    };
+  }
   if (/\bforger\s?ems\b/i.test(query) && /\b(install|installation|set up)\b/i.test(query)
     && !/\b(vs|versus|compare|difference|uninstall)\b/i.test(query)) {
     return {
