@@ -52,6 +52,16 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('recording a ForgerEMS release', () => {
+  it('refuses an older stable tag even when the catalog version starts with v', () => {
+    const before = read('content/releases/releases.json');
+    expect(() => release('1.3.0')).toThrow(/downgrade/);
+    expect(read('content/releases/releases.json')).toEqual(before);
+  });
+
+  it('rejects duplicate manifest names before resolving a package', () => {
+    expect(() => release('1.3.1', { assets: [{ name: 'duplicate' }, { name: 'duplicate' }] })).toThrow(/duplicate/);
+  });
+
   it('rejects unpublished drafts without changing the catalog', () => {
     const before = read('content/releases/releases.json');
     expect(() => release('1.3.1', { codeSigning: { windows: 'unsigned', linux: 'unsigned' } }, true)).toThrow(/still a draft/);

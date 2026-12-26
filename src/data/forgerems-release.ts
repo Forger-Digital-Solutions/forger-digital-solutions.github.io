@@ -24,6 +24,8 @@ if (!release) throw new Error('content/releases/releases.json has no ForgerEMS r
 export const forgeremsRelease = release;
 export const forgeremsVersion: string = release.version;
 export const forgeremsIsPreview: boolean = /-/.test(release.version);
+export const forgeremsChannel = forgeremsIsPreview ? 'public preview' : 'stable release';
+export const windowsUnsigned = release.signingStatus.startsWith('Unsigned');
 export const forgeremsReleaseUrl: string = release.releaseUrl;
 /** False for releases whose drive check could not reveal a fake-capacity drive (before 1.3.1). */
 export const detectsFakeCapacity: boolean = (release as { detectsFakeCapacity?: boolean }).detectsFakeCapacity !== false;

@@ -6,6 +6,7 @@ import { canonicalAnswer } from '../src/data/kayla/answers';
 import { buildChatMessages, KAYLA_SYSTEM_PROMPT } from '../src/lib/kayla/systemPrompt';
 import { isPromptInjectionAttempt } from '../src/lib/kayla/validate';
 import { createKaylaConfig } from '../src/lib/kayla/config';
+import { forgeremsVersion, windowsUnsigned } from '../src/data/forgerems-release';
 import { products } from '../src/data/products';
 import { projects } from '../src/data/projects';
 import { gems } from '../src/data/gems';
@@ -357,4 +358,14 @@ describe('Provider timeout stays in an evidence-backed band', () => {
   it('reads the timeout from the environment', () => {
     expect(createKaylaConfig({ KAYLA_PROVIDER_TIMEOUT_MS: '8500' }).requestTimeoutMs).toBe(8500);
   });
+});
+
+it('explains update security for the release actually on offer', () => {
+  const result = canonicalAnswer('How does the ForgerEMS updater work?');
+  expect(result?.text).toContain(forgeremsVersion);
+  if (windowsUnsigned) {
+    expect(result?.text).toContain('refuses unsigned installers');
+    expect(result?.text).toContain('SHA-256');
+    expect(result?.text).toContain('portable ZIP');
+  }
 });

@@ -1,4 +1,4 @@
-import { forgeremsVersion, hasLinuxBuild, forgeremsPlatforms, linuxAppImage, linuxDeb, linuxTarball, setupFileLossVersions, setupKeepsUserFiles } from '../../forgerems-release';
+import { forgeremsVersion, forgeremsRelease, forgeremsChannel, windowsUnsigned, hasLinuxBuild, forgeremsPlatforms, linuxAppImage, linuxDeb, linuxTarball, setupFileLossVersions, setupKeepsUserFiles } from '../../forgerems-release';
 
 export const dataLossWarning = setupFileLossVersions.length
   ? `Data-loss warning: in ${setupFileLossVersions.join(', ')}, the Windows app's Setup USB may delete README.txt, rename a Docs folder and overwrite files under Drivers, and Setup USB and Update Toolkit may overwrite README.html, move the files in _logs and _reports folders and delete all but the newest 12. Back up the drive first and do not use either on a drive that holds important files. A dedicated USB drive is recommended.`
@@ -21,7 +21,7 @@ export function installationGuidance(query: string): string {
   const linux = 'On Linux x86-64, use the AppImage or Debian package, or extract the portable archive and run ./app/forgerems. Run ./install.sh for a per-user installation.';
   const instructions = hasLinuxBuild && /linux|ubuntu|debian|fedora|appimage/i.test(query) ? linux
     : !hasLinuxBuild || /windows|win11|win10/i.test(query) ? windows : windows + ' ' + linux;
-  return `ForgerEMS ${forgeremsVersion} is an unsigned public preview. Verify the SHA-256 on Downloads before running it. ${instructions} Use a dedicated, backed-up USB drive. ${setupKeepsUserFiles ? 'Earlier Windows previews could delete files during Setup and Update.' : 'Setup and Update can overwrite or delete files.'}`;
+  return `ForgerEMS ${forgeremsVersion} is ${windowsUnsigned ? 'an unsigned' : 'a'} ${forgeremsChannel}. Verify the SHA-256 on Downloads before running it. ${instructions} Use a dedicated, backed-up USB drive. ${setupKeepsUserFiles ? 'Earlier Windows previews could delete files during Setup and Update.' : 'Setup and Update can overwrite or delete files.'}`;
 }
 
 export const forgerems: KaylaApp = {
@@ -30,7 +30,7 @@ export const forgerems: KaylaApp = {
   aliases: ['forgerems', 'ems', 'forger ems', 'technician workbench', 'diagnostics', 'usb toolkit'],
   tagline: product?.tagline || 'Windows and Linux technician workbench for diagnostics, repair, USB systems, and maintenance.',
   description: product?.description || 'ForgerEMS brings diagnostics, USB tooling, drive validation, driver guidance, system information, and local-first diagnostics into one Windows technician application.',
-  status: 'public-beta',
+  status: forgeremsChannel === 'public preview' ? 'public-beta' : 'stable',
   category: 'Technician Workbench',
   summary: 'Windows and Linux technician workbench for diagnostics, repair, USB systems, and maintenance.',
   purpose: `Give technicians a ${forgeremsPlatforms} application for system information, drive and USB checks, toolkit work, vendor guidance, and assisted troubleshooting.`,
@@ -45,17 +45,16 @@ export const forgerems: KaylaApp = {
   repository: 'https://github.com/Forger-Digital-Solutions/ForgerEMS',
   website: 'https://forgerdigitalsolutions.com/forgerems',
   relatedProducts: [],
-  roadmap: 'Continued public-preview development across technician diagnostics, safe hardware intelligence, USB tooling, and local-first diagnostics. Later repository work is not represented as part of a published download until it is released.',
+  roadmap: 'Continued development across technician diagnostics, safe hardware intelligence, USB tooling, and local-first diagnostics. Later repository work is not represented as part of a published download until it is released.',
   limitations: [
     ...(dataLossWarning ? [dataLossWarning] : []),
-    'Preview release — may contain bugs or incomplete features.',
-    `${forgeremsVersion} binaries are unsigned; Windows may show an unknown-publisher warning.`,
-    'Installer lifecycle certification is not complete.',
+    forgeremsRelease.signingStatus,
+    forgeremsRelease.limitations,
   ],
   faq: [
     { q: 'What is ForgerEMS?', a: 'ForgerEMS is a Windows and Linux technician workbench for system information, drive validation, USB and port intelligence, toolkit creation, driver guidance, and local-first diagnostics.' },
     { q: 'What platform does ForgerEMS support?', a: hasLinuxBuild ? 'ForgerEMS runs on Windows 10/11 x64 and on 64-bit x86 Linux desktops. A few features are Windows only.' : 'ForgerEMS is built for Windows 10/11 x64.' },
-    { q: 'Is it free?', a: 'The public preview is distributed at no cost.' },
+    { q: 'Is it free?', a: 'The current public release is distributed at no cost.' },
     { q: 'Do I need to install it?', a: 'No — the portable ZIP runs without installation. A separate installer EXE is also available.' },
     { q: 'How do I install ForgerEMS?', a: installationGuidance('') },
     { q: 'Where is the latest download?', a: 'The official release is on GitHub at ' + releaseUrl + (dataLossWarning ? `. ${dataLossWarning}` : '') }
