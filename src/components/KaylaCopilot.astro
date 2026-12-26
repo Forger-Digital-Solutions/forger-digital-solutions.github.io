@@ -83,8 +83,8 @@
   .kayla-launcher {
     position: fixed;
     z-index: 9000;
-    right: 1.25rem;
-    bottom: 1.25rem;
+    right: calc(1.25rem + env(safe-area-inset-right, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     display: inline-flex;
     align-items: center;
     gap: .58rem;
@@ -137,9 +137,9 @@
   .kayla-panel {
     position: fixed;
     z-index: 9001;
-    right: 1.25rem;
-    bottom: 5rem;
-    width: min(100vw - 2.5rem, 26rem);
+    right: calc(1.25rem + env(safe-area-inset-right, 0px));
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    width: min(100vw - 2.5rem - env(safe-area-inset-right, 0px) - env(safe-area-inset-left, 0px), 26rem);
     max-height: min(70vh, 38rem);
     /* Dynamic viewport units track the on-screen keyboard and collapsing
        browser chrome where supported; the vh line above remains the fallback.
@@ -536,7 +536,7 @@
 
   @media (max-width: 768px) {
     .kayla-launcher {
-      right: .75rem;
+      right: calc(.75rem + env(safe-area-inset-right, 0px));
       bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
       width: 2.75rem;
       height: 2.75rem;
@@ -557,7 +557,8 @@
       right: 0;
       bottom: 0;
       left: 0;
-      width: 100vw;
+      width: auto;
+      padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
       max-height: min(85vh, 38rem);
       max-height: min(85dvh, 38rem);
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
