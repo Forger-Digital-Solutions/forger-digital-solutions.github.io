@@ -6,6 +6,7 @@ import {
   forgeremsRelease as release,
   detectsFakeCapacity,
   setupKeepsUserFiles,
+  forgeremsDevelopment,
   forgeremsVersion as version,
   forgeremsIsPreview as isPreview, windowsUnsigned,
   forgeremsPlatforms as platforms,
@@ -263,6 +264,7 @@ const softwareJsonLd = {
         </p>
       </div>
     </div>
+    {forgeremsDevelopment && <p class="fems-workflow-note">{forgeremsDevelopment}</p>}
     <div class="fems-workflows">
       <article class="fems-workflow-card">
         <header>

@@ -1,4 +1,4 @@
-import { forgeremsVersion, forgeremsRelease, forgeremsChannel, windowsUnsigned, hasLinuxBuild, forgeremsPlatforms, linuxAppImage, linuxDeb, linuxTarball, setupFileLossVersions, setupKeepsUserFiles } from '../../forgerems-release';
+import { forgeremsDevelopment, forgeremsVersion, forgeremsRelease, forgeremsChannel, windowsUnsigned, hasLinuxBuild, forgeremsPlatforms, linuxAppImage, linuxDeb, linuxTarball, setupFileLossVersions, setupKeepsUserFiles } from '../../forgerems-release';
 
 export const dataLossWarning = setupFileLossVersions.length
   ? `Data-loss warning: in ${setupFileLossVersions.join(', ')}, the Windows app's Setup USB may delete README.txt, rename a Docs folder and overwrite files under Drivers, and Setup USB and Update Toolkit may overwrite README.html, move the files in _logs and _reports folders and delete all but the newest 12. Back up the drive first and do not use either on a drive that holds important files. A dedicated USB drive is recommended.`
@@ -50,6 +50,7 @@ export const forgerems: KaylaApp = {
     ...(dataLossWarning ? [dataLossWarning] : []),
     forgeremsRelease.signingStatus,
     forgeremsRelease.limitations,
+    ...(forgeremsDevelopment ? [forgeremsDevelopment] : []),
   ],
   faq: [
     { q: 'What is ForgerEMS?', a: 'ForgerEMS is a Windows and Linux technician workbench for system information, drive validation, USB and port intelligence, toolkit creation, driver guidance, and local-first diagnostics.' },
