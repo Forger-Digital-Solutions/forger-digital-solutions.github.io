@@ -23,6 +23,9 @@ if (!release) throw new Error('content/releases/releases.json has no ForgerEMS r
 
 export const forgeremsRelease = release;
 export const forgeremsVersion: string = release.version;
+export const forgeremsDevelopment = forgeremsVersion.startsWith('v1.3.')
+  ? 'The 1.4 development build adds JSON storage reports on Windows and Linux. Linux also adds toolkit selection profiles and configurable file benchmarks. Free-space tests cover only the bytes checked.'
+  : '';
 export const forgeremsIsPreview: boolean = /-/.test(release.version);
 export const forgeremsChannel = forgeremsIsPreview ? 'public preview' : 'stable release';
 export const windowsUnsigned = release.signingStatus.startsWith('Unsigned');
