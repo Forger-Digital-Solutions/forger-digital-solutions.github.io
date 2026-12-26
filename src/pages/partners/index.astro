@@ -469,6 +469,27 @@ const partnersSchema = {
     gap: 0.75rem;
   }
 
+  /* Keep the fixed launcher clear of the buttons at every scroll position. */
+  .partners-hero-actions,
+  .partners-final-cta__actions {
+    padding-right: calc(10rem + env(safe-area-inset-right, 0px));
+  }
+
+  @media (max-width: 768px) {
+    .partners-hero-actions,
+    .partners-final-cta__actions {
+      padding-right: calc(4rem + env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .partners-hero-actions .btn,
+  .partners-final-cta__actions .btn {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
   @media (max-width: 960px) {
     .disclosure-grid,
     .tracks-grid,
