@@ -1,7 +1,74 @@
 {
-  "setupFileLossAlsoAffects": ["v1.2.3-preview.1"],
-  "last_updated": "2026-12-24",
+  "setupFileLossAlsoAffects": [
+    "v1.2.3-preview.1"
+  ],
+  "last_updated": "2026-12-26",
   "releases": [
+    {
+      "id": "forgerems-v1.3.1-preview.2",
+      "product": "ForgerEMS",
+      "version": "v1.3.1-preview.2",
+      "date": "2026-12-26",
+      "channel": "Public Preview",
+      "os": "Windows 10 / 11 and Linux",
+      "architecture": "x64",
+      "signingStatus": "Unsigned binaries (Windows SmartScreen may warn)",
+      "availability": "Available on GitHub Releases",
+      "sourceCommit": "69647663e26983ee311f661ed362685b75f44f15",
+      "releaseUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/v1.3.1-preview.2",
+      "pageUrl": "/forgerems/",
+      "notes": "Safety fixes for Windows and Linux: earlier versions could delete or overwrite files on a USB drive, and could not detect a fake-capacity drive.",
+      "limitations": "Downloads are not code-signed. Windows shows an unknown publisher and SmartScreen may warn; check the SHA-256 before running a file. Because of that, the app's own installer download refuses this installer. Its ZIP download works, and the installer is on the release page. Physical Windows USB testing covered isolated toolkit operations. Full capacity, boot testing and physical Linux USB operation still need validation. Windows installer tests run on hosted Windows Server and Windows 11 Arm systems. The portable app was tested on Windows 11 x64. Full desktop installer certification remains open. Screen-reader speech and additional display scaling remain unverified. The Linux app has no Ventoy installation, port mapping, support bundles or Dr. Forge.",
+      "detectsFakeCapacity": true,
+      "setupKeepsUserFiles": true,
+      "artifacts": [
+        {
+          "platform": "windows",
+          "name": "Windows Installer",
+          "filename": "ForgerEMS-Setup-v1.3.1.exe",
+          "installerType": "Windows EXE Installer",
+          "sizeBytes": 55382434,
+          "sha256": "6f01b747c87386a7b369d1fb3b991823175b99d1a369527ad6ad82a48f7b24da",
+          "downloadUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/download/v1.3.1-preview.2/ForgerEMS-Setup-v1.3.1.exe"
+        },
+        {
+          "platform": "windows",
+          "name": "Windows Portable ZIP",
+          "filename": "ForgerEMS-v1.3.1.zip",
+          "installerType": "Portable ZIP",
+          "sizeBytes": 75455374,
+          "sha256": "6382baf456b4ed8358fd94cd6975e8f0ea9ac2e60c02c68920635056df12df13",
+          "downloadUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/download/v1.3.1-preview.2/ForgerEMS-v1.3.1.zip"
+        },
+        {
+          "platform": "linux",
+          "name": "Linux AppImage",
+          "filename": "ForgerEMS-v1.3.1-x86_64.AppImage",
+          "installerType": "AppImage",
+          "sizeBytes": 38611448,
+          "sha256": "a43f239bcad6e509e8ccdabf758bd1fc859ce9cd4adcc2031740047cb8e50573",
+          "downloadUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/download/v1.3.1-preview.2/ForgerEMS-v1.3.1-x86_64.AppImage"
+        },
+        {
+          "platform": "linux",
+          "name": "Debian / Ubuntu package",
+          "filename": "forgerems_1.3.1_amd64.deb",
+          "installerType": ".deb",
+          "sizeBytes": 30715120,
+          "sha256": "3a48b0faeab6549b9921c5984f136363ad1b538783cd420cb656222b76917978",
+          "downloadUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/download/v1.3.1-preview.2/forgerems_1.3.1_amd64.deb"
+        },
+        {
+          "platform": "linux",
+          "name": "Linux portable archive",
+          "filename": "ForgerEMS-v1.3.1-linux-x64.tar.gz",
+          "installerType": ".tar.gz",
+          "sizeBytes": 41126237,
+          "sha256": "b240d380b0284153f82f3514f3bbbfb299d84a1553cfa30430ca40cc51d4d15e",
+          "downloadUrl": "https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/download/v1.3.1-preview.2/ForgerEMS-v1.3.1-linux-x64.tar.gz"
+        }
+      ]
+    },
     {
       "id": "forgerems-v1.3.0-preview.1",
       "product": "ForgerEMS",

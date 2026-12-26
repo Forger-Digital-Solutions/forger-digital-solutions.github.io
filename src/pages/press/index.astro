@@ -1,5 +1,5 @@
 ---
-import { forgeremsVersion } from '../../data/forgerems-release';
+import { forgeremsVersion, setupKeepsUserFiles } from '../../data/forgerems-release';
 import portfolio from '../../../content/portfolio.json';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { siteConfig } from '../../config/site';
@@ -46,7 +46,9 @@ const milestones = [
     tag: 'Public Preview Release',
     title: 'ForgerEMS ' + forgeremsVersion + ' on GitHub Releases',
     detail:
-      'Unsigned Windows and Linux builds with SHA-256 checksums. Setup and Update may overwrite or delete files. Use a dedicated USB drive and back it up first.',
+      setupKeepsUserFiles
+        ? 'Unsigned Windows and Linux builds with SHA-256 checksums. The new preview includes USB file preservation and capacity checks. Back up your dedicated USB drive first.'
+        : 'Unsigned Windows and Linux builds with SHA-256 checksums. Setup and Update may overwrite or delete files. Use a dedicated USB drive and back it up first.',
     href: '/forgerems/',
     cta: 'View ForgerEMS Release',
   },

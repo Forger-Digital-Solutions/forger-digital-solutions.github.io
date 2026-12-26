@@ -315,7 +315,7 @@
       "category": "application",
       "division": "FDS Applications",
       "flagship": true,
-      "version": "v1.3.0-preview.1",
+      "version": "v1.3.1-preview.2",
       "development_status": "public-preview",
       "availability": "public-preview",
       "base_architecture": "Windows (WPF) and Linux (Avalonia) desktop applications on .NET 10",
@@ -327,26 +327,29 @@
       "license_info": "Proprietary (GitHub Releases)",
       "commercial_direction": "Core FDS desktop technician workbench demonstrating practical Windows diagnostics, USB toolkit engineering, and SHA-256 release verification discipline.",
       "verified_capabilities": [
-        "Publicly downloadable Windows installer and portable ZIP, and Linux AppImage, .deb and .tar.gz on GitHub Releases (v1.3.0-preview.1)",
-        "USB toolkit creation, drive read, write and speed checks, driver guidance and hardware information",
+        "Publicly downloadable Windows installer and portable ZIP, and Linux AppImage, .deb and .tar.gz on GitHub Releases (v1.3.1-preview.2)",
+        "USB toolkit creation, drive capacity and speed checks, driver guidance and hardware information",
         "Published SHA-256 verification checksums for every artifact"
       ],
       "planned_capabilities": [
         "Expanded technician recovery workflows and installer lifecycle certification"
       ],
       "known_limitations": [
-        "Some features (Ventoy install, port mapping, support bundles) are Windows only",
-        "Binaries are unsigned; Windows SmartScreen may show an unknown-publisher warning",
-        "The drive check cannot detect a fake-capacity drive"
+        "Downloads are not code-signed. Windows shows an unknown publisher and SmartScreen may warn; check the SHA-256 before running a file.",
+        "Because of that, the app's own installer download refuses this installer. Its ZIP download works, and the installer is on the release page.",
+        "Physical Windows USB testing covered isolated toolkit operations. Full capacity, boot testing and physical Linux USB operation still need validation.",
+        "Windows installer tests run on hosted Windows Server and Windows 11 Arm systems. The portable app was tested on Windows 11 x64. Full desktop installer certification remains open.",
+        "Screen-reader speech and additional display scaling remain unverified.",
+        "The Linux app has no Ventoy installation, port mapping, support bundles or Dr. Forge."
       ],
       "non_claims": [
         "Not a production-certified or Microsoft Verified release"
       ],
       "public_summary": "Local-first technician workbench for Windows and Linux: USB toolkit creation, drive checks, driver guidance and hardware information.",
-      "public_evidence": "Verified GitHub Release v1.3.0-preview.1 (2026-12-24, commit e401e75d737a336efc525b8c5ee67896ae1728eb) with SHA-256 checksums.",
+      "public_evidence": "Verified GitHub Release v1.3.1-preview.2 (2026-12-26, commit 69647663e26983ee311f661ed362685b75f44f15) with SHA-256 checksums.",
       "route": "/forgerems/",
       "accent": "fds-cobalt",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-26",
       "approved_for_publication": true
     },
     {

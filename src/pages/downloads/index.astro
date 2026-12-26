@@ -10,6 +10,7 @@ const privatePrograms = publicRegistry.filter(
   (entry) => entry.availability !== 'public-preview' && entry.availability !== 'public-release' && entry.availability !== 'downloads-paused'
 );
 import ForgerEmsDataLossWarning from '../../components/ForgerEmsDataLossWarning.astro';
+import { forgeremsVersion } from '../../data/forgerems-release';
 ---
 
 <BaseLayout
@@ -46,6 +47,7 @@ import ForgerEmsDataLossWarning from '../../components/ForgerEmsDataLossWarning.
             <div>
               <div class="release-card__title-row">
                 <h3>{rel.product} <span class="release-ver">{rel.version}</span></h3>
+                {rel.product === 'ForgerEMS' && <span>{rel.version === forgeremsVersion ? 'Current download' : 'Historical release'}</span>}
                 <StatusPill
                   label={rel.channel}
                   tone={rel.channel.includes('Paused') ? 'paused' : 'preview'}

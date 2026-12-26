@@ -50,7 +50,7 @@
     "status": "Public preview",
     "category": "Technician software",
     "summary": "Prepare a dedicated USB drive, update toolkit files and inspect diagnostics on Windows and Linux. Manage tools, drivers and ISO images.",
-    "next": "Verify preservation and recovery on more USB controllers. The preview is unsigned. Setup and Update may delete or overwrite files. Use a dedicated, backed-up drive. Full Rebuild remains in development.",
+    "next": "Verify preservation and recovery on more USB controllers. The preview is unsigned. Use a dedicated, backed-up drive. Full Rebuild remains in development.",
     "needs": "USB media, SSDs, accessibility testing and signing support"
   }
 ]

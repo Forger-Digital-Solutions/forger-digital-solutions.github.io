@@ -14,6 +14,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const repo = 'Forger-Digital-Solutions/ForgerEMS';
 const root = resolve(import.meta.dirname, '..');
@@ -46,7 +47,33 @@ if (check) {
   if (newest && newest.tag_name !== recorded.version) {
     problems.push(`${newest.tag_name} is published but the site still offers ${recorded.version}`);
   }
+  const core = recorded.version.slice(1).split('-')[0];
+  const expected = [
+    `ForgerEMS-Setup-v${core}.exe`, `ForgerEMS-v${core}.zip`, `ForgerEMS-v${core}-x86_64.AppImage`,
+    `forgerems_${core}_amd64.deb`, `ForgerEMS-v${core}-linux-x64.tar.gz`,
+  ];
+  if (current && (recorded.artifacts.length !== expected.length || expected.some(name => !recorded.artifacts.some(a => a.filename === name)))) problems.push('the current release needs the five expected distributions');
+  if (current && (current.prerelease !== (recorded.channel === 'Public Preview') || current.prerelease !== recorded.version.includes('-preview.'))) problems.push('channel mismatch');
+  if (current && current.target_commitish !== recorded.sourceCommit) problems.push('source commit mismatch');
+  if (current && current.published_at.slice(0, 10) !== recorded.date) problems.push('publication date mismatch');
+  if (current && compareCore(recorded.version, '1.3.0') > 0) {
+    const manifestAsset = current.assets.find(a => a.name === 'release-manifest.json');
+    if (!manifestAsset) fail('published release is missing its manifest');
+    const text = gh(`repos/${repo}/releases/assets/${manifestAsset.id}`, 'application/octet-stream');
+    if (manifestAsset.digest !== 'sha256:' + createHash('sha256').update(text).digest('hex')) fail('published manifest digest mismatch');
+    const manifest = JSON.parse(text);
+    if (manifest.commit !== recorded.sourceCommit || manifest.tag !== recorded.version || manifest.version !== recorded.version.slice(1)
+        || manifest.channel !== (current.prerelease ? 'preview' : 'stable')) problems.push('published manifest identity mismatch');
+    const signing = manifest.codeSigning?.windows;
+    if (manifest.codeSigning?.linux !== 'unsigned' || !['unsigned', 'authenticode'].includes(signing)
+        || (signing === 'unsigned') !== recorded.signingStatus.startsWith('Unsigned')) problems.push('signing status mismatch');
+    for (const file of recorded.artifacts) {
+      const subject = manifest.assets?.find(a => a.name === file.filename);
+      if (!subject || subject.sha256 !== file.sha256 || subject.size !== file.sizeBytes || subject.platform !== file.platform) problems.push(`manifest mismatch for ${file.filename}`);
+    }
+  }
   for (const file of current ? recorded.artifacts : []) {
+    if (file.downloadUrl !== `https://github.com/${repo}/releases/download/${recorded.version}/${file.filename}`) problems.push(`incorrect download URL for ${file.filename}`);
     const asset = current.assets.find((a) => a.name === file.filename);
     if (!asset) problems.push(`${file.filename} is no longer on the release`);
     else if (asset.size !== file.sizeBytes || asset.digest?.toLowerCase() !== `sha256:${file.sha256.toLowerCase()}`) {
@@ -62,6 +89,8 @@ const release = fromDir
   ? JSON.parse(readFileSync(join(fromDir, 'release.json'), 'utf8'))
   : JSON.parse(gh(`repos/${repo}/releases?per_page=30`)).find((r) => r.tag_name === tag);
 if (!release || release.tag_name !== tag) fail(`no release tagged ${tag}`);
+if (!release.draft && !release.published_at) fail(`${tag} has no publication date`);
+if (release.prerelease !== tag.includes('-preview.')) fail('release channel does not match the tag');
 if (release.draft && !allowDraft) fail(`${tag} is still a draft; publish it first, or pass --draft to prepare`);
 
 const assetText = (name) => {
@@ -105,7 +134,19 @@ const releaseUrl = `https://github.com/${repo}/releases/tag/${tag}`;
 const hasManifest = fromDir
   ? existsSync(join(fromDir, 'release-manifest.json'))
   : release.assets.some((a) => a.name === 'release-manifest.json');
-const manifest = hasManifest ? JSON.parse(assetText('release-manifest.json')) : null;
+const manifestText = hasManifest ? assetText('release-manifest.json') : null;
+const manifest = manifestText ? JSON.parse(manifestText) : null;
+if (manifest) {
+  const manifestAsset = release.assets.find(a => a.name === 'release-manifest.json');
+  if (!manifestAsset || manifestAsset.digest !== 'sha256:' + createHash('sha256').update(manifestText).digest('hex')) fail('manifest digest mismatch');
+  if (manifest.schema !== 1 || manifest.product !== 'ForgerEMS' || manifest.commit !== commit ||
+      manifest.tag !== tag || manifest.version !== tag.slice(1) || manifest.channel !== (preview ? 'preview' : 'stable')) fail('release manifest identity mismatch');
+  if (!['unsigned', 'authenticode'].includes(manifest.codeSigning?.windows) || manifest.codeSigning?.linux !== 'unsigned') fail('unknown signing status');
+  for (const file of artifacts) {
+    const subject = manifest.assets?.find(a => a.name === file.filename);
+    if (!subject || subject.platform !== file.platform || subject.size !== file.sizeBytes || subject.sha256 !== file.sha256) fail(`manifest mismatch for ${file.filename}`);
+  }
+}
 if (!manifest && compareCore(version, '1.3.0') > 0) fail(`${tag} has no release-manifest.json`);
 const detectsFakeCapacity = compareCore(version, '1.3.1') >= 0;
 const setupKeepsUserFiles = compareCore(version, '1.3.1') >= 0;
