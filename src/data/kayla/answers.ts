@@ -1,4 +1,5 @@
-import { forgeremsVersion } from '../forgerems-release';
+import { forgeremsVersion, forgeremsPlatforms } from '../forgerems-release';
+import { installationGuidance, packageChoices } from './apps/forgerems';
 import type { KaylaSafeAction, KaylaPageContext, KaylaConversationMessage } from './types';
 import { projects } from '../projects';
 import { products } from '../products';
@@ -671,7 +672,7 @@ function availabilityListAnswer(query: string): CanonicalAnswer | undefined {
   if (/\b(download|downloadable|installer|get the (software|app)|ready to run|ready to use|can i\s+(?:actually\s+)?use|use\s+(?:right\s+)?(now|today)|available\s+(?:right\s+)?(now|today)|ready)\b/.test(text)) {
     const downloads = downloadableNow();
     return {
-      text: `${downloads.map((entry) => `• ${entry.name}${entry.version ? ` (${entry.version})` : ''}`).join('\n')}\n\nForgerEMS is the current Forger Digital Solutions build with a verified public download right now (Windows Portable ZIP and EXE Installer with published SHA-256 checksums on Forged and Downloads). All other approved FDS products, AI model families, research programs, and studio productions remain in active development, research, or private development with no public installer yet.`,
+      text: `${downloads.map((entry) => `• ${entry.name}${entry.version ? ` (${entry.version})` : ''}`).join('\n')}\n\nForgerEMS is the current Forger Digital Solutions build with a verified public download right now (${packageChoices} with published SHA-256 checksums on Forged and Downloads). All other approved FDS products, AI model families, research programs, and studio productions remain in active development, research, or private development with no public installer yet.`,
       actions: [
         ...downloads.slice(0, 2).map((entry) => ({ type: 'OPEN_DOWNLOAD' as const, label: `Download ${entry.name}`, href: entry.route })),
         { type: 'OPEN_FORGED', label: 'Visit Forged', href: '/forged' },
@@ -939,7 +940,7 @@ function recommendationAnswer(query: string): CanonicalAnswer | undefined {
   const baseWords = distinctive(normalize(query)).filter((word) => !QUESTION_WORDS.has(word));
   if (baseWords.length === 0) {
     return {
-      text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles Windows technician diagnostics and maintenance. For other active FDS tracks (not yet publicly downloadable): choose FDS Studio Intelligence Hub for managed game-studio codebase pilots, Jaspilite for autonomous software engineering and multi-agent orchestration, ForgeUrWorld Roblox Plugin for Roblox Studio worldbuilding, Hackmanite / Alexandrite for specialized AI model families, Project Forge for research infrastructure, or Devils Country for FDS Original Productions.`,
+      text: `It depends on the job. For software you can download today, ForgerEMS (${forgeremsVersion}) handles ${forgeremsPlatforms} technician diagnostics and maintenance. For other active FDS tracks (not yet publicly downloadable): choose FDS Studio Intelligence Hub for managed game-studio codebase pilots, Jaspilite for autonomous software engineering and multi-agent orchestration, ForgeUrWorld Roblox Plugin for Roblox Studio worldbuilding, Hackmanite / Alexandrite for specialized AI model families, Project Forge for research infrastructure, or Devils Country for FDS Original Productions.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Products', href: '/products/' },
         { type: 'OPEN_FORGED', label: 'See Available Software', href: '/forged' },
@@ -1518,7 +1519,7 @@ function systemsConceptAnswer(query: string): CanonicalAnswer | undefined {
 
   if (/\barchives?\b/.test(q)) {
     return {
-      text: `No public source .zip archives are currently published on the Releases page (Forged) — retired legacy source snapshots were removed from public web distribution. For verified downloadable software today, ForgerEMS ${forgeremsVersion} is distributed on Forged (/forged) and Downloads (/downloads/) as a Windows Portable ZIP and Installer EXE via GitHub Releases with exact byte sizes and full SHA-256 verification.`,
+      text: `No public source .zip archives are currently published on the Releases page (Forged) — retired legacy source snapshots were removed from public web distribution. For verified downloadable software today, ForgerEMS ${forgeremsVersion} is distributed on Forged (/forged) and Downloads (/downloads/) as ${packageChoices} via GitHub Releases with exact byte sizes and full SHA-256 verification.`,
       actions: [
         { type: 'OPEN_FORGED', label: 'Open Forged Releases', href: '/forged' },
         { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }
@@ -1549,7 +1550,7 @@ export function archiveIntegrityAnswer(query: string): CanonicalAnswer | undefin
   const bareHash = /\bhash(es)?\b/.test(q);
   if (integrityNoun || ((verification || suspicion || changed || bareHash) && downloadArtifact) || (bareHash && (verification || suspicion))) {
     return {
-      text: `Every verified ForgerEMS ${forgeremsVersion} package on Downloads (/downloads/) and Forged (/forged) publishes its full 64-character Package SHA-256 checksum (no public source .zip archives are currently published). To verify a download: get the ForgerEMS Portable ZIP or Installer EXE from GitHub Releases, compute the checksum locally with Get-FileHash FILENAME -Algorithm SHA256 or certutil -hashfile FILENAME SHA256 (Windows) or shasum -a 256 FILENAME (macOS/Linux), and compare all 64 characters against the published checksum — use the Copy button for an exact match. An exact match verifies that your downloaded bytes match what FDS published; the listed source commit provides the provenance record.`,
+      text: `Every verified ForgerEMS ${forgeremsVersion} package on Downloads (/downloads/) and Forged (/forged) publishes its full 64-character Package SHA-256 checksum (no public source .zip archives are currently published). To verify a download: get your ForgerEMS package from GitHub Releases, compute the checksum locally with Get-FileHash FILENAME -Algorithm SHA256 or certutil -hashfile FILENAME SHA256 (Windows) or shasum -a 256 FILENAME (macOS/Linux), and compare all 64 characters against the published checksum — use the Copy button for an exact match. An exact match verifies that your downloaded bytes match what FDS published; the listed source commit provides the provenance record.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Downloads & SHA-256', href: '/downloads/' },
         { type: 'OPEN_FORGED', label: 'Open Forged', href: '/forged' }
@@ -1971,7 +1972,7 @@ function flagshipPortfolioAnswer(
   // 12. Preview Tester / Early Access Interest
   if (/\b(preview\s+tester|beta\s+tester|early\s+access|developer\s+preview|test\s+your|join\s+the\s+preview)\b/.test(q)) {
     return {
-      text: `You can register developer preview interest for upcoming Jaspilite, Hackmanite, or FDS SDK releases through the structured inquiry composer on the Contact page (sent directly to ${siteConfig.supportEmail}). If you want to test publicly downloadable FDS software right now, ForgerEMS ${forgeremsVersion} is available for Windows on Downloads & Releases with published SHA-256 checksums.`,
+      text: `You can register developer preview interest for upcoming Jaspilite, Hackmanite, or FDS SDK releases through the structured inquiry composer on the Contact page (sent directly to ${siteConfig.supportEmail}). If you want to test publicly downloadable FDS software right now, ForgerEMS ${forgeremsVersion} is available for ${forgeremsPlatforms} on Downloads & Releases with published SHA-256 checksums.`,
       actions: [
         { type: 'OPEN_PAGE', label: 'Register Preview Interest', href: '/contact/?track=developer-preview' },
         { type: 'OPEN_PAGE', label: 'Downloads & Releases', href: '/downloads/' }
@@ -2093,6 +2094,17 @@ export function canonicalAnswer(
   if (whereToStart) return whereToStart;
 
   // Operation Digital Forge II flagship models, applications, studio solutions & commercial inquiries.
+  if (/\bforger\s?ems\b/i.test(query) && /\b(install|installation|set up)\b/i.test(query)
+    && !/\b(vs|versus|compare|difference|uninstall)\b/i.test(query)) {
+    return {
+      text: installationGuidance(query),
+      actions: [{ type: 'OPEN_PAGE', label: 'Downloads & checksums', href: '/downloads/' }],
+      sources: ['forgerems-download'],
+      intent: 'availability',
+      entityId: 'forgerems',
+      settled: true
+    };
+  }
   const flagship = flagshipPortfolioAnswer(query, context, history);
   if (flagship) return flagship;
 
@@ -2100,7 +2112,7 @@ export function canonicalAnswer(
     && /\b(research|training|work|program)\b/i.test(query)
     && !mentionsCurrentProject) {
     return {
-      text: 'Forger Digital Solutions conducts specialized AI research through Project Forge (our permanent 15-division research foundation), developing three flagship model families: Alexandrite (collective intelligence research vision), Hackmanite (universal gaming AI, training planned on Apache-2.0 Qwen/Qwen3.8-27B and openai/gpt-oss-120b). None have publicly downloadable weights or a public API today.',
+      text: 'Forger Digital Solutions conducts specialized AI research through Project Forge (our permanent 15-division research foundation), developing two flagship model families: Alexandrite (collective intelligence research vision), Hackmanite (universal gaming AI, training planned on Apache-2.0 Qwen/Qwen3.8-27B and openai/gpt-oss-120b). None have publicly downloadable weights or a public API today.',
       actions: [
         { type: 'OPEN_PAGE', label: 'Explore Models', href: '/models/' },
         { type: 'OPEN_PAGE', label: 'Explore Project Forge', href: '/research/project-forge/' }

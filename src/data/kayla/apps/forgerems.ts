@@ -1,4 +1,4 @@
-import { forgeremsVersion, hasLinuxBuild, setupFileLossVersions } from '../../forgerems-release';
+import { forgeremsVersion, hasLinuxBuild, forgeremsPlatforms, linuxAppImage, linuxDeb, linuxTarball, setupFileLossVersions } from '../../forgerems-release';
 
 const dataLossWarning = setupFileLossVersions.length
   ? `Data-loss warning: in ${setupFileLossVersions.join(', ')}, the Windows app's Setup USB may delete README.txt, rename a Docs folder and overwrite files under Drivers, and Setup USB and Update Toolkit may overwrite README.html, move the files in _logs and _reports folders and delete all but the newest 12. Back up the drive first and do not use either on a drive that holds important files. A dedicated USB drive is recommended.`
@@ -9,6 +9,21 @@ const product = products.find((item) => item.slug === 'forgerems');
 
 const releaseUrl = `https://github.com/Forger-Digital-Solutions/ForgerEMS/releases/tag/${forgeremsVersion}`;
 
+export const packageChoices = [
+  'Windows portable ZIP and EXE installer',
+  ...(hasLinuxBuild ? ['Linux x86-64 ' + [
+    linuxAppImage && 'AppImage', linuxDeb && 'Debian package', linuxTarball && 'portable archive'
+  ].filter(Boolean).join(', ')] : [])
+].join(' and ');
+
+export function installationGuidance(query: string): string {
+  const windows = 'On Windows 10/11 x64, run the installer or extract the portable ZIP and open ForgerEMS.exe.';
+  const linux = 'On Linux x86-64, use the AppImage or Debian package, or extract the portable archive and run ./app/forgerems. Run ./install.sh for a per-user installation.';
+  const instructions = hasLinuxBuild && /linux|ubuntu|debian|fedora|appimage/i.test(query) ? linux
+    : !hasLinuxBuild || /windows|win11|win10/i.test(query) ? windows : windows + ' ' + linux;
+  return `ForgerEMS ${forgeremsVersion} is an unsigned public preview. Verify the SHA-256 on Downloads before running it. ${instructions} Use a dedicated, backed-up USB drive. Setup and Update can overwrite or delete files.`;
+}
+
 export const forgerems: KaylaApp = {
   id: 'forgerems',
   name: 'ForgerEMS',
@@ -18,8 +33,8 @@ export const forgerems: KaylaApp = {
   status: 'public-beta',
   category: 'Technician Workbench',
   summary: 'Windows and Linux technician workbench for diagnostics, repair, USB systems, and maintenance.',
-  purpose: 'Give technicians one Windows application for system information, drive and USB checks, toolkit work, vendor guidance, and assisted troubleshooting.',
-  platforms: product?.platform || ['Windows'],
+  purpose: `Give technicians a ${forgeremsPlatforms} application for system information, drive and USB checks, toolkit work, vendor guidance, and assisted troubleshooting.`,
+  platforms: product?.platform || forgeremsPlatforms.split(' and '),
   requirements: 'Windows 10 build 19041 (20H1) or later, or Windows 11 x64. Some technician operations may require administrator approval or user-supplied media.'
     + (hasLinuxBuild ? ' Linux x86-64 with util-linux 2.37 or newer; Fedora 45 or later also needs openssl3-libs.' : ''),
   release: product?.version,
@@ -42,7 +57,7 @@ export const forgerems: KaylaApp = {
     { q: 'What platform does ForgerEMS support?', a: hasLinuxBuild ? 'ForgerEMS runs on Windows 10/11 x64 and on 64-bit x86 Linux desktops. A few features are Windows only.' : 'ForgerEMS is built for Windows 10/11 x64.' },
     { q: 'Is it free?', a: 'The public preview is distributed at no cost.' },
     { q: 'Do I need to install it?', a: 'No — the portable ZIP runs without installation. A separate installer EXE is also available.' },
-    { q: 'How do I install ForgerEMS?', a: 'Download the ZIP archive from the official release page, verify the SHA-256, extract the contents, and run ForgerEMS.exe or START_HERE.bat on a Windows PC.' + (dataLossWarning ? ` ${dataLossWarning}` : '') },
+    { q: 'How do I install ForgerEMS?', a: installationGuidance('') },
     { q: 'Where is the latest download?', a: 'The official release is on GitHub at ' + releaseUrl + (dataLossWarning ? `. ${dataLossWarning}` : '') }
   ],
   lastUpdated: product?.version,
@@ -54,7 +69,7 @@ export function getForgerEMSDownload(): { href: string; version: string; platfor
   return {
     href: product?.downloadUrl ?? releaseUrl,
     version: product?.version ?? forgeremsVersion,
-    platform: product?.platform?.join(', ') ?? 'Windows',
+    platform: product?.platform?.join(', ') ?? forgeremsPlatforms,
     kind: 'archive'
   };
 }
