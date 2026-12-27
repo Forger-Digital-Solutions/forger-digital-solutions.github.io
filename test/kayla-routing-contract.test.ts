@@ -6,7 +6,8 @@ import { canonicalAnswer } from '../src/data/kayla/answers';
 import { buildChatMessages, KAYLA_SYSTEM_PROMPT } from '../src/lib/kayla/systemPrompt';
 import { isPromptInjectionAttempt } from '../src/lib/kayla/validate';
 import { createKaylaConfig } from '../src/lib/kayla/config';
-import { forgeremsVersion, windowsUnsigned } from '../src/data/forgerems-release';
+import { forgeremsDevelopment, forgeremsVersion, windowsUnsigned } from '../src/data/forgerems-release';
+import { forgerems as forgeremsApp } from '../src/data/kayla/apps/forgerems';
 import { products } from '../src/data/products';
 import { projects } from '../src/data/projects';
 import { gems } from '../src/data/gems';
@@ -369,3 +370,17 @@ it('explains update security for the release actually on offer', () => {
     expect(result?.text).toContain('portable ZIP');
   }
 });
+
+it('keeps ForgerEMS 1.4 development status distinct from the public download', () => {
+  const versionAnswer = canonicalAnswer('What version of ForgerEMS is public?');
+  expect(versionAnswer?.text).toContain(forgeremsVersion);
+  if (forgeremsVersion.startsWith('v1.3.')) {
+    expect(forgeremsDevelopment).toContain('1.4 development build');
+    expect(forgeremsDevelopment).toContain('Free-space tests cover only the bytes checked');
+    expect(forgeremsApp.limitations).toContain(forgeremsDevelopment);
+    expect(versionAnswer?.text).not.toContain('1.4');
+  } else {
+    expect(forgeremsDevelopment).toBe('');
+  }
+});
+
