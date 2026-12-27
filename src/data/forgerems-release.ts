@@ -24,7 +24,7 @@ if (!release) throw new Error('content/releases/releases.json has no ForgerEMS r
 export const forgeremsRelease = release;
 export const forgeremsVersion: string = release.version;
 export const forgeremsDevelopment = forgeremsVersion.startsWith('v1.3.')
-  ? 'The 1.4 development build adds JSON storage reports on Windows and Linux. Linux also adds toolkit selection profiles and configurable file benchmarks. Free-space tests cover only the bytes checked.'
+  ? 'The 1.4 development build adds live storage telemetry (SMART/NVMe/temperature/USB link when supported) with JSON/CSV export, sequential/random benchmarks (IOPS and P50/P95/P99 latency, plus fio/DiskSpd import), free-space capacity validation, 10 curated toolkit profiles, and verified toolkit backup/migration across Windows and Linux, with experimental read-only ISO/IMG inspection and virtual QEMU/OVMF boot testing isolated on a separate research branch. Free-space tests cover only the bytes checked, virtual boot checks do not certify physical firmware, and none of these 1.4 items are part of the published download.'
   : '';
 export const forgeremsIsPreview: boolean = /-/.test(release.version);
 export const forgeremsChannel = forgeremsIsPreview ? 'public preview' : 'stable release';

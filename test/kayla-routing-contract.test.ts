@@ -377,6 +377,8 @@ it('keeps ForgerEMS 1.4 development status distinct from the public download', (
   if (forgeremsVersion.startsWith('v1.3.')) {
     expect(forgeremsDevelopment).toContain('1.4 development build');
     expect(forgeremsDevelopment).toContain('Free-space tests cover only the bytes checked');
+    expect(forgeremsDevelopment).toContain('virtual boot checks do not certify physical firmware');
+    expect(forgeremsDevelopment).toContain('none of these 1.4 items are part of the published download');
     expect(forgeremsApp.limitations).toContain(forgeremsDevelopment);
     expect(versionAnswer?.text).not.toContain('1.4');
   } else {
