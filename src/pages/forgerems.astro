@@ -41,15 +41,19 @@ const downloadGroups = [
   ...(hasLinuxBuild ? [{ id: 'linux', title: 'Linux', note: 'x86-64 desktop', files: linuxArtifacts }] : []),
 ];
 
+const isV14 = /^v1\.4\./.test(version);
+
 const capabilities: { group: string; rows: [string, boolean, boolean, string?][] }[] = [
   {
-    group: 'USB drives',
+    group: 'USB drives & diagnostics',
     rows: [
       ['Find removable drives, never the system disk', true, true],
-      ['Write and read speed check', true, true],
+      [isV14 ? 'Sequential & random benchmarks (IOPS, P50/P95/P99 latency, fio/DiskSpd import)' : 'Write and read speed check', true, true],
       detectsFakeCapacity
         ? ['Full capacity test for fake or failing media', true, true, 'Fills the free space, so it can take hours.']
         : ['Sample check for read and write errors', true, true, `${version} cannot detect a fake-capacity drive.`],
+      ...(isV14 ? [['Live Storage Intelligence (SMART, NVMe, temperature, USB link when supported)', true, true, 'Reports unavailable/unsupported explicitly when hardware does not expose sensors.'] as [string, boolean, boolean, string?]] : []),
+      ...(isV14 ? [['Experimental read-only ISO / IMG structural inspector', true, true, 'Strictly read-only (MBR/GPT/ISO 9660/El Torito/SHA-256); zero disk writes.'] as [string, boolean, boolean, string?]] : []),
       ['Install or update Ventoy', true, false],
       ['Map which physical USB port is which', true, false],
     ],
@@ -57,10 +61,12 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
   {
     group: 'Technician toolkit',
     rows: [
-      ['Build the folder layout and official-source shortcuts', true, true],
+      [isV14 ? 'Build toolkit layouts with 10 curated technician profiles & ownership ledger' : 'Build the folder layout and official-source shortcuts', true, true],
       ['Check what is on the drive and verify files', true, true],
       ['Download tools that publish a SHA-256, and check it', true, true],
-      ['Choose individual items and plan capacity', true, false, 'Linux selects whole categories.'],
+      ...(isV14 ? [['Verified toolkit backup, restore, and USB migration', true, true, 'Copies ForgerEMS-owned files and profiles only; preserves unrelated user files.'] as [string, boolean, boolean, string?]] : []),
+      ...(isV14 ? [['Full Rebuild USB (toolkit-only C1 or confirmed whole-drive erase C2)', true, true, 'Option C2 requires unique physical identity and explicit confirmation.'] as [string, boolean, boolean, string?]] : []),
+      ['Choose individual items and plan capacity', true, false, 'Linux selects curated profiles and categories.'],
     ],
   },
   {
@@ -68,7 +74,7 @@ const capabilities: { group: string; rows: [string, boolean, boolean, string?][]
     rows: [
       ['Driver Hub of official vendor pages', true, true],
       ['Hardware facts: processor, memory, battery, temperatures', true, true, 'Windows reads more sensors and scores health.'],
-      ['Export a redacted support bundle', true, false],
+      ['Export a redacted support bundle', true, isV14],
     ],
   },
 ];
@@ -294,14 +300,18 @@ const softwareJsonLd = {
 
       <article class="fems-workflow-card">
         <header>
-          <p class="fems-workflow-badge fems-workflow-badge--planned">Planned · v1.4.0 (Not yet published)</p>
+          <p class:list={['fems-workflow-badge', { 'fems-workflow-badge--planned': !isV14 }]}>
+            {isV14 ? `Published in ${version}` : 'In development · v1.4.0 (Not yet published)'}
+          </p>
           <h3>Full Rebuild USB</h3>
         </header>
         <p>
-          Two separate modes in development: <strong>Rebuild toolkit only</strong> (recreates ForgerEMS-owned files while keeping user files) and <strong>Erase and rebuild entire USB</strong> (requires deliberate drive selection, device-identity revalidation, system-disk blocking, and explicit data-loss confirmation).
+          Two separate modes: <strong>Rebuild toolkit only</strong> (recreates ForgerEMS-owned files while keeping user files) and <strong>Erase and rebuild entire USB</strong> (requires deliberate drive selection, device-identity revalidation, system-disk blocking, and explicit data-loss confirmation).
         </p>
         <p class="fems-workflow-note">
-          Use Setup USB or Update Toolkit for the current release. A whole-drive erase requires separate confirmation in the planned rebuild workflow.
+          {isV14
+            ? 'Option C1 preserves unrelated user files using the ownership ledger; Option C2 erases the selected USB only after explicit device-identity revalidation and confirmation.'
+            : 'Use Setup USB or Update Toolkit for the current release. A whole-drive erase requires separate confirmation in the v1.4.0 rebuild workflow.'}
         </p>
       </article>
     </div>
@@ -334,7 +344,7 @@ const softwareJsonLd = {
             {linuxDeb && <li>Debian and Ubuntu: <code>sudo apt install ./{linuxDeb.filename}</code></li>}
             {linuxTarball && <li>Portable: unpack <code>{linuxTarball.filename}</code>; run <code>./app/forgerems</code>, or <code>./install.sh</code> to add it for your user.</li>}
             <li>Fedora 45 or later needs one more package first: <code>sudo dnf install openssl3-libs</code></li>
-            <li>ForgerEMS never needs root and never formats or erases a drive.</li>
+            <li>{isV14 ? 'Standard toolkit operations never require root; Option C2 whole-drive erase requires explicit confirmation and elevated authorization.' : 'ForgerEMS never needs root and never formats or erases a drive.'}</li>
           </ul>
           {linuxAppImage && <pre tabindex="0" aria-label="Command to check the SHA-256"><code>sha256sum {linuxAppImage.filename}</code></pre>}
         </div>
@@ -362,15 +372,20 @@ const softwareJsonLd = {
   <section class="page-section" aria-labelledby="help-title">
     <div class="fds-section-head">
       <div class="fds-section-head__copy">
-        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Help</p>
-        <h2 id="help-title">Release notes and support</h2>
+        <p class="fds-eyebrow"><span class="fds-eyebrow__rule"></span>Help &amp; Troubleshooting</p>
+        <h2 id="help-title">Release notes, troubleshooting and support</h2>
         <p>
           Questions and problem reports: <a href={`mailto:${siteConfig.supportEmail}?subject=ForgerEMS`}>{siteConfig.supportEmail}</a>.
-          Send screenshots and short log excerpts, never passwords, keys or serial numbers.
+          Send screenshots and redacted support bundles or short log excerpts — never passwords, keys or raw serial numbers.
         </p>
       </div>
     </div>
-    <p>Before upgrading, back up settings, reports and USB files. On Windows, run the new installer over the previous preview. On Linux, upgrade the Debian package or rerun the portable archive’s install script. Review the terms at first launch.</p>
+    <dl class="fems-requirements">
+      <div><dt>Unsigned warning</dt><dd>Windows SmartScreen warns on unsigned preview installers. Always compare the downloaded file’s SHA-256 against the checksums above before proceeding; keep Windows Defender and SmartScreen enabled.</dd></div>
+      <div><dt>Drive not listed</dt><dd>ForgerEMS intentionally hides OS, boot, recovery, and live-session disks. If a removable USB drive does not appear, confirm it is mounted/online and press Rescan (<code>F5</code>).</dd></div>
+      <div><dt>SMART / temperature unavailable</dt><dd>Many USB-to-flash bridges do not pass SMART or thermal commands through. ForgerEMS displays <em>Unavailable</em> or <em>Unsupported</em> explicitly rather than inventing placeholder sensor readings.</dd></div>
+      <div><dt>Safe upgrades &amp; rollback</dt><dd>Back up toolkit files and settings before upgrading. Uninstalling leaves user data under <code>%LOCALAPPDATA%\ForgerEMS</code> (Windows) or <code>~/.config/forgerems</code> (Linux) intact so you can roll back cleanly.</dd></div>
+    </dl>
     {setupKeepsUserFiles && <ForgerEmsDataLossWarning />}
     <ul class="fems-links">
       <li><a href={release.releaseUrl}>Release notes for {version}</a></li>
